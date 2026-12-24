@@ -1,0 +1,11 @@
+enum: PieceKind
+values:
+  - title
+  - start
+  - step
+  - question
+  - end
+  - arrow
+  - pin
+  - stroke
+  - line

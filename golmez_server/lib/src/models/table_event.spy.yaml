@@ -1,0 +1,7 @@
+class: TableEvent
+fields:
+  seq: int
+  serverMs: int
+  view: TableView?
+  hand: Hand?
+  caption: String?

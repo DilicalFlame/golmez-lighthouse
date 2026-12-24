@@ -1,0 +1,19 @@
+class: Plan
+table: plan
+fields:
+  sittingId: int, relation(parent=sitting, onDelete=Cascade)
+  title: String
+  topic: TopicCard
+  shape: PlanShape
+  pieces: List<PlanPiece>
+  chits: List<ChitView>
+  people: List<SeatView>
+  points: List<PointsView>
+  asText: String
+  sealed: bool
+  agreedByAll: bool
+  verdict: Verdict?
+  score: int?
+  stars: int, default=0
+  worked: String?
+  createdAt: DateTime, default=now

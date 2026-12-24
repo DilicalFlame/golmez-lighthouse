@@ -1,0 +1,6 @@
+enum: TopicSize
+values:
+  - silly
+  - home
+  - campus
+  - world

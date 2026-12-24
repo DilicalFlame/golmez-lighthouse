@@ -1,3 +1,5 @@
+anonymousIdp:
+  - login:
 emailIdp:
   - startOtpLogin:
   - verifyOtpLoginCode:
@@ -13,5 +15,63 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
-greeting:
-  - hello:
+account:
+  - guest:
+  - me:
+plan:
+  - keep:
+  - chooseShape:
+  - fetch:
+  - hold:
+  - release:
+  - move:
+  - put:
+  - remove:
+  - undo:
+  - seal:
+  - pourOwn:
+  - mine:
+  - get:
+  - worked:
+safety:
+  - report:
+screen:
+  - pair:
+  - claim:
+  - watch:
+sitting:
+  - open:
+  - peek:
+  - join:
+  - leave:
+  - watch:
+  - time:
+  - rules:
+  - start:
+  - ready:
+  - addMinute:
+  - pause:
+  - resume:
+  - giveHost:
+  - sendOut:
+  - again:
+talk:
+  - askToSpeak:
+  - stepOut:
+  - saveNote:
+  - done:
+  - nameChit:
+  - type:
+  - pour:
+  - askTota:
+topic:
+  - spin:
+  - cards:
+  - propose:
+  - vote:
+  - describe:
+  - skip:
+  - suggest:
+voice:
+  - speak:
+  - check:

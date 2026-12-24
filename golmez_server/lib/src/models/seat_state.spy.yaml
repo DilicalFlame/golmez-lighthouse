@@ -1,0 +1,23 @@
+class: SeatState
+serverOnly: true
+fields:
+  ### Server only: what one chair knows. Never sent as is, because notes and choices are private.
+  playerId: int
+  nickname: String
+  person: int
+  joinedMs: int
+  late: bool, default=false
+  online: bool, default=true
+  awayMs: int?
+  left: bool, default=false
+  turns: int, default=0
+  ready: bool, default=false
+  skipped: bool, default=false
+  topicVote: int?
+  notes: List<NoteItem>
+  keeps: List<int>?
+  shapeVote: PlanShape?
+  seal: bool?
+  pourChances: int, default=0
+  poursMade: int, default=0
+  ownPour: int?

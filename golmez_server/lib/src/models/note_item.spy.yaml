@@ -1,0 +1,5 @@
+class: NoteItem
+fields:
+  id: int
+  kind: ChitKind
+  text: String

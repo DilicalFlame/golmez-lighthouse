@@ -1,0 +1,14 @@
+enum: Phase
+values:
+  - lobby
+  - topic
+  - think
+  - talk
+  - pick
+  - shape
+  - make
+  - seal
+  - judging
+  - ownPour
+  - result
+  - closed

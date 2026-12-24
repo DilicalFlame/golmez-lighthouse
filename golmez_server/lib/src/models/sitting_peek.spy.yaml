@@ -1,0 +1,8 @@
+class: SittingPeek
+fields:
+  sittingId: int
+  code: String
+  people: List<SeatView>
+  topic: String?
+  full: bool
+  phase: Phase

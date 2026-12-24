@@ -1,0 +1,8 @@
+class: LineEntry
+fields:
+  playerId: int?
+  askedMs: int
+  buildOnId: int?
+  noteId: int?
+  kind: ChitKind?
+  text: String?

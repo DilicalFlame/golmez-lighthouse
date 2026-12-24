@@ -1,0 +1,8 @@
+enum: PlanShape
+values:
+  - flowchart
+  - invention
+  - steps
+  - speech
+  - poster
+  - scene

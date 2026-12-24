@@ -1,0 +1,6 @@
+enum: ChitKind
+values:
+  - idea
+  - problem
+  - variable
+  - opinion

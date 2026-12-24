@@ -1,0 +1,13 @@
+class: Turn
+fields:
+  id: int
+  playerId: int?
+  byTota: bool, default=false
+  startedMs: int
+  kind: ChitKind?
+  text: String?
+  words: String?
+  buildOnId: int?
+  typed: bool, default=false
+  seconds: int, default=0
+  chitId: int?

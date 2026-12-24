@@ -1,0 +1,12 @@
+class: SeatView
+fields:
+  playerId: int
+  nickname: String
+  person: int
+  host: bool
+  online: bool
+  turns: int
+  notes: int
+  ready: bool
+  sealed: bool
+  topicVote: int?

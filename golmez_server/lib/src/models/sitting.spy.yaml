@@ -1,0 +1,13 @@
+class: Sitting
+table: sitting
+fields:
+  code: String
+  hostId: int
+  phase: Phase
+  snapshot: String?
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+  closedAt: DateTime?
+indexes:
+  sitting_open_code_idx:
+    fields: code, closedAt

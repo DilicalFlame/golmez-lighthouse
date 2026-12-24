@@ -1,0 +1,15 @@
+class: PlanPiece
+fields:
+  id: int, default=0
+  kind: PieceKind
+  text: String?
+  x: double, default=0
+  y: double, default=0
+  fromId: int?
+  toId: int?
+  label: String?
+  points: List<double>?
+  pen: int, default=0
+  chitId: int?
+  version: int, default=0
+  removed: bool, default=false

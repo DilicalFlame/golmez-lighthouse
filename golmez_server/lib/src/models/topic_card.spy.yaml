@@ -1,0 +1,10 @@
+class: TopicCard
+fields:
+  id: int, default=0
+  text: String
+  soThat: String?
+  size: TopicSize
+  affected: List<String>
+  done: String
+  serious: bool, default=false
+  byPlayerId: int?

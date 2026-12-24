@@ -1,0 +1,6 @@
+enum: TalkStep
+values:
+  - open
+  - speaking
+  - pouring
+  - answer

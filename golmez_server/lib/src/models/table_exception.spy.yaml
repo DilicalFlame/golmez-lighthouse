@@ -1,0 +1,6 @@
+### Every refusal a phone can receive. `code` is one of the codes in the Endpoints chapter.
+exception: TableException
+fields:
+  code: String
+  message: String
+  suggestions: List<String>?

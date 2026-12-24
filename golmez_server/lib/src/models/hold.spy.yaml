@@ -1,0 +1,5 @@
+class: Hold
+fields:
+  pieceId: int
+  playerId: int
+  untilMs: int

@@ -1,0 +1,18 @@
+class: Verdict
+fields:
+  works: int
+  complete: int
+  fair: int
+  effort: int
+  fresh: int
+  risks: int
+  score: int
+  stars: int
+  best: Remark?
+  weakest: Remark?
+  missingPeople: List<String>
+  question: String
+  line: String
+  readings: int
+  millis: int
+  standIn: bool, default=false

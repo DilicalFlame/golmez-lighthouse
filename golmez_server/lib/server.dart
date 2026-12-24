@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:serverpod_auth_idp_server/core.dart';
+import 'package:serverpod_auth_idp_server/providers/anonymous.dart';
 import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
@@ -23,6 +24,7 @@ void run(List<String> args) async {
       JwtConfigFromPasswords(),
     ],
     identityProviderBuilders: [
+      const AnonymousIdpConfig(),
       // Configure the email identity provider for email/password authentication.
       // The default setup works with Serverpod Cloud without configuration. In
       // development the verification codes are logged to the console, and in
@@ -30,7 +32,7 @@ void run(List<String> args) async {
       // service. If you want to use a custom provider for sending emails, use
       // `EmailIdpConfigFromPasswords`.
       ServerpodCloudEmailIdpConfig(
-        appDisplayName: 'golmez',
+        appDisplayName: 'Golmez',
       ),
     ],
   );

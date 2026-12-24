@@ -1,0 +1,47 @@
+class: TableState
+serverOnly: true
+fields:
+  ### Server only: the whole table. Saved as the snapshot that survives a restart.
+  sittingId: int
+  code: String
+  seq: int, default=0
+  round: int, default=1
+  nextId: int, default=1
+  rules: Rules
+  hostId: int
+  seats: List<SeatState>
+  phase: Phase
+  step: TalkStep
+  startedMs: int
+  endsMs: int?
+  pausedMs: int?
+  stepStartedMs: int?
+  stepEndsMs: int?
+  minutesAdded: int, default=0
+  topic: TopicCard?
+  proposals: List<TopicCard>
+  line: List<LineEntry>
+  offerTo: int?
+  offered: List<int>
+  idleMs: int?
+  turn: Turn?
+  turnCount: int, default=0
+  totaTurns: int, default=0
+  lastWasTota: bool, default=false
+  pours: List<PourEntry>
+  chits: List<ChitView>
+  shape: PlanShape?
+  planId: int?
+  pieces: List<PlanPiece>
+  holds: List<Hold>
+  notYetUsed: bool, default=false
+  notYetReason: String?
+  sealed: bool, default=false
+  agreedByAll: bool, default=false
+  verdict: Verdict?
+  owlAsleep: bool, default=false
+  ownWarmth: int?
+  points: List<PointsView>
+  savedPlanId: int?
+  notice: String?
+  blocked: List<int>

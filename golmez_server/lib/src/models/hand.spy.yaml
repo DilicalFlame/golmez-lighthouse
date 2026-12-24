@@ -1,0 +1,6 @@
+class: Hand
+fields:
+  playerId: int
+  pieceId: int?
+  x: double
+  y: double

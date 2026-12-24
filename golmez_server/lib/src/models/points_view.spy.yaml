@@ -1,0 +1,11 @@
+class: PointsView
+fields:
+  playerId: int
+  total: int
+  chits: int
+  chitWarmths: List<int>
+  inPlan: int
+  builds: int
+  poured: int
+  title: String
+  voice: bool, default=false

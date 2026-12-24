@@ -1,0 +1,10 @@
+class: Player
+table: player
+fields:
+  authUserId: UuidValue, unique
+  nickname: String
+  person: int
+  adultDeclaredAt: DateTime
+  stars: int, default=0
+  createdAt: DateTime, default=now
+  lastSeenAt: DateTime, default=now

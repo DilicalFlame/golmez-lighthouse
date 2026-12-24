@@ -1,0 +1,6 @@
+class: PourEntry
+serverOnly: true
+fields:
+  ### Server only. Who poured what lives in memory until the glass fills, then it is forgotten.
+  playerId: int
+  value: int

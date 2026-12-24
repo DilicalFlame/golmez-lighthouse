@@ -1,0 +1,6 @@
+enum: Pace
+values:
+  - demo
+  - quick
+  - full
+  - deep

@@ -1,0 +1,144 @@
+/* AUTOMATICALLY GENERATED CODE DO NOT MODIFY */
+/*   To generate run: "serverpod generate"    */
+
+// ignore_for_file: implementation_imports
+// ignore_for_file: library_private_types_in_public_api
+// ignore_for_file: non_constant_identifier_names
+// ignore_for_file: public_member_api_docs
+// ignore_for_file: type_literal_in_constant_pattern
+// ignore_for_file: use_super_parameters
+// ignore_for_file: invalid_use_of_internal_member
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:serverpod/serverpod.dart' as _is;
+import 'chit_kind.dart' as _ikut2djy;
+
+abstract class LineEntry
+    implements _is.SerializableModel, _is.ProtocolSerialization {
+  LineEntry._({
+    this.playerId,
+    required this.askedMs,
+    this.buildOnId,
+    this.noteId,
+    this.kind,
+    this.text,
+  });
+
+  factory LineEntry({
+    int? playerId,
+    required int askedMs,
+    int? buildOnId,
+    int? noteId,
+    _ikut2djy.ChitKind? kind,
+    String? text,
+  }) = _LineEntryImpl;
+
+  factory LineEntry.fromJson(Map<String, dynamic> jsonSerialization) {
+    return LineEntry(
+      playerId: jsonSerialization['playerId'] as int?,
+      askedMs: jsonSerialization['askedMs'] as int,
+      buildOnId: jsonSerialization['buildOnId'] as int?,
+      noteId: jsonSerialization['noteId'] as int?,
+      kind: jsonSerialization['kind'] == null
+          ? null
+          : _ikut2djy.ChitKind.fromJson((jsonSerialization['kind'] as String)),
+      text: jsonSerialization['text'] as String?,
+    );
+  }
+
+  int? playerId;
+
+  int askedMs;
+
+  int? buildOnId;
+
+  int? noteId;
+
+  _ikut2djy.ChitKind? kind;
+
+  String? text;
+
+  /// Returns a shallow copy of this [LineEntry]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  LineEntry copyWith({
+    int? playerId,
+    int? askedMs,
+    int? buildOnId,
+    int? noteId,
+    _ikut2djy.ChitKind? kind,
+    String? text,
+  });
+  @override
+  Map<String, dynamic> toJson() {
+    return {
+      '__className__': 'LineEntry',
+      if (playerId != null) 'playerId': playerId,
+      'askedMs': askedMs,
+      if (buildOnId != null) 'buildOnId': buildOnId,
+      if (noteId != null) 'noteId': noteId,
+      if (kind != null) 'kind': kind?.toJson(),
+      if (text != null) 'text': text,
+    };
+  }
+
+  @override
+  Map<String, dynamic> toJsonForProtocol() {
+    return {
+      '__className__': 'LineEntry',
+      if (playerId != null) 'playerId': playerId,
+      'askedMs': askedMs,
+      if (buildOnId != null) 'buildOnId': buildOnId,
+      if (noteId != null) 'noteId': noteId,
+      if (kind != null) 'kind': kind?.toJson(),
+      if (text != null) 'text': text,
+    };
+  }
+
+  @override
+  String toString() {
+    return _is.SerializationManager.encode(this);
+  }
+}
+
+class _Undefined {}
+
+class _LineEntryImpl extends LineEntry {
+  _LineEntryImpl({
+    int? playerId,
+    required int askedMs,
+    int? buildOnId,
+    int? noteId,
+    _ikut2djy.ChitKind? kind,
+    String? text,
+  }) : super._(
+         playerId: playerId,
+         askedMs: askedMs,
+         buildOnId: buildOnId,
+         noteId: noteId,
+         kind: kind,
+         text: text,
+       );
+
+  /// Returns a shallow copy of this [LineEntry]
+  /// with some or all fields replaced by the given arguments.
+  @_is.useResult
+  @override
+  LineEntry copyWith({
+    Object? playerId = _Undefined,
+    int? askedMs,
+    Object? buildOnId = _Undefined,
+    Object? noteId = _Undefined,
+    Object? kind = _Undefined,
+    Object? text = _Undefined,
+  }) {
+    return LineEntry(
+      playerId: playerId is int? ? playerId : this.playerId,
+      askedMs: askedMs ?? this.askedMs,
+      buildOnId: buildOnId is int? ? buildOnId : this.buildOnId,
+      noteId: noteId is int? ? noteId : this.noteId,
+      kind: kind is _ikut2djy.ChitKind? ? kind : this.kind,
+      text: text is String? ? text : this.text,
+    );
+  }
+}

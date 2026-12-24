@@ -1,0 +1,6 @@
+class: Rules
+fields:
+  pace: Pace, default=quick
+  turnSeconds: int, default=20
+  allowTyped: bool, default=true
+  tota: bool, default=false

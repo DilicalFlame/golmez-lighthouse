@@ -1,0 +1,11 @@
+class: PlanMember
+table: plan_member
+fields:
+  planId: int, relation(parent=plan, onDelete=Cascade)
+  playerId: int, relation(parent=player, onDelete=Cascade)
+indexes:
+  plan_member_idx:
+    fields: planId, playerId
+    unique: true
+  plan_member_player_idx:
+    fields: playerId

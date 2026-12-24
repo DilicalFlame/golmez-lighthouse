@@ -1,0 +1,4 @@
+class: PairCode
+fields:
+  code: String
+  token: String

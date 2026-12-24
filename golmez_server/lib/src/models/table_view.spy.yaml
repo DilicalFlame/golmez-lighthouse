@@ -1,0 +1,49 @@
+class: TableView
+fields:
+  ### What one person, or the big screen, may see.
+  sittingId: int
+  code: String
+  seq: int
+  round: int
+  rules: Rules
+  meId: int?
+  hostId: int
+  seats: List<SeatView>
+  phase: Phase
+  step: TalkStep
+  startedMs: int
+  endsMs: int?
+  paused: bool
+  stepStartedMs: int?
+  stepEndsMs: int?
+  topic: TopicCard?
+  proposals: List<TopicCard>
+  line: List<int>
+  offerTo: int?
+  turn: Turn?
+  pourCount: int
+  pourNeed: int
+  myPour: int?
+  myNotes: List<NoteItem>
+  chits: List<ChitView>
+  myKeeps: List<int>?
+  keptCount: int
+  shape: PlanShape?
+  shapeVotes: Map<String, int>
+  myShape: PlanShape?
+  planId: int?
+  pieces: List<PlanPiece>
+  holds: List<Hold>
+  sealCount: int
+  sealNeed: int
+  mySeal: bool?
+  notYetUsed: bool
+  notYetReason: String?
+  agreedByAll: bool
+  verdict: Verdict?
+  owlAsleep: bool
+  ownWarmth: int?
+  points: List<PointsView>
+  savedPlanId: int?
+  notice: String?
+  canSkip: bool

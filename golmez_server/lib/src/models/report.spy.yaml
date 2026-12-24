@@ -1,0 +1,11 @@
+class: Report
+table: report
+fields:
+  sittingId: int
+  reporterId: int
+  targetId: int?
+  reason: String
+  note: String?
+  excerpt: String?
+  state: String, default='open'
+  createdAt: DateTime, default=now

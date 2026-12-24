@@ -1,0 +1,15 @@
+class: ChitView
+fields:
+  id: int
+  authorId: int?
+  byTota: bool, default=false
+  kind: ChitKind
+  text: String
+  buildOnId: int?
+  warmth: int?
+  pours: int, default=0
+  kept: int, default=0
+  inTray: bool, default=false
+  words: String?
+  seconds: int, default=0
+  typed: bool, default=false
