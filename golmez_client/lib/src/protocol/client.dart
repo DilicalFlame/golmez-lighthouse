@@ -11,8 +11,19 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
-import 'package:golmez_client/src/protocol/greetings/greeting.dart'
-    as _ilwrm0g0;
+import 'dart:typed_data' as _idt;
+import 'package:golmez_client/src/protocol/chit_kind.dart' as _ik7027s6;
+import 'package:golmez_client/src/protocol/pair_code.dart' as _ibskv0ct;
+import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
+import 'package:golmez_client/src/protocol/plan_piece.dart' as _ik44zdnt;
+import 'package:golmez_client/src/protocol/plan_shape.dart' as _igznmu2l;
+import 'package:golmez_client/src/protocol/player.dart' as _iv7a0s3c;
+import 'package:golmez_client/src/protocol/rules.dart' as _i14v6ijc;
+import 'package:golmez_client/src/protocol/sitting_peek.dart' as _i6uj90z4;
+import 'package:golmez_client/src/protocol/table_event.dart' as _icglesgz;
+import 'package:golmez_client/src/protocol/table_view.dart' as _iydts0rs;
+import 'package:golmez_client/src/protocol/topic_card.dart' as _iy2n494p;
+import 'package:golmez_client/src/protocol/topic_size.dart' as _iw9zr0wz;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -20,6 +31,27 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'protocol.dart' as _il2as5qe;
+
+/// Guests hold a real identity, so every other endpoint can require a login.
+/// {@category Endpoint}
+class EndpointAnonymousIdp extends _iaic.EndpointAnonymousIdpBase {
+  EndpointAnonymousIdp(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'anonymousIdp';
+
+  /// Creates a new anonymous account and returns its session.
+  ///
+  /// Invokes the [AnonymousIdp.beforeAnonymousAccount] callback if configured,
+  /// which may prevent account creation if the endpoint is protected.
+  @override
+  _ida.Future<_iacc.AuthSuccess> login({String? token}) =>
+      caller.callServerEndpoint<_iacc.AuthSuccess>(
+        'anonymousIdp',
+        'login',
+        {'token': token},
+      );
+}
 
 /// By extending [EmailOtpIdpBaseEndpoint], the email identity provider
 /// endpoints, including the passwordless sign-in with one-time passwords, are
@@ -352,21 +384,629 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
-/// This is an example endpoint that returns a greeting message through
-/// its [hello] method.
+/// Guests and the player. Guests sign in anonymously first.
 /// {@category Endpoint}
-class EndpointGreeting extends _isc.EndpointRef {
-  EndpointGreeting(_isc.EndpointCaller caller) : super(caller);
+class EndpointAccount extends _isc.EndpointRef {
+  EndpointAccount(_isc.EndpointCaller caller) : super(caller);
 
   @override
-  String get name => 'greeting';
+  String get name => 'account';
 
-  /// Returns a personalized greeting message: "Hello {name}".
-  _ida.Future<_ilwrm0g0.Greeting> hello(String name) =>
-      caller.callServerEndpoint<_ilwrm0g0.Greeting>(
-        'greeting',
-        'hello',
-        {'name': name},
+  /// Creates or changes how others see you.
+  _ida.Future<_iv7a0s3c.Player> guest(
+    String nickname,
+    int person,
+    bool adult,
+  ) => caller.callServerEndpoint<_iv7a0s3c.Player>(
+    'account',
+    'guest',
+    {
+      'nickname': nickname,
+      'person': person,
+      'adult': adult,
+    },
+  );
+
+  /// Null until a seat has been picked.
+  _ida.Future<_iv7a0s3c.Player?> me() =>
+      caller.callServerEndpoint<_iv7a0s3c.Player?>(
+        'account',
+        'me',
+        {},
+      );
+}
+
+/// Choosing, making and sealing, and the shelf of finished plans.
+/// {@category Endpoint}
+class EndpointPlan extends _isc.EndpointRef {
+  EndpointPlan(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'plan';
+
+  _ida.Future<void> keep(
+    int sittingId,
+    List<int> chitIds,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'keep',
+    {
+      'sittingId': sittingId,
+      'chitIds': chitIds,
+    },
+  );
+
+  _ida.Future<void> chooseShape(
+    int sittingId,
+    _igznmu2l.PlanShape shape,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'chooseShape',
+    {
+      'sittingId': sittingId,
+      'shape': shape,
+    },
+  );
+
+  _ida.Future<void> fetch(
+    int sittingId,
+    int chitId,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'fetch',
+    {
+      'sittingId': sittingId,
+      'chitId': chitId,
+    },
+  );
+
+  _ida.Future<void> hold(
+    int sittingId,
+    int pieceId,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'hold',
+    {
+      'sittingId': sittingId,
+      'pieceId': pieceId,
+    },
+  );
+
+  _ida.Future<void> release(
+    int sittingId,
+    int pieceId,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'release',
+    {
+      'sittingId': sittingId,
+      'pieceId': pieceId,
+    },
+  );
+
+  /// Live positions. Never stored.
+  _ida.Future<void> move(
+    int sittingId,
+    int? pieceId,
+    double x,
+    double y,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'move',
+    {
+      'sittingId': sittingId,
+      'pieceId': pieceId,
+      'x': x,
+      'y': y,
+    },
+  );
+
+  _ida.Future<_ik44zdnt.PlanPiece> put(
+    int sittingId,
+    _ik44zdnt.PlanPiece piece,
+  ) => caller.callServerEndpoint<_ik44zdnt.PlanPiece>(
+    'plan',
+    'put',
+    {
+      'sittingId': sittingId,
+      'piece': piece,
+    },
+  );
+
+  _ida.Future<void> remove(
+    int sittingId,
+    int pieceId,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'remove',
+    {
+      'sittingId': sittingId,
+      'pieceId': pieceId,
+    },
+  );
+
+  _ida.Future<void> undo(int sittingId) => caller.callServerEndpoint<void>(
+    'plan',
+    'undo',
+    {'sittingId': sittingId},
+  );
+
+  _ida.Future<void> seal(
+    int sittingId,
+    bool yes,
+    String? reason,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'seal',
+    {
+      'sittingId': sittingId,
+      'yes': yes,
+      'reason': reason,
+    },
+  );
+
+  _ida.Future<void> pourOwn(
+    int sittingId,
+    int value,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'pourOwn',
+    {
+      'sittingId': sittingId,
+      'value': value,
+    },
+  );
+
+  _ida.Future<List<_ijcl09oj.Plan>> mine() =>
+      caller.callServerEndpoint<List<_ijcl09oj.Plan>>(
+        'plan',
+        'mine',
+        {},
+      );
+
+  _ida.Future<_ijcl09oj.Plan> get(int planId) =>
+      caller.callServerEndpoint<_ijcl09oj.Plan>(
+        'plan',
+        'get',
+        {'planId': planId},
+      );
+
+  /// The fourth star is given by life, a week later.
+  _ida.Future<_ijcl09oj.Plan> worked(
+    int planId,
+    String answer,
+  ) => caller.callServerEndpoint<_ijcl09oj.Plan>(
+    'plan',
+    'worked',
+    {
+      'planId': planId,
+      'answer': answer,
+    },
+  );
+}
+
+/// Care. A person reads reports within a day.
+/// {@category Endpoint}
+class EndpointSafety extends _isc.EndpointRef {
+  EndpointSafety(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'safety';
+
+  _ida.Future<void> report(
+    int sittingId,
+    int? targetId,
+    String reason,
+    String? note,
+  ) => caller.callServerEndpoint<void>(
+    'safety',
+    'report',
+    {
+      'sittingId': sittingId,
+      'targetId': targetId,
+      'reason': reason,
+      'note': note,
+    },
+  );
+}
+
+/// The big screen. It has no buttons and receives public things only.
+/// {@category Endpoint}
+class EndpointScreen extends _isc.EndpointRef {
+  EndpointScreen(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'screen';
+
+  /// Four characters, good for ten minutes and used once.
+  _ida.Future<_ibskv0ct.PairCode> pair() =>
+      caller.callServerEndpoint<_ibskv0ct.PairCode>(
+        'screen',
+        'pair',
+        {},
+      );
+
+  /// The host ties a waiting screen to the table.
+  _ida.Future<void> claim(
+    String code,
+    int sittingId,
+  ) => caller.callServerEndpoint<void>(
+    'screen',
+    'claim',
+    {
+      'code': code,
+      'sittingId': sittingId,
+    },
+  );
+
+  _ida.Stream<_icglesgz.TableEvent> watch(String token) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_icglesgz.TableEvent>,
+        _icglesgz.TableEvent
+      >(
+        'screen',
+        'watch',
+        {'token': token},
+        {},
+      );
+}
+
+/// Opening a table and running it.
+/// {@category Endpoint}
+class EndpointSitting extends _isc.EndpointRef {
+  EndpointSitting(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'sitting';
+
+  _ida.Future<_iydts0rs.TableView> open(_i14v6ijc.Rules rules) =>
+      caller.callServerEndpoint<_iydts0rs.TableView>(
+        'sitting',
+        'open',
+        {'rules': rules},
+      );
+
+  _ida.Future<_i6uj90z4.SittingPeek> peek(String code) =>
+      caller.callServerEndpoint<_i6uj90z4.SittingPeek>(
+        'sitting',
+        'peek',
+        {'code': code},
+      );
+
+  _ida.Future<_iydts0rs.TableView> join(String code) =>
+      caller.callServerEndpoint<_iydts0rs.TableView>(
+        'sitting',
+        'join',
+        {'code': code},
+      );
+
+  _ida.Future<void> leave(int sittingId) => caller.callServerEndpoint<void>(
+    'sitting',
+    'leave',
+    {'sittingId': sittingId},
+  );
+
+  /// Everything this person may see, now and after every change.
+  _ida.Stream<_icglesgz.TableEvent> watch(int sittingId) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_icglesgz.TableEvent>,
+        _icglesgz.TableEvent
+      >(
+        'sitting',
+        'watch',
+        {'sittingId': sittingId},
+        {},
+      );
+
+  /// The server's clock. A phone takes the middle of five tries.
+  _ida.Future<int> time() => caller.callServerEndpoint<int>(
+    'sitting',
+    'time',
+    {},
+  );
+
+  _ida.Future<void> rules(
+    int sittingId,
+    _i14v6ijc.Rules rules,
+  ) => caller.callServerEndpoint<void>(
+    'sitting',
+    'rules',
+    {
+      'sittingId': sittingId,
+      'rules': rules,
+    },
+  );
+
+  _ida.Future<void> start(int sittingId) => caller.callServerEndpoint<void>(
+    'sitting',
+    'start',
+    {'sittingId': sittingId},
+  );
+
+  _ida.Future<void> ready(
+    int sittingId,
+    bool on,
+  ) => caller.callServerEndpoint<void>(
+    'sitting',
+    'ready',
+    {
+      'sittingId': sittingId,
+      'on': on,
+    },
+  );
+
+  _ida.Future<void> addMinute(int sittingId) => caller.callServerEndpoint<void>(
+    'sitting',
+    'addMinute',
+    {'sittingId': sittingId},
+  );
+
+  _ida.Future<void> pause(int sittingId) => caller.callServerEndpoint<void>(
+    'sitting',
+    'pause',
+    {'sittingId': sittingId},
+  );
+
+  _ida.Future<void> resume(int sittingId) => caller.callServerEndpoint<void>(
+    'sitting',
+    'resume',
+    {'sittingId': sittingId},
+  );
+
+  _ida.Future<void> giveHost(
+    int sittingId,
+    int playerId,
+  ) => caller.callServerEndpoint<void>(
+    'sitting',
+    'giveHost',
+    {
+      'sittingId': sittingId,
+      'playerId': playerId,
+    },
+  );
+
+  _ida.Future<void> sendOut(
+    int sittingId,
+    int playerId,
+  ) => caller.callServerEndpoint<void>(
+    'sitting',
+    'sendOut',
+    {
+      'sittingId': sittingId,
+      'playerId': playerId,
+    },
+  );
+
+  _ida.Future<void> again(int sittingId) => caller.callServerEndpoint<void>(
+    'sitting',
+    'again',
+    {'sittingId': sittingId},
+  );
+}
+
+/// Turns, chits and chai.
+/// {@category Endpoint}
+class EndpointTalk extends _isc.EndpointRef {
+  EndpointTalk(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'talk';
+
+  _ida.Future<void> askToSpeak(
+    int sittingId,
+    int? buildOn,
+    int? noteId,
+  ) => caller.callServerEndpoint<void>(
+    'talk',
+    'askToSpeak',
+    {
+      'sittingId': sittingId,
+      'buildOn': buildOn,
+      'noteId': noteId,
+    },
+  );
+
+  _ida.Future<void> stepOut(int sittingId) => caller.callServerEndpoint<void>(
+    'talk',
+    'stepOut',
+    {'sittingId': sittingId},
+  );
+
+  _ida.Future<void> saveNote(
+    int sittingId,
+    _ik7027s6.ChitKind kind,
+    String text,
+  ) => caller.callServerEndpoint<void>(
+    'talk',
+    'saveNote',
+    {
+      'sittingId': sittingId,
+      'kind': kind,
+      'text': text,
+    },
+  );
+
+  _ida.Future<void> done(int sittingId) => caller.callServerEndpoint<void>(
+    'talk',
+    'done',
+    {'sittingId': sittingId},
+  );
+
+  _ida.Future<void> nameChit(
+    int sittingId,
+    int turnId,
+    _ik7027s6.ChitKind kind,
+    String text,
+  ) => caller.callServerEndpoint<void>(
+    'talk',
+    'nameChit',
+    {
+      'sittingId': sittingId,
+      'turnId': turnId,
+      'kind': kind,
+      'text': text,
+    },
+  );
+
+  _ida.Future<void> type(
+    int sittingId,
+    _ik7027s6.ChitKind kind,
+    String text,
+    int? buildOn,
+  ) => caller.callServerEndpoint<void>(
+    'talk',
+    'type',
+    {
+      'sittingId': sittingId,
+      'kind': kind,
+      'text': text,
+      'buildOn': buildOn,
+    },
+  );
+
+  /// 1 to 5, or 0 to skip. Refused for your own turn.
+  _ida.Future<void> pour(
+    int sittingId,
+    int turnId,
+    int value,
+  ) => caller.callServerEndpoint<void>(
+    'talk',
+    'pour',
+    {
+      'sittingId': sittingId,
+      'turnId': turnId,
+      'value': value,
+    },
+  );
+
+  /// Tota thinks, then joins the line like everyone else.
+  _ida.Future<void> askTota(
+    int sittingId,
+    String need,
+  ) => caller.callServerEndpoint<void>(
+    'talk',
+    'askTota',
+    {
+      'sittingId': sittingId,
+      'need': need,
+    },
+  );
+}
+
+/// Finding and agreeing on a problem.
+/// {@category Endpoint}
+class EndpointTopic extends _isc.EndpointRef {
+  EndpointTopic(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'topic';
+
+  _ida.Future<_iy2n494p.TopicCard> spin(_iw9zr0wz.TopicSize size) =>
+      caller.callServerEndpoint<_iy2n494p.TopicCard>(
+        'topic',
+        'spin',
+        {'size': size},
+      );
+
+  _ida.Future<List<_iy2n494p.TopicCard>> cards(_iw9zr0wz.TopicSize size) =>
+      caller.callServerEndpoint<List<_iy2n494p.TopicCard>>(
+        'topic',
+        'cards',
+        {'size': size},
+      );
+
+  /// Puts a topic up for the vote. Our own words pass the stop list first.
+  _ida.Future<void> propose(
+    int sittingId,
+    String text,
+    String? soThat,
+    _iw9zr0wz.TopicSize size,
+  ) => caller.callServerEndpoint<void>(
+    'topic',
+    'propose',
+    {
+      'sittingId': sittingId,
+      'text': text,
+      'soThat': soThat,
+      'size': size,
+    },
+  );
+
+  _ida.Future<void> vote(
+    int sittingId,
+    int topicId,
+  ) => caller.callServerEndpoint<void>(
+    'topic',
+    'vote',
+    {
+      'sittingId': sittingId,
+      'topicId': topicId,
+    },
+  );
+
+  _ida.Future<void> describe(
+    int sittingId,
+    int topicId,
+    List<String> affected,
+    String done,
+  ) => caller.callServerEndpoint<void>(
+    'topic',
+    'describe',
+    {
+      'sittingId': sittingId,
+      'topicId': topicId,
+      'affected': affected,
+      'done': done,
+    },
+  );
+
+  _ida.Future<void> skip(int sittingId) => caller.callServerEndpoint<void>(
+    'topic',
+    'skip',
+    {'sittingId': sittingId},
+  );
+
+  /// Three topics from one word. The only AI before judging, and it waits to
+  /// be asked.
+  _ida.Future<List<_iy2n494p.TopicCard>> suggest(String word) =>
+      caller.callServerEndpoint<List<_iy2n494p.TopicCard>>(
+        'topic',
+        'suggest',
+        {'word': word},
+      );
+}
+
+/// Speech to text. If it fails the turn goes on without captions.
+/// {@category Endpoint}
+class EndpointVoice extends _isc.EndpointRef {
+  EndpointVoice(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'voice';
+
+  /// Sound in, captions out to the whole table. Only the speaker is heard.
+  /// Returns false when the listening service was not available.
+  _ida.Future<bool> speak(
+    int sittingId,
+    int turnId,
+    _ida.Stream<_idt.ByteData> audio,
+  ) => caller.callStreamingServerEndpoint<_ida.Future<bool>, bool>(
+    'voice',
+    'speak',
+    {
+      'sittingId': sittingId,
+      'turnId': turnId,
+    },
+    {'audio': audio},
+  );
+
+  /// The voice check: a few words, and what was heard.
+  _ida.Future<String> check(_ida.Stream<_idt.ByteData> audio) =>
+      caller.callStreamingServerEndpoint<_ida.Future<String>, String>(
+        'voice',
+        'check',
+        {},
+        {'audio': audio},
       );
 }
 
@@ -408,19 +1048,43 @@ class Client extends _isc.ServerpodClientShared {
          httpClientOverride: httpClientOverride,
        );
 
+  late final EndpointAnonymousIdp anonymousIdp = EndpointAnonymousIdp(this);
+
   late final EndpointEmailIdp emailIdp = EndpointEmailIdp(this);
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
-  late final EndpointGreeting greeting = EndpointGreeting(this);
+  late final EndpointAccount account = EndpointAccount(this);
+
+  late final EndpointPlan plan = EndpointPlan(this);
+
+  late final EndpointSafety safety = EndpointSafety(this);
+
+  late final EndpointScreen screen = EndpointScreen(this);
+
+  late final EndpointSitting sitting = EndpointSitting(this);
+
+  late final EndpointTalk talk = EndpointTalk(this);
+
+  late final EndpointTopic topic = EndpointTopic(this);
+
+  late final EndpointVoice voice = EndpointVoice(this);
 
   late final Modules modules = Modules(this);
 
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
+    'anonymousIdp': anonymousIdp,
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
-    'greeting': greeting,
+    'account': account,
+    'plan': plan,
+    'safety': safety,
+    'screen': screen,
+    'sitting': sitting,
+    'talk': talk,
+    'topic': topic,
+    'voice': voice,
   };
 
   @override
