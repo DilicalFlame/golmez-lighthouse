@@ -1,0 +1,10 @@
+% GOLMEZ :: Sealing the plan
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[sunset]{Read together}{\Terr{-26}\Rd{READ IT}{15}{1}{F}\Paper{4.5}{-21}{47}{62}\foreach \n/\t [count=\i from 0] in {1/{Check if the cat is happy},2/{If yes, visit every evening},3/{If no, bananas for one hour},4/{Grow it to two hours a week},5/{Shared cat, happy monkey}}{\pgfmathsetmacro{\yy}{-27-\i*11}\fill[j800] (10.4,\yy) circle (2.7);\txm{10.4}{\yy}{\fsm\Al}{s400}{\n}\txl{15}{\yy}{\fsm\Xb}{uInk}{\t}}\setY{-91.5}\Bt{SEAL IT}\Bs{NOT YET}}
+\phone[sunset]{Seal}{\Tabl{-56}{14.5}{2,3,5,7,4}{5}{4.5}\foreach \x/\y in {28/-72,8/-50,18.4/-39}{\fill[n900] (\x+4,\y-3) circle (2.4);\fill[h400] (\x+4,\y-3) circle (1.9);\ic[\fcap]{\x+4}{\y-3}{thumbs-up}{n800}}\chitm{28}{-56}{13}{c050}{4}\setY{-86}\Cx{\fti\Al}{s050}{3 of 5 have sealed}\gap{1}\Cx{\fsm\Bd}{s200}{Four are needed}\bbar{12}{-101}{32}{0.6}{h400}{3}}
+\phone[gloomy]{Not yet}{\Nightbg\abarp{times}{WHAT IS MISSING?}\Rsel{user-friends}{We forgot someone}{}{\faIcon{check}}\R{route}{A step is unclear}{}{}\R{exclamation-triangle}{It could go wrong}{}{}\R{heart-broken}{I do not agree with it}{}{}\Info{The table sees the reason, never your name.}\Foot{\Bt{ASK FOR 30 SECONDS}}}
+\end{phones}
+\end{document}

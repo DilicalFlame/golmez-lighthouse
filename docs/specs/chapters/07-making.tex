@@ -1,0 +1,28 @@
+\chapter{Making the Plan}\label{ch:making}
+\section{Six shapes}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{24mm}P{40mm}L P{18mm}@{}}\toprule \hd{Shape} & \hd{Best for} & \hd{Made of} & \hd{Tier} \\ \midrule
+Flowchart & Choices and emergencies & Start, step, question and end boxes, joined by arrows & \mvp \\
+Invention & Things that do not exist yet & Pen strokes, shapes, and up to six pins with a line each & \mvp \\
+Steps & Home and campus fixes & What, who and when & \phtwo \\
+Speech & Convincing one person or many & Who it is for, then short paragraphs & \phtwo \\
+Poster & Changing a habit & Big words, shapes, four colours & \phtwo \\
+Scene & Practising a hard talk & A place, roles, lines & \phtwo \\ \bottomrule\end{tabularx}\end{center}
+The table chooses by majority in twelve seconds. A tie goes to the flowchart.
+\section{Everyone's hands on one page}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1cm,y=1cm]
+\lane{r}{0}{Riya's phone}{-6.3}\lane{s}{4.6}{PlanEngine}{-6.3}\lane{k}{9.2}{Kabir's phone}{-6.3}\lane{b}{13}{Big screen}{-6.3}
+\sq{-1}{0}{4.6}{hold(box 3)}\selfn{4.6}{-1.45}{free? lease 5 s}\sq{-1.95}{4.6}{9.2}{held(box 3, Riya)}
+\sq{-2.6}{0}{4.6}{move(box 3, x, y) up to 12 a second}\sq{-3.1}{4.6}{9.2}{moved, grouped every 80 ms}\sq{-3.1}{9.2}{13}{}
+\sq{-3.8}{9.2}{4.6}{hold(box 3)}\sq[ret]{-4.3}{4.6}{9.2}{busy: Riya}
+\sq{-4.9}{0}{4.6}{drop(box 3, version 7)}\selfn{4.6}{-5.35}{save, version 8}\sq{-5.9}{4.6}{9.2}{changed(box 3, version 8)}
+\end{tikzpicture}\caption{Moving one box. A lease means one hand at a time, so two people never fight over it.}\label{fig:editor}\end{figure}
+\begin{itemize}
+\item \textbf{Limits.} 20 boxes, 6 pins, 400 pen strokes, 1,200 characters. Small limits keep plans readable and judging cheap.
+\item \textbf{Undo} takes back your own last action only.
+\item \textbf{Credit.} A box made from a tray chit keeps the chit's author. Editing the words keeps the credit; deleting the box removes it.
+\item \textbf{Anyone can delete.} The box waits in the bin until the plan is sealed.
+\item \textbf{As a list.} Every shape has a text form that a screen reader can read and edit. It is also exactly what the owl reads.
+\end{itemize}
+\begin{decision}[ \drm{7}: the owl reads words] A sketch is judged through its title and pins. This keeps judging fair for people who draw badly, and works with any language model.\end{decision}
+\section{Sealing}
+A plan is sealed when \(\lceil 2n/3\rceil\) of the people present agree: 2 of 2, 2 of 3, 4 of 5, 6 of 8. \ui{NOT YET} adds thirty seconds, one time. If the clock ends without enough seals, the plan goes to the owl marked \emph{not everyone agreed}, and that line stays on the plan card.

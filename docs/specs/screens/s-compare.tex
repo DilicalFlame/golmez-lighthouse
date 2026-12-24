@@ -1,0 +1,6 @@
+% GOLMEZ :: Plans side by side
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{stage}[starry]\Rays{90}{-40}{140}{h400}\TerrW{-70}\Shout{90}{-11}{17}{c050}{WHICH ONE WOULD YOU TRY?}\foreach \t/\w/\j/\c [count=\i from 0] in {Tray express/88/84/h400,Order by phone/79/81/c050,Lunch in shifts/71/66/c050,Bigger canteen/40/35/c050}{\pgfmathsetmacro{\tx}{8+\i*42}\Pan{\tx}{-24}{38}{54}{\c}\mpar[\centering]{32}{\color{n800}\fz{10}\Al \t}\node[anchor=center,inner sep=0] at (\tx+19,-34) {\usebox{\mbx}};\Chai{\tx+9}{-60}{6}{4}\txm{\tx+26}{-55}{\fz{17}\Al}{n800}{\w}\ic[\fz{12}]{\tx+9}{-70}{star}{h600}\txm{\tx+26}{-70}{\fz{17}\Al}{n800}{\j}}\end{stage}
+\end{document}

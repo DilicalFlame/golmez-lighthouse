@@ -1,0 +1,65 @@
+\chapter{Data}\label{ch:data}
+\begin{figure}[H]\centering\resizebox{\linewidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\hfont\scriptsize}]
+\foreach \n/\x/\y/\t/\s in {pl/0/0/Player/tgold,ci/0/-26/Circle/tnode,cm/0/-13/CircleMember/tsoft,pu/0/-39/{Purchase, Entitlement}/tnode,st/44/0/Seat/tsoft,si/44/-13/Sitting/tacc,ha/44/-26/Hall/tnode,to/44/-39/Topic/tnode,tu/88/0/Turn/tacc,ch/88/-13/Chit/tacc,po/88/-26/Pour/tnode,no/88/-39/Note/tnode,pa/132/0/Plan/tgold,it/132/-13/PlanItem/tacc,ve/132/-26/Verdict/tgold,wo/132/-39/WorkedReport/tnode}{\node[\s,minimum width=26mm] (\n) at (\x,\y) {\t};}
+\foreach \a/\b in {pl/cm,cm/ci,pl/st,st/si,si/ha,ha/to,si/tu,tu/ch,ch/po,pa/it,it/ve,ve/wo,ch/it}{\draw[tthin,-] (\a) -- (\b);}\draw[tthin,-] (si.north east) to[out=62,in=150] (pa.north west);
+\draw[tthin,-] (si.south east) to[out=-35,in=165] (no.west);\draw[tthin,-] (pl.west) to[out=200,in=160] (pu.west);
+\end{tikzpicture}}\caption{Main tables. A line joins things that refer to each other.}\label{fig:er}\end{figure}
+\section{Tables}
+Every table also has \cd{id} and \cd{createdAt}. \textbf{Kept} says how long rows live.
+\begin{longtable}{@{}P{25mm}P{90mm}P{28mm}@{}}\toprule \hd{Table} & \hd{Fields} & \hd{Kept} \\ \midrule\endhead
+player & authUserId?, nickname, person, isGuest, adultDeclaredAt, stars, lastSeenAt & Until deleted; guests 30 days \\
+playerSettings & playerId, appLanguage, owlLanguage, speaks[], alwaysType, textSize, calmMotion, captions, keepWords, buildThinking & With player \\
+circle, circleMember & name, ownerId, inviteCode; circleId, playerId, role & Until deleted \\
+hall & code, hostId, topicId, seed, state & 1 year \\
+sitting & code, hostId, hallId?, circleId?, recipeId, rules(json), topicId, phase, phaseEndsAt, snapshot(json), closedAt? & 1 year; snapshot 24 h \\
+seat & sittingId, playerId, turns, typed, joinedPhase, points?, title? & 1 year \\
+topic & text, soThat?, opening, size, affected[], done, deckId?, authorId?, state, plays, skips & Always \\
+note & sittingId, playerId, kind, text & Until the sitting ends \\
+turn & sittingId, playerId?, aiSeat, buildOnChitId?, seconds, typed, words? & Words 30 days \\
+chit & turnId, kind, text, warmth?, pours, kept, inTray & With the plan \\
+pour & turnId, playerId, value & Deleted when the sitting ends \\
+plan & sittingId, shape, title, asText, sealed, agreedByAll, scope, remakeOf? & Until its authors delete it \\
+planItem & planId, kind, text, x, y, w, h, from?, to?, points?, chitId?, version, removed & With plan \\
+seal & planId, playerId, yes, reason? & Deleted when the sitting ends \\
+verdict & planId, rubric, marks(json), score, stars, best, weakest, question, line, readings, millis, costPaise & With plan \\
+appeal & verdictId, reason, newScore? & 1 year \\
+planConsent & planId, playerId, scope, showName & With plan \\
+planPour & planId, playerId, value & 90 days \\
+workedReport & planId, playerId, answer, note? & With plan \\
+purchase, entitlement & playerId, sku, token(unique), state; kind, ref, startsAt, endsAt?, left? & As tax law needs \\
+report, block & sittingId, reporterId, targetId?, reason, excerpt?, state; playerId, blockedId & 1 year; until undone \\
+keeperLog, switch & keeperId, action, ref, reason; key, value & 1 year; always \\ \bottomrule\end{longtable}
+\Needspace{90mm}\section{Two models in full}
+\begin{codet}{yaml}{lib/src/models/chit.spy.yaml}
+class: Chit
+table: chit
+fields:
+  turnId: int, relation(parent=turn, onDelete=Cascade)
+  kind: ChitKind            # idea, problem, variable, opinion
+  text: String              # 80 characters at most, checked in the endpoint
+  buildOnChitId: int?, relation(parent=chit, onDelete=SetNull)
+  warmth: int?              # 0 to 100, set once when the window closes
+  pours: int, default=0
+  kept: int, default=0
+  inTray: bool, default=false
+\end{codet}
+\Needspace{95mm}\begin{codet}{yaml}{lib/src/models/plan_item.spy.yaml}
+class: PlanItem
+table: plan_item
+fields:
+  planId: int, relation(parent=plan, onDelete=Cascade)
+  kind: PlanItemKind        # start, step, question, end, arrow, pin, stroke, para, line
+  text: String?
+  x: double, default=0
+  y: double, default=0
+  fromItemId: int?
+  toItemId: int?
+  label: String?            # yes or no on an arrow
+  points: String?           # pen line, packed
+  chitId: int?, relation(parent=chit, onDelete=SetNull)
+  version: int, default=1
+  removed: bool, default=false
+indexes:
+  plan_item_plan_idx:
+    fields: planId
+\end{codet}

@@ -1,0 +1,43 @@
+\chapter{Why This Game}\label{ch:why}
+\section{The gap}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\draw[tRule,line width=0.8pt] (0,35) -- (130,35) (65,0) -- (65,70);
+\node[tlabel] at (65,73) {leaves something you can use};\node[tlabel] at (65,-3) {leaves nothing};\node[tlabel,rotate=90] at (-3,35) {feels like work};\node[tlabel,rotate=-90] at (133,35) {feels like play};
+\foreach \x/\y/\t/\s in {18/56/{Whiteboard and\\workshop tools}/tnode,28/12/{Voice rooms such as\\Leher, Khul Ke}/tnode,104/14/{Party games}/tnode,78/22/{Debate clubs}/tnode,30/40/{Argument maps,\\opinion tools}/tnode}{\node[\s,font=\hfont\scriptsize] at (\x,\y) {\t};}
+\node[tgold,font=\hfont\bfseries] at (104,56) {Golmez};
+\end{tikzpicture}\caption{Where Golmez sits. Positions are the author's view and are meant to start a conversation.}\label{fig:gap}\end{figure}
+India already has apps for talking in groups. Leher runs live discussion clubs, and Khul Ke has a feature called RoundTable for streaming discussions. Both gather an audience around speakers. \bb{} gathers a small group around a job that has to be finished.
+
+\section{What research changed}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{62mm}L@{}}\toprule \hd{Finding} & \hd{What Golmez does about it} \\ \midrule
+With an AI host, the quietest members of a group shared more in one study & People who have spoken least always go first in the line. The same help, without the AI \\
+AI hosting was liked and did not make groups agree more in two later studies & AI stays out of the talk by default \\
+The Habermas Machine wrote group statements that people often preferred to human ones & The owl judges a plan and never writes it, so the group keeps the credit \\
+People give fewer ideas when they must wait for each other & A quiet minute comes before talking, and typed chits are always open \\
+Judges built on language models can favour polished style & Marks look at steps, people and risks. A poor drawing or simple English loses nothing \\ \bottomrule
+\end{tabularx}\end{center}
+Sources are in Appendix~\ref{app:sources}.
+
+\section{Who sits down}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{30mm}P{34mm}L L@{}}\toprule
+\hd{Person} & \hd{Where} & \hd{Wants} & \hd{Would leave if} \\ \midrule
+Riya, the host & Hostel room, 5 friends & A good evening that starts in a minute & Setup is longer than the chai break \\
+Zoya, the quiet one & Same table & Her idea heard without a fight & Loud people take every turn \\
+Papa and Aman & Dinner table & To stop having the same argument & It feels like a lecture \\
+Meera, the teacher & Class of 45 & Every student involved & She cannot see which table is stuck \\
+A student council & Campus & Real fixes with names on them & Plans vanish after the event \\ \bottomrule
+\end{tabularx}\end{center}
+\section{Fit with the challenge}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{62mm}L@{}}\toprule \hd{The build guide asks for} & \hd{Golmez answers} \\ \midrule
+Many phones, one shared experience in one place & One table, one clock, one plan on every phone \\
+More than a chat with another name & There is no chat box. Every turn is timed, rated and turned into a thing \\
+A change visible on all devices within a second & A poured glass, a moved box, a pen line \\
+A host screen and a player screen & Phones and the big screen \\
+Rooms with a state, late joiners & \cd{sitting.phase} in PostgreSQL and a snapshot for each newcomer \\ \bottomrule
+\end{tabularx}\end{center}
+\section{Scope}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \x/\t/\c/\d in {0/{Hackathon (MVP)}/tgroupacc/{One Round Table, 2 to 8\\Own topics and 24 written\\Speak or type, pour\\Pick, flowchart, sketch\\Seal, owl, stars\\Big screen\\Quick and demo pace},52/{Play Store launch}/tgroup/{Six plan shapes\\Halls, Hat, Fixer, Silent\\Sprint Debate\\AI seat, plan shelf\\Accounts, circles, decks\\Host pass, host desk\\Keepers' console},104/{Later}/tgrouplater/{Open tables for anyone\\Hosted audiences\\Sponsored problems, prizes\\Plan of the week\\More Indian languages\\iPhone release\\School edition}}{%
+\node[\c,minimum width=48mm,minimum height=48mm] at (\x+24,0) {};\node[font=\hfont\bfseries,text=tInk] at (\x+24,19.4) {\t};\node[font=\hfont\small,text=tText,align=center] at (\x+24,-3) {\d};}
+\draw[tarrow] (48.6,0) -- (51.6,0);\draw[tarrow] (100.6,0) -- (103.6,0);
+\end{tikzpicture}\caption{Three releases. The first proves that a table finishes a plan and asks for another.}\label{fig:scope}\end{figure}

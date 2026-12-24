@@ -1,0 +1,6 @@
+% GOLMEZ :: Comparing plans
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{desk}{o}{3}{Compare plans}{Two queues, one canteen}\dbg{146}{-6}{28}{7.4}{Show two}\foreach \t/\w/\j/\b/\k [count=\i from 0] in {Tray express/88/84/{A separate tray line for one item orders.}/{Who clears trays at 1 pm?},Order by phone/79/81/{Orders arrive before the class ends.}/{What about people without data?},Lunch in shifts/71/66/{Costs nothing.}/{Teachers have to change timetables.},Bigger canteen/40/35/{Fixes the cause.}/{Money and two years.}}{\pgfmathsetmacro{\bxx}{40+\i*34}\Dc{\bxx}{-21}{31.4}{84}\Dt{\bxx+3}{-25}{25}{\fmd\Al \t}\Wm{\bxx+3}{-41}{\w}\ic[\fbd]{\bxx+20}{-41}{star}{h600}\txl{\bxx+23}{-41}{\fbd\Al}{n800}{\j}\tx{\bxx+3}{-49}{\fcap\Xb}{h600}{BEST STEP}\Dt{\bxx+3}{-53}{25}{\b}\tx{\bxx+3}{-70}{\fcap\Xb}{j600}{WEAKEST}\Dt{\bxx+3}{-74}{25}{\k}}\end{desk}
+\end{document}

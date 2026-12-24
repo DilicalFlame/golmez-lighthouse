@@ -1,0 +1,44 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: golmez
+      POSTGRES_PASSWORD: "-OqKWCoVSUgR0qwfymRNl3tiSQrATG6g"
+    volumes:
+      - golmez_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6.2.6
+    ports:
+      - "8091:6379"
+    command: redis-server --requirepass "80q39NzDM5QhWpi0yO2DpUlS8UF_LVB2"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: golmez_test
+      POSTGRES_PASSWORD: "jGsDpUmhfB8I0CpOBGN50zBtKGFLJj0J"
+    volumes:
+      - golmez_test_data:/var/lib/postgresql/data
+
+  redis_test:
+    image: redis:6.2.6
+    ports:
+      - "9091:6379"
+    command: redis-server --requirepass "jwhHAv6MG1pw8hgpX_YvkZJdWdwtnDP9"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+volumes:
+  golmez_data:
+  golmez_test_data:

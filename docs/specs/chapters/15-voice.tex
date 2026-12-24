@@ -1,0 +1,17 @@
+\chapter{Voice}\label{ch:voice}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=8mm and 7mm,every node/.style={font=\hfont\scriptsize}]
+\node[tgold] (a) {Speaker's phone\\{\tiny 16 kHz, 32 ms pieces}};\node[tnode,right=of a] (b) {voice.speak\\{\tiny stream up}};\node[tacc,right=of b] (c) {Voice relay};\node[tnode,right=of c] (d) {Gnani\\{\tiny WebSocket}};\node[tnode,below=of c] (e) {Captions to\\every phone};\node[tnode,right=of e] (f) {Words kept 30 days,\\sound deleted at once};
+\foreach \x/\y in {a/b,b/c,c/d,c/e}{\draw[tarrow] (\x) -- (\y);}\draw[tarrow] (d) -- (f);\draw[tarrow] (f) -- (e);
+\end{tikzpicture}\caption{Speech to text. The key stays on the server.}\label{fig:voice}\end{figure}
+\section{Words help, and nothing depends on them}
+A transcript is used for captions, for \ui{What we heard} while naming a chit, and for the history. The chit's line is written by the speaker and the owl reads only the plan. A misheard word can therefore never cost anyone a mark.
+\begin{decision}[ \drm{11}: speech is a convenience] In the first idea the AI judged speeches, so recognition had to be nearly perfect. Here a mistake is only a funny caption. This removes the largest technical risk of the project.\end{decision}
+\section{Two ways to hear}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{34mm}L L@{}}\toprule & \hd{On the phone} & \hd{Gnani} \\ \midrule Cost & Nothing & About ₹1.50 a minute, assumed \\ Good at & English and Hindi, one at a time & Mixed speech. Hinglish is marked experimental by Gnani \\ Used for & Free tables after launch & The hackathon, and tables with a Host pass \\ \bottomrule\end{tabularx}\end{center}
+\section{Details for the builder}
+\begin{itemize}
+\item Gnani streaming address: \cdp{wss://api.vachana.ai/stt/v3/stream}, header \cd{X-API-Key-ID}, PCM 16 bit at 16 kHz, pieces of 1,024 bytes. Check these against the current documents on day one.
+\item Record 20 clips from friends first: 9 of 10 should keep their meaning. If they do not, try the Hindi and Indian English modes, then the phone's own recogniser.
+\item One microphone is open at a table. Only the speaker's phone records.
+\item If the service fails, the turn continues without captions. Nothing stops.
+\end{itemize}

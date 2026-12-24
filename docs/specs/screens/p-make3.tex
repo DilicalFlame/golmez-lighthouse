@@ -1,0 +1,10 @@
+% GOLMEZ :: Steps, posters and scenes
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[sunset]{Steps}{\Nightbg\Rd{MAKE}{2:40}{0.5}{F}\setY{-20}\foreach \n/\t/\w in {1/{All phones in one basket at 8:30}/{Papa, daily},2/{Parents go first}/{Everyone},3/{One story each at dinner}/{Zoya starts},4/{Cartoon only on Sunday}/{Mummy}}{\Pan{4.5}{\Y}{47}{14}{c050}\fill[j800] (10,\Y-7) circle (3);\txm{10}{\Y-7}{\fbd\Al}{s400}{\n}\mpar{33}{\color{uInk}\fsm\Xb \t}\node[anchor=west,inner sep=0] at (15.4,\Y-5) {\usebox{\mbx}};\txl{15.4}{\Y-11}{\fcap\Bd}{uSlate}{\w}\gap{17.6}\global\let\Y\Y}\setY{-92}\Foot{\Bt{ADD A STEP}}}
+\phone[sunset]{Poster}{\Nightbg\Rd{MAKE}{2:05}{0.4}{F}\Pan{8}{-20}{40}{62}{j600}\fill[h400] (28,-46) circle (11);\Chai{28}{-54}{7}{5}\Shout{28}{-28}{12}{c050}{ONE CUP}\Shout{28}{-66}{12}{h400}{ONE STORY}\txm{28}{-74}{\fsm\Xb}{c050}{Phones sleep at 8:30}\Cur{40}{-60}{h400}{Dev}\foreach \n/\x in {font/10,shapes/22,palette/34,image/46}{\rbt{\x}{-96}{\n}}\Foot{\Bt{READ IT TOGETHER}}}
+\phone[sunset]{Scene}{\Nightbg\Rd{MAKE}{3:00}{0.6}{F}\setY{-20}\Fv{Where}{The balcony, after dinner}\Sc{Who plays whom}\Rf{2}{Riya}{The daughter}{}\Rf{4}{Gurpreet}{Papa}{}\Sc{First lines}\Info{Papa: So who is this friend you keep mentioning?}\Foot{\Bt{ADD A LINE}}}
+\end{phones}
+\end{document}

@@ -1,0 +1,39 @@
+\chapter{Golmez in Five Minutes}\label{ch:summary}
+\begin{keyidea}
+Two to eight people sit at one table with one problem, silly or serious. They talk, and after every turn the others rate the idea. The best ideas become a plan that everyone makes together. Only then does an AI owl climb the stairs and judge the plan.
+\end{keyidea}
+\emph{Gol mez} is Hindi for round table. At a round table nobody sits at the head.
+\artfig{x-round}{One full sitting as eight pictures. It lasts about seventeen minutes; the quick version takes under six.}
+\section{The game in one diagram}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=9mm and 8mm]
+\node[tgold,minimum width=24mm] (t) {A problem\\{\scriptsize chosen by people}};
+\node[tacc,right=of t,minimum width=24mm] (k) {Talk\\{\scriptsize one at a time}};
+\node[tacc,right=of k,minimum width=24mm] (m) {Make\\{\scriptsize one shared plan}};
+\node[tgold,right=of m,minimum width=24mm] (o) {The owl\\{\scriptsize six marks}};
+\node[tnode,below=11mm of k,minimum width=24mm] (p) {Pour\\{\scriptsize everyone rates it}};
+\node[tnode,below=11mm of m,minimum width=24mm] (c) {Tray\\{\scriptsize seven best chits}};
+\node[tnode,below=11mm of o,minimum width=24mm] (r) {Result\\{\scriptsize table and people}};
+\foreach \a/\b in {t/k,k/m,m/o,o/r,p/c,c/m}{\draw[tarrow] (\a) -- (\b);}
+\draw[tarrow,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (k) -- node[right,tlabel]{each turn} (p);
+\draw[tdash] (p.south) -- ++(0,-5mm) -| node[near start,below,tlabel]{personal points} (r.south);
+\begin{scope}[on background layer]\node[tgroupacc,fit=(k)(m)(p)(c),inner sep=5mm] (g) {};\end{scope}\node[tlabel,above=0.5mm of g.north] {people only};
+\end{tikzpicture}\caption{The whole game. Everything inside the box happens between people. The AI stands outside it.}\label{fig:onediagram}\end{figure}
+
+\section{What makes it different}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{42mm}L@{}}\toprule
+\hd{It ends with something} & A flowchart, a list, a speech, an invention, a poster or a scene. The talk leaves a trace that can be used the next day. \\
+\hd{Every turn gets an answer} & Listeners pour a glass of chai from cold to boiling. A chat has replies; this has weight. \\
+\hd{The thinking is human} & The judge arrives last. An AI may take a chair only when the table invites it. \\
+\hd{Everybody wins or nobody} & One shared score for the plan. Personal points reward being useful to others. \\
+\hd{Any problem fits} & A monkey who adopted your cat, a phone at dinner, a love marriage, a war. The rules stay the same. \\ \bottomrule
+\end{tabularx}\end{center}
+\section{Facts at a glance}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{42mm}L@{}}\toprule
+Players & 2 to 8 at a table. Larger groups split into tables of five to eight and compare plans \\
+Time & Quick 6 min, Full 17 min, Deep 47 min, and a 160 second demo pace \\
+Needs & A phone each. A television or laptop is optional \\
+Made with & Flutter, Serverpod 4, PostgreSQL, Gnani speech to text, a language model for judging \\
+Earns through & Host pass, topic decks, table looks, campus kit. Later, sponsored problems \\
+Hackathon build & Round Table with flowchart and sketch, voice and typing, the owl, the big screen \\ \bottomrule
+\end{tabularx}\end{center}
+\begin{decision}[ \drm{8}: judge last] Placing AI at the end keeps the talk human, keeps the cost of a sitting small, and gives the game a finale.\end{decision}

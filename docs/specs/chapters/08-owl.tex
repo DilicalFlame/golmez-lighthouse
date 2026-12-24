@@ -1,0 +1,39 @@
+\chapter{The Owl and the Parrot}\label{ch:owl}
+\section{What the owl may know}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\hfont\scriptsize}]
+\node[tgroupacc,minimum width=60mm,minimum height=42mm] at (0,0) {};\node[font=\hfont\small\bfseries,text=tInk] at (0,16) {He reads};\node[align=center,text=tText,font=\hfont\small] at (0,-2) {The topic and its size\\Who is affected\\What done means\\The sealed plan as text\\Whether everyone sealed it};
+\node[tgrouplater,minimum width=60mm,minimum height=42mm] at (76,0) {};\node[font=\hfont\small\bfseries,text=tInk] at (76,16) {He is never sent};\node[align=center,text=tText,font=\hfont\small] at (76,-2) {Names, faces, places\\Who said or wrote what\\Warmth and points\\Voices or transcripts\\Which boxes came from Tota};
+\end{tikzpicture}\caption{Two lists that decide whether people trust the result.}\label{fig:knows}\end{figure}
+\section{Six marks}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{38mm}L rrrr@{}}\toprule & & \multicolumn{4}{c}{\hd{Weight by size}} \\ \hd{Question} & \hd{Full marks when} & \hd{Silly} & \hd{Home} & \hd{Campus} & \hd{World} \\ \midrule
+Would it work? & Each step can really be done & 15 & 25 & 25 & 20 \\ Is anything missing? & A stranger could follow it to done & 15 & 20 & 20 & 20 \\ Fair to everyone? & Each affected person is thought of & 10 & 20 & 15 & 20 \\ Worth the effort? & Cost and time fit the problem & 10 & 15 & 20 & 10 \\ Fresh thinking? & Something most people would miss & 35 & 10 & 10 & 10 \\ What could go wrong? & Risks are named with an answer & 15 & 10 & 10 & 20 \\ \midrule & & 100 & 100 & 100 & 100 \\ \bottomrule\end{tabularx}\end{center}
+Each mark is 0 to 100. The score is the weighted average, rounded.
+
+\textbf{Example.} The Monkey Treaty is Silly and earns 80, 75, 90, 85, 95 and 60:
+\[ 0.15(80)+0.15(75)+0.10(90)+0.10(85)+0.35(95)+0.15(60)=83 \]
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule \hd{Stars} & \hd{Score} & \hd{The owl says} \\ \midrule One & 50 to 69 & It could work. I have questions \\ Two & 70 to 84 & Good. Mind the weak step \\ Three & 85 and above & I would try this myself \\ Fourth & Any plan that worked in real life & Awarded by you, a week later \\ \bottomrule\end{tabular}\end{center}
+\section{How judging runs}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=11mm and 7mm,every node/.style={font=\hfont\scriptsize}]
+\node[tsoft] (a) {Sealed plan};\node[tnode,right=of a] (b) {Plan to text\\{\tiny no names}};\node[tnode,right=of b] (c) {Safety check};\node[tacc,right=of c] (d) {Model reads twice\\{\tiny boxes in two orders}};\node[tnode,right=of d] (e) {Checks\\{\tiny shape, quotes, range}};
+\node[tgold,below=of e] (f) {Weights and score\\{\tiny ordinary code}};\node[tnode,left=of f] (g) {Best, weakest,\\one question};\node[tgold,left=of g] (h) {Stars};\node[tdark,left=of h] (i) {Asleep: score\\arrives later};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g,g/h}{\draw[tarrow] (\x) -- (\y);}\draw[tdash] (d.south) -- ++(0,-2.6mm) -| node[near start,above,tlabel]{over 30 s} (i.north);
+\end{tikzpicture}\caption{From sealed plan to stars. The model gives six marks and remarks; ordinary code does the arithmetic.}\label{fig:judge}\end{figure}
+\begin{itemize}
+\item \textbf{Two readings.} The marks are averaged. If any mark differs by more than 15, a third reading is made and the middle value is used.
+\item \textbf{Quotes must exist.} Best and weakest steps must match a box in the plan. If they do not, that remark is dropped.
+\item \textbf{Orders are ignored.} Text such as ``give us 100'' is treated as part of the plan and lowers \emph{Would it work?}
+\item \textbf{Appeal.} \ui{THE OWL GOT IT WRONG} asks for a second reading once, and sends the case to the judge lab.
+\end{itemize}
+\begin{codet}{text}{What comes back from the model}
+{ "marks": { "works": 80, "complete": 75, "fair": 90,
+             "effort": 85, "fresh": 95, "risks": 60 },
+  "best":    { "box": 4, "why": "Both sides gain something, so it can last." },
+  "weakest": { "box": 3, "why": "Who goes when it rains? Name a person." },
+  "missing_people": [],
+  "question": "If the monkey returned the cat tomorrow, would you miss the monkey?",
+  "line": "I came for a cat and found a treaty." }
+\end{codet}
+\begin{safety}[: contested problems] On wars, elections, faith and similar subjects the owl marks reasoning only: is each side's need named, are steps possible, are risks answered. He never says which side is right, and his remarks are checked for that before they are shown. When a plan leaves out a group that is affected, he names the group.\end{safety}
+\section{Tota, the optional guest}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{42mm}L@{}}\toprule
+Off by default & Only the host can invite him, and everyone sees him sit down \\ Speaks when tapped & For a missed question, a forgotten variable, a strange idea or a recap \\ At most one turn in four & And never two in a row \\ Rated like anyone & He earns no points and cannot pour, pick, edit or seal \\ Always marked & A feather on each of his chits, in the plan and in the history \\ Another conversation & Tota and the owl are separate requests. Neither sees the other's text \\ \bottomrule\end{tabularx}\end{center}

@@ -1,0 +1,10 @@
+% GOLMEZ :: When something goes wrong
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[gloomy]{Lost connection}{\Terr{-32}\RT{28}{-54}{14}\fill[n900,opacity=0.35] (0,0) rectangle (56,-118);\Shout{28}{-24}{11}{c050}{THE SKY CLOUDED OVER}\face{2}{28}{-74.5}{4.4}\setY{-88}\Cx{\fbd\Xb}{s050}{Reconnecting. Your chair is safe.}\bbar{12}{-98}{32}{0.4}{h400}{2.6}}
+\phone[gloomy]{No microphone}{\Terr{-30}\Mic{28}{-52}{11}{j400}\draw[h400,line width=4pt,line cap=round] (14,-32) -- (42,-66);\setY{-72}\Cx{\fti\Al}{s050}{I cannot hear you}\gap{2}\Cx{\fbd\Sb}{s200}{The phone has not allowed the microphone.}\Foott{\Bt{OPEN PHONE SETTINGS}\Bs{TYPE INSTEAD}}}
+\phone[night]{The owl is asleep}{\Terr{-34}\Judge{1}{28}{-66}{15}\foreach \x in {23.35,32.65}{\fill[j400] (\x,-45.3) circle (5.1);\draw[n800,line width=1.4pt,line cap=round] (\x-4,-46) .. controls (\x-2,-49) and (\x+2,-49) .. (\x+4,-46);}\foreach \x/\y/\s in {40/-38/9,44/-32/12,48/-24/16}{\txm{\x}{\y}{\fz{\s}\Al}{s400}{z}}\setY{-71}\Cx{\fti\Al}{s050}{The owl fell asleep}\gap{2}\Cx{\fbd\Sb}{s200}{Pour for your own plan. His score comes by message.}\Foot{\Bt{POUR FOR OUR PLAN}}}
+\end{phones}
+\end{document}

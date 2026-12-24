@@ -1,0 +1,10 @@
+% GOLMEZ :: Joining a table
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[dawn]{The code}{\abarp{arrow-left}{TABLE CODE}\gap{2}\Code{4,8,2,{}}\Cx{\fsm\Bd}{s200}{Look at the host's phone or the big screen}\gap{4}\foreach \k [count=\i from 0] in {1,2,3,4,5,6,7,8,9,{\faIcon{qrcode}},0,{\faIcon{backspace}}}{\pgfmathtruncatemacro{\r}{int(\i/3)}\pgfmathtruncatemacro{\c}{mod(\i,3)}\pgfmathsetmacro{\bxx}{5+\c*16}\pgfmathsetmacro{\byy}{-49-\r*14.6}\bone{\bxx}{\byy}{14}{10}{\fhd\Al\k}}}
+\phone[dawn]{Scan}{\abarp{times}{SCAN TO SIT}\fill[n900,rounded corners=3mm] (6,-24) rectangle (50,-84);\begin{scope}[rotate around={5:(28,-54)}]\fill[c050,rounded corners=1.5mm] (15,-39) rectangle (41,-68);\qr{17.5}{-41.5}{21}{n800}\end{scope}\foreach \a/\b/\c/\d in {9/-27/1/-1,47/-27/-1/-1,9/-81/1/1,47/-81/-1/1}{\draw[h400,line width=2.6pt,line cap=round,rounded corners=2mm] (\a+\c*8,\b) -- (\a,\b) -- (\a,\b+\d*8);}\setY{-89}\Cx{\fbd\Xb}{s050}{Aim at the big screen}\Foot{\Bs{Type the code}}}
+\phone[gloomy]{Table full}{\Tabl{-56}{13}{1,2,3,4,5,6,7,8}{8}{3.7}\abarp{arrow-left}{}\setY{-80}\Cx{\fti\Al}{s050}{All eight chairs are taken}\gap{1.5}\Cx{\fsm\Bd}{s200}{Open table 2 with the same topic and compare plans.}\Foott{\Bt{OPEN TABLE 2}\Bs{Another code}}}
+\end{phones}
+\end{document}

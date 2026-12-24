@@ -1,0 +1,30 @@
+\chapter{The World: One Table, One Day}\label{ch:theme}
+The place is a Delhi rooftop with one round table, cutting chai, slips of paper and a wide view of the city. A sitting is one day there. People sit down at sunrise, talk in full daylight, make the plan while the sun goes down, and meet the owl at night. If the plan is good, the stars come out.
+\artfig{x-day}{One sitting as one day. The sky tells everyone where they are in the game before they read a word.}
+\section{The place}
+\artfig{x-world}{The rooftop at sunset, when the plan is being made.}
+\begin{notes}
+\nt{1} \textbf{The light} is attention. It is the sun by day and a lamp from dusk, and it turns towards whoever is speaking.
+\nt{2} \textbf{The seats} are people. No seat is special, and the host sits like everyone else.
+\nt{3} \textbf{A chit} is one idea in one line. The word is used across India for a small slip of paper.
+\nt{4} \textbf{Chai} is approval. A cold glass means no, a boiling one means yes.
+\nt{5} \textbf{The stairs} are where the owl waits. He cannot hear the table from there.
+\nt{6} \textbf{The monkey and the cat} are the first problem every new player meets.
+\nt{7} \textbf{The city} grows a lit window for every plan your tables finish.
+\end{notes}
+\Needspace{95mm}\section{Six skies and what they mean}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{24mm}P{44mm}L@{}}\toprule \hd{Sky} & \hd{Part of the game} & \hd{Feeling} \\ \midrule
+Sunrise & Arriving, setting up, the topic, thinking alone & Fresh, quiet, nothing decided yet \\
+Sunny & Talking, pouring, building on ideas & Open and lively. The sun crosses the sky as the time passes \\
+Gloomy & The last five seconds, a pause, a lost connection, a report & Something needs care. It clears when the trouble is over \\
+Sunset & Picking, making, sealing & Warm and a little urgent. Finish before dark \\
+Night, no stars & The knock, the owl reading, settings & Still. Everyone waits \\
+Night, with stars & The score, the people, the shelf of plans & Pride. One to three stars come out over the table \\ \bottomrule\end{tabularx}\end{center}
+\begin{decision}[ \drm{23}: one sky at a time] Six skies hold a lot of colour. A screen therefore uses exactly one, and the button, the paper and the table look the same under all of them. The day changes around the player, and the things they touch stay where they were.\end{decision}
+A plan that scores under 50 keeps the night empty. Nothing scolds the table; the stars simply have not come out yet, and a Fixer Table offers another day.
+\Needspace{70mm}\section{The dictionary}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{30mm}P{44mm}L@{}}\toprule \hd{In the game} & \hd{In ordinary software} & \hd{In code} \\ \midrule
+Table, sitting & Room, session & \cd{Sitting} \\ Chair & Member of a room & \cd{Seat} \\ Chit & Idea & \cd{Chit} \\ Pour & Rating from 1 to 5 & \cd{Pour} \\ Warmth & Average rating, 0 to 100 & \cd{Chit.warmth} \\ Tray & Shortlist & \cd{Chit.inTray} \\ Plan & Shared document & \cd{Plan}, \cd{PlanItem} \\ Seal & Final agreement & \cd{Seal} \\ Stars & Rating of the plan & \cd{Verdict.stars} \\ Shelf & Library & \cd{plan.mine} \\ Sky & Phase and mood & \cd{SkyTheme} \\ \bottomrule\end{tabularx}\end{center}
+\section{The cast}
+\artfig{x-cast}{Eight people, one judge, one optional guest, and the two who started it all.}
+\begin{decision}[ \drm{1}: one judge, one guest] Vakil Ullu, an owl in a lawyer's collar, is the only judge. Filmy Tota, a parrot, is the only AI that can sit at the table. Keeping them apart in name and shape makes one promise easy to see: whoever judges was not in the room.\end{decision}

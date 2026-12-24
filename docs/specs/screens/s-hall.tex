@@ -1,0 +1,6 @@
+% GOLMEZ :: A hall of tables
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{stage}[sunny]\TerrW{-30}\Shout{90}{-11}{17}{c050}{TWO QUEUES, ONE CANTEEN}\foreach \n/\s/\p [count=\i from 0] in {1/Talking/0.6,2/Making/0.8,3/Sealed/1,4/Making/0.7}{\pgfmathsetmacro{\tx}{24+\i*44}\RT{\tx}{-50}{14}\Around{\tx}{-50}{18.6}{1,2,3,4,5,6,7}{7}{3.2}\txm{\tx}{-50}{\fz{24}\Al}{n800}{\n}\txm{\tx}{-79}{\fz{10}\Al}{s050}{\s}\bbar{\tx-15}{-87}{30}{\p}{h400}{3.6}}\end{stage}
+\end{document}

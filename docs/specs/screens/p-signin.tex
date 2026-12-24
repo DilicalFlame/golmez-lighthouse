@@ -1,0 +1,10 @@
+% GOLMEZ :: Keeping your plans, and the voice check
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[dawn]{Sign in}{\Terr{-40}\Pend{28}{-14}{5}\RT{28}{-54}{12}\chitm{25}{-53}{7}{c050}{10}\chitm{31}{-56}{7}{h100}{-9}\rbt{6.6}{-12}{times}\setY{-72}\Cx{\fti\Al}{s050}{Keep your plans}\gap{1.5}\Cx{\fbd\Sb}{s200}{Sign in to save what your table makes.}\gap{3}\Bs{\faIcon{google}\hspace{1.5mm}Google}\Bs{\faIcon{envelope}\hspace{1.5mm}Email}\Bg{Later}}
+\phone[dawn]{Email code}{\abarp{arrow-left}{CHECK YOUR MAIL}\gap{6}\Chai{28}{-46}{9}{4}\setY{-54}\Cx{\fbd\Sb}{s200}{We sent six digits to riya@example.com}\gap{4}\foreach \d [count=\i] in {4,1,9,0,{},{}}{\Pan{-3.4+\i*8}{\Y}{6.8}{9.4}{c050}\txm{\i*8}{\Y-4.7}{\fti\Al}{uInk}{\d}}\gap{15}\Cx{\fsm\Xb}{s200}{Send again in 24 s}\Foot{\Boff{OPEN}}}
+\phone[dawn]{Voice check}{\abarp{arrow-left}{TEST YOUR VOICE}\Bubble{6}{-23}{44}{14}{18}{Say: ``Mera ek idea hai''}\Guy{2}{28}{-66}{8}{0}\wave{12.5}{-73}{26}{4}{s400}\setY{-80}\Good{We heard: mera ek idea hai}\Info{Speech becomes text, then the recording is deleted.}\Foot{\Bt{SOUNDS RIGHT}}}
+\end{phones}
+\end{document}

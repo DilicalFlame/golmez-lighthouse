@@ -1,0 +1,10 @@
+% GOLMEZ :: Topic decks and the shop
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[sunset]{Decks}{\abar{star}{DECKS}{gift}\foreach \n/\t/\s/\c [count=\i from 0] in {paw/Silly/Free/h400,home/Home/Free/h400,university/Campus/Free/h400,globe-asia/World/Free/h400,heart/Love and family/₹49/c050,briefcase/Interviews/₹49/c050}{\pgfmathtruncatemacro{\r}{int(\i/2)}\pgfmathtruncatemacro{\cc}{mod(\i,2)}\pgfmathsetmacro{\bxx}{4.5+\cc*24.5}\pgfmathsetmacro{\byy}{-21-\r*25.6}\Pan{\bxx}{\byy}{22.5}{21.4}{\c}\ic[\fz{14}]{\bxx+11.2}{\byy-7}{\n}{j600}\txm{\bxx+11.2}{\byy-14.2}{\fsm\Al}{n800}{\t}\txm{\bxx+11.2}{\byy-18.2}{\fcap\Xb}{h800}{\s}}\Nav{3}}
+\phone[sunset]{A deck}{\abarp{arrow-left}{LOVE AND FAMILY}\Rib{28}{-21}{20}{60 TOPICS}\setY{-31}\foreach \t in {{How do you tell your parents about someone they will not expect?},{Who should move for whose job?},{What does each side of an arranged meeting want to ask?}}{\Pan{4.5}{\Y}{47}{16}{c050}\mpar{41}{\color{n800}\fbd\Xb \t}\node[anchor=west,inner sep=0] at (8,\Y-8) {\usebox{\mbx}};\gap{19.6}\global\let\Y\Y}\txm{28}{-94}{\fcap\Xb}{s200}{Written with a family counsellor}\Foot{\Bt{BUY FOR ₹49}}}
+\phone[sunset]{Tables}{\abarp{arrow-left}{TABLES}\foreach \n/\p/\c/\d [count=\i from 0] in {Mango wood/Yours/h600/h400,Night jamun/₹79/j600/j400,Marble/₹79/c200/c050,Brass/₹79/h800/h200}{\pgfmathtruncatemacro{\r}{int(\i/2)}\pgfmathtruncatemacro{\cc}{mod(\i,2)}\pgfmathsetmacro{\bxx}{4.5+\cc*24.5}\pgfmathsetmacro{\byy}{-22-\r*37}\Pan{\bxx}{\byy}{22.5}{32}{c050}\fill[n900] (\bxx+11.2,\byy-12) circle (8.6);\fill[\c] (\bxx+11.2,\byy-12) circle (8);\fill[\d,opacity=0.75] (\bxx+11.2,\byy-12) circle (6.2);\fill[\c,opacity=0.4] (\bxx+11.2,\byy-12) circle (3.6);\txm{\bxx+11.2}{\byy-24}{\fsm\Al}{n800}{\n}\txm{\bxx+11.2}{\byy-28.4}{\fcap\Xb}{h800}{\p}}\Foot{\Bt{USE MANGO WOOD}}}
+\end{phones}
+\end{document}

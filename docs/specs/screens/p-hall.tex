@@ -1,0 +1,10 @@
+% GOLMEZ :: Hall of Tables
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[dawn]{Your table}{\Tabl{-58}{14.5}{2,6,1,8,5,3,7}{7}{4}\Shout{28}{-20}{18}{h400}{TABLE 3}\setY{-86}\Cx{\fmd\Al}{s050}{By the window}\gap{1}\Cx{\fsm\Bd}{s200}{Hold your phone up. They will find you.}\Foot{\Bt{I AM HERE}}}
+\phone[sunny]{The hall}{\Terr{-26}\Rd{ALL TABLES}{4:10}{0.7}{F}\foreach \n/\x/\y/\s/\p in {1/15/-36/Talking/0.5,2/41/-36/Making/0.8,3/15/-68/Making/0.7,4/41/-68/Talking/0.4}{\RT{\x}{\y}{7.6}\txm{\x}{\y}{\fz{13}\Al}{n800}{\n}\txm{\x}{\y-12}{\fsm\Al}{s050}{\s}\bbar{\x-8}{\y-16}{16}{\p}{h400}{2}}\setY{-94}\Cx{\fsm\Bd}{s200}{You are at table 3}\Foot{\Bs{BACK TO MY TABLE}}}
+\phone[starry]{Compare}{\abarp{arrow-left}{FOUR PLANS}\foreach \n/\t/\w/\j/\c in {2/The Monkey Treaty/81/83/h400,3/Cat Embassy/74/78/c050,1/Banana Bank/69/71/c050,4/Get a Dog/52/40/c050}{\Pan{4.5}{\Y}{47}{16}{\c}\txl{8}{\Y-5}{\fbd\Al}{n800}{\t}\txl{8}{\Y-11}{\fcap\Xb}{h800}{Table \n}\Wm{25}{\Y-11}{\w}\ic[\fbd]{41}{\Y-11}{star}{h800}\txe{49}{\Y-11}{\fmd\Al}{n800}{\j}\gap{19.6}\global\let\Y\Y}\Foot{\Bt{OPEN THE WINNER}}}
+\end{phones}
+\end{document}

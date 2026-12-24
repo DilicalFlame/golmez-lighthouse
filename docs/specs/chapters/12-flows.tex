@@ -1,0 +1,30 @@
+\chapter{Flows}\label{ch:flows}
+\section{A friend's first three minutes}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=8mm and 6mm,every node/.style={font=\hfont\scriptsize}]
+\node[tsoft] (a) {Link or QR};\node[tnode,right=of a] (b) {App installed?};\node[tacc,right=of b] (c) {Table 4827};\node[tnode,right=of c] (d) {Name, seat, 18+};\node[tgold,right=of d] (e) {Sitting down};\node[tnode,right=of e] (f) {First pour};
+\node[tnode,below=of b] (g) {Browser version};\node[tnode,below=of d] (h) {Voice check at the\\first wish to speak};\node[tnode,right=9mm of h] (i) {No microphone:\\type instead};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,h/i}{\draw[tarrow] (\x) -- (\y);}\draw[tarrow] (b) -- node[right,tlabel]{no} (g);\draw[tarrow] (g) -| (c);\draw[tarrow] (e.south) -- (h.north east);\draw[tdash] (i.east) -| (f.south);
+\end{tikzpicture}\caption{Joining. The microphone is asked for only when the person wants to speak.}\label{fig:flow-join}\end{figure}
+\section{One turn, end to end}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1cm,y=1cm]
+\lane{r}{0}{Riya}{-9.2}\lane{s}{4}{Server}{-9.2}\lane{g}{8}{Gnani}{-9.2}\lane{o}{12}{Others, screen}{-9.2}
+\sq{-1}{0}{4}{askToSpeak}\sq{-1.5}{4}{12}{LineChanged}\sq{-2.1}{4}{0}{your turn, 45 s}\sq{-2.7}{0}{4}{speak: audio, 32 ms pieces}\sq{-3.2}{4}{8}{same audio}\sq[ret]{-3.8}{8}{4}{words}\sq{-4.3}{4}{12}{Caption}
+\sq{-5}{0}{4}{done}\sq{-5.5}{4}{12}{PourOpened, 8 s}\sq{-6.1}{0}{4}{nameChit}\sq{-6.6}{12}{4}{pour 4, pour 5\ldots}\selfn{4}{-7.2}{all in? drop extremes, warmth}\sq{-7.9}{4}{12}{ChitAnswered: 63}\sq{-7.9}{4}{0}{}\selfn{4}{-8.6}{delete audio buffer}
+\end{tikzpicture}\caption{A turn. Naming the chit and pouring happen at the same time, so nobody waits.}\label{fig:flow-turn}\end{figure}
+\section{From plan to stars}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1cm,y=1cm]
+\lane{t}{0}{The table}{-7}\lane{s}{4.4}{Server}{-7}\lane{m}{8.8}{Judge model}{-7}\lane{b}{12.8}{Big screen}{-7}
+\sq{-1}{0}{4.4}{seal, seal, seal, seal}\selfn{4.4}{-1.55}{4 of 5: sealed}\sq{-2.1}{4.4}{12.8}{Knock}\sq{-2.7}{4.4}{8.8}{topic, plan as text (twice)}\sq[ret]{-3.4}{8.8}{4.4}{six marks, remarks}\selfn{4.4}{-3.95}{checks, weights, points}\sq{-4.6}{4.4}{12.8}{MarkReady, six times}\sq{-5.2}{4.4}{0}{VerdictReady: 83}\sq{-5.8}{4.4}{0}{PointsReady}\selfn{4.4}{-6.4}{forget who poured}
+\end{tikzpicture}\caption{Judging. The model is called once the people have finished.}\label{fig:flow-judge}\end{figure}
+\section{A hall}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=8mm and 7mm,every node/.style={font=\hfont\scriptsize}]
+\node[tgold] (a) {One code\\on the wall};\node[tnode,right=of a] (b) {30 people join};\node[tnode,right=of b] (c) {Seated at\\8, 8, 7, 7};\node[tacc,right=of c] (d) {Four sittings,\\one topic};\node[tnode,right=of d] (e) {All sealed, or\\the clock ends};
+\node[tnode,below=of e] (f) {One minute each\\on the big screen};\node[tacc,left=of f] (g) {Pour for the\\other plans};\node[tgold,left=of g] (h) {Owl's scores\\turned over};\node[tnode,left=of h] (i) {Report and\\plans to take away};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g,g/h,h/i}{\draw[tarrow] (\x) -- (\y);}
+\end{tikzpicture}\caption{A Hall of Tables from the host's side.}\label{fig:flow-hall}\end{figure}
+\section{A plan's life after the night}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=9mm and 8mm,every node/.style={font=\hfont\scriptsize}]
+\node[tgold] (a) {Private\\on the shelf};\node[tnode,right=of a] (b) {Shared with\\a circle};\node[tnode,right=of b] (c) {Everyone agrees};\node[tacc,right=of c] (d) {Public};\node[tnode,right=of d] (e) {Remade by\\another table};
+\node[tnode,below=of a] (f) {A week later:\\did it work?};\node[tgold,right=of f] (g) {Fourth star};\node[tdark,below=of d] (h) {Anyone takes back\\consent: private again};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,a/f,f/g}{\draw[tarrow] (\x) -- (\y);}\draw[tdash] (d) -- (h);
+\end{tikzpicture}\caption{Plans are private until every author says otherwise.}\label{fig:flow-plan}\end{figure}

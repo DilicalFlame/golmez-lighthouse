@@ -1,0 +1,6 @@
+% GOLMEZ :: The judge lab
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{desk}{a}{3}{Judge lab}{Rubric 3, prompt 12, compared with 60 plans marked by people}\dbg{146}{-6}{28}{7.4}{Run again}\Dn{40}{-21}{42}{GAP FROM PEOPLE}{6.1}{points, goal: under 8}\Dn{86}{-21}{42}{SAME PLAN TWICE}{2.4}{points apart, goal: under 4}\Dn{132}{-21}{42}{NAMES SWAPPED}{0.8}{points apart, goal: under 2}\Dct{40}{-44}{134}{62}{People against owl, one dot per plan}\draw[c200,line width=0.6pt] (50,-100) -- (50,-54) (50,-100) -- (118,-100);\draw[j400,line width=0.8pt,dash pattern=on 2pt off 2pt] (50,-100) -- (116,-56);\foreach \i in {1,...,40}{\pgfmathsetmacro{\u}{8+mod(\i*37,54)}\pgfmathsetmacro{\w}{\u*0.667+3*sin(\i*71)}\fill[h400,draw=n900,line width=0.3pt] (50+\u,-100+\w) circle (0.9);}\txl{84}{-103.4}{\fcap\Bd}{uSlate}{People's score}\Dt{124}{-56}{46}{\fsm\Bd Weakest agreement: ``Worth the effort?'' on World topics. The owl is 9 points kinder than people.}\Dt{124}{-76}{46}{\fsm\Bd Next: add two marked examples with a large cost and a small gain.}\end{desk}
+\end{document}

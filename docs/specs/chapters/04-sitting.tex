@@ -1,0 +1,31 @@
+\chapter{A Sitting, Step by Step}\label{ch:sitting}
+\section{The timeline}
+\begin{figure}[H]\centering\definecolor{ta}{HTML}{F6BFBA}\definecolor{tb}{HTML}{FFDFA0}\definecolor{tc}{HTML}{55ADE8}\definecolor{td}{HTML}{FB9A4B}\definecolor{te}{HTML}{EE8A6A}\definecolor{tf}{HTML}{C2456B}\definecolor{tg}{HTML}{0A1230}\definecolor{th}{HTML}{7A6BC4}\begin{tikzpicture}[x=0.142mm,y=1mm]
+\foreach \y/\n/\list in {0/Quick/{15/ta,20/tb,120/tc,20/td,90/te,10/tf,20/tg,25/th},-14/Full/{30/ta,60/tb,480/tc,60/td,300/te,15/tf,20/tg,45/th}}{\node[anchor=east,font=\hfont\small\bfseries,text=tInk] at (-8,\y-3) {\n};\def\cx{0}\foreach \w/\c in \list {\fill[\c] (\cx,\y) rectangle ++(\w-1,-6);\pgfmathsetmacro{\cx}{\cx+\w}\xdef\cx{\cx}}}
+\foreach \x/\t in {0/0:00,30/,90/1:30,570/9:30,630/10:30,930/15:30,1010/16:50}{\ifx\t\empty\else\draw[tSlate] (\x,-20.6) -- (\x,-22) node[below,tlabel]{\t};\fi}
+\draw[tSlate] (320,0.6) -- (320,2) node[above,tlabel]{5:20};
+\foreach \x/\t in {330/Talk,600/Pick,780/Make}{\node[font=\hfont\scriptsize\bfseries,text=tInk] at (\x,-17) {\t};}\node[font=\hfont\scriptsize\bfseries,text=tInk] at (95,-3) {Talk};\node[font=\hfont\scriptsize\bfseries,text=tInk] at (220,-3) {Make};
+\end{tikzpicture}\caption{Two paces on one scale, in the colours of their skies. Talking takes almost half.}\label{fig:timeline}\end{figure}
+\begin{center}\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule \hd{Pace} & \hd{Topic} & \hd{Think} & \hd{Talk} & \hd{Pick} & \hd{Make} & \hd{Seal} & \hd{Owl} & \hd{Result} & \hd{Total} \\ \midrule
+Demo & 10 & 0 & 60 & 10 & 40 & 5 & 15 & 20 & 160 s \\ Quick & 15 & 20 & 120 & 20 & 90 & 10 & 20 & 25 & 5:20 \\ Full & 30 & 60 & 480 & 60 & 300 & 15 & 20 & 45 & 16:50 \\ Deep & 60 & 120 & 1500 & 120 & 900 & 30 & 20 & 60 & 46:50 \\ \bottomrule\end{tabular}\end{center}
+Every phase can end early when the whole table is ready. The host can add one minute to Talk or Make, twice.
+\section{Who does what}
+\begin{longtable}{@{}P{18mm}P{42mm}P{42mm}P{40mm}@{}}\toprule \hd{Phase} & \hd{The speaker} & \hd{Everyone else} & \hd{On the big screen} \\ \midrule\endhead
+Topic & The host reads it aloud & Read who is affected, and what done means & The problem in large letters \\
+Think & Private notes & Private notes & A dimmed table and a clock \\
+Talk & Speaks up to 45 s, then names the chit in one line & Listen, pour, ask to speak, write a chit & Speaker, captions, chits by warmth \\
+Pick & Same as everyone & Keep three chits & Chits lifting into the tray \\
+Make & Same as everyone & Edit one plan together & The plan as it grows \\
+Seal & One person reads the plan & Seal it, or say what is missing & The plan, page by page \\
+Owl & Waits & Waits & The owl reading, six small stars \\
+Result & Finds out & Finds out & Score, stars, Voice of the Table \\ \bottomrule\end{longtable}
+\section{The sitting as a state machine}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=10mm and 9mm,every node/.style={font=\hfont\scriptsize}]
+\node[tsoft] (l) {lobby};\node[tnode,right=of l] (t) {topic};\node[tnode,right=of t] (k) {think};\node[tacc,right=of k] (s) {talk.speaking};\node[tacc,right=of s] (p) {talk.pouring};
+\node[tnode,below=of p] (c) {pick};\node[tacc,left=of c] (m) {make};\node[tnode,left=of m] (e) {seal};\node[tgold,left=of e] (j) {judging};\node[tgold,left=of j] (r) {result};
+\foreach \a/\b in {l/t,t/k,k/s,p/c,c/m,m/e,e/j,j/r}{\draw[tarrow] (\a) -- (\b);}
+\draw[tarrow] (s.10) -- (p.170);\draw[tarrow] (p.190) -- (s.350);
+\draw[tdash] (e.north) to[out=60,in=120] node[above,tlabel]{not yet, once} (m.north);\draw[tdash] (r) -- node[left,tlabel]{again} (l);
+\node[tdark,below=9mm of j] (f) {table pours for its own plan};\draw[tdash] (j) -- node[right,tlabel]{over 30 s} (f);\draw[tdash] (f) -| (r);
+\end{tikzpicture}\caption{Phases. The server owns the clock. Phones ask, and the server decides whether the phase allows it.}\label{fig:states}\end{figure}
+\begin{decision}[ \drm{2}: chairs before clocks] A phase that is waiting for a person never punishes that person. A speaker who loses the connection gets the clock paused for ten seconds, and the chair is held for sixty.\end{decision}

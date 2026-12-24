@@ -1,0 +1,15 @@
+\chapter{Topics}\label{ch:topics}
+\section{Four sizes, four openings}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{20mm}L L L@{}}\toprule & \hd{How} & \hd{Why} & \hd{What if, should} \\ \midrule
+\hd{Silly} & Get a cat back from a monkey & Does pineapple start fights? & Cats paid rent? \\ \hd{Home} & Keep a phone away from dinner & Do parents fear a love marriage? & Chores were auctioned? \\ \hd{Campus} & Cut canteen waiting in half & Do toppers forget? & Exams had no marks? \\ \hd{World} & Two villages share one river & Do ceasefires break? & Cities banned cars? \\ \bottomrule\end{tabularx}\end{center}
+\section{Three ways to get one}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=7mm and 7mm,every node/.style={font=\hfont\scriptsize}]
+\node[tgold] (a) {Write our own\\{\tiny how, why, what if, should}};\node[tacc,below=of a] (b) {Spin the deck\\{\tiny written by people}};\node[tlater,below=of b] (c) {Ask with one word\\{\tiny optional AI helper}};
+\node[tnode,right=9mm of b] (d) {Stop list};\node[tnode,right=of d] (e) {Who is affected?\\What does done mean?};\node[tnode,right=of e] (f) {Vote if there\\is more than one};\node[tgold,right=of f] (g) {On the table};
+\foreach \x in {a,b,c}{\draw[tarrow] (\x.east) -- (d.west);}\foreach \x/\y in {d/e,e/f,f/g}{\draw[tarrow] (\x) -- (\y);}
+\end{tikzpicture}\caption{From a thought to a topic.}\label{fig:topicflow}\end{figure}
+\ui{So that} matters most. \emph{Phones at dinner} is a complaint. \emph{Phones at dinner, so that we talk for twenty minutes} is a problem with an end.
+\section{Nothing is too big, a few things are refused}
+Adults may discuss war, faith, politics, crime, love and money. The list of refusals is short and fixed:
+\begin{safety}[: the stop list] A topic or chit is refused when it (1) plans harm to a real, named person, (2) asks for instructions to make a weapon or to hurt people, (3) sexualises anyone under 18, (4) reveals a private person's details, or (5) encourages self harm. Everything else is allowed, and rude is allowed too. When self harm comes up, the game pauses and shows people to call.\end{safety}
+\textbf{Serious topics} such as a hostage crisis carry a card before the start: use an invented place and people, and if it is really happening, close the app and call 112.

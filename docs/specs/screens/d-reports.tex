@@ -1,0 +1,6 @@
+% GOLMEZ :: Reports
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{desk}{a}{6}{Reports}{2 open, both inside one day}\Dc{40}{-21}{56}{85}\foreach \t/\s/\c [count=\i from 0] in {Attacked a person/{Open table, 3 h ago}/h400,The owl was rude/{Table 5512, 40 min ago}/c050}{\pgfmathsetmacro{\by}{-25-\i*18}\fill[c200,rounded corners=1.8mm] (43,\by) rectangle ++(50,-14.8);\fill[\c,rounded corners=1.8mm] (43,\by) rectangle ++(50,-14);\txl{47}{\by-5}{\fbd\Al}{n800}{\t}\txl{47}{\by-10}{\fsm\Bd}{h800}{\s}}\Dct{100}{-21}{74}{85}{Attacked a person}\Dt{104}{-32}{66}{Reported by two people at the same table. The last 60 seconds are attached.}\fill[j100,rounded corners=1.8mm] (104,-44) rectangle ++(66,-20);\Dt{107}{-47}{60}{Speaker A: ``\ldots only an idiot from your side would think that way\ldots''}\Dp{104}{-70}{h200}{Checker: insult, high}\dbb{104}{-78}{31}{7.6}{No action}\dbg{139}{-78}{31}{7.6}{Warn}\dbb{104}{-91}{31}{7.6}{Rest 7 days}\dbr{139}{-91}{31}{7.6}{Close account}\end{desk}
+\end{document}

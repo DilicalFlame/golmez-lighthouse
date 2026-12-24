@@ -1,0 +1,39 @@
+\chapter{Brand and Look}\label{ch:brand}
+\section{The logo}
+\artfig{x-logo}{Sunrise Table at four sizes, under six skies, and beside the name.}
+The sun comes up behind a round table, and its rays are five people sitting around it. On dark skies the sun is gold and the table is cream. On sunrise and sunny skies the whole mark is ink, except on the opening screen, where it is large enough to keep its gold sun. Clear space is a quarter of its width. The smallest size is 24 px, because below that the people blur. The other seven ideas are kept in \cd{logos.pdf}.
+\begin{note}[: the name] \emph{Golmez} is a working name. Two searches on 24 December 2026 found no app or game that uses it. Check the trademark register and the web address before printing anything. The name sits in one macro, so changing it takes a minute.\end{note}
+\section{Colour: the sky through one day}
+The palette is the sky over the rooftop. Three things never change: \textbf{sun gold} for what you press and what is warm, \textbf{paper} for what you read, and \textbf{ink} for outlines. Everything behind them belongs to the hour.
+\widefig{192mm}{x-skies}{The same home screen under all six skies. Only the sky, the floor and the accent change. Home follows the clock on the phone.}{}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \t [count=\i from 0] in {Sky,Middle,Horizon,Floor,Roofs,Pale,Soft,Accent,Surface,Ink}{\node[tlabel] at (35+\i*12.4,5) {\t};}
+\foreach \n/\l [count=\r from 0] in {dawn/Sunrise,sunny/Sunny,gloomy/Gloomy,sunset/Sunset,night/Clear night,starry/Starry night}{\begin{scope}\sky{\n}\node[anchor=west,font=\hfont\small\bfseries,text=tInk] at (0,-\r*13-5) {\l};\foreach \c [count=\i from 0] in {skyT,skyM,skyB,skyF,skyR,j100,j200,j400,j600,n800}{\fill[\c] (29+\i*12.4,-\r*13) rectangle ++(11.6,-10.4);}\end{scope}}
+\end{tikzpicture}\caption{The six skies as colours. Exact values are in \cd{tokens.tex}, one block for each sky.}\label{fig:skies}\end{figure}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \c/\h [count=\i from 0] in {h100/FCEBC0,h200/F9D985,h400/F2B233,h600/B57A0A,h800/6E4905}{\fill[\c,draw=tRule] (\i*17,0) rectangle ++(16,12);\node[tlabel] at (\i*17+8,-3) {\texttt{\h}};}
+\foreach \c/\h [count=\i from 0] in {c050/FFF9EC,c100/FCEFD3,c200/EBCF9A}{\fill[\c,draw=tRule] (90+\i*17,0) rectangle ++(16,12);\node[tlabel] at (90+\i*17+8,-3) {\texttt{\h}};}
+\fill[tBad] (143,0) rectangle ++(12,12);\node[tlabel] at (149,-3) {\texttt{B3261E}};\node[tlabel] at (42,15) {sun gold};\node[tlabel] at (115,15) {paper};\node[tlabel] at (149,15) {danger};
+\end{tikzpicture}\caption{Colours that stay the same all day.}\label{fig:palette}\end{figure}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{34mm}L@{}}\toprule \hd{Colour} & \hd{Job} \\ \midrule Sun gold & The main button, warmth, stars, the start of a plan \\ Paper & Everything readable: chits, rows, the plan \\ Accent of the sky & Second button, icon tiles, open questions in a plan \\ Surface of the sky & Bottom bar, chips, sheets \\ Ink of the sky & Outlines, and words on gold and paper \\ Red & Deleting, closing and real emergencies. Nowhere else \\ \bottomrule\end{tabularx}\end{center}
+\subsection*{Rules}
+\begin{itemize}
+\item \textbf{One sky for each screen.} Two skies meet only while one turns into the other, and in this book's pictures of a whole day.
+\item \textbf{The game sets the sky during a sitting.} The server sends the phase and every phone and the big screen change together, over 1.2 seconds.
+\item \textbf{The clock sets it everywhere else.} Home, plans and decks follow the hour on the phone. The app never asks for location, so real weather is not used.
+\item \textbf{Clouds mean trouble.} Gloomy appears when something needs attention and leaves as soon as it is solved.
+\item \textbf{People keep their colours.} Faces, animals, chai and the table look the same under every sky.
+\item \textbf{A sky never carries meaning alone.} The phase name, a clock and an icon always say the same thing in words.
+\end{itemize}
+\subsection*{Can everyone read it?}
+Light skies use dark words, dark skies use light words. The numbers are contrast ratios at the hardest point of each sky, measured with the WCAG formula. Small text needs 4.5; large text and graphics need 3.
+\begin{center}\begin{tabular}{@{}lrrrrr@{}}\toprule \hd{Sky} & \hd{Main words} & \hd{Small notes} & \hd{Highlights} & \hd{Words on the floor} & \hd{Words on gold} \\ \midrule Sunrise & 7.3 & 5.4 & 5.2 & 7.9 & 8.3 \\ Sunny & 5.8 & 4.6 & 4.6 & 8.6 & 7.6 \\ Gloomy & 6.0 & 4.9 & 4.6 & 8.2 & 8.5 \\ Sunset & 5.8 & 5.1 & 5.0 & 9.8 & 9.0 \\ Clear night & 15.0 & 10.1 & 11.5 & 14.2 & 9.5 \\ Starry night & 13.7 & 10.2 & 10.4 & 13.9 & 9.3 \\  \bottomrule\end{tabular}\end{center}
+\cd{contrast.py} repeats this check. Run it after changing any colour.
+\section{Type}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{34mm}P{44mm}L@{}}\toprule \hd{Face} & \hd{Used for} & \hd{Why} \\ \midrule Alfa Slab One & Titles, buttons, numbers & Looks like painted signboards \\ Nunito, bold to extra bold & Everything else & Round, clear at small sizes \\ \bottomrule\end{tabularx}\end{center}
+Real sizes: titles 23 dp, buttons 15 dp, body 14 dp, small 12 dp; in a hall, titles 90 px and body 48 px at 1080p. The figures here are reduced. Hindi uses Baloo 2 for titles and Mukta for body.
+\section{Motion, sound and shake}
+\begin{longtable}{@{}P{30mm}P{50mm}P{32mm}P{30mm}@{}}\toprule \hd{Moment} & \hd{Motion} & \hd{Sound} & \hd{Shake} \\ \midrule\endhead
+Topic lands & Card drops, table bounces 2 dp & One deep drum & One firm \\ Someone speaks & The light turns to them, 300 ms & None & None \\ Last five seconds & A cloud covers the sun & Soft ticks & Speaker only \\ Pour & Chai rises in the glass, 400 ms & Pouring & Light tick \\ Answer & Glass fills, number counts up & Clink & One, the speaker \\ Box dropped & Settles with a small squash & Tap on wood & Light tick \\ Seal & Stamp & Thump & All, together \\ The owl & Knock, door, slow blink & Three knocks & Three \\ A star comes out & Twinkles once, a window lights in the city & Low bell & One each \\ Phase changes & The sky turns, 1.2 s & Birds, wind or crickets & None \\ \bottomrule\end{longtable}
+\textbf{Calm motion} uses fades. \textbf{Quiet mode} removes sound; every sound above has a light or shake twin.
+\begin{decision}[ \drm{14}: scenery is code] The skies, the table, people and animals are drawn with Flutter's \cd{CustomPainter} from the same shapes as the TikZ kit in this folder. The app stays small and sharp, and a table can wear any wood.\end{decision}

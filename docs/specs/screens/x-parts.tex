@@ -1,0 +1,19 @@
+% GOLMEZ :: illustration x-parts
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\sky{night}\uselight\shade[top color=skyT,bottom color=skyM] (0,0) rectangle (180,-132);\renewcommand{\Y}{0}
+\newcommand{\cp}[3]{\txl{#1}{#2}{\fbd\Xb}{j200}{#3}}
+\cp{8}{-6}{Buttons}\gold{8}{-10}{44}{9}{START A TABLE}\bone{8}{-24}{44}{8.4}{Another code}\dead{8}{-38}{44}{9}{THREE MORE NEEDED}
+\cp{62}{-6}{Five glasses}\begin{scope}[shift={(60,0)}]\Five{-10}{4}\end{scope}
+\cp{122}{-6}{Chit, tray size and table size}\Chit{146}{-18}{44}{12}{c050}{-2}{\fbd\Xb Trade bananas for one hour with the cat}\chitm{128}{-32}{9}{h200}{8}\chitm{142}{-32}{9}{c050}{-6}\chitm{156}{-32}{9}{j100}{4}
+\cp{62}{-34}{Warmth, time and stars}\Wm{62}{-42}{63}\begin{scope}[shift={(72,-30.4)},scale=0.8]\Rd{TALK}{28}{0.6}{F}\end{scope}\Three{70}{-54}{2.6}{2}
+\cp{8}{-54}{Table and seats}\RT{30}{-80}{14}\Around{30}{-80}{20}{2,3,5,7,4}{5}{4.6}
+\cp{62}{-62}{Plan boxes}\Fn{80}{-71}{34}{8}{s}{\fsm\Xb Start}\Fn{80}{-83}{34}{9}{q}{\fsm\Xb Question}\Fn{80}{-95}{34}{8}{a}{\fsm\Xb Step}\Fn{80}{-107}{34}{8}{e}{\fsm\Xb End}
+\cp{122}{-46}{List chit}\begin{scope}[shift={(118,-51)}]\renewcommand{\Y}{0}\Rch{lightbulb}{Trade bananas for cat time}{Riya, idea}{63}\end{scope}
+\cp{122}{-68}{Row, chosen and plain}\begin{scope}[shift={(118,-73)}]\renewcommand{\Y}{0}\Rsel{dot-circle}{Round Table}{Talk, rate, make}{\faIcon{check}}\R{wrench}{Fixer Table}{Repair a broken plan}{}\end{scope}
+\cp{122}{-102}{Live hand}\Paper{122}{-106}{47}{14}\Cur{132}{-109}{h400}{Kabir}\Cur{150}{-109}{j200}{Zoya}
+\cp{8}{-112}{Kinds of chit}\foreach \n/\t [count=\i from 0] in {lightbulb/Idea,exclamation-triangle/Problem,sliders-h/Variable,comment/Opinion,link/Build,feather/AI seat}{\fill[n900,rounded corners=1.5mm] (8+\i*17,-117) rectangle ++(7,-7);\ic[\fmd]{11.5+\i*17}{-120.5}{\n}{h400}\txm{11.5+\i*17}{-127}{\fcap\Xb}{c050}{\t}}
+\end{tikzpicture}
+\end{document}

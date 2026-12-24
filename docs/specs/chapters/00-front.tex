@@ -1,0 +1,29 @@
+\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay]\node[inner sep=0] at (current page.center) {\includegraphics[width=\paperwidth,height=\paperheight]{fig/x-cover}};\end{tikzpicture}\clearpage
+\chapter*{About this document}\markboth{About this document}{}
+\section*{Purpose}
+This is the complete specification of \bb, a game in which a group sits at one round table, talks through a problem, rates every idea and makes one plan together. An AI judge arrives only when the plan is finished. The document fixes the rules, the systems, every endpoint and every screen, so a builder or a coding agent can start without asking what was meant.
+
+It is written for Challenge 1, \emph{Here, Together}, of the LightHouse x Serverpod hackathon, and for the Play Store after that. It replaces the earlier debate game, \emph{Bolbaan}, which lives on inside it as one short mode called Sprint Debate.
+
+\section*{How to read it}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{62mm}L@{}}\toprule
+\hd{If you want\ldots} & \hd{Read} \\ \midrule
+The game in five minutes & Chapter~\ref{ch:summary} and Figure~\ref{fig:x-round} \\
+To explain it to a friend & Chapters~\ref{ch:theme} and \ref{ch:sitting} \\
+The exact scoring & Chapters~\ref{ch:chits} and \ref{ch:owl}, with worked examples \\
+To build the backend & Part IV, starting at Chapter~\ref{ch:arch} \\
+To build one screen & Its figure in Part VI and its row in Appendix~\ref{app:screens} \\
+To plan the hackathon week & Chapter~\ref{ch:plan} \\
+Topics to play tonight & Appendix~\ref{app:topics} \\
+The reason behind a choice & The decision log, Appendix~\ref{app:decisions} \\ \bottomrule
+\end{tabularx}\end{center}
+
+\section*{Conventions}
+\begin{itemize}
+\item \textbf{Diagrams first.} Each part opens with pictures. Text explains the picture.
+\item \textbf{Tiers.} \mvp{} is built for the hackathon, \phtwo{} for the Play Store launch, \future{} later.
+\item \textbf{Words on screen} are set like \ui{PULL UP A CHAIR}. They are the real labels.
+\item \textbf{Decisions} are numbered \drm{1} to \drm{25} and collected in Appendix~\ref{app:decisions}.
+\item \textbf{Sample data} is invented: names, scores, sales, events and prizes are for illustration.
+\item \textbf{Prices and costs} are plans to test. Chapter~\ref{ch:money} shows how each number was reached.
+\end{itemize}

@@ -1,0 +1,101 @@
+% ==========================================================================
+%  GOLMEZ :: design tokens (shared by the document, the screens and the logo)
+%  ONE TABLE, ONE DAY. Three things never change: sun gold (h), paper (c) and ink.
+%  Everything else is the sky, and a screen has exactly one: \sky{dawn}, sunny,
+%  gloomy, sunset, night or starry. Outside a sky the j ramp is the violet of a
+%  starry night, which is also the colour of the brand and of this book.
+% ==========================================================================
+% ---- neutrals for the book
+\definecolor{tInk}{HTML}{1E1B33}
+\definecolor{tText}{HTML}{2F2C45}
+\definecolor{tSlate}{HTML}{65627C}
+\definecolor{tMuted}{HTML}{918FA6}
+\definecolor{tRule}{HTML}{D9D8E4}
+\definecolor{tLine}{HTML}{E9E8F0}
+\definecolor{tPaper}{HTML}{F5F5FA}
+\definecolor{tPaperDark}{HTML}{ECECF4}
+\definecolor{tCode}{HTML}{F8F8FC}
+% ---- Sun gold: light, warmth, the main button. The same under every sky
+\definecolor{h050}{HTML}{FEF8E9}
+\definecolor{h100}{HTML}{FCEBC0}
+\definecolor{h200}{HTML}{F9D985}
+\definecolor{h400}{HTML}{F2B233}
+\definecolor{h600}{HTML}{B57A0A}
+\definecolor{h800}{HTML}{6E4905}
+% ---- The accent ramp. Replaced by \sky
+\definecolor{j050}{HTML}{F1EEF9}
+\definecolor{j100}{HTML}{DCD6F2}
+\definecolor{j200}{HTML}{B9AEE3}
+\definecolor{j400}{HTML}{7A6BC4}
+\definecolor{j600}{HTML}{46398A}
+\definecolor{j800}{HTML}{231C52}
+\colorlet{tAccent}{j600}
+\colorlet{tAccentSoft}{j050}
+% ---- ink (replaced by \sky) and paper (always the same)
+\definecolor{n900}{HTML}{0B0A22}
+\definecolor{n800}{HTML}{17143A}
+\definecolor{c050}{HTML}{FFF9EC}
+\definecolor{c100}{HTML}{FCEFD3}
+\definecolor{c200}{HTML}{EBCF9A}
+% ---- danger: errors and destructive actions only
+\definecolor{tBad}{HTML}{B3261E}
+\definecolor{tBadSoft}{HTML}{FBECEA}
+% ---- dark theme, also the big screen
+\definecolor{dBg}{HTML}{100F26}
+\definecolor{dPanel}{HTML}{1A1838}
+\definecolor{dRaised}{HTML}{262349}
+\definecolor{dLine}{HTML}{3A3663}
+\definecolor{dText}{HTML}{F2F0FA}
+\definecolor{dSlate}{HTML}{B3AFCF}
+\definecolor{dMuted}{HTML}{8581A6}
+% ==========================================================================
+%  SIX SKIES.  skyT skyM skyB: top, middle, horizon.  skyF skyG: terrace floor.
+%  skyR skyW: roofs and their windows.  s050 s200 s400: words written on the sky
+%  (strong, soft, highlight). Contrast of every pair is checked in contrast.py.
+% ==========================================================================
+\newcommand{\skyid}{6}
+\newcommand{\skybase}{\definecolor{j050}{HTML}{F1EEF9}\definecolor{j100}{HTML}{DCD6F2}\definecolor{j200}{HTML}{B9AEE3}\definecolor{j400}{HTML}{7A6BC4}\definecolor{j600}{HTML}{46398A}\definecolor{j800}{HTML}{231C52}\definecolor{n800}{HTML}{17143A}\definecolor{n900}{HTML}{0B0A22}}
+% Sunrise
+\expandafter\def\csname sky@dawn\endcsname{\renewcommand{\skyid}{1}%
+  \definecolor{skyT}{HTML}{9DB0E4}\definecolor{skyM}{HTML}{F6BFBA}\definecolor{skyB}{HTML}{FFE1A6}\definecolor{skyF}{HTML}{EDC9B4}%
+  \definecolor{skyG}{HTML}{DDAEA8}\definecolor{skyR}{HTML}{B287A6}\definecolor{skyW}{HTML}{FFF0C4}\definecolor{j050}{HTML}{FDF1EE}%
+  \definecolor{j100}{HTML}{F9D9D3}\definecolor{j200}{HTML}{EDB1AC}\definecolor{j400}{HTML}{C8646F}\definecolor{j600}{HTML}{8E3F5C}%
+  \definecolor{j800}{HTML}{4F2244}\definecolor{n800}{HTML}{34193A}\definecolor{n900}{HTML}{221029}\definecolor{s050}{HTML}{34193A}%
+  \definecolor{s200}{HTML}{55294E}\definecolor{s400}{HTML}{6A2316}}
+% Sunny
+\expandafter\def\csname sky@sunny\endcsname{\renewcommand{\skyid}{2}%
+  \definecolor{skyT}{HTML}{55ADE8}\definecolor{skyM}{HTML}{94D3F6}\definecolor{skyB}{HTML}{DDF4FD}\definecolor{skyF}{HTML}{F5E2BD}%
+  \definecolor{skyG}{HTML}{E3C492}\definecolor{skyR}{HTML}{7FB9DB}\definecolor{skyW}{HTML}{FFF9E0}\definecolor{j050}{HTML}{EAF6FD}%
+  \definecolor{j100}{HTML}{CBE8F9}\definecolor{j200}{HTML}{92CCEF}\definecolor{j400}{HTML}{2A86C6}\definecolor{j600}{HTML}{1B5F96}%
+  \definecolor{j800}{HTML}{0F3A63}\definecolor{n800}{HTML}{0C2B4D}\definecolor{n900}{HTML}{081C36}\definecolor{s050}{HTML}{0C2B4D}%
+  \definecolor{s200}{HTML}{0E3C63}\definecolor{s400}{HTML}{5A2F00}}
+% Gloomy
+\expandafter\def\csname sky@gloomy\endcsname{\renewcommand{\skyid}{3}%
+  \definecolor{skyT}{HTML}{3B4753}\definecolor{skyM}{HTML}{55626E}\definecolor{skyB}{HTML}{76838F}\definecolor{skyF}{HTML}{414D58}%
+  \definecolor{skyG}{HTML}{2B353E}\definecolor{skyR}{HTML}{333F4A}\definecolor{skyW}{HTML}{F9D985}\definecolor{j050}{HTML}{F0F3F5}%
+  \definecolor{j100}{HTML}{D9E1E7}\definecolor{j200}{HTML}{B3C1CB}\definecolor{j400}{HTML}{6E8799}\definecolor{j600}{HTML}{3F5565}%
+  \definecolor{j800}{HTML}{22323E}\definecolor{n800}{HTML}{17232C}\definecolor{n900}{HTML}{0E161C}\definecolor{s050}{HTML}{FFF9EC}%
+  \definecolor{s200}{HTML}{DCE4EA}\definecolor{s400}{HTML}{F9D985}}
+% Sunset
+\expandafter\def\csname sky@sunset\endcsname{\renewcommand{\skyid}{4}%
+  \definecolor{skyT}{HTML}{3A2460}\definecolor{skyM}{HTML}{A83C58}\definecolor{skyB}{HTML}{FB9A4B}\definecolor{skyF}{HTML}{6A2A4C}%
+  \definecolor{skyG}{HTML}{38173A}\definecolor{skyR}{HTML}{5A2450}\definecolor{skyW}{HTML}{F2B233}\definecolor{j050}{HTML}{FDF0EC}%
+  \definecolor{j100}{HTML}{F9D3D3}\definecolor{j200}{HTML}{EFA3AE}\definecolor{j400}{HTML}{C2456B}\definecolor{j600}{HTML}{8C2F4E}%
+  \definecolor{j800}{HTML}{431A45}\definecolor{n800}{HTML}{2E1136}\definecolor{n900}{HTML}{1C0A24}\definecolor{s050}{HTML}{FFF9EC}%
+  \definecolor{s200}{HTML}{FCE6E4}\definecolor{s400}{HTML}{FCE7B0}}
+% Clear night
+\expandafter\def\csname sky@night\endcsname{\renewcommand{\skyid}{5}%
+  \definecolor{skyT}{HTML}{0A1230}\definecolor{skyM}{HTML}{14204A}\definecolor{skyB}{HTML}{2E3F7C}\definecolor{skyF}{HTML}{1A2450}%
+  \definecolor{skyG}{HTML}{0C1230}\definecolor{skyR}{HTML}{1D2A58}\definecolor{skyW}{HTML}{F2B233}\definecolor{j050}{HTML}{EEF1FB}%
+  \definecolor{j100}{HTML}{D3DBF5}\definecolor{j200}{HTML}{A3B2E6}\definecolor{j400}{HTML}{5A70C4}\definecolor{j600}{HTML}{2C3F8C}%
+  \definecolor{j800}{HTML}{152050}\definecolor{n800}{HTML}{0E1538}\definecolor{n900}{HTML}{080C22}\definecolor{s050}{HTML}{FFF9EC}%
+  \definecolor{s200}{HTML}{C3CEF2}\definecolor{s400}{HTML}{F9D985}}
+% Starry night
+\expandafter\def\csname sky@starry\endcsname{\renewcommand{\skyid}{6}%
+  \definecolor{skyT}{HTML}{0C0A30}\definecolor{skyM}{HTML}{271E66}\definecolor{skyB}{HTML}{5B45A6}\definecolor{skyF}{HTML}{261E60}%
+  \definecolor{skyG}{HTML}{120E36}\definecolor{skyR}{HTML}{2F2570}\definecolor{skyW}{HTML}{F2B233}\definecolor{j050}{HTML}{F1EEF9}%
+  \definecolor{j100}{HTML}{DCD6F2}\definecolor{j200}{HTML}{B9AEE3}\definecolor{j400}{HTML}{7A6BC4}\definecolor{j600}{HTML}{46398A}%
+  \definecolor{j800}{HTML}{231C52}\definecolor{n800}{HTML}{17143A}\definecolor{n900}{HTML}{0B0A22}\definecolor{s050}{HTML}{FFF9EC}%
+  \definecolor{s200}{HTML}{DCD6F2}\definecolor{s400}{HTML}{F9D985}}
+\newcommand{\sky}[1]{\csname sky@#1\endcsname}
+\sky{starry}\skybase

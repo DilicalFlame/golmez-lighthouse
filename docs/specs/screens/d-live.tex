@@ -1,0 +1,6 @@
+% GOLMEZ :: Live tables
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{desk}{o}{2}{Two queues, one canteen}{Code 4827, 28 people, 4 tables}\dbb{112}{-6}{30}{7.4}{Send a message}\dbg{146}{-6}{28}{7.4}{Add a minute}\foreach \n/\s/\c/\q/\f [count=\i from 0] in {1/Talking/4:10/{Two have not spoken}/0.5,2/Making/3:20/{All have spoken}/0.75,3/Making/3:40/{All have spoken}/0.72,4/Talking/5:05/{One has not spoken}/0.42}{\pgfmathtruncatemacro{\r}{int(\i/2)}\pgfmathtruncatemacro{\cc}{mod(\i,2)}\pgfmathsetmacro{\bxx}{40+\cc*69}\pgfmathsetmacro{\byy}{-21-\r*44}\Dc{\bxx}{\byy}{65}{39}\RT{\bxx+17}{\byy-19}{9}\Around{\bxx+17}{\byy-19}{12.6}{1,2,3,4,5,6,7}{7}{2.6}\txm{\bxx+17}{\byy-19}{\fz{15}\Al}{n800}{\n}\txl{\bxx+36}{\byy-8}{\fmd\Al}{n800}{\s}\txl{\bxx+36}{\byy-16}{\fz{13}\Al}{j600}{\c}\Dt{\bxx+36}{\byy-21}{26}{\q}\Dbar{\bxx+36}{\byy-33}{24}{\f}{h400}}\end{desk}
+\end{document}

@@ -1,0 +1,517 @@
+% ==========================================================================
+%  GOLMEZ :: screen kit. Every hi-fi figure is a standalone TikZ picture that
+%  \input{kit}s this file. All lengths are in mm.
+%
+%  PHONES   \begin{phones} \phone{caption}{body} x3 \end{phones}
+%           A phone is 56 x 118 mm (a 360 x 760 dp Android screen). Its body is
+%           written top to bottom: each macro draws at the cursor \Y and moves it.
+%  STAGE    \begin{stage} ... \end{stage}   180 x 101.25 mm, the big screen
+%  DESK     \begin{desk}{nav}{title} ... \end{desk}  180 x 112 mm, web consoles
+% ==========================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{nunito}
+\renewcommand{\rmdefault}{Nunito-TLF}\renewcommand{\sfdefault}{Nunito-TLF}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[varqu,varl,scaled=0.95]{inconsolata}
+\usepackage{fontawesome5}
+\usepackage{xcolor}
+\usepackage{amssymb}
+\usepackage{tfrupee}
+\usepackage{alfaslabone}\renewcommand{\rmdefault}{Nunito-TLF}\renewcommand{\sfdefault}{Nunito-TLF}
+\newcommand{\Al}{\fontfamily{AlphaSlabOne-TLF}\fontseries{m}\selectfont}
+\usetikzlibrary{calc,positioning,arrows.meta,shapes.misc,shapes.geometric}
+\usepackage{newunicodechar}
+\newunicodechar{·}{\textperiodcentered}
+\newunicodechar{₹}{\rupee}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\input{tokens}
+\input{brand}
+% ---------------------------------------------------------------- type
+\newcommand{\wt}[1]{\fontseries{#1}\selectfont}
+\newcommand{\Rg}{\wt{m}}\newcommand{\Sb}{\wt{sb}}\newcommand{\Bd}{\wt{b}}\newcommand{\Xb}{\wt{eb}}\newcommand{\Bk}{\wt{ub}}
+\newcommand{\fz}[1]{\fontsize{#1}{1.2\dimexpr#1pt\relax}\selectfont}
+\newcommand{\ftiny}{\fz{3.9}}\newcommand{\fcap}{\fz{4.6}}\newcommand{\fsm}{\fz{5.3}}\newcommand{\fbd}{\fz{6.1}}
+\newcommand{\fmd}{\fz{6.9}}\newcommand{\fhd}{\fz{8.4}}\newcommand{\fti}{\fz{10.4}}\newcommand{\fhu}{\fz{13.5}}\newcommand{\fgi}{\fz{22}}
+% ---------------------------------------------------------------- themes
+\newcommand{\uselight}{%
+  \colorlet{uBg}{j800}\colorlet{uSurf}{c050}\colorlet{uRaised}{c100}\colorlet{uLine}{c200}\colorlet{uLineq}{c200}%
+  \colorlet{uInk}{n800}\colorlet{uText}{n800!88!c050}\colorlet{uSlate}{j600!75!c200}\colorlet{uMuted}{j600!45!c200}%
+  \colorlet{uCta}{h400}\colorlet{uOnCta}{n800}%
+  \colorlet{uFor}{h400}\colorlet{uForSoft}{h100}\colorlet{uForInk}{h800}\colorlet{uForText}{h600}%
+  \colorlet{uAg}{j600}\colorlet{uAgSoft}{j100}\colorlet{uAgInk}{j800}\colorlet{uAgText}{j600}%
+  \colorlet{uBad}{tBad}\colorlet{uBadSoft}{tBadSoft}%
+  \nightink}
+\newcommand{\nightink}{\colorlet{fInk}{s050}\colorlet{fText}{s050}\colorlet{fSlate}{s200}\colorlet{fAcc}{s400}}
+\newcommand{\paperink}{\colorlet{fInk}{uInk}\colorlet{fText}{uText}\colorlet{fSlate}{uSlate}\colorlet{fAcc}{uAgText}}
+\uselight
+% ---------------------------------------------------------------- measuring
+\makeatletter\newcommand{\realfont}{\let\selectfont\pgf@selectfontorig\normalfont}\makeatother
+\newsavebox{\mbx}\newlength{\mht}\newlength{\mwd}
+\newcommand{\Th}{0}\newcommand{\Tw}{0}
+\newcommand{\mpar}[3][\raggedright]{% width mm, content -> \mbx, \Th in mm
+  \sbox{\mbx}{\realfont\begin{minipage}[t]{#2mm}#1\hyphenpenalty=5000 \vspace{0pt}#3\par\end{minipage}}%
+  \setlength{\mht}{\dimexpr\ht\mbx+\dp\mbx\relax}\pgfmathsetmacro{\Th}{\mht/2.84527}}
+\newcommand{\mhb}[1]{\sbox{\mbx}{\realfont#1}\setlength{\mwd}{\wd\mbx}\pgfmathsetmacro{\Tw}{\mwd/2.84527}}
+% ---------------------------------------------------------------- absolute primitives (all canvases)
+\newcommand{\tx}[6][]{\node[anchor=north west,inner sep=0,text=#5,font=#4,#1] at (#2,#3) {#6};}
+\newcommand{\txr}[6][]{\node[anchor=north east,inner sep=0,text=#5,font=#4,#1] at (#2,#3) {#6};}
+\newcommand{\txc}[6][]{\node[anchor=north,inner sep=0,text=#5,font=#4,align=center,#1] at (#2,#3) {#6};}
+\newcommand{\txm}[6][]{\node[anchor=center,inner sep=0,text=#5,font=#4,align=center,#1] at (#2,#3) {#6};}
+\newcommand{\txl}[6][]{\node[anchor=west,inner sep=0,text=#5,font=#4,#1] at (#2,#3) {#6};}
+\newcommand{\txe}[6][]{\node[anchor=east,inner sep=0,text=#5,font=#4,#1] at (#2,#3) {#6};}
+\newcommand{\bx}[5][]{\draw[uLine,fill=uSurf,line width=0.25pt,rounded corners=2mm,#1] (#2,#3) rectangle ++(#4,-#5);}
+\newcommand{\fbx}[5][]{\fill[uSurf,rounded corners=2mm,#1] (#2,#3) rectangle ++(#4,-#5);}
+\newcommand{\ic}[5][\fbd]{\node[anchor=center,inner sep=0,text=#5,font=#1] at (#2,#3) {\faIcon{#4}};}
+\newcommand{\hr}[3]{\draw[uLineq,line width=0.3pt] (#1,#2) -- (#3,#2);}
+\newcommand{\vr}[3]{\draw[uLineq,line width=0.3pt] (#1,#2) -- (#1,#3);}
+\tikzset{pill/.style={anchor=north west,rounded corners=1.7mm,minimum height=3.7mm,inner xsep=1.6mm,inner ysep=0,font=\fcap\Bd},
+  btnn/.style={anchor=north west,rounded corners=1.9mm,minimum height=5.6mm,inner xsep=2.6mm,inner ysep=0,font=\fsm\Xb}}
+\newcommand{\pl}[5][]{\node[pill,fill=#4,text=#5,#1] at (#2,#3) }
+% ---------------------------------------------------------------- faces: eight characters, drawn once, used everywhere
+\definecolor{skA}{HTML}{E3B28A}\definecolor{skB}{HTML}{C98F62}\definecolor{skC}{HTML}{A8714A}\definecolor{skD}{HTML}{87573A}
+\newcommand{\fmouth}{\draw[tInk,line width=0.055*\fr*2.845pt,line cap=round] (-0.2,-0.3) .. controls (-0.08,-0.42) and (0.08,-0.42) .. (0.2,-0.3);}
+\newcommand{\fsay}{\fill[tInk] (0,-0.36) ellipse (0.17 and 0.13);\fill[j400] (0,-0.42) ellipse (0.09 and 0.05);}
+\newcommand{\feyes}{\fill[tInk] (-0.2,0) circle (0.055);\fill[tInk] (0.2,0) circle (0.055);}
+\newcommand{\fbase}[3]{% bg, skin, shirt
+  \fill[#1] (0,0) circle (1);\clip (0,0) circle (1);
+  \fill[#3] (0,-1.12) ellipse (0.82 and 0.52);\fill[#2!88!black] (-0.17,-0.78) rectangle (0.17,-0.4);}
+\newcommand{\fhead}[1]{\fill[#1] (0,-0.05) ellipse (0.47 and 0.54);}
+\colorlet{hair}{j600!82!skD}\newcommand{\facetalk}{0}\newcommand{\faceset}[3]{\colorlet{fcb}{#1}\colorlet{fcs}{#2}\colorlet{fct}{#3}}
+\newcommand{\facecol}[1]{\ifcase#1\or\faceset{h200}{skB}{j600}\or\faceset{j200}{skA}{h400}\or\faceset{c200}{skC}{j400}\or\faceset{j100}{skB}{h600}\or\faceset{h100}{skA}{j400}\or\faceset{j400}{skD}{h200}\or\faceset{c100}{skC}{h600}\or\faceset{h400}{skA}{j600}\fi}
+\newcommand{\headart}[1]{\facecol{#1}%
+  \ifcase#1\or% 1 Aman: short hair
+    \fhead{skB}\fill[hair] (-0.5,0.08) .. controls (-0.55,0.72) and (0.5,0.75) .. (0.5,0.08) .. controls (0.4,0.3) and (0.1,0.36) .. (-0.12,0.28) .. controls (-0.3,0.26) and (-0.4,0.2) .. cycle;
+  \or% 2 Riya: long hair
+    \fill[hair] (0,-0.08) ellipse (0.62 and 0.72);\fhead{skA}\fill[hair] (-0.48,0.0) .. controls (-0.5,0.66) and (0.5,0.66) .. (0.48,0.0) .. controls (0.36,0.32) and (0.06,0.36) .. (0,0.4) .. controls (-0.06,0.36) and (-0.36,0.32) .. cycle;\fill[h400] (0.36,0.4) circle (0.1);
+  \or% 3 Kabir: glasses and a quiff
+    \fhead{skC}\fill[hair] (-0.48,0.12) .. controls (-0.6,0.62) and (-0.1,0.98) .. (0.42,0.72) .. controls (0.6,0.5) and (0.5,0.2) .. (0.47,0.1) .. controls (0.4,0.34) and (-0.2,0.24) .. cycle;
+  \or% 4 Gurpreet: turban and beard
+    \fhead{skB}\fill[hair] (-0.47,-0.1) .. controls (-0.5,-0.85) and (0.5,-0.85) .. (0.47,-0.1) .. controls (0.3,-0.2) and (0.25,-0.16) .. (0,-0.16) .. controls (-0.25,-0.16) and (-0.3,-0.2) .. cycle;\fill[h400] (-0.6,0.16) .. controls (-0.72,1.0) and (0.72,1.0) .. (0.6,0.16) .. controls (0.3,0.3) and (0.12,0.4) .. (0,0.52) .. controls (-0.12,0.4) and (-0.3,0.3) .. cycle;\draw[h600,line width=0.045*\fr*2.845pt] (0,0.52) .. controls (0.2,0.66) .. (0.52,0.62) (0,0.52) .. controls (-0.2,0.66) .. (-0.52,0.62);
+  \or% 5 Zoya: headscarf
+    \fill[j400] (0,-0.08) ellipse (0.66 and 0.76);\fill[skA] (0,-0.08) ellipse (0.42 and 0.48);
+  \or% 6 Dev: cap
+    \fhead{skD}\fill[h400] (-0.5,0.2) .. controls (-0.52,0.82) and (0.52,0.82) .. (0.5,0.2) -- cycle;\fill[h600,rounded corners=0.4] (-0.55,0.14) rectangle (0.78,0.25);
+  \or% 7 Meera: bun
+    \fill[hair] (0,0.72) circle (0.23);\fhead{skC}\fill[hair] (-0.49,0.02) .. controls (-0.55,0.72) and (0.55,0.72) .. (0.49,0.02) .. controls (0.4,0.34) and (-0.4,0.34) .. cycle;\fill[h400] (0,0.2) circle (0.05);
+  \or% 8 Ishaan: curls
+    \fhead{skA}\foreach \a in {0,24,...,192}{\fill[hair] ({0.44*cos(\a-6)},{0.14+0.42*sin(\a-6)}) circle (0.17);}
+  \fi
+  \feyes\ifnum#1=3 \draw[n800,line width=0.05*\fr*2.845pt] (-0.2,0) circle (0.14) (0.2,0) circle (0.14) (-0.06,0) -- (0.06,0);\fi
+  \ifnum\facetalk=1 \fsay\else\ifnum#1=4 \draw[skB!60!white,line width=0.07*\fr*2.845pt,line cap=round] (-0.13,-0.34) .. controls (-0.05,-0.4) and (0.05,-0.4) .. (0.13,-0.34);\else\fmouth\fi\fi}
+% round portrait medallion
+\newcommand{\face}[4]{\pgfmathsetmacro{\fr}{#4}\begin{scope}[shift={(#2,#3)},scale=#4]\skybase\facecol{#1}\fill[n900] (0,0) circle (1.13);\begin{scope}\fbase{fcb}{fcs}{fct}\headart{#1}\end{scope}\end{scope}}
+% full character: id, x, y of the feet, head radius in mm, pose 0 stand 1 speak 2 cheer 3 bow
+\newcommand{\Guy}[5]{\pgfmathsetmacro{\fr}{#4}\begin{scope}[shift={(#2,#3)},scale=#4]\skybase\facecol{#1}%
+  \fill[n900,opacity=0.35] (0,0) ellipse (0.62 and 0.11);
+  \fill[j400,rounded corners=0.08*\fr*1mm] (-0.26,0.02) rectangle (-0.05,0.5) (0.05,0.02) rectangle (0.26,0.5);
+  \ifcase#5\relax \draw[fcs,line width=0.17*\fr*2.845pt,line cap=round] (-0.33,0.98) -- (-0.5,0.5) (0.33,0.98) -- (0.5,0.5);
+  \or \draw[fcs,line width=0.17*\fr*2.845pt,line cap=round] (-0.33,0.98) -- (-0.52,0.52) (0.33,0.95) -- (0.62,1.05);
+  \or \draw[fcs,line width=0.17*\fr*2.845pt,line cap=round] (-0.33,0.98) -- (-0.66,1.42) (0.33,0.98) -- (0.66,1.42);
+  \or \draw[fcs,line width=0.17*\fr*2.845pt,line cap=round] (-0.3,0.95) -- (0.1,0.92) (0.33,0.95) -- (0.78,0.98);\fi
+  \fill[fct] (-0.36,0.34) .. controls (-0.4,0.8) and (-0.38,1.1) .. (-0.2,1.14) -- (0.2,1.14) .. controls (0.38,1.1) and (0.4,0.8) .. (0.36,0.34) .. controls (0.1,0.26) and (-0.1,0.26) .. cycle;
+  \draw[c050,opacity=0.55,line width=0.05*\fr*2.845pt] (0,1.1) -- (0,0.66);
+  \begin{scope}[shift={(0,1.6)}]\headart{#1}\end{scope}
+  \ifnum#5=1 \fill[h400] (0.62,1.0) -- (0.72,1.14) -- (1.12,1.36) -- (1.2,0.86) -- (0.76,0.96) -- cycle;\fill[c050] (1.16,1.11) ellipse (0.07 and 0.26);\fi
+  \ifnum#5=3 \draw[h600,line width=0.09*\fr*2.845pt,line cap=round] (0.72,1.72) .. controls (1.08,1.3) and (1.08,0.7) .. (0.72,0.28);\draw[c050,line width=0.03*\fr*2.845pt] (0.72,1.72) -- (0.12,0.95) -- (0.72,0.28);\begin{scope}[shift={(0.75,0.97)},scale=1.3]\fill[c050] (-0.5,-0.03) rectangle (0.4,0.03);\fill[c050] (0.56,0) -- (0.34,0.1) -- (0.34,-0.1) -- cycle;\end{scope}\fi
+  \end{scope}}
+\newcommand{\talkface}[4]{\renewcommand{\facetalk}{1}\face{#1}{#2}{#3}{#4}\renewcommand{\facetalk}{0}}
+\newcommand{\ring}[4]{\draw[#4,line width=1.5pt] (#1,#2) circle (#3);}
+% ---------------------------------------------------------------- shared game pieces
+% voice wave: x, y centre, bar count, height scale, colour
+\newcommand{\wave}[5]{\foreach \i [evaluate=\i as \hh using {#4*(0.35+0.65*abs(sin(\i*47+20))*abs(cos(\i*23)))}] in {0,...,#3}{%
+  \fill[#5,rounded corners=0.28mm] (#1+\i*1.15,#2-\hh) rectangle ++(0.62,2*\hh);}}
+% progress bar: x, y centre, width, fraction, colour, height
+\newcommand{\bbar}[6]{\fill[uRaised,rounded corners=#6/2*1mm] (#1,#2-#6/2) rectangle ++(#3,#6);\fill[#5,rounded corners=#6/2*1mm] (#1,#2-#6/2) rectangle ++(#3*#4,#6);}
+% two-sided opinion bar: x, y centre, width, FOR fraction, height
+\newcommand{\sway}[5]{\begin{scope}\clip[rounded corners=#5/2*1mm] (#1,#2-#5/2) rectangle ++(#3,#5);\fill[uFor] (#1,#2-#5/2) rectangle ++(#3*#4,#5);\fill[uAg] (#1+#3*#4,#2-#5/2) rectangle (#1+#3,#2+#5/2);\end{scope}%
+  \fill[white] (#1+#3*#4,#2) circle (#5*0.78);\draw[uInk!30,line width=0.3pt] (#1+#3*#4,#2) circle (#5*0.78);}
+% countdown ring: x, y, radius, fraction, colour, text, font
+\newcommand{\cdring}[7]{\draw[uRaised,line width=2.4pt] (#1,#2) circle (#3);\draw[#5,line width=2.4pt,line cap=round] (#1,#2) ++(90:#3) arc (90:90-360*#4:#3);\txm{#1}{#2}{#7\Bk}{uInk}{#6}}
+% QR (decorative): x, ytop, size, ink
+\newcommand{\qr}[4]{\begin{scope}[shift={(#1,#2)},scale=#3/21]\foreach \r in {0,...,20}{\foreach \c in {0,...,20}{%
+  \pgfmathtruncatemacro{\v}{mod(mod(\r*37+\c*91+\r*\c*13,101)*mod(\r*5+\c*3+7,11),5)}%
+  \pgfmathtruncatemacro{\z}{(\r<8 && \c<8)||(\r<8 && \c>12)||(\r>12 && \c<8)}%
+  \ifnum\z=0 \ifnum\v<2 \fill[#4] (\c,-\r) rectangle ++(1.02,-1.02);\fi\fi}}
+  \foreach \x/\y in {0/0,14/0,0/14}{\fill[#4] (\x,-\y) rectangle ++(7,-7);\fill[white] (\x+1,-\y-1) rectangle ++(5,-5);\fill[#4] (\x+2,-\y-2) rectangle ++(3,-3);}\end{scope}}
+% the arrow, as an icon: x, y, size, colour
+\newcommand{\arr}[4]{\begin{scope}[shift={(#1,#2)},scale=#3]\fill[#4,rounded corners=0.1mm] (-0.5,-0.06) rectangle (0.28,0.06);\fill[#4] (0.55,0) -- (0.18,0.23) -- (0.25,0) -- (0.18,-0.23) -- cycle;\fill[#4] (-0.3,0) -- (-0.38,0.18) -- (-0.58,0.18) -- (-0.5,0) -- (-0.58,-0.18) -- (-0.38,-0.18) -- cycle;\end{scope}}
+% ==========================================================================
+%  PHONES
+% ==========================================================================
+\newcommand{\Y}{0}\newcounter{ph}
+\newcommand{\gap}[1]{\pgfmathsetmacro{\Y}{\Y-#1}}
+\newcommand{\setY}[1]{\pgfmathsetmacro{\Y}{#1}}
+\newif\ifphdark
+\newenvironment{phones}{\begin{tikzpicture}[x=1mm,y=1mm]\setcounter{ph}{0}\fill[tPaper] (0,0) rectangle (194,-134);}{\end{tikzpicture}}
+\newcommand{\phone}[3][]{\stepcounter{ph}\pgfmathsetmacro{\px}{5+(\value{ph}-1)*64}%
+  \begin{scope}[shift={(\px,-4)}]
+    \if\relax#1\relax\sky{dawn}\else\sky{#1}\fi\uselight%
+    \fill[tInk,rounded corners=6.2mm] (-0.2,1) rectangle (56.2,-119);
+    \begin{scope}\clip[rounded corners=5.2mm] (0.9,-0.1) rectangle (55.1,-117.9);
+      \Nightbg\setY{-9}\def\sbc{s050}#3\sbar
+      \fill[\sbc,rounded corners=0.35mm] (20,-116) rectangle (36,-116.7);\end{scope}
+  \end{scope}
+  \uselight\mhb{\fsm\Bd #2}\pgfmathsetmacro{\pc}{\px+28-\Tw/2}%
+  \node[circle,fill=j600,text=white,font=\fcap\Xb,inner sep=0,minimum size=3.6mm] at (\pc-0.8,-128.4) {\arabic{ph}};
+  \node[anchor=west,inner sep=0,text=tInk,font=\fsm\Bd] at (\pc+2,-128.4) {#2};}
+\newcommand{\sbc}{uInk}
+\newcommand{\sbar}{\txl{5}{-4}{\fcap\Bd}{\sbc}{9:41}\fill[\sbc] (28,-3.6) circle (1.1);\ic[\ftiny]{45.4}{-4}{signal}{\sbc}\ic[\ftiny]{48.6}{-4}{wifi}{\sbc}\ic[\fcap]{52}{-4}{battery-three-quarters}{\sbc}}
+% full-bleed colour behind everything drawn so far: \bleed{colour}{status bar colour}
+\newcommand{\bleed}[2]{\fill[#1] (0,0) rectangle (56,-118);\def\sbc{#2}}
+\newcommand{\topband}[3]{\fill[#1] (0,0) rectangle (56,-#2);\def\sbc{#3}}
+% app bar: left icon, title, right icon
+\newcommand{\abar}[3]{\ic[\fmd]{6}{-11}{#1}{\sbc}\txm{28}{-11}{\fmd\Xb}{\sbc}{#2}\if\relax#3\relax\else\ic[\fmd]{50}{-11}{#3}{\sbc}\fi\setY{-17}}
+\newcommand{\abarp}[2]{\ic[\fmd]{6}{-11}{#1}{\sbc}\txm{28}{-11}{\fmd\Xb}{\sbc}{#2}\setY{-17}}
+% flowing text: \T[align]{font}{colour}{text}
+\newcommand{\T}[4][\raggedright]{\mpar[#1]{47}{\color{#3}#2#4}\node[anchor=north west,inner sep=0] at (4.5,\Y) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\Th}}
+\newcommand{\Hu}[1]{\T{\fhu\Al}{fInk}{#1}\gap{2.2}}
+\newcommand{\Hi}[1]{\T{\fti\Al}{fInk}{#1}\gap{1.9}}
+\newcommand{\Hd}[1]{\T{\fhd\Xb}{fInk}{#1}\gap{1.5}}
+\newcommand{\Sc}[1]{\gap{1.6}\T{\fsm\Xb}{fSlate}{#1}\gap{1.2}}
+\newcommand{\Scr}[2]{\gap{1.6}\txr{51.5}{\Y}{\fsm\Xb}{fAcc}{#2}\T{\fsm\Xb}{fSlate}{#1}\gap{1.2}}
+\newcommand{\Bo}[1]{\T{\fbd\Rg}{fText}{#1}\gap{1.8}}
+\newcommand{\Su}[1]{\T{\fsm\Rg}{fSlate}{#1}\gap{1.6}}
+\newcommand{\Cx}[3]{\T[\centering]{#1}{#2}{#3}}
+% buttons
+\newcommand{\Bt}[1]{\fill[uCta,rounded corners=2.6mm] (4.5,\Y) rectangle ++(47,-8.4);\txm{28}{\Y-4.2}{\fmd\Xb}{uOnCta}{#1}\gap{10}}
+\newcommand{\Bs}[1]{\draw[uLine,fill=uSurf,line width=0.5pt,rounded corners=2.6mm] (4.5,\Y) rectangle ++(47,-8.4);\txm{28}{\Y-4.2}{\fmd\Xb}{uInk}{#1}\gap{10}}
+\newcommand{\Bg}[1]{\txm{28}{\Y-3}{\fbd\Xb}{uSlate}{#1}\gap{7}}
+\newcommand{\Boff}[1]{\fill[uRaised,rounded corners=2.6mm] (4.5,\Y) rectangle ++(47,-8.4);\txm{28}{\Y-4.2}{\fmd\Xb}{uMuted}{#1}\gap{10}}
+\newcommand{\Bbad}[1]{\fill[uBad,rounded corners=2.6mm] (4.5,\Y) rectangle ++(47,-8.4);\txm{28}{\Y-4.2}{\fmd\Xb}{white}{#1}\gap{10}}
+\newcommand{\Btwo}[2]{\draw[uLine,fill=uSurf,line width=0.5pt,rounded corners=2.6mm] (4.5,\Y) rectangle ++(22.5,-8.4);\txm{15.75}{\Y-4.2}{\fbd\Xb}{uInk}{#1}\fill[uCta,rounded corners=2.6mm] (29,\Y) rectangle ++(22.5,-8.4);\txm{40.25}{\Y-4.2}{\fbd\Xb}{uOnCta}{#2}\gap{10}}
+% pinned to the bottom
+\newcommand{\Foot}[1]{\setY{-105}#1}
+\newcommand{\Foott}[1]{\setY{-95}#1}
+% rows: icon, title, sub, right text
+\newcommand{\rowbase}[1]{\bx{4.5}{\Y}{47}{#1}}
+\newcommand{\rowtxt}[3]{\if\relax#3\relax\txl{#1}{\Y-4.6}{\fbd\Bd}{uInk}{#2}\else\txl{#1}{\Y-3.1}{\fbd\Bd}{uInk}{#2}\txl{#1}{\Y-6.4}{\fcap\Rg}{uSlate}{#3}\fi}
+\newcommand{\R}[4]{\rowbase{9.2}\fill[uRaised,rounded corners=1.4mm] (6.5,\Y-1.7) rectangle ++(5.8,-5.8);\ic[\fsm]{9.4}{\Y-4.6}{#1}{uInk}\rowtxt{14.4}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Bd}{uSlate}{#4}\gap{10.6}}
+\newcommand{\Rc}[3]{\R{#1}{#2}{#3}{\faIcon{chevron-right}}}
+\newcommand{\Rt}[4]{\R{#1}{#2}{#3}{}\gap{-10.6}\tgl{43.6}{\Y-3.1}{#4}\gap{10.6}}
+\newcommand{\Rf}[4]{\rowbase{9.2}\face{#1}{9.4}{\Y-4.6}{3.1}\rowtxt{14.4}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Bd}{uSlate}{#4}\gap{10.6}}
+\newcommand{\Rsel}[4]{\draw[uCta,fill=uSurf,line width=0.9pt,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-9.2);\fill[uCta,rounded corners=1.4mm] (6.5,\Y-1.7) rectangle ++(5.8,-5.8);\ic[\fsm]{9.4}{\Y-4.6}{#1}{uOnCta}\rowtxt{14.4}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Bd}{uInk}{#4}\gap{10.6}}
+\newcommand{\tgl}[3]{\ifnum#3=1 \fill[uCta,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[uOnCta] (#1+4.5,#2-1.5) circle (1.1);\else\fill[uLine,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[white] (#1+1.5,#2-1.5) circle (1.1);\fi}
+% plain list line (no card)
+\newcommand{\li}[2]{\ic[\fsm]{7}{\Y-2.2}{#1}{s400}\mpar{39}{\color{s050}\fbd\Sb #2}\node[anchor=north west,inner sep=0] at (11.5,\Y-0.9) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-max(\Th,3)-2.4}}
+% input field: label, value; \Fi placeholder
+\newcommand{\Fv}[2]{\T{\fcap\Bd}{uSlate}{#1}\gap{0.8}\draw[uLine,fill=uSurf,line width=0.5pt,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-8);\txl{7.5}{\Y-4}{\fbd\Sb}{uInk}{#2}\gap{10}}
+\newcommand{\Fh}[2]{\T{\fcap\Bd}{uSlate}{#1}\gap{0.8}\draw[uLine,fill=uSurf,line width=0.5pt,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-8);\txl{7.5}{\Y-4}{\fbd\Rg}{uMuted}{#2}\gap{10}}
+\newcommand{\Fa}[2]{\draw[uCta,fill=uSurf,line width=0.8pt,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-#1);\mpar{42}{\color{uInk}\fbd\Sb #2}\node[anchor=north west,inner sep=0] at (7,\Y-2.4) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-#1-1.6}}
+% chips on one line: {text/selected,...}
+\newcommand{\Ch}[1]{\def\cx{4.5}\foreach \t/\s in {#1}{\mhb{\fcap\Bd\t}\ifnum\s=1 \fill[uCta,rounded corners=2.1mm] (\cx,\Y) rectangle ++(\Tw+4,-4.6);\txl{\cx+2}{\Y-2.3}{\fcap\Bd}{uOnCta}{\t}\else\draw[uLine,fill=uSurf,line width=0.4pt,rounded corners=2.1mm] (\cx,\Y) rectangle ++(\Tw+4,-4.6);\txl{\cx+2}{\Y-2.3}{\fcap\Bd}{uText}{\t}\fi\pgfmathsetmacro{\cx}{\cx+\Tw+5.2}\xdef\cx{\cx}}\gap{6.2}}
+% segmented control {A,B,C}{n}{selected, 1 based}
+\newcommand{\Sg}[3]{\fill[uRaised,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-6.6);\foreach \t [count=\i] in {#1}{\pgfmathsetmacro{\sw}{46/#2}\ifnum\i=#3 \fill[uSurf,rounded corners=1.7mm] (5+\i*\sw-\sw,\Y-0.5) rectangle ++(\sw,-5.6);\txm{5+\i*\sw-\sw/2}{\Y-3.3}{\fsm\Xb}{uInk}{\t}\else\txm{5+\i*\sw-\sw/2}{\Y-3.3}{\fsm\Bd}{uSlate}{\t}\fi}\gap{8.6}}
+% tinted message: colour soft, colour ink, icon, text
+\newcommand{\Ms}[4]{\mpar{38}{\color{#2}\fsm\Sb #4}\pgfmathsetmacro{\mh}{\Th+4.4}\fill[#1,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-\mh);\ic[\fsm]{8}{\Y-\mh/2}{#3}{#2}\node[anchor=north west,inner sep=0] at (11.5,\Y-2.2) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\mh-1.8}}
+\newcommand{\Info}[1]{\Ms{uRaised}{uText}{info-circle}{#1}}
+\newcommand{\Good}[1]{\Ms{uForSoft}{uForInk}{check-circle}{#1}}
+\newcommand{\Jam}[1]{\Ms{uAgSoft}{uAgInk}{bolt}{#1}}
+\newcommand{\Badm}[1]{\Ms{uBadSoft}{uBad}{exclamation-circle}{#1}}
+% cards with a fixed height; the body uses the cursor. \K{height}{fill}{body}
+\newcommand{\K}[3]{\Pan{4.5}{\Y}{47}{#1}{#2}\pgfmathsetmacro{\Yk}{\Y-#1-2.8}\let\Yks\Yk\gap{3}{\paperink\renewcommand{\T}[4][\raggedright]{\mpar[##1]{41}{\color{##3}##2##4}\node[anchor=north west,inner sep=0] at (7.5,\Y) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\Th}}#3}\pgfmathsetmacro{\Y}{\Yks}}
+\newcommand{\Kl}[2]{\draw[uLine,line width=0.4pt,rounded corners=2.6mm] (4.5,\Y) rectangle ++(47,-#1);\K{#1}{uSurf}{#2}}
+% arrows (crew hints): text, who, state colour soft/ink
+\newcommand{\Ar}[4][uForSoft]{\mpar{33}{\color{uInk}\fbd\Bd #2}\pgfmathsetmacro{\ah}{max(\Th+6.4,9.4)}\fill[#1,rounded corners=2.2mm] (4.5,\Y) rectangle ++(47,-\ah);\arr{9.6}{\Y-\ah/2}{5.4}{#4}\node[anchor=north west,inner sep=0] at (15,\Y-1.9) {\usebox{\mbx}};\txl{15}{\Y-\ah+2.2}{\fcap\Rg}{uSlate}{#3}\pgfmathsetmacro{\Y}{\Y-\ah-1.4}}
+% bottom navigation: selected 1..4
+\newcommand{\Nav}[1]{\fill[uSurf] (0,-104) rectangle (56,-118);\hr{0}{-104}{56}\foreach \i/\n/\t in {1/bullseye/Play,2/users/Circles,3/store/Shop,4/user/You}{\pgfmathsetmacro{\nx}{8+(\i-1)*13.33}\ifnum\i=#1 \fill[uForSoft,rounded corners=2.2mm] (\nx-5,-105.6) rectangle ++(10,-4.6);\ic[\fbd]{\nx}{-107.9}{\n}{uForInk}\txm{\nx}{-112}{\fcap\Xb}{uInk}{\t}\else\ic[\fbd]{\nx}{-107.9}{\n}{uSlate}\txm{\nx}{-112}{\fcap\Bd}{uSlate}{\t}\fi}}
+% overlays
+\newcommand{\Sheet}[1]{\fill[black,opacity=0.5] (0,0) rectangle (56,-118);\def\sbc{white}\fill[uBg,rounded corners=4mm] (0,-118+#1) rectangle (56,-124);\fill[uLine,rounded corners=0.4mm] (23,-118+#1-2) rectangle ++(10,-0.8);\setY{-118+#1-5.5}\def\sbc{white}}
+\newcommand{\Dlg}[2]{\fill[black,opacity=0.5] (0,0) rectangle (56,-118);\def\sbc{white}\pgfmathsetmacro{\dy}{-59+#1/2}\fill[uBg,rounded corners=3.4mm] (2.5,\dy) rectangle ++(51,-#1);\setY{\dy-4}#2}
+\newcommand{\Toast}[2]{\fill[uInk,rounded corners=2.4mm] (6,-94) rectangle (50,-101.4);\ic[\fsm]{10}{-97.7}{#1}{uFor}\txl{13}{-97.7}{\fsm\Bd}{uBg}{#2}}
+% side tag: \Tag{x}{ytop}{F|A}
+\newcommand{\Tag}[3]{\if F#3\node[pill,fill=uFor,text=j800,font=\fcap\Bk] at (#1,#2) {FOR};\else\node[pill,fill=uAg,text=white,font=\fcap\Bk] at (#1,#2) {AGAINST};\fi}
+% empty state
+\newcommand{\Em}[3]{\fill[uForSoft] (28,\Y-10) circle (9);\ic[\fhu]{28}{\Y-10}{#1}{uForInk}\gap{23}\Cx{\fhd\Xb}{uInk}{#2}\gap{1.4}\Cx{\fbd\Rg}{uSlate}{#3}\gap{4}}
+% big room code
+\newcommand{\Code}[1]{\foreach \d [count=\i] in {#1}{\fill[uSurf,rounded corners=2mm] (6.4+\i*11-11,\Y) rectangle ++(9.6,-13);\txm{11.2+\i*11-11}{\Y-6.5}{\fhu\Bk}{uInk}{\d}}\gap{15}}
+% stat tiles, three across {value/label,...}
+\newcommand{\St}[1]{\foreach \v/\l [count=\i] in {#1}{\fbx{4.5+\i*16-16}{\Y}{15}{11.4}\txm{12+\i*16-16}{\Y-4.2}{\fhd\Bk}{uInk}{\v}\txm{12+\i*16-16}{\Y-8.6}{\fcap\Bd}{uSlate}{\l}}\gap{13}}
+% labelled score bar: label, value, fraction, colour
+\newcommand{\Sr}[4]{\txl{\sx}{\Y-1.6}{\fsm\Bd}{uText}{#1}\txe{\sx+\swd}{\Y-1.6}{\fsm\Xb}{uInk}{#2}\bbar{\sx}{\Y-4.6}{\swd}{#3}{#4}{1.5}\gap{7}}
+\newcommand{\sx}{7.5}\newcommand{\swd}{41}
+% keypad style grid button
+\newcommand{\Tile}[6]{\fbx[#5,rounded corners=2.4mm]{#1}{#2}{22.8}{17}\ic[\fhd]{#1+4.6}{#2-4.8}{#3}{#6}\tx{#1+2.6}{#2-9}{\fbd\Xb}{#6}{#4}}
+
+% ---- game furniture on phones
+\newcommand{\Bgold}[1]{\fill[h400,rounded corners=2.6mm] (4.5,\Y) rectangle ++(47,-8.4);\txm{28}{\Y-4.2}{\fmd\Xb}{j800}{#1}\gap{10}}
+\newcommand{\Bline}[1]{\draw[white!60!j800,line width=0.5pt,rounded corners=2.6mm] (4.5,\Y) rectangle ++(47,-8.4);\txm{28}{\Y-4.2}{\fmd\Xb}{white}{#1}\gap{10}}
+% round header: phase, seconds, fraction, side F A N
+\newcommand{\Rd}[4]{\colorlet{rdc}{uInk}\if F#4\colorlet{rdc}{uFor}\fi\if A#4\colorlet{rdc}{uAg}\fi\txl{4.5}{-10.6}{\fsm\Xb}{\sbc}{#1}\txe{51.5}{-10.6}{\fhd\Bk}{\sbc}{#2}\bbar{4.5}{-14.6}{47}{#3}{rdc}{1.5}\setY{-18.5}}
+% motion card
+\newcommand{\Motion}[1]{\mpar[\centering]{40}{\color{uInk}\fhd\Xb #1}\pgfmathsetmacro{\mh}{\Th+9.4}\fbx[draw=uLine,line width=0.4pt,rounded corners=2.6mm]{4.5}{\Y}{47}{\mh}\txm{28}{\Y-3.6}{\fcap\Xb}{uMuted}{THE MOTION}\node[anchor=north,inner sep=0] at (28,\Y-6.2) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\mh-2}}
+% centred row of faces: ids, count, radius
+\newcommand{\Fcs}[3]{\foreach \f [count=\i] in {#1}{\pgfmathsetmacro{\fxx}{28+(\i-(#2+1)/2)*(#3*2+1.4)}\face{\f}{\fxx}{\Y-#3}{#3}}\pgfmathsetmacro{\Y}{\Y-2*#3-2}}
+% two speakers head to head
+\newcommand{\Vs}[6]{\fill[uForSoft,rounded corners=2.6mm] (4.5,\Y) rectangle ++(22.7,-27);\fill[uAgSoft,rounded corners=2.6mm] (28.8,\Y) rectangle ++(22.7,-27);\face{#1}{15.85}{\Y-9}{6.4}\face{#4}{40.15}{\Y-9}{6.4}\txm{15.85}{\Y-18.6}{\fbd\Xb}{uInk}{#2}\txm{40.15}{\Y-18.6}{\fbd\Xb}{uInk}{#5}\txm{15.85}{\Y-22.8}{\fsm\Xb}{uForInk}{#3}\txm{40.15}{\Y-22.8}{\fsm\Xb}{uAgInk}{#6}\fill[uInk] (28,\Y-13.5) circle (3.2);\txm{28}{\Y-13.5}{\fcap\Bk}{uBg}{VS}\gap{29}}
+% speech receipt: quote, points, colour soft, ink
+\newcommand{\Rq}[4]{\mpar{32}{\color{uInk}\fsm\Sb #1}\pgfmathsetmacro{\qh}{max(\Th+3.6,8)}\fill[#3,rounded corners=1.8mm] (4.5,\Y) rectangle ++(47,-\qh);\txm{10}{\Y-\qh/2}{\fmd\Bk}{#4}{#2}\node[anchor=north west,inner sep=0] at (16.5,\Y-1.8) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\qh-1.3}}
+% ranking line: place, face, name, points, delta, highlighted 0/1
+\newcommand{\Rk}[6]{\ifnum#6=1 \fill[uForSoft,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-7.6);\fi\txm{8}{\Y-3.8}{\fbd\Bk}{uSlate}{#1}\face{#2}{14.6}{\Y-3.8}{2.8}\txl{19}{\Y-3.8}{\fbd\Bd}{uInk}{#3}\txe{42.4}{\Y-3.8}{\fcap\Bd}{uForText}{#5}\txe{49.8}{\Y-3.8}{\fmd\Bk}{uInk}{#4}\gap{8.4}}
+% opinion slider with five stops, selected 1..5
+\newcommand{\Op}[1]{\draw[uLine,line width=1.6pt,line cap=round] (9,\Y-5) -- (47,\Y-5);\foreach \i/\c in {1/uAg,2/uAg,3/uSlate,4/uFor,5/uFor}{\ifnum\i=#1 \fill[\c] (-0.5+9.5*\i,\Y-5) circle (4);\draw[white,line width=1pt] (-0.5+9.5*\i,\Y-5) circle (2.6);\else\fill[uSurf,draw=\c,line width=1.1pt] (-0.5+9.5*\i,\Y-5) circle (1.7);\fi}\txl{4.5}{\Y-12}{\fcap\Xb}{uAgText}{Strongly against}\txe{51.5}{\Y-12}{\fcap\Xb}{uForText}{Strongly for}\gap{15.5}}
+% ==========================================================================
+%  THE WORLD: One Table, One Day. Scenery, characters and game controls.
+% ==========================================================================
+% ---- chunky controls. Everything pressable has a lip; everything readable sits on parchment.
+\newcommand{\Pan}[5]{\fill[n900,rounded corners=2.9mm] (#1-0.5,#2+0.5) rectangle ++(#3+1,-#4-2.1);\fill[#5!72!h600,rounded corners=2.5mm] (#1,#2) rectangle ++(#3,-#4-1.1);\fill[#5,rounded corners=2.5mm] (#1,#2) rectangle ++(#3,-#4);}
+\newcommand{\btnx}{n800}
+\newcommand{\Gb}[7]{\fill[n900,rounded corners=2.9mm] (#1-0.55,#2+0.55) rectangle ++(#3+1.1,-#4-2.5);\fill[#6,rounded corners=2.4mm] (#1,#2) rectangle ++(#3,-#4-1.4);\fill[#5,rounded corners=2.4mm] (#1,#2) rectangle ++(#3,-#4);\fill[white,opacity=0.28,rounded corners=0.7mm] (#1+1.8,#2-0.8) rectangle ++(#3-3.6,-1.3);\txm{#1+#3/2}{#2-#4/2-0.3}{\gbf}{\btnx}{#7}}
+\newcommand{\gbf}{\fmd\Al}
+\newcommand{\gold}[5]{\renewcommand{\btnx}{n800}\Gb{#1}{#2}{#3}{#4}{h400}{h600}{#5}}
+\newcommand{\plum}[5]{\renewcommand{\btnx}{c050}\Gb{#1}{#2}{#3}{#4}{j400}{j600}{#5}}
+\newcommand{\bone}[5]{\renewcommand{\btnx}{n800}\Gb{#1}{#2}{#3}{#4}{c100}{c200}{#5}}
+\newcommand{\dead}[5]{\renewcommand{\btnx}{j200}\Gb{#1}{#2}{#3}{#4}{j600!60!n800}{n800}{#5}}
+% flow versions replace the plain ones
+\renewcommand{\Bt}[1]{\gold{4.5}{\Y}{47}{9}{#1}\gap{12}}
+\renewcommand{\Bgold}[1]{\Bt{#1}}
+\renewcommand{\Bs}[1]{\bone{4.5}{\Y}{47}{8.4}{#1}\gap{11.4}}
+\renewcommand{\Bline}[1]{\plum{4.5}{\Y}{47}{8.4}{#1}\gap{11.4}}
+\renewcommand{\Boff}[1]{\dead{4.5}{\Y}{47}{9}{#1}\gap{12}}
+\renewcommand{\Bbad}[1]{\renewcommand{\btnx}{c050}\Gb{4.5}{\Y}{47}{9}{tBad}{tBad!60!n900}{#1}\gap{12}}
+\renewcommand{\Btwo}[2]{\bone{4.5}{\Y}{22.3}{8.8}{#1}\gold{29.2}{\Y}{22.3}{8.8}{#2}\gap{12}}
+\renewcommand{\Bg}[1]{\txm{28}{\Y-3}{\fbd\Xb}{fSlate}{#1}\gap{7}}
+\renewcommand{\Foot}[1]{\setY{-103}#1}
+\renewcommand{\Foott}[1]{\setY{-91.5}#1}
+% rows become wooden slats
+\renewcommand{\rowbase}[1]{\Pan{4.5}{\Y}{47}{#1}{c050}}
+\renewcommand{\R}[4]{\rowbase{9.2}\fill[j800,rounded corners=1.5mm] (6.3,\Y-1.5) rectangle ++(6.2,-6.2);\ic[\fsm]{9.4}{\Y-4.6}{#1}{h400}\rowtxt{14.8}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Xb}{uAgText}{#4}\gap{12}}
+\renewcommand{\Rt}[4]{\R{#1}{#2}{#3}{}\gap{-12}\tgl{43.6}{\Y-3.1}{#4}\gap{12}}
+\renewcommand{\Rf}[4]{\rowbase{9.2}\face{#1}{9.6}{\Y-4.6}{3.1}\rowtxt{14.8}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Xb}{uAgText}{#4}\gap{12}}
+\renewcommand{\Rsel}[4]{\Pan{4.5}{\Y}{47}{9.2}{h400}\fill[j800,rounded corners=1.5mm] (6.3,\Y-1.5) rectangle ++(6.2,-6.2);\ic[\fsm]{9.4}{\Y-4.6}{#1}{h400}\txl{14.8}{\Y-3.1}{\fbd\Xb}{n800}{#2}\txl{14.8}{\Y-6.4}{\fcap\Bd}{h800}{#3}\txe{49.5}{\Y-4.6}{\fbd\Xb}{n800}{#4}\gap{12}}
+\renewcommand{\tgl}[3]{\ifnum#3=1 \fill[n900,rounded corners=1.9mm] (#1-0.4,#2+0.4) rectangle ++(6.8,-3.8);\fill[h400,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[c050] (#1+4.5,#2-1.5) circle (1.15);\else\fill[n900,rounded corners=1.9mm] (#1-0.4,#2+0.4) rectangle ++(6.8,-3.8);\fill[c200,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[c050] (#1+1.5,#2-1.5) circle (1.15);\fi}
+\renewcommand{\Ms}[4]{\mpar{36}{\color{#2}\fsm\Bd #4}\pgfmathsetmacro{\mh}{\Th+4.6}\Pan{4.5}{\Y}{47}{\mh}{#1}\ic[\fbd]{8.6}{\Y-\mh/2}{#3}{#2}\node[anchor=north west,inner sep=0] at (12.6,\Y-2.3) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\mh-3}}
+\renewcommand{\Info}[1]{\Ms{c100}{uText}{scroll}{#1}}
+\renewcommand{\Jam}[1]{\Ms{uAgSoft}{uAgInk}{bolt}{#1}}
+\renewcommand{\Fv}[2]{\T{\fsm\Xb}{fSlate}{#1}\gap{1.2}\Pan{4.5}{\Y}{47}{8}{c050}\txl{7.5}{\Y-4}{\fbd\Xb}{uInk}{#2}\gap{11.6}}
+\renewcommand{\Fh}[2]{\T{\fsm\Xb}{fSlate}{#1}\gap{1.2}\Pan{4.5}{\Y}{47}{8}{c050}\txl{7.5}{\Y-4}{\fbd\Sb}{uMuted}{#2}\gap{11.6}}
+\renewcommand{\Fa}[2]{\Pan{4.5}{\Y}{47}{#1}{c050}\mpar{41}{\color{uInk}\fbd\Bd #2}\node[anchor=north west,inner sep=0] at (7.4,\Y-2.8) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-#1-3}}
+\renewcommand{\Ch}[1]{\def\cx{4.5}\foreach \t/\s in {#1}{\mhb{\fsm\Xb\t}\ifnum\s=1 \fill[n900,rounded corners=2.6mm] (\cx-0.4,\Y+0.4) rectangle ++(\Tw+5.2,-6.2);\fill[h400,rounded corners=2.2mm] (\cx,\Y) rectangle ++(\Tw+4.4,-5.4);\txl{\cx+2.2}{\Y-2.7}{\fsm\Xb}{n800}{\t}\else\fill[j600,rounded corners=2.2mm] (\cx,\Y) rectangle ++(\Tw+4.4,-5.4);\txl{\cx+2.2}{\Y-2.7}{\fsm\Xb}{j100}{\t}\fi\pgfmathsetmacro{\cx}{\cx+\Tw+6}\xdef\cx{\cx}}\gap{8.2}}
+\renewcommand{\Sg}[3]{\fill[n900,rounded corners=2.6mm] (4,\Y+0.5) rectangle ++(48,-8.4);\foreach \t [count=\i] in {#1}{\pgfmathsetmacro{\sw}{47/#2}\ifnum\i=#3 \fill[h400,rounded corners=2mm] (4.9+\i*\sw-\sw,\Y-0.3) rectangle ++(\sw-0.8,-6.8);\txm{4.5+\i*\sw-\sw/2}{\Y-3.7}{\fbd\Xb}{n800}{\t}\else\txm{4.5+\i*\sw-\sw/2}{\Y-3.7}{\fbd\Xb}{j200}{\t}\fi}\gap{10.6}}
+\renewcommand{\Code}[1]{\foreach \d [count=\i] in {#1}{\Pan{6.4+\i*11-11}{\Y}{9.6}{12}{c050}\txm{11.2+\i*11-11}{\Y-6.2}{\fz{17}\Al}{j800}{\d}}\gap{16.6}}
+\renewcommand{\St}[1]{\foreach \v/\l [count=\i] in {#1}{\Pan{4.5+\i*16-16}{\Y}{15}{11}{c050}\txm{12+\i*16-16}{\Y-4.4}{\fhd\Al}{uInk}{\v}\txm{12+\i*16-16}{\Y-8.6}{\fcap\Xb}{uSlate}{\l}}\gap{14.4}}
+\renewcommand{\Tile}[6]{\Pan{#1}{#2}{22.6}{16}{#5}\ic[\fhd]{#1+4.8}{#2-4.8}{#3}{#6}\tx{#1+2.6}{#2-8.6}{\fbd\Xb}{#6}{#4}}
+\renewcommand{\Em}[3]{\Pan{17}{\Y}{22}{20}{c050}\ic[\fz{26}]{28}{\Y-10}{#1}{j600}\gap{27}\Cx{\fti\Al}{fInk}{#2}\gap{2.6}\Cx{\fbd\Sb}{fText}{#3}\gap{4}}
+\renewcommand{\Ar}[4][c050]{\mpar{31}{\color{uInk}\fbd\Xb #2}\pgfmathsetmacro{\ah}{max(\Th+6.8,9.8)}\Pan{4.5}{\Y}{47}{\ah}{#1}\arr{10.4}{\Y-\ah/2}{6.4}{#4}\node[anchor=north west,inner sep=0] at (17,\Y-2.1) {\usebox{\mbx}};\txl{17}{\Y-\ah+2.3}{\fcap\Bd}{uSlate}{#3}\pgfmathsetmacro{\Y}{\Y-\ah-3}}
+\renewcommand{\bbar}[6]{\fill[n900,rounded corners=(#6+0.8)/2*1mm] (#1-0.4,#2-#6/2-0.4) rectangle ++(#3+0.8,#6+0.8);\fill[j600!55!n900,rounded corners=#6/2*1mm] (#1,#2-#6/2) rectangle ++(#3,#6);\fill[#5,rounded corners=#6/2*1mm] (#1,#2-#6/2) rectangle ++(#3*#4,#6);\fill[white,opacity=0.3,rounded corners=0.2mm] (#1+0.8,#2+#6*0.12) rectangle ++({max(#3*#4-1.6,0.1)},#6*0.2);}
+\renewcommand{\sway}[5]{\fill[n900,rounded corners=(#5+1)/2*1mm] (#1-0.5,#2-#5/2-0.5) rectangle ++(#3+1,#5+1);\begin{scope}\clip[rounded corners=#5/2*1mm] (#1,#2-#5/2) rectangle ++(#3,#5);\fill[h400] (#1,#2-#5/2) rectangle ++(#3*#4,#5);\fill[j400] (#1+#3*#4,#2-#5/2) rectangle (#1+#3,#2+#5/2);\end{scope}\fill[n900] (#1+#3*#4,#2) circle (#5*0.86);\fill[c050] (#1+#3*#4,#2) circle (#5*0.7);}
+\renewcommand{\cdring}[7]{\fill[n900] (#1,#2) circle (#3+1.6);\fill[c050] (#1,#2) circle (#3+0.9);\fill[#5] (#1,#2) -- ++(90:#3) arc (90:90-360*#4:#3) -- cycle;\fill[c050] (#1,#2) circle (#3*0.76);\txm{#1}{#2}{#7\Al}{uInk}{#6}}
+\renewcommand{\Tag}[3]{\if F#3\fill[n900,rounded corners=2mm] (#1-0.4,#2+0.4) rectangle ++(12.8,-6);\fill[h400,rounded corners=1.6mm] (#1,#2) rectangle ++(12,-5.2);\txm{#1+6}{#2-2.6}{\fsm\Al}{n800}{FOR}\else\fill[n900,rounded corners=2mm] (#1-0.4,#2+0.4) rectangle ++(18.8,-6);\fill[j400,rounded corners=1.6mm] (#1,#2) rectangle ++(18,-5.2);\txm{#1+9}{#2-2.6}{\fsm\Al}{c050}{AGAINST}\fi}
+\renewcommand{\Motion}[1]{\mpar[\centering]{41}{\color{uInk}\fhd\Al #1}\pgfmathsetmacro{\mh}{\Th+7}\Pan{4.5}{\Y-2}{47}{\mh}{c050}\Rib{28}{\Y+0.4}{24}{THE MOTION}\node[anchor=north,inner sep=0] at (28,\Y-6.2) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\mh-5}}
+\renewcommand{\Rq}[4]{\mpar{31}{\color{uInk}\fsm\Bd #1}\pgfmathsetmacro{\qh}{max(\Th+4,8.6)}\Pan{4.5}{\Y}{47}{\qh}{#3}\txm{10.4}{\Y-\qh/2}{\fhd\Al}{#4}{#2}\node[anchor=west,inner sep=0] at (17.4,\Y-\qh/2) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\qh-2.8}}
+\renewcommand{\Rk}[6]{\ifnum#6=1 \Pan{4.5}{\Y}{47}{7.8}{h400}\else\Pan{4.5}{\Y}{47}{7.8}{c050}\fi\txm{8}{\Y-3.9}{\fbd\Al}{uInk}{#1}\face{#2}{14.6}{\Y-3.9}{2.7}\txl{19.4}{\Y-3.9}{\fbd\Xb}{uInk}{#3}\txe{41.6}{\Y-3.9}{\fcap\Xb}{uSlate}{#5}\txe{49.6}{\Y-3.9}{\fmd\Al}{uInk}{#4}\gap{10.4}}
+\renewcommand{\Rd}[4]{\colorlet{rdc}{c050}\if F#4\colorlet{rdc}{h400}\fi\if A#4\colorlet{rdc}{j400}\fi\bbar{16}{-11.6}{35}{#3}{rdc}{3.2}\fill[n900] (10,-11.6) circle (5.6);\fill[rdc] (10,-11.6) circle (4.8);\fill[c050] (10,-11.6) circle (3.7);\txm{10}{-11.7}{\fhd\Al}{n800}{#2}\ifdim#3pt<0.45pt\colorlet{rdt}{c050}\else\colorlet{rdt}{n800}\fi\ifdim#3pt<0.45pt\txe{50}{-11.6}{\fcap\Al}{rdt}{#1}\else\txl{17.4}{-11.6}{\fcap\Al}{rdt}{#1}\fi\setY{-19.5}}
+\renewcommand{\Op}[1]{\bbar{6}{\Y-5}{44}{0.5}{h400}{2.4}\fill[j400,rounded corners=1.2mm] (28,\Y-6.2) rectangle (50,\Y-3.8);\pgfmathsetmacro{\ox}{8+(#1-1)*10}\face{2}{\ox}{\Y-5}{4.2}\gap{12}}
+\renewcommand{\Toast}[2]{\Pan{6}{-90}{44}{7.6}{h400}\ic[\fbd]{10.4}{-93.8}{#1}{n800}\txl{14}{-93.8}{\fsm\Xb}{n800}{#2}}
+\renewcommand{\Sheet}[1]{\fill[n900,opacity=0.72] (0,0) rectangle (56,-118);\fill[n900,rounded corners=4.6mm] (1,-118+#1+0.6) rectangle (55,-126);\fill[j600,rounded corners=4mm] (1.6,-118+#1) rectangle (54.4,-126);\fill[j400,rounded corners=0.5mm] (23,-118+#1-2) rectangle ++(10,-1);\setY{-118+#1-6}\colorlet{s050}{c050}\colorlet{s200}{j100}\colorlet{s400}{h400}\nightink}
+\renewcommand{\Dlg}[2]{\fill[n900,opacity=0.72] (0,0) rectangle (56,-118);\pgfmathsetmacro{\dy}{-59+#1/2}\Pan{2.5}{\dy}{51}{#1}{c050}\setY{\dy-5}\begin{scope}\paperink #2\end{scope}}
+\renewcommand{\topband}[3]{\begin{scope}\clip (0,0) rectangle (56,-#2);\Sky\end{scope}}
+\renewcommand{\Cx}[3]{\T[\centering]{#1}{#2}{#3}}
+% title ribbon: centre x, y top, width, text
+\newcommand{\Rib}[4]{\fill[h600] (#1-#3/2-3.4,#2-1.2) -- ++(5,0) -- ++(0,-4.8) -- ++(-5,0) -- ++(1.7,2.4) -- cycle;\fill[h600] (#1+#3/2+3.4,#2-1.2) -- ++(-5,0) -- ++(0,-4.8) -- ++(5,0) -- ++(-1.7,2.4) -- cycle;\fill[n900] (#1-#3/2-0.3,#2+0.3) rectangle (#1+#3/2+0.3,#2-5.3);\fill[h400] (#1-#3/2,#2) rectangle (#1+#3/2,#2-5);\txm{#1}{#2-2.5}{\fsm\Al}{n800}{#4}}
+\renewcommand{\abar}[3]{\rbt{6.6}{-12}{#1}\rbt{49.4}{-12}{#3}\txm{28}{-12}{\fz{8}\Al}{s050}{#2}\setY{-20.5}}
+\renewcommand{\abarp}[2]{\rbt{6.6}{-12}{#1}\txm{28}{-12}{\fz{8}\Al}{s050}{#2}\setY{-20.5}}
+\newcommand{\rbt}[3]{\fill[n900,rounded corners=2mm] (#1-3.9,#2+3.7) rectangle ++(7.8,-8.6);\fill[c200,rounded corners=1.6mm] (#1-3.4,#2+3.2) rectangle ++(6.8,-7.6);\fill[c050,rounded corners=1.6mm] (#1-3.4,#2+3.2) rectangle ++(6.8,-6.6);\ic[\fbd]{#1}{#2-0.1}{#3}{n800}}
+% bottom bar: four carved places on the fairground
+\renewcommand{\Nav}[1]{\fill[n900] (0,-103) rectangle (56,-118);\fill[j600] (0,-103.6) rectangle (56,-118);\foreach \i/\n/\t in {1/bullseye/Play,2/users/Circles,3/store/Bazaar,4/shield-alt/You}{\pgfmathsetmacro{\nx}{8+(\i-1)*13.33}\ifnum\i=#1 \fill[n900,rounded corners=2.6mm] (\nx-6.2,-100.4) rectangle ++(12.4,-13.4);\fill[h400,rounded corners=2.2mm] (\nx-5.7,-100.9) rectangle ++(11.4,-12.4);\ic[\fhd]{\nx}{-105.4}{\n}{n800}\txm{\nx}{-110.6}{\fcap\Al}{n800}{\t}\else\ic[\fmd]{\nx}{-107.4}{\n}{j200}\txm{\nx}{-111.9}{\fcap\Xb}{j200}{\t}\fi}}
+% ---- scenery
+\newcommand{\Sky}{\shade[top color=n900,bottom color=j600] (0,0) rectangle (56,-118);\foreach \x/\y/\r in {6/-9/0.25,14/-20/0.18,23/-12/0.2,33/-7/0.16,41/-18/0.24,50/-26/0.18,9/-33/0.2,30/-27/0.17,46/-36/0.2,18/-42/0.16,3/-48/0.18,53/-9/0.2}{\fill[h100] (\x,\y) circle (\r);}}
+\newcommand{\Nightbg}{\shade[top color=n800,bottom color=j800] (0,0) rectangle (56,-118);\foreach \i in {0,...,9}{\foreach \j in {0,...,4}{\pgfmathsetmacro{\ox}{mod(\i,2)*6}\begin{scope}[shift={(\j*12+\ox,-6-\i*12)},rotate=45,opacity=0.10]\fill[j400] (-3,-0.35) rectangle (1.4,0.35);\fill[j400] (3.2,0) -- (0.9,1.3) -- (0.9,-1.3) -- cycle;\end{scope}}}}
+\newcommand{\Moon}[3]{\fill[h100,opacity=0.16] (#1,#2) circle (#3*1.5);\fill[h100] (#1,#2) circle (#3);\fill[h200] (#1-0.3*#3,#2+0.2*#3) circle (0.2*#3) (#1+0.35*#3,#2-0.3*#3) circle (0.14*#3);}
+\newcommand{\Hills}[3]{\fill[#2] (0,#1) .. controls (10,#1+7) and (17,#1+6) .. (26,#1+1) .. controls (36,#1+7) and (47,#1+6) .. (56,#1+2) -- (56,-118) -- (0,-118) -- cycle;\fill[#3] (0,#1-7) .. controls (14,#1-3) and (24,#1-9) .. (34,#1-6) .. controls (44,#1-3) and (50,#1-7) .. (56,#1-5) -- (56,-118) -- (0,-118) -- cycle;}
+% string of lamps between two points with sag
+\newcommand{\Lamps}[5]{\draw[n900,line width=0.6pt] (#1,#2) .. controls (#1/2+#3/2,#2/2+#4/2-#5*1.33) .. (#3,#4);\foreach \t in {0.1,0.24,0.38,0.52,0.66,0.8,0.93}{\pgfmathsetmacro{\lx}{(1-\t)*#1+\t*#3}\pgfmathsetmacro{\ly}{(1-\t)*#2+\t*#4-#5*4*\t*(1-\t)}\fill[h200,opacity=0.3] (\lx,\ly-1.1) circle (1.6);\fill[h400] (\lx,\ly-1.1) circle (0.75);}}
+% fort: x, y of the base, scale, side F or A, damage 0 1 2
+\newcommand{\Fort}[5]{\if F#4\colorlet{ftA}{h200}\colorlet{ftB}{h400}\colorlet{ftC}{h600}\colorlet{ftD}{h800}\else\colorlet{ftA}{j200}\colorlet{ftB}{j400}\colorlet{ftC}{j600}\colorlet{ftD}{j800}\fi
+  \begin{scope}[shift={(#1,#2)},scale=#3]
+  \ifnum#5<2 % side towers and domes
+    \foreach \s in {-1,1}{\fill[ftC] (\s*0.95-0.27,0) rectangle (\s*0.95+0.27,1.35);\fill[ftB] (\s*0.95-0.34,1.3) rectangle (\s*0.95+0.34,1.45);\fill[ftB] (\s*0.95-0.25,1.45) .. controls (\s*0.95-0.32,1.85) and (\s*0.95-0.04,1.86) .. (\s*0.95,2.08) .. controls (\s*0.95+0.04,1.86) and (\s*0.95+0.32,1.85) .. (\s*0.95+0.25,1.45) -- cycle;\fill[ftD,rounded corners=0.05] (\s*0.95-0.08,0.7) rectangle (\s*0.95+0.08,1.0);}
+    \fill[ftB] (-0.7,0) rectangle (0.7,1.05);\foreach \i in {-0.7,-0.42,-0.14,0.14,0.42}{\fill[ftB] (\i,1.05) rectangle ++(0.17,0.16);}
+    \fill[ftB] (-0.36,1.0) rectangle (0.36,1.9);\fill[ftA] (-0.44,1.85) rectangle (0.44,2.02);\fill[ftA] (-0.33,2.02) .. controls (-0.45,2.58) and (-0.06,2.6) .. (0,2.9) .. controls (0.06,2.6) and (0.45,2.58) .. (0.33,2.02) -- cycle;
+    \draw[n900,line width=0.05*#3*2.845pt] (0,2.85) -- (0,3.5);\fill[ftA] (0,3.5) -- (0.62,3.3) -- (0,3.08) -- cycle;
+    \fill[ftD] (-0.13,1.3) .. controls (-0.13,1.62) and (0.13,1.62) .. (0.13,1.3) -- cycle;
+  \else % fallen
+    \fill[ftC] (-1.22,0) -- (-1.22,0.9) -- (-1.0,0.7) -- (-0.85,1.0) -- (-0.68,0.6) -- (-0.68,0) -- cycle;\fill[ftB] (-0.7,0) -- (-0.7,0.8) -- (-0.45,1.02) -- (-0.2,0.7) -- (0.05,0.95) -- (0.3,0.6) -- (0.7,0.85) -- (0.7,0) -- cycle;\fill[ftC] (0.68,0) -- (0.68,0.55) -- (0.9,0.8) -- (1.05,0.5) -- (1.22,0.62) -- (1.22,0) -- cycle;\foreach \x/\y/\r in {-1.5/0.08/0.14,1.5/0.1/0.17,1.75/0.05/0.1,-0.2/1.3/0.12,0.5/1.2/0.1,-0.7/1.35/0.08}{\fill[ftC] (\x,\y) circle (\r);}\foreach \x/\y/\r in {-0.8/1.7/0.3,-0.3/1.95/0.4,0.35/1.8/0.36,0.8/1.55/0.26}{\fill[c200,opacity=0.35] (\x,\y) circle (\r);}
+  \fi
+  \fill[ftD] (-0.24,0) -- (-0.24,0.42) .. controls (-0.24,0.78) and (0.24,0.78) .. (0.24,0.42) -- (0.24,0) -- cycle;
+  \foreach \x/\y in {-0.55/0.3,0.42/0.72,0.5/0.25,-0.5/0.8}{\fill[ftC,opacity=0.6] (\x,\y) rectangle ++(0.16,0.07);}
+  \ifnum#5=1 \draw[ftD,line width=0.05*#3*2.845pt] (0.36,1.75) -- (0.12,1.45) -- (0.26,1.2) (-0.7,0.9) -- (-0.45,0.66) -- (-0.58,0.4) (0.95,1.3) -- (0.85,0.98);\fi
+  \end{scope}}
+\newcommand{\Fire}[3]{\begin{scope}[shift={(#1,#2)},scale=#3]\fill[h200,opacity=0.18] (0,0.6) circle (2.2);\draw[n900,line width=0.24*#3*2.845pt,line cap=round] (-0.7,0) -- (0.7,0.25) (0.7,0) -- (-0.7,0.25);\fill[h400] (0,1.9) .. controls (0.2,1.2) and (0.8,1.0) .. (0.55,0.35) .. controls (0.4,0.05) and (-0.4,0.05) .. (-0.55,0.35) .. controls (-0.75,0.9) and (-0.2,1.0) .. cycle;\fill[h100] (0,1.2) .. controls (0.1,0.8) and (0.4,0.6) .. (0.26,0.3) .. controls (0.1,0.12) and (-0.1,0.12) .. (-0.26,0.3) .. controls (-0.36,0.6) and (-0.1,0.7) .. cycle;\end{scope}}
+\newcommand{\Tent}[4]{\begin{scope}[shift={(#1,#2)},scale=#3]\fill[#4] (-1,0) -- (-0.85,0.75) -- (0,1.5) -- (0.85,0.75) -- (1,0) -- cycle;\foreach \i in {-0.6,0,0.6}{\fill[c050,opacity=0.8] (\i-0.13,0) -- (\i*0.85-0.11,0.75) -- (0,1.5) -- (\i*0.85+0.11,0.75) -- (\i+0.13,0) -- cycle;}\fill[n900] (-0.2,0) -- (0,0.6) -- (0.2,0) -- cycle;\draw[n900,line width=0.4pt] (0,1.5) -- (0,1.85);\fill[h400] (0,1.85) -- (0.35,1.73) -- (0,1.62) -- cycle;\end{scope}}
+\newcommand{\Kauri}[3]{\begin{scope}[shift={(#1,#2)},scale=#3,rotate=-24]\fill[n900] (0,0) ellipse (0.92 and 1.16);\fill[h400] (0,0) ellipse (0.74 and 0.98);\fill[h100] (-0.1,0.08) ellipse (0.52 and 0.76);\fill[h800] (0.02,0.72) .. controls (0.2,0.3) and (0.2,-0.3) .. (0.02,-0.72) .. controls (-0.1,-0.3) and (-0.1,0.3) .. cycle;\foreach \t in {-0.44,-0.22,0,0.22,0.44}{\fill[h100] (0.17,\t) circle (0.055);}\end{scope}}
+\newcommand{\Crown}[3]{\begin{scope}[shift={(#1,#2)},scale=#3]\fill[n900] (-0.62,-0.4) -- (-0.74,0.42) -- (-0.3,0.12) -- (0,0.66) -- (0.3,0.12) -- (0.74,0.42) -- (0.62,-0.4) -- cycle;\fill[h400] (-0.5,-0.3) -- (-0.58,0.24) -- (-0.25,0) -- (0,0.46) -- (0.25,0) -- (0.58,0.24) -- (0.5,-0.3) -- cycle;\fill[j400] (0,-0.12) circle (0.1);\end{scope}}
+\newcommand{\Shield}[4]{\begin{scope}[shift={(#1,#2)},scale=#3]\fill[n900] (0,1.12) .. controls (0.5,1.05) and (0.8,0.95) .. (0.98,0.82) .. controls (1.02,-0.2) and (0.66,-0.82) .. (0,-1.16) .. controls (-0.66,-0.82) and (-1.02,-0.2) .. (-0.98,0.82) .. controls (-0.8,0.95) and (-0.5,1.05) .. cycle;\fill[h400] (0,0.92) .. controls (0.42,0.88) and (0.64,0.8) .. (0.8,0.7) .. controls (0.82,-0.12) and (0.54,-0.66) .. (0,-0.94) .. controls (-0.54,-0.66) and (-0.82,-0.12) .. (-0.8,0.7) .. controls (-0.64,0.8) and (-0.42,0.88) .. cycle;\fill[j600] (0,0.68) .. controls (0.32,0.65) and (0.48,0.59) .. (0.6,0.52) .. controls (0.6,-0.1) and (0.4,-0.48) .. (0,-0.7) .. controls (-0.4,-0.48) and (-0.6,-0.1) .. (-0.6,0.52) .. controls (-0.48,0.59) and (-0.32,0.65) .. cycle;\end{scope}\txm{#1}{#2+0.02*#3}{\Shf\Al}{c050}{#4}}
+\newcommand{\Shf}{\fbd}
+\newcommand{\Starr}[4]{\node[star,star points=5,star point ratio=2.1,fill=#4,draw=n900,line width=0.9pt,inner sep=0,minimum size=#3mm*2] at (#1,#2) {};}
+\newcommand{\Burst}[4]{\node[star,star points=11,star point ratio=1.35,fill=#4,draw=n900,line width=1pt,inner sep=0,minimum size=#3mm*2] at (#1,#2) {};}
+\newcommand{\Bubble}[6]{\Pan{#1}{#2}{#3}{#4}{c050}\fill[c050] (#1+#5,#2-#4+0.4) -- ++(2,-3.6) -- ++(2.2,3.6) -- cycle;\pgfmathsetmacro{\bw}{#3-5}\mpar[\centering]{\bw}{\color{uInk}\fbd\Xb #6}\node[anchor=center,inner sep=0] at (#1+#3/2,#2-#4/2) {\usebox{\mbx}};}
+% ---- the four judges
+\newcommand{\Judge}[4]{\begin{scope}[shift={(#2,#3)},scale=#4]\skybase\fill[n900,opacity=0.35] (0,0) ellipse (0.9 and 0.13);\ifcase#1\or% 1 Vakil Ullu, the owl
+  \fill[j400] (-0.72,1.1) .. controls (-0.95,0.2) and (-0.5,0) .. (0,0) .. controls (0.5,0) and (0.95,0.2) .. (0.72,1.1) -- (0.78,2.05) -- (0.42,1.8) .. controls (0.2,1.92) and (-0.2,1.92) .. (-0.42,1.8) -- (-0.78,2.05) -- cycle;\fill[c100] (0,0.55) ellipse (0.42 and 0.5);\foreach \x/\y in {-0.16/0.75,0.16/0.75,0/0.55,-0.16/0.35,0.16/0.35}{\draw[j200,line width=0.05*#4*2.845pt] (\x-0.08,\y) .. controls (\x,\y-0.09) .. (\x+0.08,\y);}\foreach \s in {-1,1}{\fill[c050] (\s*0.31,1.38) circle (0.33);\fill[n800] (\s*0.27,1.38) circle (0.15);\fill[c050] (\s*0.22,1.44) circle (0.05);}\fill[h400] (-0.11,1.2) -- (0.11,1.2) -- (0,0.96) -- cycle;\fill[n800] (-0.46,0.98) -- (0,0.86) -- (0.46,0.98) -- (0.2,0.6) -- (0,0.8) -- (-0.2,0.6) -- cycle;\draw[h400,line width=0.05*#4*2.845pt] (0.31,1.38) circle (0.37);
+  \or% 2 Filmy Tota, the parrot
+  \fill[h400] (-0.6,1.1) .. controls (-0.7,0.2) and (-0.4,0) .. (0,0) .. controls (0.4,0) and (0.7,0.2) .. (0.6,1.1) .. controls (0.66,2.2) and (-0.66,2.2) .. cycle;\fill[h600] (-0.6,1.0) .. controls (-0.85,0.5) and (-0.7,0.1) .. (-0.45,0.05) .. controls (-0.3,0.4) and (-0.35,0.8) .. cycle;\fill[j400] (0,1.95) .. controls (-0.1,2.5) and (-0.4,2.4) .. (-0.42,2.25) .. controls (-0.3,2.2) .. (-0.22,1.9) -- cycle;\fill[n800,rounded corners=0.4] (-0.46,1.32) rectangle (-0.02,1.58) (0.06,1.32) rectangle (0.5,1.58);\draw[n800,line width=0.07*#4*2.845pt] (-0.1,1.5) -- (0.1,1.5);\fill[j600] (-0.16,1.2) .. controls (0.25,1.3) and (0.35,0.95) .. (0.05,0.72) .. controls (-0.02,0.9) .. (-0.16,1.2);
+  \or% 3 Nirash Uncle, the elephant
+  \fill[j200] (-0.95,1.35) ellipse (0.42 and 0.52) (0.95,1.35) ellipse (0.42 and 0.52);\fill[j400] (0,1.3) ellipse (0.68 and 0.72);\fill[j400] (-0.62,0) .. controls (-0.75,0.7) and (0.75,0.7) .. (0.62,0) -- cycle;\fill[j400] (-0.2,1.1) .. controls (-0.24,0.5) and (-0.1,0.2) .. (0.24,0.22) .. controls (0.36,0.24) and (0.32,0.42) .. (0.2,0.42) .. controls (0.1,0.44) and (0.16,0.8) .. (0.2,1.1) -- cycle;\fill[n800] (-0.3,1.42) circle (0.07) (0.3,1.42) circle (0.07);\draw[n800,line width=0.07*#4*2.845pt,line cap=round] (-0.46,1.66) -- (-0.18,1.6) (0.46,1.66) -- (0.18,1.6);\fill[c050] (-0.38,0.98) -- (-0.24,1.02) -- (-0.36,0.68) -- cycle (0.38,0.98) -- (0.24,1.02) -- (0.36,0.68) -- cycle;
+  \or% 4 Kauwa, the roast crow
+  \fill[j600!80!n800] (-0.62,1.1) .. controls (-0.8,0.2) and (-0.4,0) .. (0,0) .. controls (0.4,0) and (0.8,0.2) .. (0.62,1.1) .. controls (0.6,2.0) and (-0.6,2.0) .. cycle;\fill[j600!80!n800] (-0.1,1.7) -- (-0.3,2.1) -- (0,1.95) -- (0.15,2.2) -- (0.2,1.7) -- cycle;\fill[c050] (-0.22,1.4) circle (0.17) (0.22,1.4) circle (0.17);\fill[n900] (-0.18,1.38) circle (0.08) (0.26,1.38) circle (0.08);\draw[n800,line width=0.09*#4*2.845pt] (-0.42,1.62) -- (-0.06,1.52) (0.42,1.66) -- (0.06,1.52);\fill[h400] (-0.14,1.2) -- (0.62,1.02) -- (-0.1,0.92) -- cycle;\fill[j400] (-0.3,0.72) -- (0,0.62) -- (0.3,0.72) -- (0.3,0.5) -- (0,0.6) -- (-0.3,0.5) -- cycle;
+  \fi\end{scope}}
+% health bar over a fort: x left, y, width, fraction, side, number
+\newcommand{\Hp}[6]{\if F#5\bbar{#1}{#2}{#3}{#4}{h400}{2.6}\else\bbar{#1}{#2}{#3}{#4}{j400}{2.6}\fi\txm{#1+#3/2}{#2}{\fcap\Al}{c050}{#6}}
+% small name plate, centred: x, y top, text
+\newcommand{\plf}{\fcap\Al}\newcommand{\plh}{4.6}
+\newcommand{\platebase}[4]{\mhb{\plf #3}\fill[n900,rounded corners=1.6mm] (#1-\Tw/2-2.3,#2+0.4) rectangle ++(\Tw+4.6,-\plh-1);\fill[#4,rounded corners=1.2mm] (#1-\Tw/2-1.9,#2) rectangle ++(\Tw+3.8,-\plh);\txm{#1}{#2-\plh/2}{\plf}{n800}{#3}}
+\newcommand{\Plate}[3]{\platebase{#1}{#2}{#3}{c050}}\newcommand{\Platg}[3]{\platebase{#1}{#2}{#3}{h400}}
+% player badge at the top left of home screens: face, name, level, xp fraction
+\newcommand{\Me}[4]{\Pan{12}{-9.4}{24}{6.4}{c050}\txl{17}{-11.4}{\fsm\Xb}{uInk}{#2}\bbar{17}{-13.8}{16.5}{#4}{h400}{1.2}\face{#1}{9.5}{-12.4}{4.4}\Shield{13.6}{-15.6}{2.2}{\ftiny #3}}
+\newcommand{\Purse}[1]{\Pan{39}{-9.4}{13}{6.4}{c050}\Kauri{41}{-12.6}{2.3}\txe{50.6}{-12.6}{\fsm\Al}{uInk}{#1}}
+\newcommand{\Dots}[1]{\foreach \i in {1,2,3}{\ifnum\i=#1 \fill[h400] (22+\i*3,\Y+3.4) circle (1.1);\else\fill[j400] (22+\i*3,\Y+3.4) circle (0.8);\fi}}
+% big outlined display word: x, y centre, font size, colour, text
+\newcommand{\Shout}[5]{\foreach \dx/\dy in {0.5/0,-0.5/0,0/0.5,0/-0.5,0.35/0.35,-0.35/0.35,0.35/-0.35,-0.35/-0.35,0/-1.1,0.35/-1,-0.35/-1}{\txm{#1+\dx}{#2+\dy}{\fz{#3}\Al}{n900}{#5}}\txm{#1}{#2}{\fz{#3}\Al}{#4}{#5}}
+\newcommand{\Rays}[4]{\foreach \a in {0,30,...,330}{\fill[#4,opacity=0.16] (#1,#2) -- ++(\a:#3) -- ($(#1,#2)+(\a+14:#3)$) -- cycle;}}
+\newcommand{\Trail}[2]{\draw[#1,line width=#2,line cap=round,dash pattern=on 0.1pt off 6pt]}
+% on-screen keyboard, top at y
+\newcommand{\Kbd}[1]{\fill[n900] (0,#1) rectangle (56,-118);\foreach \row [count=\r from 0] in {{q,w,e,r,t,y,u,i,o,p},{a,s,d,f,g,h,j,k,l},{z,x,c,v,b,n,m}}{\foreach \k [count=\c from 0] in \row {\pgfmathsetmacro{\kx}{1.5+\r*2.7+(\r>1)*2.6+\c*5.32}\fill[j600!60!n900,rounded corners=0.7mm] (\kx,#1-1.8-\r*7) rectangle ++(4.8,-5.8);\txm{\kx+2.4}{#1-4.7-\r*7}{\fbd\Sb}{c050}{\k}}}\fill[j600!60!n900,rounded corners=0.7mm] (12,#1-22.8) rectangle ++(30,-5.4);\ic[\fcap]{27}{#1-25.5}{microphone}{j200}}
+% two small forts with health, for the top of round screens: FOR fraction, FOR number, AGAINST fraction, number, y
+\newcommand{\Duelbar}[5]{\Hp{7}{#5}{17}{#1}{F}{#2}\Hp{32}{#5}{17}{#3}{A}{#4}\fill[n900] (28,#5) circle (3);\txm{28}{#5}{\fcap\Al}{h400}{VS}}
+\newcommand{\Table}[3]{\fill[n900] (#1,#2) ellipse (#3+0.6 and #3*0.44+0.6);\fill[h800] (#1,#2-1.4) ellipse (#3 and #3*0.44);\fill[h600] (#1,#2) ellipse (#3 and #3*0.44);\fill[h400,opacity=0.5] (#1,#2) ellipse (#3*0.7 and #3*0.28);}
+\newcommand{\Throne}[3]{\begin{scope}[shift={(#1,#2)},scale=#3]\fill[n900] (-1.1,-0.1) rectangle (1.1,2.7);\fill[h600] (-1,0) rectangle (1,2.4);\fill[h400] (-1,2.4) -- (-1,2.75) -- (-0.5,2.5) -- (0,3) -- (0.5,2.5) -- (1,2.75) -- (1,2.4) -- cycle;\fill[j600] (-0.72,0.8) rectangle (0.72,2.25);\fill[h400] (-1.25,0.62) rectangle (1.25,0.86);\fill[j400] (-0.85,0.4) rectangle (0.85,0.64);\end{scope}}
+\newcommand{\Potato}[3]{\begin{scope}[shift={(#1,#2)},scale=#3]\foreach \x in {-0.5,0,0.5}{\draw[h200,line width=0.09*#3*2.845pt,line cap=round] (\x,1.0) .. controls (\x+0.2,1.2) and (\x-0.2,1.4) .. (\x,1.65);}\fill[n900] (0,0) ellipse (1.2 and 0.92);\fill[h600] (0,0) ellipse (1.08 and 0.8);\fill[h400] (-0.2,0.2) ellipse (0.7 and 0.4);\foreach \x/\y in {-0.5/0.1,0.4/0.3,0.2/-0.35,-0.3/-0.4,0.7/-0.1}{\fill[h800] (\x,\y) circle (0.06);}\end{scope}}
+\newcommand{\Mic}[4]{\begin{scope}[shift={(#1,#2)},scale=#3]\fill[n900,rounded corners=0.55*#3*1mm] (-0.58,-0.3) rectangle (0.58,1.6);\fill[#4,rounded corners=0.45*#3*1mm] (-0.45,-0.18) rectangle (0.45,1.48);\foreach \y in {0.3,0.65,1.0}{\draw[n900,line width=0.07*#3*2.845pt] (-0.42,\y) -- (0.42,\y);}\draw[n900,line width=0.2*#3*2.845pt] (-0.85,0.4) .. controls (-0.85,-0.85) and (0.85,-0.85) .. (0.85,0.4) (0,-0.6) -- (0,-1.1) (-0.5,-1.1) -- (0.5,-1.1);\end{scope}}
+% ==========================================================================
+%  STAGE: the big screen, 180 x 101.25 mm (16:9)
+% ==========================================================================
+\newcommand{\SkyW}{\shade[top color=n900,bottom color=j600] (0,0) rectangle (180,-101.25);\foreach \x/\y/\r in {8/-8/0.4,21/-19/0.28,34/-6/0.32,47/-14/0.24,61/-22/0.36,74/-5/0.28,88/-16/0.3,103/-7/0.36,117/-20/0.26,131/-10/0.38,146/-23/0.28,158/-6/0.34,171/-16/0.3,12/-33/0.26,40/-30/0.24,140/-34/0.26,168/-31/0.24}{\fill[h100] (\x,\y) circle (\r);}}
+\newcommand{\HillsW}[1]{\fill[j600!70!n900] (0,#1) .. controls (25,#1+12) and (45,#1+9) .. (68,#1+2) .. controls (90,#1-4) and (105,#1+10) .. (130,#1+8) .. controls (150,#1+6) and (165,#1+12) .. (180,#1+4) -- (180,-116) -- (0,-116) -- cycle;\fill[n800] (0,#1-10) .. controls (40,#1-5) and (70,#1-13) .. (100,#1-9) .. controls (130,#1-5) and (155,#1-11) .. (180,#1-8) -- (180,-116) -- (0,-116) -- cycle;}
+\newenvironment{stage}[1][dawn]{\renewcommand{\plf}{\fz{7}\Al}\renewcommand{\plh}{6}\begin{tikzpicture}[x=1mm,y=1mm]\sky{#1}\uselight\fill[n900,rounded corners=2.6mm] (-2,2) rectangle (182,-103.25);\clip[rounded corners=1.4mm] (0,0) rectangle (180,-101.25);\SkyW}{\end{tikzpicture}}
+% big fonts for a hall
+\newcommand{\sgA}{\fz{30}\Al}\newcommand{\sgB}{\fz{19}\Al}\newcommand{\sgC}{\fz{13}\Al}\newcommand{\sgD}{\fz{9.6}\Xb}
+% parchment with centred text: x left, y top, w, h, fill, font, text
+\newcommand{\Sign}[7]{\Pan{#1}{#2}{#3}{#4}{#5}\pgfmathsetmacro{\bw}{#3-8}\mpar[\centering]{\bw}{\color{n800}#6 #7}\node[anchor=center,inner sep=0] at (#1+#3/2,#2-#4/2-0.2) {\usebox{\mbx}};}
+% room code plate, small, top right
+\newcommand{\Corner}[1]{\Pan{150}{-4}{26}{9}{c050}\txm{163}{-8.6}{\fz{13}\Al}{j800}{#1}}
+% stage clock
+\newcommand{\Clock}[4]{\fill[n900] (90,#1) circle (13);\fill[#4] (90,#1) circle (11.6);\fill[j600!60!n900] (90,#1) -- ++(90:11.6) arc (90:90+360*(1-#3):11.6) -- cycle;\fill[c050] (90,#1) circle (8.8);\txm{90}{#1-0.3}{\fz{24}\Al}{n800}{#2}}
+% stage health bars
+\newcommand{\HpW}[4]{\bbar{6}{#1}{66}{#2}{h400}{6}\fill[n900,rounded corners=3.4mm] (107.6,#1+3.4) rectangle (174.4,#1-3.4);\fill[j600!55!n900,rounded corners=3mm] (108,#1+3) rectangle (174,#1-3);\pgfmathsetmacro{\hx}{174-66*#3}\fill[j400,rounded corners=3mm] (\hx,#1+3) rectangle (174,#1-3);\fill[white,opacity=0.3,rounded corners=0.5mm] (\hx+2,#1+1.8) rectangle (172,#1+0.8);\ifnum#4=1 \pgfmathtruncatemacro{\ha}{round(100*#2)}\pgfmathtruncatemacro{\hb}{round(100*#3)}\txm{13}{#1}{\fz{10}\Al}{n800}{\ha}\txm{167}{#1}{\fz{10}\Al}{c050}{\hb}\fi}
+\newcommand{\Crowdrow}[4]{\foreach \f [count=\i from 0] in {#1}{\pgfmathsetmacro{\gx}{#2+\i*#4}\Guy{\f}{\gx}{#3}{3.6}{0}}}
+% ==========================================================================
+%  DESK: web consoles, 180 x 112 mm. Parchment work surface, night sidebar.
+%  \begin{desk}{org|admin}{active item number}{title}{subtitle}
+% ==========================================================================
+\newcommand{\ditems}{}
+\newenvironment{desk}[4]{\begin{tikzpicture}[x=1mm,y=1mm]\ifx o#1\sky{sunny}\else\sky{night}\fi\uselight\paperink
+  \fill[n900,rounded corners=2.2mm] (-1,1) rectangle (181,-113);\clip[rounded corners=1.4mm] (0,0) rectangle (180,-112);
+  \fill[c100!55!white] (0,0) rectangle (180,-112);\shade[top color=n800,bottom color=j800] (0,0) rectangle (35,-112);
+  \begin{scope}[shift={(3.4,-10.6)},scale=7]\sunfull\end{scope}\txl{11}{-7}{\fz{8.6}\Al}{c050}{Golmez}
+  \txl{11}{-10.8}{\fcap\Xb}{j200}{\ifx o#1 Host desk\else Keepers\fi}
+  \ifx o#1 \def\ditems{home/Events,broadcast-tower/Live tables,columns/Compare plans,scroll/Topics,users/People,chart-bar/Report,cog/Settings}\else\def\ditems{home/Tonight,scroll/Topics,gavel/Judge lab,random/Recipes,door-open/Tables,flag/Reports,coins/Costs,store/Shop,users/People,toggle-on/Switches,history/Log}\fi
+  \foreach \n/\t [count=\i] in \ditems {\pgfmathsetmacro{\dy}{-14.6-\i*7.6}\ifnum\i=#2 \fill[h400,rounded corners=1.6mm] (2.6,\dy+3) rectangle (32.4,\dy-3);\ic[\fsm]{7}{\dy}{\n}{n800}\txl{11}{\dy}{\fbd\Xb}{n800}{\t}\else\ic[\fsm]{7}{\dy}{\n}{j200}\txl{11}{\dy}{\fbd\Bd}{j100}{\t}\fi}
+  \face{7}{7.6}{-105.6}{2.8}\txl{12.4}{-105.6}{\fsm\Bd}{c050}{Meera}
+  \tx{40}{-6}{\fz{13}\Al}{n800}{#3}\tx{40}{-12.6}{\fsm\Bd}{uSlate}{#4}}{\end{tikzpicture}}
+\renewcommand{\Pan}[5]{\fill[n900,rounded corners=2.9mm] (#1-0.5,#2+0.5) rectangle ++(#3+1,-#4-2.1);\fill[#5!72!h600,rounded corners=2.5mm] (#1,#2) rectangle ++(#3,-#4-1.1);\fill[#5,rounded corners=2.5mm] (#1,#2) rectangle ++(#3,-#4);}
+% quiet card for consoles
+\newcommand{\Dc}[4]{\fill[c200,rounded corners=2mm] (#1,#2) rectangle ++(#3,-#4-0.9);\fill[c050,rounded corners=2mm] (#1,#2) rectangle ++(#3,-#4);\draw[c200,line width=0.5pt,rounded corners=2mm] (#1,#2) rectangle ++(#3,-#4);}
+\newcommand{\Dct}[5]{\Dc{#1}{#2}{#3}{#4}\tx{#1+3}{#2-2.8}{\fbd\Al}{n800}{#5}}
+\newcommand{\Dn}[6]{\Dc{#1}{#2}{#3}{17}\tx{#1+3}{#2-2.6}{\fcap\Xb}{uSlate}{#4}\tx{#1+3}{#2-6}{\fz{13.5}\Al}{n800}{#5}\tx{#1+3}{#2-13}{\fcap\Bd}{uSlate}{#6}}
+\newcommand{\dbg}[5]{\renewcommand{\gbf}{\fsm\Al}\gold{#1}{#2}{#3}{#4}{#5}\renewcommand{\gbf}{\fmd\Al}}
+\newcommand{\dbb}[5]{\renewcommand{\gbf}{\fsm\Al}\bone{#1}{#2}{#3}{#4}{#5}\renewcommand{\gbf}{\fmd\Al}}
+\newcommand{\dbr}[5]{\renewcommand{\gbf}{\fsm\Al}\renewcommand{\btnx}{c050}\Gb{#1}{#2}{#3}{#4}{tBad}{tBad!60!n900}{#5}\renewcommand{\gbf}{\fmd\Al}}
+% table: \Dh{y}{x/label,...}  \Dr{y}{x/text,...}
+\newcommand{\Dh}[2]{\foreach \x/\t in {#2}{\txl{\x}{#1}{\fcap\Xb}{uSlate}{\t}}}
+\newcommand{\Dr}[2]{\foreach \x/\t in {#2}{\txl{\x}{#1}{\fsm\Bd}{uInk}{\t}}}
+\newcommand{\Dl}[3]{\draw[c200,line width=0.4pt] (#1,#2) -- (#3,#2);}
+\newcommand{\Dp}[4]{\mhb{\fcap\Xb #4}\fill[#3,rounded corners=1.5mm] (#1,#2+1.7) rectangle ++(\Tw+3.2,-3.4);\txl{#1+1.6}{#2}{\fcap\Xb}{n800}{#4}}
+\newcommand{\Dbar}[5]{\fill[c200,rounded corners=0.6mm] (#1,#2-0.7) rectangle ++(#3,1.4);\fill[#5,rounded corners=0.6mm] (#1,#2-0.7) rectangle ++(#3*#4,1.4);}
+\newcommand{\Dt}[4]{\mpar{#3}{\color{uText}\fsm\Sb #4}\node[anchor=north west,inner sep=0] at (#1,#2) {\usebox{\mbx}};}
+
+% ==========================================================================
+%  THE TERRACE: one round table, one lamp, chits and cutting chai.
+% ==========================================================================
+\renewcommand{\Nightbg}{\shade[top color=n800,bottom color=j800] (0,0) rectangle (56,-118);\foreach \i in {0,...,7}{\foreach \j in {0,...,3}{\pgfmathsetmacro{\ox}{mod(\i,2)*8}\draw[j400,opacity=0.09,line width=2.4pt] (\j*16+\ox,-8-\i*15) circle (3.4);\fill[j400,opacity=0.09] (\j*16+\ox,-8-\i*15) circle (1.2);}}}
+% city roofs: x left, y ground, width scale, number of repeats
+\newcommand{\Roofs}[4]{\foreach \k in {0,...,#4}{\foreach \x/\w/\h in {0/7/9,7.4/5/14,13/8/7,21.5/4/16,26/9/10,35.4/6/13,41.8/8/8,50.4/5.6/12}{\fill[j600!62!n900] ({#1+(\k*56+\x)*#3},#2) rectangle ++(\w*#3,\h*#3);\foreach \q in {1,2}{\pgfmathtruncatemacro{\on}{mod(int(\x*3+\q*5+\h),3)}\ifnum\on=0 \fill[h400,opacity=0.75] ({#1+(\k*56+\x+\w*0.28*\q)*#3},{#2+(\h-3.4)*#3}) rectangle ++(0.9*#3,1.2*#3);\fi}}\fill[j600!62!n900] ({#1+(\k*56+22.4)*#3},{#2+16*#3}) rectangle ++(2.2*#3,2.4*#3);\draw[j600!62!n900,line width=0.5pt] ({#1+(\k*56+10)*#3},{#2+14*#3}) -- ++(0,4*#3);}}
+% phone terrace: floor line y
+\newcommand{\Terr}[1]{\Sky\Roofs{0}{#1}{1}{0}\fill[n900] (0,#1+1.6) rectangle (56,#1);\shade[top color=j800!70!n900,bottom color=n900] (0,#1) rectangle (56,-118);\foreach \i in {1,...,6}{\draw[j600,opacity=0.28,line width=0.4pt] (0,#1-\i*\i*1.6) -- (56,#1-\i*\i*1.6);}}
+% hanging lamp: x, y of the shade top, size
+\newcommand{\Pend}[3]{\fill[h200,opacity=0.10] (#1-0.7*#3,#2-0.7*#3) -- (#1+0.7*#3,#2-0.7*#3) -- (#1+3.4*#3,#2-7*#3) -- (#1-3.4*#3,#2-7*#3) -- cycle;\draw[n900,line width=1pt] (#1,2) -- (#1,#2);\fill[h100,opacity=0.35] (#1,#2-0.95*#3) circle (0.9*#3);\fill[n900] (#1-0.95*#3,#2-0.9*#3) .. controls (#1-0.8*#3,#2+0.05*#3) and (#1+0.8*#3,#2+0.05*#3) .. (#1+0.95*#3,#2-0.9*#3) -- cycle;\fill[h400] (#1-0.8*#3,#2-0.82*#3) .. controls (#1-0.65*#3,#2-0.08*#3) and (#1+0.65*#3,#2-0.08*#3) .. (#1+0.8*#3,#2-0.82*#3) -- cycle;\fill[h100] (#1,#2-0.95*#3) circle (0.26*#3);}
+% round table from above: x, y, radius
+\newcommand{\RT}[3]{\fill[h200,opacity=0.10] (#1,#2) circle (#3*1.5);\fill[n900] (#1,#2-0.05*#3) circle (#3*1.05);\fill[h800] (#1,#2-0.045*#3) circle (#3);\fill[h600] (#1,#2) circle (#3);\draw[h800,opacity=0.5,line width=0.7pt] (#1,#2) circle (#3*0.93);\fill[h400,opacity=0.35] (#1,#2) circle (#3*0.8);\fill[h200,opacity=0.35] (#1,#2) circle (#3*0.55);}
+% faces around a table: x, y, ring radius, ids, count, face radius. The first sits at the bottom.
+\newcommand{\Around}[6]{\foreach \f [count=\i from 0] in {#4}{\pgfmathsetmacro{\aa}{-90-360/#5*\i}\pgfmathsetmacro{\ax}{#1+#3*cos(\aa)}\pgfmathsetmacro{\ay}{#2+#3*sin(\aa)}\face{\f}{\ax}{\ay}{#6}}}
+% table from the side: x, y of the top, half width
+\newcommand{\TabS}[3]{\fill[n900,opacity=0.4] (#1,#2-0.95*#3) ellipse (0.62*#3 and 0.1*#3);\fill[h800] (#1-0.09*#3,#2) rectangle (#1+0.09*#3,#2-0.9*#3);\fill[h800] (#1-0.42*#3,#2-0.95*#3) .. controls (#1-0.2*#3,#2-0.8*#3) and (#1+0.2*#3,#2-0.8*#3) .. (#1+0.42*#3,#2-0.95*#3) -- cycle;\fill[n900] (#1,#2-0.04*#3) ellipse (#3*1.03 and #3*0.36);\fill[h800] (#1,#2-0.06*#3) ellipse (#3 and #3*0.32);\fill[h600] (#1,#2) ellipse (#3 and #3*0.32);\fill[h400,opacity=0.45] (#1,#2) ellipse (#3*0.76 and #3*0.22);\fill[h100,opacity=0.4] (#1,#2) ellipse (#3*0.44 and #3*0.12);}
+% a paper chit: centre x, y, width, height, colour, angle, font and text
+\newcommand{\Chit}[7]{\begin{scope}[rotate around={#6:(#1,#2)}]\fill[n900,opacity=0.45] (#1-#3/2+0.4,#2+#4/2-0.8) rectangle ++(#3,-#4);\fill[#5] (#1-#3/2,#2+#4/2) -- (#1+#3/2-1.6,#2+#4/2) -- (#1+#3/2,#2+#4/2-1.6) -- (#1+#3/2,#2-#4/2) -- (#1-#3/2,#2-#4/2) -- cycle;\fill[h600,opacity=0.45] (#1+#3/2-1.6,#2+#4/2) -- (#1+#3/2-1.6,#2+#4/2-1.6) -- (#1+#3/2,#2+#4/2-1.6) -- cycle;\pgfmathsetmacro{\bw}{#3-2.4}\mpar[\centering]{\bw}{\color{n800}#7}\node[anchor=center,inner sep=0,rotate=#6] at (#1,#2) {\usebox{\mbx}};\end{scope}}
+% blank chit, small
+\newcommand{\chitm}[5]{\begin{scope}[rotate around={#5:(#1,#2)}]\fill[n900,opacity=0.4] (#1-#3/2+0.25,#2+#3*0.36-0.4) rectangle ++(#3,-#3*0.72);\fill[#4] (#1-#3/2,#2+#3*0.36) rectangle ++(#3,-#3*0.72);\draw[h800,opacity=0.55,line width=0.045*#3*2.845pt] (#1-#3*0.34,#2+#3*0.13) -- ++(#3*0.62,0) (#1-#3*0.34,#2-#3*0.12) -- ++(#3*0.4,0);\end{scope}}
+% cutting chai glass: x, y of the base, scale, warmth 0 to 5
+\newcommand{\Chai}[4]{\pgfmathsetmacro{\chx}{#1}\pgfmathsetmacro{\chy}{#2}\begin{scope}[shift={(\chx,\chy)},scale=#3]\pgfmathsetmacro{\lv}{0.12+#4/5*1.2}\fill[n900,rounded corners=0.07*#3*1mm] (-0.5,-0.1) -- (-0.68,1.72) -- (0.68,1.72) -- (0.5,-0.1) -- cycle;\fill[c050!55!j200] (-0.4,0) -- (-0.57,1.62) -- (0.57,1.62) -- (0.4,0) -- cycle;\begin{scope}\clip (-0.4,0) -- (-0.57,1.62) -- (0.57,1.62) -- (0.4,0) -- cycle;\ifdim#4pt>0.1pt \fill[h600] (-0.7,0) rectangle (0.7,\lv);\fill[h400] (-0.7,\lv) rectangle (0.7,\lv-0.16);\fi\foreach \x in {-0.28,0,0.28}{\draw[white,opacity=0.4,line width=0.05*#3*2.845pt] (\x*0.8,0) -- (\x*1.3,1.62);}\end{scope}\ifdim#4pt>3.5pt \foreach \x in {-0.28,0.22}{\draw[c050,opacity=0.75,line width=0.09*#3*2.845pt,line cap=round] (\x,1.95) .. controls (\x+0.22,2.2) and (\x-0.22,2.4) .. (\x,2.7);}\fi\end{scope}}
+% rating row of five glasses, chosen one highlighted
+\newcommand{\Five}[2]{\foreach \i/\t in {1/Cold,2/Lukewarm,3/Warm,4/Hot,5/Boiling}{\pgfmathsetmacro{\fx}{-1.6+\i*9.9}\ifnum\i=#2 \Pan{\fx-4.5}{#1}{9}{19}{h400}\else\Pan{\fx-4.2}{#1-1}{8.4}{17}{c100}\fi\Chai{\fx}{#1-12.4}{3.5}{\i}\ifnum\i=#2 \txm{\fx}{#1-15.4}{\ftiny\Xb}{n800}{\t}\else\txm{\fx}{#1-15.4}{\ftiny\Xb}{n800}{\t}\fi}}
+% warmth pill: x left, y centre, number
+\newcommand{\Wm}[3]{\fill[n900,rounded corners=2mm] (#1-0.4,#2+2.9) rectangle ++(11.2,-5.8);\fill[h400,rounded corners=1.6mm] (#1,#2+2.5) rectangle ++(10.4,-5);\ic[\fcap]{#1+2.7}{#2}{mug-hot}{n800}\txm{#1+7}{#2-0.1}{\fsm\Al}{n800}{#3}}
+% list chit on a phone: kind icon, text, small line, warmth
+\newcommand{\Rch}[4]{\mpar{26}{\color{uInk}\fsm\Xb #2}\pgfmathsetmacro{\ah}{max(\Th+6.4,9.6)}\Pan{4.5}{\Y}{47}{\ah}{c050}\fill[j800,rounded corners=1.5mm] (6.3,\Y-1.7) rectangle ++(6.2,-6.2);\ic[\fsm]{9.4}{\Y-4.8}{#1}{h400}\node[anchor=north west,inner sep=0] at (14.4,\Y-1.9) {\usebox{\mbx}};\txl{14.4}{\Y-\ah+2.2}{\fcap\Bd}{uSlate}{#3}\if\relax#4\relax\else\pgfmathsetmacro{\wy}{\Y-\ah/2}\Wm{39.8}{\wy}{#4}\fi\pgfmathsetmacro{\Y}{\Y-\ah-2.9}}
+% flowchart node: centre x, y, width, height, kind s start, a action, q question, e end, then text
+\newcommand{\Fn}[6]{\colorlet{fnc}{c050}\if s#5\colorlet{fnc}{h400}\fi\if q#5\colorlet{fnc}{j200}\fi\if e#5\colorlet{fnc}{h200}\fi\if q#5\fill[n900] (#1-#3/2-0.7,#2) -- (#1-#3/2+2.6,#2+#4/2+0.6) -- (#1+#3/2-2.6,#2+#4/2+0.6) -- (#1+#3/2+0.7,#2) -- (#1+#3/2-2.6,#2-#4/2-0.9) -- (#1-#3/2+2.6,#2-#4/2-0.9) -- cycle;\fill[fnc] (#1-#3/2,#2) -- (#1-#3/2+2.8,#2+#4/2) -- (#1+#3/2-2.8,#2+#4/2) -- (#1+#3/2,#2) -- (#1+#3/2-2.8,#2-#4/2) -- (#1-#3/2+2.8,#2-#4/2) -- cycle;\else\fill[n900,rounded corners=1.5mm] (#1-#3/2-0.5,#2+#4/2+0.5) rectangle (#1+#3/2+0.5,#2-#4/2-1.1);\fill[fnc,rounded corners=1.1mm] (#1-#3/2,#2+#4/2) rectangle (#1+#3/2,#2-#4/2);\fi\pgfmathsetmacro{\bw}{#3-2.6}\mpar[\centering]{\bw}{\color{n800}#6}\node[anchor=center,inner sep=0] at (#1,#2) {\usebox{\mbx}};}
+\newcommand{\Ln}[1]{\draw[h400,line width=1.3pt,-{Stealth[length=2mm]}] #1;}
+% canvas paper with dots: x, y, w, h
+\newcommand{\Paper}[4]{\Pan{#1}{#2}{#3}{#4}{c050}\begin{scope}\clip[rounded corners=2.5mm] (#1,#2) rectangle ++(#3,-#4);\pgfmathtruncatemacro{\nx}{int(#3/4)}\pgfmathtruncatemacro{\ny}{int(#4/4)}\foreach \i in {1,...,\nx}{\foreach \j in {1,...,\ny}{\fill[c200] (#1+\i*4-1,#2-\j*4+1) circle (0.18);}}\end{scope}}
+% live cursor: x, y, colour, name
+\newcommand{\Cur}[4]{\fill[#3,draw=n900,line width=0.5pt] (#1,#2) -- ++(0.7,-3) -- ++(0.7,1.1) -- ++(1.2,-0.1) -- cycle;\mhb{\ftiny\Xb #4}\fill[n900,rounded corners=0.8mm] (#1+1.8,#2-2.4) rectangle ++(\Tw+2,-2.8);\txl{#1+2.8}{#2-3.8}{\ftiny\Xb}{#3}{#4}}
+% lamps earned: x, y, size, how many of three
+\newcommand{\Bulb}[4]{\begin{scope}[shift={(#1,#2)},scale=#3]\ifnum#4=1 \fill[h200,opacity=0.28] (0,0.1) circle (1.5);\fi\fill[n900] (0,0.2) circle (0.92);\fill[n900,rounded corners=0.1*#3*1mm] (-0.46,-1.1) rectangle (0.46,0);\ifnum#4=1 \fill[h400] (0,0.2) circle (0.76);\fill[h400] (-0.34,-0.6) rectangle (0.34,-0.2);\fill[h100] (-0.25,0.42) circle (0.2);\else\fill[j600] (0,0.2) circle (0.76);\fill[j600] (-0.34,-0.6) rectangle (0.34,-0.2);\fi\fill[c200] (-0.32,-0.98) rectangle (0.32,-0.62);\end{scope}}
+\newcommand{\Three}[4]{\foreach \i in {1,2,3}{\pgfmathsetmacro{\bxq}{#1+(\i-2)*#3*2.3}\ifnum\i>#4 \Bulb{\bxq}{#2}{#3}{0}\else\Bulb{\bxq}{#2}{#3}{1}\fi}}
+\renewcommand{\Purse}[1]{\Pan{38}{-9.4}{14}{6.4}{c050}\ic[\fbd]{41.4}{-12.6}{lightbulb}{h600}\txe{50.4}{-12.6}{\fsm\Al}{uInk}{#1}}
+% topic card
+\newcommand{\Topic}[1]{\mpar[\centering]{41}{\color{uInk}\fhd\Al #1}\pgfmathsetmacro{\mh}{\Th+7}\Pan{4.5}{\Y-2}{47}{\mh}{c050}\Rib{28}{\Y+0.4}{22}{THE TOPIC}\node[anchor=north,inner sep=0] at (28,\Y-6.2) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\mh-5}}
+% thin topic line under the clock
+\newcommand{\TL}[1]{\txm{28}{-20.6}{\fsm\Xb}{s400}{#1}\setY{-24}}
+% the demo family
+\newcommand{\Monkey}[3]{\begin{scope}[shift={(#1,#2)},scale=#3]\skybase\fill[n900,opacity=0.35] (0,0) ellipse (0.8 and 0.11);\draw[h800,line width=0.16*#3*2.845pt,line cap=round] (0.45,0.3) .. controls (1.3,0.2) and (1.35,1.2) .. (0.95,1.25) .. controls (0.75,1.25) and (0.8,0.98) .. (0.98,1.02);\fill[h800] (0,0.62) ellipse (0.52 and 0.62);\fill[h200] (0,0.55) ellipse (0.32 and 0.42);\fill[h800] (-0.24,0.08) ellipse (0.2 and 0.12) (0.24,0.08) ellipse (0.2 and 0.12);\fill[h800] (-0.62,1.55) circle (0.22) (0.62,1.55) circle (0.22);\fill[h200] (-0.62,1.55) circle (0.12) (0.62,1.55) circle (0.12);\fill[h800] (0,1.6) circle (0.58);\fill[h200] (-0.2,1.68) circle (0.26) (0.2,1.68) circle (0.26) (0,1.36) ellipse (0.36 and 0.26);\fill[n800] (-0.18,1.68) circle (0.075) (0.18,1.68) circle (0.075) (-0.06,1.46) circle (0.03) (0.06,1.46) circle (0.03);\draw[n800,line width=0.055*#3*2.845pt,line cap=round] (-0.18,1.32) .. controls (-0.08,1.2) and (0.08,1.2) .. (0.18,1.32);\end{scope}}
+\newcommand{\Cat}[3]{\begin{scope}[shift={(#1,#2)},scale=#3]\skybase\fill[n900,opacity=0.35] (0,0) ellipse (0.7 and 0.1);\draw[j200,line width=0.17*#3*2.845pt,line cap=round] (-0.4,0.2) .. controls (-1.1,0.2) and (-1.0,1.0) .. (-0.75,1.1);\fill[j200] (0,0.5) ellipse (0.46 and 0.52);\fill[c050] (0,0.42) ellipse (0.24 and 0.32);\fill[j200] (-0.18,0.07) ellipse (0.15 and 0.09) (0.18,0.07) ellipse (0.15 and 0.09);\fill[j200] (-0.5,1.3) -- (-0.44,1.92) -- (-0.08,1.62) -- cycle (0.5,1.3) -- (0.44,1.92) -- (0.08,1.62) -- cycle;\fill[j400] (-0.4,1.45) -- (-0.37,1.74) -- (-0.18,1.58) -- cycle (0.4,1.45) -- (0.37,1.74) -- (0.18,1.58) -- cycle;\fill[j200] (0,1.25) ellipse (0.53 and 0.46);\fill[n800] (-0.2,1.3) ellipse (0.07 and 0.1) (0.2,1.3) ellipse (0.07 and 0.1);\fill[j600] (-0.05,1.14) -- (0.05,1.14) -- (0,1.07) -- cycle;\draw[n800,line width=0.045*#3*2.845pt,line cap=round] (0,1.07) .. controls (-0.03,0.98) .. (-0.12,0.98) (0,1.07) .. controls (0.03,0.98) .. (0.12,0.98) (-0.34,1.13) -- (-0.72,1.18) (-0.34,1.05) -- (-0.7,1.0) (0.34,1.13) -- (0.72,1.18) (0.34,1.05) -- (0.7,1.0);\end{scope}}
+% stage terrace
+\newcommand{\TerrW}[1]{\Roofs{0}{#1}{1.62}{1}\fill[n900] (0,#1+2) rectangle (180,#1);\shade[top color=j800!70!n900,bottom color=n900] (0,#1) rectangle (180,-116);}
+\newcommand{\BarW}[4]{\bbar{#1}{#2}{#3}{#4}{h400}{4}}
+% bottom bar: Table, Plans, Decks, You
+\renewcommand{\Nav}[1]{\fill[n900] (0,-103) rectangle (56,-118);\fill[j600] (0,-103.6) rectangle (56,-118);\foreach \i/\n/\t in {1/dot-circle/Table,2/project-diagram/Plans,3/layer-group/Decks,4/user/You}{\pgfmathsetmacro{\nx}{8+(\i-1)*13.33}\ifnum\i=#1 \fill[n900,rounded corners=2.6mm] (\nx-6.2,-100.4) rectangle ++(12.4,-13.4);\fill[h400,rounded corners=2.2mm] (\nx-5.7,-100.9) rectangle ++(11.4,-12.4);\ic[\fhd]{\nx}{-105.4}{\n}{n800}\txm{\nx}{-110.6}{\fcap\Al}{n800}{\t}\else\ic[\fmd]{\nx}{-107.4}{\n}{j200}\txm{\nx}{-111.9}{\fcap\Xb}{j100}{\t}\fi}}
+
+% terrace with lamp and the top view table: y centre, radius, ids, count, face size
+\newcommand{\Tabl}[5]{\Terr{-32}\Pend{28}{-24}{4}\RT{28}{#1}{#2}\Around{28}{#1}{#2*1.42}{#3}{#4}{#5}}
+% people behind a side table: x, table y, half width, ids, count, size, pose
+\newcommand{\Sit}[7]{\foreach \f [count=\i] in {#4}{\pgfmathsetmacro{\gx}{#1+(\i-(#5+1)/2)*(2*#3/#5)*0.92}\pgfmathsetmacro{\gy}{#2+0.12*#3-abs(\i-(#5+1)/2)*0.05*#3}\Guy{\f}{\gx}{\gy}{#6}{#7}}\TabS{#1}{#2}{#3}}
+% kind names used on chits: lightbulb idea, exclamation-triangle problem, sliders-h variable, comment opinion
+
+% ==========================================================================
+%  THE SKY. Everything below reads \skyid and the sky colours in tokens.tex.
+% ==========================================================================
+\newcommand{\Cloud}[5]{\begin{scope}[shift={(#1,#2)},scale=#3]\fill[#4,opacity=#5] (-1.5,0) circle (0.62) (-0.7,0.42) circle (0.86) (0.35,0.62) circle (1.0) (1.35,0.18) circle (0.74) (2,-0.12) circle (0.5) (2,-0.62) rectangle (-1.5,0.3);\end{scope}}
+\newcommand{\Streak}[5]{\fill[#4,opacity=#5,rounded corners=0.55mm] (#1,#2) rectangle ++(#3,-1.1) (#1+0.24*#3,#2+1.5) rectangle ++(0.5*#3,-1.1);}
+\newcommand{\Sun}[3]{\fill[h100,opacity=0.28] (#1,#2) circle (#3*1.9);\fill[h100,opacity=0.45] (#1,#2) circle (#3*1.4);\fill[h400] (#1,#2) circle (#3);\fill[h200] (#1,#2) circle (#3*0.8);}
+\newcommand{\Crescent}[3]{\fill[h100,opacity=0.14] (#1,#2) circle (#3*1.7);\fill[h100] (#1,#2) ++(60:#3) arc (60:300:#3) .. controls (#1+0.02*#3,#2-0.5*#3) and (#1+0.02*#3,#2+0.5*#3) .. cycle;}
+% width, height of the visible sky, strength 0 to 1: weather for any canvas
+\newcommand{\Weather}[3]{\begin{scope}\clip (0,2) rectangle (#1,-#2);\ifcase\skyid\or
+  \Streak{0.05*#1}{-0.42*#2}{0.3*#1}{white}{0.5*#3}\Streak{0.62*#1}{-0.26*#2}{0.34*#1}{white}{0.42*#3}\Streak{0.36*#1}{-0.68*#2}{0.3*#1}{white}{0.5*#3}%
+ \or \Cloud{0.16*#1}{-0.34*#2}{0.055*#1+0.4}{white}{0.8*#3}\Cloud{0.78*#1}{-0.6*#2}{0.045*#1+0.5}{white}{0.72*#3}\Cloud{0.36*#1}{-0.84*#2}{0.035*#1+0.4}{white}{0.6*#3}%
+ \or \Cloud{0.2*#1}{-0.1*#2}{0.09*#1+0.4}{skyT!78!black}{0.6*#3}\Cloud{0.74*#1}{-0.17*#2}{0.1*#1+0.4}{skyT!86!black}{0.6*#3}\foreach \i in {0,...,54}{\pgfmathsetmacro{\rx}{mod(\i*37,101)/100*#1}\pgfmathsetmacro{\ry}{-(0.24+mod(\i*53,97)/97*0.76)*#2}\draw[c050,opacity=0.26*#3,line width=0.5pt,line cap=round] (\rx,\ry) -- ++(-0.7,-2.6);}%
+ \or \Streak{0.0*#1}{-0.36*#2}{0.36*#1}{h400}{0.34*#3}\Streak{0.56*#1}{-0.52*#2}{0.4*#1}{h200}{0.32*#3}\Streak{0.2*#1}{-0.74*#2}{0.36*#1}{h400}{0.36*#3}%
+ \or \fill[c050,opacity=0.05*#3] (0,-0.4*#2) rectangle (#1,-0.47*#2) (0,-0.66*#2) rectangle (#1,-0.78*#2);%
+ \or \fill[j200,opacity=0.07*#3] (0,-0.75*#2) .. controls (0.35*#1,-0.6*#2) and (0.6*#1,-0.3*#2) .. (#1,-0.05*#2) -- (#1,-0.4*#2) .. controls (0.7*#1,-0.55*#2) and (0.45*#1,-0.85*#2) .. (0,-1.05*#2) -- cycle;\foreach \x/\y [count=\i] in {0.324/0.151,0.651/0.072,0.536/0.366,0.058/0.507,0.037/0.434,0.07/0.091,0.425/0.827,0.124/0.223,0.627/0.948,0.976/0.047,0.858/0.29,0.144/0.118,0.308/0.816,0.181/0.582,0.639/0.372,0.548/0.063,0.06/0.206,0.68/0.428,0.314/0.586,0.453/0.3,0.794/0.699,0.244/0.574,0.525/0.875,0.729/0.288,0.98/0.118,0.418/0.757,0.152/0.489,0.039/0.668,0.765/0.573,0.695/0.594,0.58/0.456,0.84/0.945,0.474/0.664,0.386/0.669,0.059/0.768,0.391/0.871,0.819/0.864,0.278/0.415,0.233/0.485,0.589/0.263,0.369/0.566,0.953/0.69,0.515/0.618,0.9/0.78,0.392/0.399,0.104/0.634,0.209/0.162,0.34/0.053,0/0.151,0.101/0.364,0.026/0.874,0.614/0.149,0.252/0.347,0.466/0.484,0.343/0.265,0.829/0.161,0.023/0.951,0.528/0.147,0.528/0.979,0.863/0.696,0.167/0.772,0.533/0.779,0.853/0.806,0.028/0.279,0.259/0.693,0.957/0.447,0.937/0.988,0.955/0.365,0.22/0.227,0.84/0.479,0.653/0.8,0.75/0.478,0.401/0.947,0.725/0.17,0.146/0.827,0.131/0.014,0.252/0.293,0.131/0.91,0.354/0.458,0.583/0.904,0.502/0.532,0.44/0.183,0.004/0.799,0.326/0.518,0.106/0.56,0.613/0.506,0.478/0.942,0.699/0.877,0.942/0.26,0.122/0.442,0.154/0.716,0.22/0.953,0.99/0.832,0.196/0.319,0.722/0.019,0.018/0.331,0.064/0.985,0.788/0.972,0.27/0.13,0.571/0.7}{\pgfmathsetmacro{\rx}{\x*#1}\pgfmathsetmacro{\ry}{-\y*#2}\pgfmathsetmacro{\rr}{0.1+mod(\i,5)*0.055}\fill[h100,opacity=#3] (\rx,\ry) circle (\rr);}\foreach \x/\y in {0.14/0.2,0.87/0.44,0.63/0.12,0.3/0.6}{\pgfmathsetmacro{\rx}{\x*#1}\pgfmathsetmacro{\ry}{-\y*#2}\fill[h100,opacity=#3] (\rx,\ry+1.3) -- (\rx+0.26,\ry+0.26) -- (\rx+1.3,\ry) -- (\rx+0.26,\ry-0.26) -- (\rx,\ry-1.3) -- (\rx-0.26,\ry-0.26) -- (\rx-1.3,\ry) -- (\rx-0.26,\ry+0.26) -- cycle;}%
+ \fi\end{scope}}
+\newcommand{\hassun}{0}\newcommand{\Lights}[3]{\ifcase\skyid\or\ifdim#1pt>60pt\Sun{0.78*#1}{#2}{#3}\fi\or\ifdim#1pt>60pt\Sun{0.955*#1}{-0.03*#1}{#3*1.2}\fi\or\or\Sun{0.24*#1}{#2+0.35*#3}{#3*1.25}\or\or\Crescent{0.88*#1}{0.62*#2}{#3*0.55}\fi}
+\renewcommand{\Sky}{\shade[top color=skyT,bottom color=skyB,middle color=skyM] (0,0) rectangle (56,-118);\Weather{56}{60}{1}}
+\renewcommand{\Nightbg}{\shade[top color=skyT,middle color=skyM,bottom color=skyM!52!skyB] (0,0) rectangle (56,-118);\ifnum\skyid=2 \begin{scope}[opacity=0.8]\Sun{55}{-3}{7}\end{scope}\fi\Weather{56}{118}{0.5}}
+\renewcommand{\Terr}[1]{\fill[skyB] (0,0) rectangle (56,-118);\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (56,#1);\Lights{56}{#1+9}{5}\pgfmathsetmacro{\hz}{-(#1)}\Weather{56}{\hz}{1}\Roofs{0}{#1}{1}{0}\fill[skyR!70!n900] (0,#1+1.6) rectangle (56,#1);\shade[top color=skyF,bottom color=skyG] (0,#1) rectangle (56,-118);\foreach \i in {1,...,6}{\draw[skyR,opacity=0.35,line width=0.4pt] (0,#1-\i*\i*1.6) -- (56,#1-\i*\i*1.6);}}
+\renewcommand{\Roofs}[4]{\foreach \k in {0,...,#4}{\foreach \x/\w/\h in {0/7/9,7.4/5/14,13/8/7,21.5/4/16,26/9/10,35.4/6/13,41.8/8/8,50.4/5.6/12}{\fill[skyR] ({#1+(\k*56+\x)*#3},#2) rectangle ++(\w*#3,\h*#3);\foreach \q in {1,2}{\pgfmathtruncatemacro{\on}{mod(int(\x*3+\q*5+\h),3)}\ifnum\on=0 \fill[skyW,opacity=0.85] ({#1+(\k*56+\x+\w*0.28*\q)*#3},{#2+(\h-3.4)*#3}) rectangle ++(0.9*#3,1.2*#3);\fi}}\fill[skyR] ({#1+(\k*56+22.4)*#3},{#2+16*#3}) rectangle ++(2.2*#3,2.4*#3);\draw[skyR,line width=0.5pt] ({#1+(\k*56+10)*#3},{#2+14*#3}) -- ++(0,4*#3);}}
+\renewcommand{\SkyW}{\renewcommand{\hassun}{1}\fill[skyB] (0,0) rectangle (180,-101.25);\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (180,-62);\Lights{180}{-34}{9}\Weather{180}{62}{1}}
+\renewcommand{\TerrW}[1]{\Roofs{0}{#1}{1.62}{1}\fill[skyR!70!n900] (0,#1+2) rectangle (180,#1);\shade[top color=skyF,bottom color=skyG] (0,#1) rectangle (180,-116);}
+% the light over the table: the sun by day, the lamp from dusk
+\let\PendLamp\Pend
+\renewcommand{\Pend}[3]{\ifnum\skyid<3 \ifnum\hassun=0 \fill[h100,opacity=0.22] (#1-0.7*#3,#2-0.7*#3) -- (#1+0.7*#3,#2-0.7*#3) -- (#1+3.4*#3,#2-7*#3) -- (#1-3.4*#3,#2-7*#3) -- cycle;\Sun{#1}{#2-0.7*#3}{0.8*#3}\fi\else\PendLamp{#1}{#2}{#3}\fi}
+% stars earned: x, y, size, lit or not
+\renewcommand{\Bulb}[4]{\ifnum#4=1 \fill[h200,opacity=0.28] (#1,#2) circle (1.5*#3);\Starr{#1}{#2}{#3*0.95}{h400}\else\Starr{#1}{#2}{#3*0.95}{j600}\fi}
+\renewcommand{\Purse}[1]{\Pan{38}{-9.4}{14}{6.4}{c050}\ic[\fbd]{41.4}{-12.6}{star}{h600}\txe{50.4}{-12.6}{\fsm\Al}{uInk}{#1}}
+
+% repaint the wide sky for a high horizon: \SkyH{height}
+\newcommand{\SkyH}[1]{\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (180,-#1);\pgfmathsetmacro{\lh}{-#1+6}\Lights{180}{\lh}{8}\Weather{180}{#1}{1}}

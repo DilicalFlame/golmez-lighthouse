@@ -1,0 +1,10 @@
+% GOLMEZ :: Settings, voice and language
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[night]{Settings}{\abarp{arrow-left}{SETTINGS}\Rc{user}{Account}{riya@example.com}\Rc{microphone}{Voice and language}{Hinglish}\Rc{volume-up}{Sound and shake}{On}\Rc{eye}{Easier to see}{Standard}\Rc{lock}{Privacy and data}{Audio is never kept}\Rc{question}{Help and about}{Version 2.0}}
+\phone[night]{Voice}{\abarp{arrow-left}{VOICE}\wave{10}{-28}{31}{5}{s400}\setY{-37}\Good{Loud and clear}\Rc{microphone}{Microphone}{This phone}\Sc{I speak}\Ch{Hindi/1,English/1,Hinglish/1}\Ch{Punjabi/0,Tamil/0,More/0}\gap{1}\Rt{keyboard}{Always type}{For quiet places}{0}\Foot{\Bs{TEST AGAIN}}}
+\phone[night]{Language}{\abarp{arrow-left}{LANGUAGE}\Sc{The app}\Rsel{font}{English}{}{\faIcon{check}}\R{font}{Hindi}{}{}\Sc{The owl speaks}\Rsel{gavel}{Hinglish}{Like your friends do}{\faIcon{check}}\R{gavel}{English}{}{}\R{gavel}{Hindi}{}{}}
+\end{phones}
+\end{document}

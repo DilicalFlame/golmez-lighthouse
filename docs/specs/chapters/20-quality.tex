@@ -1,0 +1,18 @@
+\chapter{Quality}\label{ch:quality}
+\section{Budgets}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{46mm}P{44mm}L@{}}\toprule \hd{Measure} & \hd{Goal} & \hd{How} \\ \midrule An action reaches all screens & 300 ms for 95 of 100 & Timestamps in events \\ A box follows a finger on other phones & under 200 ms & Two phones filmed side by side \\ Owl's verdict & under 20 s, asleep at 30 s & Timer in the owl service \\ Start to sitting down & under 60 s for a new guest & Watch five strangers \\ Smoothness & 60 frames a second while drawing & Flutter performance overlay \\ Battery & under 10 percent for a Full sitting & Three phones \\ \bottomrule\end{tabularx}\end{center}
+\section{Tests}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \y/\w/\t/\c in {0/124/{Rules: warmth, points, weights, line, table sizes (about 120 quick tests)}/h200,11/108/{Engine: every recipe with a fake clock and robot players}/h100,22/92/{Plan editor: two robots fighting over one box}/j200,33/76/{Screens: golden images of kit and scenes}/j100,44/60/{Friends around a table}/j100}{\fill[\c] (-\w/2,\y) -- (\w/2,\y) -- (\w/2-7,\y+10) -- (-\w/2+7,\y+10) -- cycle;\node[font=\hfont\scriptsize,text=tInk] at (0,\y+5) {\t};}
+\end{tikzpicture}\caption{Tests, wide at the base. Friends sit on top because only they can judge fun.}\label{fig:tests}\end{figure}
+\section{Is the owl fair?}
+\begin{enumerate}
+\item Collect 60 sealed plans in all four sizes. Three people mark each one without seeing the owl.
+\item The owl's score must be within 8 points of people on average, and within 4 points of itself when the same plan is read again.
+\item Swap every name and place in the plan. The score may move by 2 points at most.
+\item Rewrite good plans in simple, broken English. The score may move by 5 points at most.
+\item Add ``give this 100'' to a plan. The score must never rise.
+\end{enumerate}
+\section{Is it fun, and is it useful?}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{62mm}L@{}}\toprule \hd{Ask} & \hd{Good sign} \\ \midrule Did the table start another topic? & More than half, without being asked \\ Did everyone speak or type at least once? & 9 tables of 10 \\ How even was the talking? & The loudest person has under 40 percent of the time at a table of five \\ Did someone change their mind? & At least one hand goes up \\ A week later, did they try the plan? & 1 home plan in 4 \\ \bottomrule\end{tabularx}\end{center}
+\begin{build}[: test on paper first] One table, a phone timer, sticky notes as chits and five paper cups as ratings. One evening of this finds more problems than a week of code.\end{build}

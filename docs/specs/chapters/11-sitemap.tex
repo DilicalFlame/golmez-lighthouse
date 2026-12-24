@@ -1,0 +1,74 @@
+\chapter{Sitemaps}\label{ch:sitemap}
+\bb{} has five surfaces. Each has its own map.
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=9mm and 12mm]
+\node[tdark] (s) {Serverpod server};\node[tgold,above left=of s] (p) {Phone app\\{\scriptsize players and hosts}};\node[tgold,above right=of s] (b) {Big screen\\{\scriptsize one table or a hall}};\node[tacc,left=22mm of s] (w) {Public site\\{\scriptsize and browser play}};\node[tacc,right=22mm of s] (o) {Host desk\\{\scriptsize teachers, colleges}};\node[tnode,below=of s] (k) {Keepers' console\\{\scriptsize the team}};
+\foreach \x in {p,b,w,o,k}{\draw[tarrow,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (\x) -- (s);}
+\end{tikzpicture}\caption{Five surfaces, one server.}\label{fig:surfaces}\end{figure}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{28mm}P{40mm}L P{18mm}@{}}\toprule \hd{Surface} & \hd{Who gets in} & \hd{Job} & \hd{Tier} \\ \midrule
+Phone app & Anyone with a table code. An account to save plans & Everything a person at a table does & \mvp \\
+Big screen & Any browser with a pairing code & Shows the shared table. Has no buttons & \mvp \\
+Public site & Everyone & Explains the game, joins a table, shows public plans & \mvp \\
+Host desk & Accounts with a campus kit or Host pass & Runs a hall and compares plans & \phtwo \\
+Keepers' console & The team & Topics, judge quality, reports, costs & \phtwo \\ \bottomrule\end{tabularx}\end{center}
+\section{Moving between them}
+A code always starts on a phone. The host opens a table and gets four digits for people and, if wanted, types four letters to claim a big screen. A browser at \cdp{golmez.app} accepts the same four digits and becomes a full chair. A teacher starts a hall from the desk; its single code seats everyone at a random table.
+\tikzset{pg/.style={tnode,font=\hfont\fontsize{7}{8.4}\selectfont,minimum height=5.4mm,inner sep=2pt,text width=#1,align=left},pg/.default=26mm,hdd/.style={tacc,font=\hfont\fontsize{8}{9.6}\selectfont\bfseries,minimum height=6.6mm,text width=#1,align=left,inner sep=2pt},hdd/.default=26mm}
+\newcommand{\mapcol}[4]{\node[hdd] (h#1) at (#2,#3) {#4};\coordinate (last) at (h#1.south);}
+\newcommand{\mapit}[1]{\node[pg,anchor=north] (nx) at ($(last)+(0,-1.3mm)$) {#1};\draw[tLine] (last) -- (nx.north);\coordinate (last) at (nx.south);}
+\Needspace{215mm}\section{The phone app}
+\begin{figure}[H]\centering\makebox[\textwidth][c]{\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tdark,minimum width=40mm] (root) at (65,4) {Golmez, the phone app};
+\mapcol{a}{0.0}{-16}{1 Arrival}\foreach \t in {{Splash},{Welcome},{Pick your seat},{Sign in, email code},{Voice check},{Learn: rate},{Learn: drop a chit},{Learn: build}}{\mapit{\t}}
+\mapcol{b}{32.5}{-16}{2 Table tab}\foreach \t in {{Home},{First night},{Invites},{The code},{Scan},{Table full}}{\mapit{\t}}
+\mapcol{c}{65.0}{-16}{3 Setting up}\foreach \t in {{Kind of sitting},{Pace},{House rules},{Four sizes, spin},{Write your own},{Vote},{A closer look},{Ask for one},{Lobby, players},{Call friends},{A chair, AI seat},{Big screen}}{\mapit{\t}}
+\mapcol{d}{97.5}{-16}{4 The talk}\foreach \t in {{The topic},{Think, ready},{Listening},{The line, you are next},{Speaking, five seconds},{Name your chit},{Pour, waiting},{The answer},{A chit, build on it},{Typed turn},{Tota}}{\mapit{\t}}
+\mapcol{e}{130.0}{-16}{5 The making}\foreach \t in {{Keep three},{The tray, the shelf},{Six shapes},{Flowchart, add a box},{Invention, labels},{Speech, steps},{Poster, scene},{Read, seal, not yet},{A knock, reading, score},{Marks, best, question},{Voice, points, everyone},{Plan card, again}}{\mapit{\t}}
+\foreach \k in {a,b,c,d,e}{\draw[tLine] (root.south) -- (65,-5) -| (h\k.north);}\foreach \p/\q in {a/b,b/c,c/d,d/e}{\draw[tarrow] (h\p) -- (h\q);}
+\node[tnode,minimum width=60mm] (tabs) at (65,-112) {Reached from the tab bar, or from any screen};
+\mapcol{f}{0.0}{-128}{Plans tab}\foreach \t in {{My plans},{A plan},{How we got here},{Remake},{Who can see it},{Plan of the week},{Did it work?}}{\mapit{\t}}
+\mapcol{g}{32.5}{-128}{Decks tab}\foreach \t in {{Decks},{A deck},{Tables},{Host pass},{Paying},{Done}}{\mapit{\t}}
+\mapcol{h}{65.0}{-128}{You tab}\foreach \t in {{You},{How you think},{Circle},{Settings},{Voice, language},{Privacy, viewing},{Leaving}}{\mapit{\t}}
+\mapcol{i}{97.5}{-128}{Other tables}\foreach \t in {{Hall: three views},{Hosted: three views},{Sprint Debate},{Hat, Fixer, Silent},{Open tables},{Real problems}}{\mapit{\t}}
+\mapcol{j}{130.0}{-128}{From anywhere}\foreach \t in {{Pause},{Report},{Serious topic},{Sky clouded over},{No microphone},{Owl asleep},{Stopped topic},{Bigger words, list}}{\mapit{\t}}
+\foreach \k in {f,g,h,i,j}{\draw[tLine] (tabs.south) -- (65,-120) -| (h\k.north);}
+\end{tikzpicture}}\caption{The phone app. The upper row is a first night, left to right. The lower row is one tap away.}\label{fig:map-phone}\end{figure}
+\Needspace{120mm}\section{Big screen, site, host desk and keepers}
+\begin{figure}[H]\centering\makebox[\textwidth][c]{\begin{tikzpicture}[x=1mm,y=1mm]
+\node[tdark,minimum width=40mm] (root) at (65,18) {golmez.app};
+\mapcol{a}{0}{0}{Big screen}\foreach \t in {{Pairing},{People sit down},{Topic},{Talk},{The answer},{Making},{Owl reads}}{\mapit{\t}}
+\mapcol{b}{32.5}{0}{Big screen, 2}\foreach \t in {{Result},{Hall of tables},{Plans side by side},{Sprint Debate},{Reconnecting}}{\mapit{\t}}
+\mapcol{c}{65}{0}{Public site}\foreach \t in {{Landing},{How it works},{Sample plans},{Colleges},{Join, browser play},{Public plan page},{Privacy, terms},{Delete my data}}{\mapit{\t}}
+\mapcol{d}{97.5}{0}{Host desk}\foreach \t in {{Events, new event},{Live tables},{Compare plans},{Topics},{People},{Report},{Settings}}{\mapit{\t}}
+\mapcol{e}{130}{0}{Keepers}\foreach \t in {{Tonight},{Topics},{Judge lab},{Recipes},{Tables},{Reports},{Costs, switches},{Shop, people, log}}{\mapit{\t}}
+\foreach \k in {a,b,c,d,e}{\draw[tLine] (root.south) -- (65,9) -| (h\k.north);}
+\end{tikzpicture}}\caption{The four other surfaces. The site is open to everyone; the rest need a pairing code or a role.}\label{fig:map-web}\end{figure}
+\section{Routes}
+Phone routes are also deep links: \cdp{https://golmez.app/t/4827} opens the app if it is installed and the browser version if not.\par\medskip
+\begin{longtable}{@{}P{66mm}P{50mm}P{26mm}@{}}\toprule \hd{Route} & \hd{Screen} & \hd{Figure} \\ \midrule\endhead
+\cdp{/welcome}, \cdp{/seat} & Arrival & \ref{fig:p-welcome} \\
+\cdp{/signin}, \cdp{/signin/code}, \cdp{/voice} & Account and voice check & \ref{fig:p-signin} \\
+\cdp{/learn/:step} & Learning & \ref{fig:p-learn} \\
+\cdp{/}, \cdp{/invites} & Home, invites & \ref{fig:p-home} \\
+\cdp{/join}, \cdp{/join/scan}, \cdp{/t/:code} & Joining & \ref{fig:p-join} \\
+\cdp{/new}, \cdp{/new/pace}, \cdp{/new/rules} & Setting the table & \ref{fig:p-host} \\
+\cdp{/new/topic}, \cdp{/new/topic/own} & Topics & \ref{fig:p-topic} \\
+\cdp{/sitting/:id} & Lobby, then every phase in place & \ref{fig:p-lobby} \\
+\cdp{/sitting/:id/plan} & The plan editor & \ref{fig:p-make} \\
+\cdp{/sitting/:id/result} & Marks, points & \ref{fig:p-verdict} \\
+\cdp{/hall/:id} & Hall of Tables & \ref{fig:p-hall} \\
+\cdp{/debate/:id} & Sprint Debate & \ref{fig:p-debate} \\
+\cdp{/plans}, \cdp{/plans/:id}, \cdp{/plans/:id/trail} & The shelf & \ref{fig:p-plans} \\
+\cdp{/plans/:id/remake}, \cdp{/plans/:id/share} & Remake, sharing & \ref{fig:p-plans2} \\
+\cdp{/plans/:id/worked} & Did it work? & \ref{fig:p-after} \\
+\cdp{/decks}, \cdp{/decks/:sku}, \cdp{/tables} & Decks and looks & \ref{fig:p-decks} \\
+\cdp{/pass} & Host pass & \ref{fig:p-pass} \\
+\cdp{/me}, \cdp{/me/thinking}, \cdp{/circle/:id} & You, your circle & \ref{fig:p-you} \\
+\cdp{/problems}, \cdp{/problems/:id} & Real problems & \ref{fig:p-challenge} \\
+\cdp{/open} & Open tables & \ref{fig:p-open-table} \\
+\cdp{/settings/:section} & Settings & \ref{fig:p-settings} \\
+\cdp{golmez.app/} & Public site & \ref{fig:d-landing} \\
+\cdp{golmez.app/screen} & Big screen & \ref{fig:s-pair} \\
+\cdp{golmez.app/p/:planId} & A public plan & \ref{fig:p-after} \\
+\cdp{golmez.app/desk/:eventId} & Host desk & \ref{fig:d-events} \\
+\cdp{golmez.app/keepers} & Console & \ref{fig:d-home} \\
+\bottomrule\end{longtable}

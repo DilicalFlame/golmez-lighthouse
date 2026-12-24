@@ -1,0 +1,6 @@
+% GOLMEZ :: The report
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{desk}{o}{6}{Report}{Two queues, one canteen}\dbg{146}{-6}{28}{7.4}{Make a PDF}\Dn{40}{-21}{31}{PEOPLE}{28}{all sat to the end}\Dn{74.4}{-21}{31}{CHITS}{64}{19 used in plans}\Dn{108.8}{-21}{31}{SPOKE}{26}{two typed}\Dn{143}{-21}{31}{USUAL SCORE}{67}{average of four}\Dct{40}{-44}{84}{62}{How evenly each table shared the talk}\foreach \n/\v [count=\i from 0] in {1/0.62,2/0.88,3/0.81,4/0.70}{\txl{44}{-56-\i*11}{\fbd\Xb}{uInk}{Table \n}\Dbar{60}{-56-\i*11}{48}{\v}{h400}\pgfmathtruncatemacro{\vv}{round(\v*100)}\txe{120}{-56-\i*11}{\fbd\Al}{n800}{\vv}}\txl{44}{-100}{\fsm\Bd}{uSlate}{100 means everyone spoke for the same time}\Dct{128}{-44}{46}{62}{Kinds of chit}\foreach \t/\v/\c [count=\i from 0] in {Ideas/27/h400,Problems/17/j400,Variables/12/j200,Opinions/8/h200}{\txl{132}{-58-\i*11}{\fsm\Xb}{uInk}{\t}\pgfmathsetmacro{\bv}{\v/27}\Dbar{146}{-58-\i*11}{18}{\bv}{\c}\txe{171}{-58-\i*11}{\fbd\Al}{n800}{\v}}\end{desk}
+\end{document}

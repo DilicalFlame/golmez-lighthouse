@@ -1,0 +1,23 @@
+\chapter{Realtime}\label{ch:realtime}
+\section{One table, one engine}
+A \cd{TableEngine} lives in memory on the server for each open sitting. It holds the phase, the clock, the line, the pours and the plan. Every change gets a growing \cd{seq}. A phone that misses something asks for a snapshot and carries on.
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=10mm and 8mm,every node/.style={font=\hfont\scriptsize}]
+\node[tgold] (a) {A call};\node[tnode,right=of a] (b) {Has a chair?\\Right phase?};\node[tacc,right=of b] (c) {Engine changes\\state, seq + 1};\node[tnode,right=of c] (d) {Event to\\table channel};\node[tgold,right=of d] (e) {Every phone,\\filtered per person};
+\node[tsoft,below=of c] (f) {PostgreSQL:\\phase, chit, plan item};\foreach \x/\y in {a/b,b/c,c/d,d/e,c/f}{\draw[tarrow] (\x) -- (\y);}
+\end{tikzpicture}\caption{The path of every action.}\label{fig:path}\end{figure}
+\section{Events}
+\begin{longtable}{@{}P{42mm}P{60mm}P{40mm}@{}}\toprule \hd{Event} & \hd{Carries} & \hd{Sent to} \\ \midrule\endhead
+\cd{Snapshot} & Everything this person may see & One phone \\ \cd{SeatChanged} & Player, joined, away, left & All \\ \cd{PhaseChanged} & Phase, start and end time. The phone picks the sky from it & All \\ \cd{TopicSet} & Text, size, affected, done & All \\ \cd{NoteCount} & How many notes each has & All \\ \cd{LineChanged} & Order of the line & All \\ \cd{TurnStarted} & Speaker, end time, built on & All \\ \cd{Caption} & Words so far & All \\ \cd{PourOpened} & Turn, end time & All but the speaker \\ \cd{PourCount} & How many have poured & All \\ \cd{ChitAnswered} & Chit, kind, warmth & All \\ \cd{TrayReady} & Seven chits & All \\ \cd{ItemHeld}, \cd{ItemMoved} & Item, person, position & All but the mover \\ \cd{ItemChanged}, \cd{ItemRemoved} & Item, version & All \\ \cd{StrokeAdded} & Points in a batch & All but the drawer \\ \cd{SealCount} & How many have sealed & All \\ \cd{Knock}, \cd{MarkReady} & Which mark is done & All \\ \cd{VerdictReady}, \cd{PointsReady} & Results & All \\ \bottomrule\end{longtable}
+\section{Clocks}
+Every phase carries a start and an end from the server. A phone measures its offset on joining and every 30 seconds, takes the middle of five tries and draws its ring from that.
+\[ \text{offset} = t_{\text{server}} - \tfrac12\,(t_{\text{sent}}+t_{\text{received}}) \]
+\section{The plan}
+The server is the only writer. An edit names the version it was based on. If the version is old, the server refuses, sends the new item and the phone keeps the typed words in the box as a draft. Moves and pen lines are shown at once on the phone that makes them and corrected if the server disagrees.
+\section{Load}
+\begin{center}\begin{tabular}{@{}lrr@{}}\toprule \hd{Eight people making a plan} & \hd{In, a second} & \hd{Out, a second} \\ \midrule Moving hands, up to 3 at once & 36 & \(3\times12.5\) grouped, to 7 phones and a screen: 300 \\ Pen lines, 2 at once & 25 & 200 \\ Text and boxes & 2 & 16 \\ \bottomrule\end{tabular}\end{center}
+About 500 small messages a second leave the server for the busiest table. This is an estimate; a test with robot players replaces it with a measurement before any limit is advertised.
+\section{Losing the connection}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=9mm and 12mm,every node/.style={font=\hfont\scriptsize}]
+\node[tgold] (a) {connected};\node[tnode,right=of a] (b) {retrying\\{\tiny 0.5, 1, 2, 4 s, then every 5 s}};\node[tnode,right=of b] (c) {watch(table, lastSeq)};\node[tgold,right=of c] (d) {snapshot, then live};\node[tnode,below=of b] (e) {chair freed after 60 s};\node[tnode,right=of e] (f) {join again by code};
+\draw[tarrow] (a) -- node[above,tlabel]{lost} (b);\draw[tarrow] (b) -- (c);\draw[tarrow] (c) -- (d);\draw[tarrow] (b) -- (e);\draw[tarrow] (e) -- (f);\draw[tarrow] (f) -| (d);
+\end{tikzpicture}\caption{Coming back. Notes, chits and boxes are never lost, because they live on the server.}\label{fig:reconnect}\end{figure}

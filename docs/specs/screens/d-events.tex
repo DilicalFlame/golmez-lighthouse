@@ -1,0 +1,6 @@
+% GOLMEZ :: Events
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{desk}{o}{1}{Events}{BPIT, computer science}\dbg{148}{-6}{26}{7.4}{New event}\foreach \t/\d/\n/\p/\s [count=\i from 0] in {{Two queues, one canteen}/{Today, 2:30 pm}/28 people/4 tables/Live,{Exams at noon?}/{Mon, 11:00 am}/45 people/6 tables/Ready,{Teach recursion to a ten year old}/{Thu, 3:00 pm}/30 people/4 tables/Draft}{\pgfmathsetmacro{\by}{-22-\i*23}\Dc{40}{\by}{134}{19}\tx{45}{\by-4}{\fmd\Al}{n800}{\t}\tx{45}{\by-11}{\fsm\Bd}{uSlate}{\d}\txl{104}{\by-10}{\fbd\Xb}{uInk}{\n}\txl{126}{\by-10}{\fbd\Xb}{uInk}{\p}\Dp{153}{\by-10}{h200}{\s}}\Dn{40}{-92}{42}{PLANS MADE}{61}{since August}\Dn{86}{-92}{42}{TRIED FOR REAL}{17}{told us how it went}\Dn{132}{-92}{42}{USUAL SCORE}{68}{out of 100}\end{desk}
+\end{document}

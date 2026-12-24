@@ -1,0 +1,23 @@
+\chapter{Money}\label{ch:money}
+\section{What a sitting costs}
+Assumption: speech to text at ₹1.50 a minute. That is the public price of Sarvam, a comparable Indian service. Gnani's price was not found and must be asked for. The owl reads a plan twice at about ₹0.09 each, the lower cost seen in a 2026 study of AI judges.
+\begin{center}\begin{tabular}{@{}lrrrrr@{}}\toprule \hd{Pace} & \hd{Turns} & \hd{Speech} & \hd{Speech cost} & \hd{Owl and safety} & \hd{Total} \\ \midrule Quick & 4 & 1.33 min & ₹2.00 & ₹0.19 & ₹2.19 \\ Full & 9 & 6.75 min & ₹10.13 & ₹0.19 & ₹10.32 \\ Deep & 15 & 22.50 min & ₹33.75 & ₹0.19 & ₹33.94 \\ Any, heard by the phone & & & ₹0 & ₹0.19 & ₹0.19 \\ \bottomrule\end{tabular}\end{center}
+\begin{keyidea} Speech is about 98 percent of the cost of a Full sitting. Free tables therefore use the phone's own recogniser after launch, and paid ones get clear Hinglish captions. The game itself is identical.\end{keyidea}
+\section{Four ways to earn, and a fifth for later}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \x/\t/\p/\d/\c in {0/{Host pass}/{₹199 a month}/{12 sittings with clear\\captions, Deep pace,\\halls of 4, every deck}/h200,37/{Topic decks}/{₹49 each}/{60 topics written with\\people who know\\the subject}/h100,74/{Table looks}/{₹79 each}/{Wood, brass, marble.\\Never changes\\a score}/j100,111/{Campus kit}/{₹2,499 an event}/{Host desk, 6 rounds\\of 4 tables,\\a report}/j200}{\fill[\c,rounded corners=1.4mm] (\x,0) rectangle ++(35,-42);\node[font=\hfont\bfseries,text=tInk] at (\x+17.5,-6) {\t};\node[font=\hfont\small\bfseries,text=j600] at (\x+17.5,-13) {\p};\node[font=\hfont\scriptsize,text=tInk,align=center] at (\x+17.5,-27) {\d};}
+\end{tikzpicture}\caption{What is sold. Joining a table is always free.}\label{fig:offers}\end{figure}
+\begin{decision}[ \drm{13}: only the host pays] A game for friends dies when one friend is asked to buy a ticket. The person who gathers people gets the pass, and everybody benefits.\end{decision}
+\section{What a sale leaves}
+Google Play's fee is taken as 15 percent on the first \$1 million a year. A campus kit is billed directly. Taxes are extra.
+\begin{center}\begin{tabular}{@{}lrrrr@{}}\toprule \hd{Item} & \hd{Price} & \hd{After fee} & \hd{Cost to run} & \hd{Left} \\ \midrule Host pass, all 12 sittings used & ₹199 & ₹169.15 & ₹123.84 & ₹45.31 \\ Host pass, 8 used & ₹199 & ₹169.15 & ₹82.56 & ₹86.59 \\ Deck & ₹49 & ₹41.65 & ₹0 & ₹41.65 \\ Table look & ₹79 & ₹67.15 & ₹0 & ₹67.15 \\ Campus kit, 24 sittings & ₹2,499 & ₹2,499 & ₹247.68 & ₹2,251.32 \\ \bottomrule\end{tabular}\end{center}
+\section{A month, worked through}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=0.0022mm]
+\draw[tRule] (0,0) -- (146,0);
+\foreach \x/\a/\b/\c/\v/\t in {4/0/17318/h400/{₹17,318}/{200 passes,\\8 sittings each},28/17318/23566/h400/{₹6,248}/{150 decks},52/23566/27595/h400/{₹4,029}/{60 looks},76/27595/32098/h400/{₹4,503}/{2 campus\\kits},100/30578/32098/j400/{less ₹1,520}/{8,000 free\\sittings},124/0/30578/tInk/{₹30,578}/{Left before tax\\and servers}}{\fill[\c] (\x,\a) rectangle (\x+18,\b);\node[tlabel,above] at (\x+9,\b) {\v};\node[tlabel,below] at (\x+9,-300) {\t};}
+\end{tikzpicture}\caption{An example month with invented sales.}\label{fig:month}\end{figure}
+With paid speech on free tables, the same 8,000 sittings would cost ₹82,560 and turn the month into a loss. That one switch decides whether the business works.
+\section{Sponsored problems and prizes, later}
+A college, city office or company posts a real problem, pays a fee and funds the prize. Tables send plans, the owl sorts them, and three named people decide and write why.
+\begin{risk}[: prizes] An AI score that pays money will be gamed within days, so it never decides alone. Prize contests also have legal and tax rules. Start with badges and certificates, then take advice before the first rupee is offered. Sponsors get plans only with every author's consent.\end{risk}
+\begin{risk}[: income] Real sales are unknown. The first number to watch is simple: after one sitting, how many tables tap \ui{NEW TOPIC, SAME TABLE}?\end{risk}

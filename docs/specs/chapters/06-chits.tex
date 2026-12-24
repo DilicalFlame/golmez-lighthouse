@@ -1,0 +1,31 @@
+\chapter{Chits, Chai and Points}\label{ch:chits}
+\section{The life of an idea}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=9mm and 7mm,every node/.style={font=\hfont\scriptsize}]
+\node[tsoft] (n) {note\\{\tiny private}};\node[tnode,right=of n] (s) {spoken or typed\\{\tiny up to 45 s}};\node[tacc,right=of s] (c) {chit\\{\tiny one line, one kind}};\node[tgold,right=of c] (w) {warmth\\{\tiny 0 to 100}};\node[tnode,right=of w] (t) {tray\\{\tiny seven most kept}};\node[tgold,right=of t] (p) {in the plan\\{\tiny author credited}};
+\node[tnode,below=of c] (b) {built on\\{\tiny tied with a string}};\node[tsoft,below=of t] (k) {parked\\{\tiny can return}};
+\foreach \a/\b in {n/s,s/c,c/w,w/t,t/p}{\draw[tarrow] (\a) -- (\b);}\draw[tarrow] (c) -- (b);\draw[tarrow] (b) -| (w);\draw[tdash] (w) |- (k);\draw[tdash] (k) -| (p);
+\end{tikzpicture}\caption{From a private note to a step in the plan.}\label{fig:life}\end{figure}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{24mm}L P{58mm}@{}}\toprule \hd{Kind} & \hd{Means} & \hd{Example} \\ \midrule
+Idea & Something we could do & Trade bananas for an hour with the cat \\ Problem & Something in the way & The monkey will follow her home \\ Variable & Something that changes the answer & How high the tree is \\ Opinion & What someone feels or values & Maybe the cat chose freedom \\ Build & Any of these, tied to another chit & Make it two hours each week \\ \bottomrule\end{tabularx}\end{center}
+\begin{decision}[ \drm{5}: people write their own chits] The speaker trims the point to one line of at most 80 characters while the others pour. No AI summary is used, because a changed word can change an idea, and because the talk belongs to people.\end{decision}
+\section{Pouring}
+After each turn everyone except the speaker has eight seconds to pour: \textbf{1} cold, \textbf{2} lukewarm, \textbf{3} warm, \textbf{4} hot, \textbf{5} boiling. The question on screen is always \ui{How warm is this idea?} and never \ui{How good is Riya?}
+
+With \(n\) pours \(r_1\ldots r_n\), warmth is
+\[ W=25\left(\frac{\sum r_i+6}{n+2}-1\right) \]
+The 6 and the 2 are two imaginary neutral pours of 3. They stop one enthusiastic friend from turning a chit to 100. At tables with five or more pours, the highest and the lowest are dropped first.
+\begin{center}\begin{tabular}{@{}llr@{}}\toprule \hd{Pours} & \hd{Working} & \hd{Warmth} \\ \midrule 5 & \((5+6)/3=3.67\) & 67 \\ 5, 4, 4, 2 & \((15+6)/6=3.50\) & 63 \\ 5, 5, 4, 4, 3, 2, 1 & drop 5 and 1: \((18+6)/7=3.43\) & 61 \\ none & \(6/2=3\) & 50 \\ \bottomrule\end{tabular}\end{center}
+\begin{decision}[ \drm{6}: nobody learns who poured what] The number of people who have poured is shown. Names and values never are, to the speaker, the host or the keepers. When the sitting ends, the server deletes who poured and keeps only counts.\end{decision}
+\section{Personal points}
+\begin{center}\begin{tabularx}{\textwidth}{@{}L P{52mm} r@{}}\toprule \hd{For} & \hd{Points} & \hd{Most} \\ \midrule
+Your three warmest chits & Warmth divided by 10, rounded, for each & 27 \\ Chits used in the plan & 5 each, three at most & 15 \\ Others built on yours, and the build reached 50 & 2 each, three at most & 6 \\ You poured after every turn & 2 & 2 \\ \midrule Together & & 50 \\ \bottomrule\end{tabularx}\end{center}
+\textbf{Example.} Riya's warmest chits are 63, 58 and 52: \(6+6+5=17\). Two are in the plan, \(+10\). Gurpreet built on one, \(+2\). She poured every time, \(+2\). Total \(31\).
+
+Only three chits count, so talking more never wins by itself. The highest total is the \term{Voice of the Table}; equal totals share it.
+\section{How people will try to cheat}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{54mm}L@{}}\toprule \hd{Trick} & \hd{Answer} \\ \midrule
+Always pour cold for rivals & Extreme pours are dropped at larger tables, and a cold pour costs the shared plan too \\
+Two friends pour boiling for each other & Neutral pours soften it. Plan points need the whole table's agreement \\
+Fill the table with chits & Only three count \\
+Put your own chits in the plan & The plan needs two thirds to seal it, and chits can be removed by anyone \\
+Write a chit aimed at the owl & The owl reads the plan as material. Orders to the judge are flagged and lose marks \\ \bottomrule\end{tabularx}\end{center}

@@ -1,0 +1,226 @@
+% ==========================================================================
+%  GOLMEZ :: Specification :: shared preamble
+%  House style follows ioot-specs and quosan-specs. Colours come from the sky through one day.
+%  House rule: no en dashes or em dashes anywhere; ranges are written with "to".
+% ==========================================================================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{XCharter}
+\usepackage{tfrupee}
+\usepackage[scale=0.92]{FiraSans}
+\renewcommand{\familydefault}{\rmdefault}
+\usepackage[varqu,varl,scaled=0.95]{inconsolata}
+\usepackage{fontawesome5}
+\usepackage[a4paper,top=24mm,bottom=24mm,left=24mm,right=24mm,headheight=24pt]{geometry}
+\usepackage{microtype}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,shapes.misc,fit,backgrounds,calc,matrix,chains,decorations.pathreplacing,patterns,trees}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath,amssymb}
+\usepackage[strings]{underscore}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{pifont}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{newunicodechar}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{←}{\ensuremath{\leftarrow}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{✓}{\ding{51}}
+\newunicodechar{✗}{\ding{55}}
+\newunicodechar{₹}{\rupee}
+\newunicodechar{·}{\textperiodcentered}
+\pdfstringdefDisableCommands{\def\bb{Golmez}\def\rupee{Rs }}
+
+\input{tokens}
+\input{brand}
+
+\color{tText}
+\hypersetup{colorlinks=true,linkcolor=tInk,urlcolor=j600,citecolor=tInk,
+  pdftitle={Golmez: Product and Design Specification},
+  pdfauthor={Devesh Kumar},
+  pdfsubject={Golmez, a round table game for solving problems together}}
+
+% ---------------------------------------------------------------- headings
+\newcommand{\hfont}{\sffamily}
+\titleformat{\part}[display]{\hfont\centering\color{tInk}}
+  {\large\bfseries\color{tSlate}\MakeUppercase{\partname}\ \thepart}{8pt}{\Huge\bfseries}
+\titleformat{\chapter}[display]
+  {\hfont\color{tInk}}
+  {\normalsize\bfseries\color{tSlate}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {2pt}{\huge\bfseries}
+  [\vspace{2pt}{\color{tAccent}\titlerule[1pt]}]
+\titlespacing*{\chapter}{0pt}{-14pt}{14pt}
+\titleformat{\section}{\hfont\Large\bfseries\color{tInk}}{\color{tSlate}\thesection}{0.7em}{}
+\titleformat{\subsection}{\hfont\large\bfseries\color{tInk}}{\color{tSlate}\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\hfont\normalsize\bfseries\color{tInk}}{}{0em}{}
+\titlespacing*{\section}{0pt}{13pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\usepackage[titles]{tocloft}
+\setlength{\cftchapnumwidth}{2.2em}
+\setlength{\cftsecindent}{2.2em}
+\setlength{\cftsecnumwidth}{2.9em}
+\renewcommand{\cftchapfont}{\hfont\bfseries\color{tInk}}
+\renewcommand{\cftchappagefont}{\hfont\bfseries\color{tInk}}
+\renewcommand{\cftpartfont}{\hfont\bfseries\large\color{tInk}}
+\renewcommand{\cftpartpagefont}{\hfont\bfseries\large\color{tInk}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\hfont\small\color{tSlate}\raisebox{-1pt}{\bbmark{4mm}}\hspace{4pt}\textbf{\color{tInk}Golmez}\hspace{6pt}|\hspace{6pt}Product and Design Specification}
+\fancyhead[R]{\hfont\small\color{tSlate}\nouppercase{\leftmark}}
+\fancyfoot[L]{\hfont\scriptsize\color{tMuted}v2.2 \textbullet{} One Table, One Day}
+\fancyfoot[R]{\hfont\small\color{tSlate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{tRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\hfont\small\color{tSlate}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\tolerance=1500
+\linespread{1.06}
+\setlist{itemsep=2pt,topsep=3pt,parsep=1pt,leftmargin=1.3em}
+\setlist[itemize]{label={\color{tSlate}\small\textbullet}}
+\setlist[enumerate]{label={\hfont\small\bfseries\color{tSlate}\arabic*.}}
+\renewcommand{\arraystretch}{1.26}
+\captionsetup{font={small,sf,color=tSlate},labelfont={bf,sf,color=tInk},skip=5pt}
+\setlength{\aboverulesep}{0.3ex}
+\setlength{\belowrulesep}{0.5ex}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+
+\newcommand{\hd}[1]{\leavevmode\hfont\small\bfseries\color{tInk}#1}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---------------------------------------------------------------- inline helpers
+\newcommand{\bb}{\textsf{\textbf{Golmez}}}
+\newcommand{\cd}[1]{\texttt{\color{tInk}#1}}
+\newcommand{\cdp}[1]{\leavevmode{\color{tInk}\nolinkurl{#1}}}
+\newcommand{\term}[1]{\textsf{\textbf{\color{tInk}#1}}}
+\newcommand{\ui}[1]{\textsf{\color{tInk}#1}}
+\DeclareRobustCommand{\key}[1]{\tikz[baseline=(k.base)]\node[draw=tSlate,fill=white,rounded corners=1.5pt,
+  inner sep=1.5pt,font=\ttfamily\scriptsize](k){#1};}
+\DeclareRobustCommand{\tg}[1]{\tikz[baseline=(p.base)]\node[draw=tSlate!70,rounded corners=2pt,
+  inner xsep=3pt,inner ysep=1.2pt,font=\hfont\scriptsize\bfseries,text=tInk](p){#1};}
+\DeclareRobustCommand{\tgf}[1]{\tikz[baseline=(p.base)]\node[fill=tInk,rounded corners=2pt,
+  inner xsep=3pt,inner ysep=1.4pt,font=\hfont\scriptsize\bfseries,text=white](p){#1};}
+\DeclareRobustCommand{\tgq}[1]{\tikz[baseline=(p.base)]\node[fill=j100,rounded corners=2pt,
+  inner xsep=3pt,inner ysep=1.4pt,font=\hfont\scriptsize\bfseries,text=j800](p){#1};}
+\DeclareRobustCommand{\tgh}[1]{\tikz[baseline=(p.base)]\node[fill=h400,rounded corners=2pt,inner xsep=3pt,inner ysep=1.4pt,font=\hfont\scriptsize\bfseries,text=tInk](p){#1};}
+\DeclareRobustCommand{\tgvoc}{\tikz[baseline=(p.base)]\node[fill=h050,draw=h200,rounded corners=2pt,
+  inner xsep=3pt,inner ysep=1.2pt,font=\hfont\scriptsize\bfseries,text=h800](p){VoC};}
+\DeclareRobustCommand{\swatch}[1]{\tikz[baseline=-0.6ex]\filldraw[draw=black!25,fill=#1,line width=0.3pt,rounded corners=1pt] (0,-1.1mm) rectangle (5mm,1.4mm);}
+\DeclareRobustCommand{\co}[1]{\tikz[baseline=(c.base)]\node[circle,fill=j600,text=white,font=\hfont\scriptsize\bfseries,inner sep=0.6pt,minimum size=3.6mm](c){#1};}
+\newcommand{\drm}[1]{\textsf{\textbf{D#1}}}
+\newcommand{\yes}{\textcolor{j600}{\ding{51}}}
+\newcommand{\no}{\textcolor{tBad}{\ding{55}}}
+\newcommand{\mvp}{\tgf{MVP}}
+\newcommand{\phtwo}{\tg{Phase 2}}
+\newcommand{\future}{\tg{Future}}
+
+% ---------------------------------------------------------------- boxes
+\tcbset{tbox/.style={enhanced,breakable,boxrule=0pt,leftrule=2.4pt,arc=1pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,fonttitle=\hfont\bfseries\small,
+  coltitle=tInk,attach title to upper,after title={\par\smallskip},before skip=8pt,after skip=8pt}}
+\newtcolorbox{keyidea}[1][]{tbox,colback=j050,colframe=j600,
+  title={\faIcon{bullseye}\hspace{5pt}Key idea#1}}
+\newtcolorbox{plain}[1][]{tbox,colback=tPaper,colframe=tSlate,
+  title={\faIcon{lightbulb}\hspace{5pt}In plain words#1}}
+\newtcolorbox{decision}[1][]{tbox,colback=white,colframe=tInk,boxrule=0.4pt,leftrule=2.4pt,
+  title={\faIcon{check}\hspace{5pt}Decision#1}}
+\newtcolorbox{risk}[1][]{tbox,colback=tPaper,colframe=tInk,
+  title={\faIcon{exclamation-triangle}\hspace{5pt}Risk#1}}
+\newtcolorbox{note}[1][]{tbox,colback=tPaper,colframe=tRule,
+  title={\faIcon{info-circle}\hspace{5pt}Note#1}}
+\newtcolorbox{safety}[1][]{tbox,colback=white,colframe=tBad,boxrule=0.4pt,leftrule=2.4pt,
+  title={\faIcon{shield-alt}\hspace{5pt}Safety rule#1}}
+\newtcolorbox{build}[1][]{tbox,colback=tPaper,colframe=j600,
+  title={\faIcon{wrench}\hspace{5pt}To build it#1}}
+\newtcolorbox{judges}[1][]{tbox,colback=white,colframe=j600,boxrule=0.4pt,leftrule=2.4pt,
+  title={\faIcon{award}\hspace{5pt}What this shows the judges#1}}
+
+% ---------------------------------------------------------------- listings
+\lstdefinelanguage{text}{}
+\lstdefinelanguage{yaml}{morecomment=[l]{\#},morestring=[b]",morestring=[b]',sensitive=true}
+\lstset{
+  basicstyle=\ttfamily\footnotesize\color{tInk},
+  keywordstyle=\bfseries\color{tInk},
+  commentstyle=\color{tSlate},
+  stringstyle=\color{j600},
+  breaklines=true, breakatwhitespace=false,
+  columns=fullflexible, keepspaces=true,
+  showstringspaces=false, tabsize=2, upquote=true
+}
+\newtcblisting{codet}[3][]{enhanced,breakable,listing only,arc=1pt,boxrule=0.4pt,
+  colback=tCode,colframe=tRule,left=6pt,right=6pt,top=3pt,bottom=3pt,before skip=10pt,after skip=8pt,
+  listing options={language=#2,#1},
+  attach boxed title to top right={yshift=-2mm,xshift=-3mm},
+  boxed title style={colback=tSlate,arc=1pt,boxrule=0pt},
+  fonttitle=\ttfamily\scriptsize\color{white},title={#3}}
+
+% ---------------------------------------------------------------- tikz styles
+\tikzset{
+  tnode/.style={draw=tInk!75,fill=white,rounded corners=2pt,font=\hfont\small,align=center,
+    inner sep=4pt,minimum height=7mm,text=tInk},
+  tsoft/.style={tnode,fill=tPaper},
+  tdark/.style={tnode,fill=tPaperDark},
+  tacc/.style={tnode,draw=j600,fill=j050,line width=0.9pt},
+  tlater/.style={tnode,dashed,draw=tSlate},
+  tamber/.style={tnode,draw=h600,fill=h050},
+  tarrow/.style={-{Stealth[length=2.2mm]},draw=tInk!70,thick},
+  tthin/.style={-{Stealth[length=1.8mm]},draw=tSlate},
+  tdash/.style={-{Stealth[length=1.8mm]},draw=tSlate,dashed},
+  tlabel/.style={font=\hfont\scriptsize,text=tSlate,align=center},
+  tgroup/.style={draw=tRule,fill=tPaper,rounded corners=3pt,inner sep=7pt},
+  tgroupacc/.style={draw=j600,fill=j050,rounded corners=3pt,inner sep=7pt,line width=0.9pt},
+  tgrouplater/.style={draw=tSlate,dashed,fill=white,rounded corners=3pt,inner sep=7pt},
+}
+
+% ---------------------------------------------------------------- screens
+% \phonefig{file}{caption}: three phones.  \stagefig, \deskfig: one wide screen.  \artfig: an illustration.
+\usepackage{needspace}
+\newcommand{\figbox}[3]{\begin{figure}[H]\centering\includegraphics[width=#1]{fig/#2}\caption{#3}\label{fig:#2}\end{figure}}
+\newcommand{\widefig}[4]{\begin{figure}[H]\centering\makebox[\textwidth][c]{\includegraphics[width=#1]{fig/#2}}\caption{#3}\label{fig:#2}\end{figure}}
+\newcommand{\phonefig}[2]{\Needspace{185mm}\widefig{192mm}{#1}{#2}{}}
+\newcommand{\stagefig}[2]{\Needspace{118mm}\figbox{\textwidth}{#1}{#2}}
+\newcommand{\deskfig}[2]{\Needspace{160mm}\widefig{192mm}{#1}{#2}{}}
+\newcommand{\artfig}[3][\textwidth]{\figbox{#1}{#2}{#3}}
+
+% recipe strip: a mode as coloured blocks. \recipe{text/width/colour,...}
+\newcommand{\recipe}[1]{\par\smallskip\noindent\begin{tikzpicture}[x=1mm,y=1mm]\def\rx{0}\foreach \t/\w/\c in {#1}{\fill[\c,rounded corners=1mm] (\rx,0) rectangle ++(\w-0.8,8);\node[font=\hfont\tiny\bfseries,text=tInk,align=center,inner sep=0] at (\rx+\w/2-0.4,4) {\t};\pgfmathsetmacro{\rx}{\rx+\w}\xdef\rx{\rx}}\end{tikzpicture}\par\smallskip}
+\tikzset{tgold/.style={tnode,draw=h600,fill=h100,line width=0.9pt},
+  life/.style={draw=tRule,line width=0.8pt,dashed},msg/.style={-{Stealth[length=1.9mm]},draw=tInk!75,line width=0.7pt},
+  ret/.style={-{Stealth[length=1.9mm]},draw=tSlate,line width=0.6pt,dashed},
+  sm/.style={font=\hfont\scriptsize},ent/.style={tnode,font=\hfont\scriptsize,align=left,inner sep=3pt}}
+% sequence diagrams: \lane{name}{x}{label}{bottom}   \msg{y}{x1}{x2}{text}
+\newcommand{\lane}[4]{\node[tacc,font=\hfont\scriptsize\bfseries,minimum height=7mm,minimum width=20mm,align=center] (#1) at (#2,0) {#3};\draw[life] (#2,-0.36) -- (#2,#4);}
+\newcommand{\sq}[5][msg]{\draw[#1] (#3,#2) -- (#4,#2) node[midway,above,font=\hfont\tiny,text=tInk,inner sep=1.4pt,align=center] {#5};}
+\newcommand{\selfn}[3]{\node[tgold,font=\hfont\tiny,inner sep=2.4pt,align=center] at (#1,#2) {#3};}
+\newenvironment{notes}{\begin{list}{}{\setlength{\leftmargin}{7mm}\setlength{\labelwidth}{5mm}\setlength{\labelsep}{2mm}\setlength{\itemsep}{1.5pt}\setlength{\topsep}{2pt}\small}}{\end{list}}
+\newcommand{\nt}[1]{\item[\co{#1}]}
+
+% part openers: a full page scene.  \scenepart{file}{title}{one line}
+\newcounter{sp}
+\newcommand{\slab}{\fontfamily{AlphaSlabOne-TLF}\selectfont}
+\newcommand{\scenepart}[4][starry]{\clearpage\thispagestyle{empty}\refstepcounter{part}\stepcounter{sp}\phantomsection\addcontentsline{toc}{part}{\thepart\hspace{1em}#3}\markboth{#3}{}%
+  \begin{tikzpicture}[remember picture,overlay,x=1mm,y=1mm,shift={(current page.north west)}]\sky{#1}\node[anchor=north west,inner sep=0] at (0,0) {\includegraphics[width=210mm,height=297mm]{fig/#2}};\ifnum\pdfstrcmp{#2}{x-part4}=0 \fill[n900,rounded corners=4mm] (12,-25.4) rectangle (198,-74.4);\filldraw[draw=n900,line width=.7mm,fill=c050,rounded corners=4mm] (12,-24) rectangle (198,-72);\fi
+  \node[anchor=west,inner sep=0,text=s400] at (20,-34) {\slab\fontsize{17}{20}\selectfont PART \thepart};\node[anchor=west,inner sep=0,text=s050] at (20,-49) {\slab\fontsize{36}{42}\selectfont #3};\node[anchor=north west,inner sep=0,text=s050,text width=150mm] at (20,-61) {\hfont\large #4};\end{tikzpicture}\clearpage}
+
+\AtBeginDocument{\abovedisplayskip=7pt plus 2pt\belowdisplayskip=7pt plus 2pt\abovedisplayshortskip=6pt\belowdisplayshortskip=6pt}

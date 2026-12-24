@@ -1,0 +1,6 @@
+% GOLMEZ :: Tonight
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{desk}{a}{1}{Tonight}{Thursday, 24 December}\Dn{40}{-21}{31}{TABLES OPEN}{42}{183 people}\Dn{74.4}{-21}{31}{PLANS TODAY}{116}{usual: 104}\Dn{108.8}{-21}{31}{OWL'S TIME}{11 s}{goal: under 20}\Dn{143}{-21}{31}{SPENT TODAY}{₹611}{limit: ₹1,500}\Dct{40}{-44}{84}{62}{Sittings by hour}\foreach \v [count=\i from 0] in {2,1,0,0,1,3,5,4,6,8,11,14,18,22}{\colorlet{bc}{j200}\ifnum\i=13 \colorlet{bc}{h400}\fi\fill[bc] (45+\i*5.5,-98) rectangle ++(4,\v*1.7);}\txl{45}{-101.6}{\fcap\Bd}{uSlate}{8 am}\txe{121}{-101.6}{\fcap\Bd}{uSlate}{9 pm}\Dct{128}{-44}{46}{62}{Needs a person}\foreach \t/\s/\c [count=\i from 0] in {2 reports/Oldest 3 h/j200,Speech errors 6\%/Hinglish/h200,1 owl appeal/Score 31/h100}{\pgfmathsetmacro{\by}{-54-\i*15}\fill[\c,rounded corners=1.6mm] (131,\by) rectangle ++(40,-12);\txl{134}{\by-4}{\fsm\Al}{n800}{\t}\txl{134}{\by-8.4}{\fcap\Bd}{uSlate}{\s}}\end{desk}
+\end{document}

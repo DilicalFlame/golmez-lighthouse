@@ -1,0 +1,193 @@
+\chapter{Endpoints}\label{ch:endpoints}
+The phone calls typed methods on a generated Dart client, such as \cd{client.talk.pour(\ldots)}. There are \textbf{90 entries in 15 endpoint classes}, and 44 of them belong to the hackathon build. A slash joins two closely related methods.
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\hfont\scriptsize}]
+\foreach \x/\t/\c/\l in {0/{During a sitting}/tgroupacc/{sitting, topic, talk\\voice, plan, owl, screen},50/{Around it}/tgroup/{account, circle, hall\\shop, safety},100/{Later and consoles}/tgrouplater/{open, problem\\keeper}}{\node[\c,minimum width=46mm,minimum height=26mm] at (\x+23,0) {};\node[font=\hfont\bfseries,text=tInk] at (\x+23,9) {\t};\node[align=center,font=\hfont\small,text=tText] at (\x+23,-3) {\l};}
+\end{tikzpicture}\caption{Endpoint classes by how often they are called.}\label{fig:endpointmap}\end{figure}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{26mm}L@{}}\toprule \hd{Who} & \hd{Means} \\ \midrule Anyone & No identity needed \\ Player & A guest or an account \\ Account & Signed in \\ Seat & Has a chair at that table. Checked on every call, together with the phase \\ Speaker, host & The person with that part right now \\ Keeper, panel & An account with that Serverpod scope \\ \bottomrule\end{tabularx}\end{center}
+\Needspace{44mm}\section{account}
+Guests, sign in and the player.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{guest(\allowbreak{}nickname, \allowbreak{}person, \allowbreak{}adult)}} & {\small Anyone} & {\small Creates a guest} & {\footnotesize\cd{PlayerView}} & \mvp \\
+{\footnotesize\cd{me(\allowbreak{})}} & {\small Player} & {\small Own profile, stars, entitlements} & {\footnotesize\cd{Me}} & \mvp \\
+{\footnotesize\cd{update(\allowbreak{}nickname?, \allowbreak{}person?)}} & {\small Player} & {\small Changes how others see you} & {\footnotesize\cd{PlayerView}} & \mvp \\
+{\footnotesize\cd{upgradeGuest(\allowbreak{}idToken)}} & {\small Guest} & {\small Moves guest plans to an account} & {\footnotesize\cd{Me}} & \phtwo \\
+{\footnotesize\cd{settings(\allowbreak{}) / saveSettings(\allowbreak{}s)}} & {\small Player} & {\small Reads or changes settings} & {\footnotesize\cd{PlayerSettings}} & \phtwo \\
+{\footnotesize\cd{requestExport(\allowbreak{})}} & {\small Account} & {\small Builds the data file} & {\footnotesize\cd{ExportStatus}} & \phtwo \\
+{\footnotesize\cd{requestDeletion(\allowbreak{}word) / undoDeletion(\allowbreak{})}} & {\small Account} & {\small Starts or stops a seven day deletion} & {\footnotesize\cd{DateTime}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{sitting}
+Opening a table and running it.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{open(\allowbreak{}recipeId, \allowbreak{}rules)}} & {\small Player} & {\small Creates a sitting and its code} & {\footnotesize\cd{SittingView}} & \mvp \\
+{\footnotesize\cd{peek(\allowbreak{}code)}} & {\small Player} & {\small Shows a table before joining} & {\footnotesize\cd{SittingPeek}} & \mvp \\
+{\footnotesize\cd{join(\allowbreak{}code)}} & {\small Player} & {\small Takes a chair} & {\footnotesize\cd{SittingView}} & \mvp \\
+{\footnotesize\cd{leave(\allowbreak{}sittingId)}} & {\small Seat} & {\small Leaves; passes hosting if needed} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{watch(\allowbreak{}sittingId, \allowbreak{}lastSeq)}} & {\small Seat} & {\small Snapshot, then every event} & {\footnotesize\cd{Stream\textless{}TableEvent\textgreater{}}} & \mvp \\
+{\footnotesize\cd{time(\allowbreak{}clientMillis)}} & {\small Seat} & {\small Clock offset} & {\footnotesize\cd{int}} & \mvp \\
+{\footnotesize\cd{start(\allowbreak{}sittingId)}} & {\small Host} & {\small Begins with the topic} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{ready(\allowbreak{}sittingId)}} & {\small Seat} & {\small Ends a phase early when all are ready} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{addMinute(\allowbreak{}sittingId)}} & {\small Host} & {\small Two times at most} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{pause(\allowbreak{}sittingId) / resume(\allowbreak{}sittingId)}} & {\small Host} & {\small Holds the clock} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{giveHost(\allowbreak{}sittingId, \allowbreak{}playerId)}} & {\small Host} & {\small Hands over hosting} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{sendOut(\allowbreak{}sittingId, \allowbreak{}playerId)}} & {\small Host} & {\small Removes and blocks from this table} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{inviteTota(\allowbreak{}sittingId, \allowbreak{}on)}} & {\small Host} & {\small Opens or closes the AI seat} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{again(\allowbreak{}sittingId)}} & {\small Host} & {\small New topic, same people} & {\footnotesize\cd{SittingView}} & \mvp \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{topic}
+Finding and agreeing on a problem.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{spin(\allowbreak{}size)}} & {\small Player} & {\small One card from the free decks} & {\footnotesize\cd{TopicView}} & \mvp \\
+{\footnotesize\cd{propose(\allowbreak{}sittingId, \allowbreak{}text, \allowbreak{}soThat?, \allowbreak{}size)}} & {\small Seat} & {\small Puts a topic up for the vote} & {\footnotesize\cd{TopicCheck}} & \mvp \\
+{\footnotesize\cd{vote(\allowbreak{}sittingId, \allowbreak{}topicId)}} & {\small Seat} & {\small One vote each} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{describe(\allowbreak{}sittingId, \allowbreak{}affected, \allowbreak{}done)}} & {\small Host} & {\small Who is affected, what done means} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{skip(\allowbreak{}sittingId)}} & {\small Seat} & {\small Changes the topic, nobody is named} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{suggest(\allowbreak{}word)}} & {\small Host} & {\small Three topics written by AI} & {\footnotesize\cd{List\textless{}TopicDraft\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{decks(\allowbreak{}) / deck(\allowbreak{}sku)}} & {\small Player} & {\small Lists decks or shows samples} & {\footnotesize\cd{List\textless{}DeckView\textgreater{}}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{talk}
+Turns, chits and chai.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{askToSpeak(\allowbreak{}sittingId, \allowbreak{}buildOn?)}} & {\small Seat} & {\small Joins the line} & {\footnotesize\cd{LineView}} & \mvp \\
+{\footnotesize\cd{stepOut(\allowbreak{}sittingId)}} & {\small Seat} & {\small Leaves the line} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{saveNote(\allowbreak{}sittingId, \allowbreak{}kind, \allowbreak{}text) / notes(\allowbreak{}sittingId)}} & {\small Seat} & {\small Private notes} & {\footnotesize\cd{List\textless{}Note\textgreater{}}} & \mvp \\
+{\footnotesize\cd{done(\allowbreak{}sittingId)}} & {\small Speaker} & {\small Ends the turn early} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{nameChit(\allowbreak{}turnId, \allowbreak{}kind, \allowbreak{}text)}} & {\small Speaker} & {\small One line, 80 characters} & {\footnotesize\cd{ChitView}} & \mvp \\
+{\footnotesize\cd{type(\allowbreak{}sittingId, \allowbreak{}kind, \allowbreak{}text, \allowbreak{}buildOn?)}} & {\small Seat} & {\small A typed turn} & {\footnotesize\cd{ChitView}} & \mvp \\
+{\footnotesize\cd{pour(\allowbreak{}turnId, \allowbreak{}value)}} & {\small Seat} & {\small 1 to 5. Refused for your own turn} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{askTota(\allowbreak{}sittingId, \allowbreak{}need)}} & {\small Seat} & {\small Tota joins the line} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{fixWords(\allowbreak{}turnId, \allowbreak{}text)}} & {\small Speaker} & {\small Corrects a misheard word} & {\footnotesize\cd{void}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{voice}
+Speech to text.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{speak(\allowbreak{}turnId, \allowbreak{}audio)}} & {\small Speaker} & {\small Audio in, captions out} & {\footnotesize\cd{Stream\textless{}Caption\textgreater{}}} & \mvp \\
+{\footnotesize\cd{check(\allowbreak{}audio)}} & {\small Player} & {\small The voice check} & {\footnotesize\cd{VoiceCheck}} & \mvp \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{plan}
+Choosing, making and sealing.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{keep(\allowbreak{}sittingId, \allowbreak{}chitIds)}} & {\small Seat} & {\small Three kept chits} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{chooseShape(\allowbreak{}sittingId, \allowbreak{}shape)}} & {\small Seat} & {\small Vote for a shape} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{hold(\allowbreak{}planId, \allowbreak{}itemId) / release(\allowbreak{}planId, \allowbreak{}itemId)}} & {\small Seat} & {\small Takes or frees a box for 5 s} & {\footnotesize\cd{HoldResult}} & \mvp \\
+{\footnotesize\cd{put(\allowbreak{}planId, \allowbreak{}item, \allowbreak{}version)}} & {\small Seat} & {\small Adds or changes a box, line, pin or text} & {\footnotesize\cd{PlanItem}} & \mvp \\
+{\footnotesize\cd{move(\allowbreak{}planId, \allowbreak{}points)}} & {\small Seat} & {\small Live positions, never stored} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{stroke(\allowbreak{}planId, \allowbreak{}points, \allowbreak{}pen)}} & {\small Seat} & {\small Pen line in batches} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{remove(\allowbreak{}planId, \allowbreak{}itemId) / undo(\allowbreak{}planId)}} & {\small Seat} & {\small To the bin, or takes back} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{fetch(\allowbreak{}planId, \allowbreak{}chitId)}} & {\small Seat} & {\small Brings a parked chit to the tray} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{seal(\allowbreak{}planId, \allowbreak{}yes, \allowbreak{}reason?)}} & {\small Seat} & {\small Seals or asks for time} & {\footnotesize\cd{SealView}} & \mvp \\
+{\footnotesize\cd{get(\allowbreak{}planId)}} & {\small Seat} & {\small The plan as items and as text} & {\footnotesize\cd{PlanView}} & \mvp \\
+{\footnotesize\cd{mine(\allowbreak{}filter)}} & {\small Player} & {\small The shelf} & {\footnotesize\cd{List\textless{}PlanCard\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{trail(\allowbreak{}planId)}} & {\small Seat} & {\small Chits in order} & {\footnotesize\cd{List\textless{}ChitView\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{share(\allowbreak{}planId, \allowbreak{}scope) / agree(\allowbreak{}planId, \allowbreak{}yes)}} & {\small Seat} & {\small Asks for, or gives, consent} & {\footnotesize\cd{ShareState}} & \phtwo \\
+{\footnotesize\cd{remake(\allowbreak{}planId)}} & {\small Player} & {\small Opens a Fixer Table} & {\footnotesize\cd{SittingView}} & \phtwo \\
+{\footnotesize\cd{worked(\allowbreak{}planId, \allowbreak{}answer, \allowbreak{}note?)}} & {\small Seat} & {\small The report a week later} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{image(\allowbreak{}planId) / pdf(\allowbreak{}planId)}} & {\small Seat} & {\small The plan card} & {\footnotesize\cd{Uri}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{owl}
+Judging.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{verdict(\allowbreak{}sittingId)}} & {\small Seat} & {\small Marks, remarks, stars} & {\footnotesize\cd{VerdictView}} & \mvp \\
+{\footnotesize\cd{points(\allowbreak{}sittingId)}} & {\small Seat} & {\small Personal points for everyone} & {\footnotesize\cd{List\textless{}PointsView\textgreater{}}} & \mvp \\
+{\footnotesize\cd{appeal(\allowbreak{}sittingId, \allowbreak{}reason)}} & {\small Seat} & {\small A second reading, once} & {\footnotesize\cd{void}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{screen}
+The big screen.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{pair(\allowbreak{})}} & {\small Anyone} & {\small A four character code} & {\footnotesize\cd{PairCode}} & \mvp \\
+{\footnotesize\cd{claim(\allowbreak{}code, \allowbreak{}sittingId)}} & {\small Host} & {\small Ties a screen to a table or hall} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{watch(\allowbreak{}pairToken)}} & {\small Screen} & {\small Public events only} & {\footnotesize\cd{Stream\textless{}TableEvent\textgreater{}}} & \mvp \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{hall}
+Many tables.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{open(\allowbreak{}topicId, \allowbreak{}people?)}} & {\small Account} & {\small Creates a hall and its code} & {\footnotesize\cd{HallView}} & \phtwo \\
+{\footnotesize\cd{seatEveryone(\allowbreak{}hallId)}} & {\small Host} & {\small Random tables of five to eight} & {\footnotesize\cd{List\textless{}SittingPeek\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{watch(\allowbreak{}hallId)}} & {\small Seat} & {\small Progress of every table} & {\footnotesize\cd{Stream\textless{}HallEvent\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{message(\allowbreak{}hallId, \allowbreak{}text)}} & {\small Host} & {\small One line to every phone} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{pourPlan(\allowbreak{}hallId, \allowbreak{}planId, \allowbreak{}value)}} & {\small Seat} & {\small Rates another table} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{compare(\allowbreak{}hallId)}} & {\small Seat} & {\small Plans side by side} & {\footnotesize\cd{List\textless{}PlanScore\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{report(\allowbreak{}hallId)}} & {\small Host} & {\small Numbers and a PDF} & {\footnotesize\cd{HallReport}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{circle}
+Groups that meet again.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{create(\allowbreak{}name) / join(\allowbreak{}invite)}} & {\small Account} & {\small Makes or joins a circle} & {\footnotesize\cd{CircleView}} & \phtwo \\
+{\footnotesize\cd{get(\allowbreak{}circleId)}} & {\small Member} & {\small People, shelf, weekly topic} & {\footnotesize\cd{CircleView}} & \phtwo \\
+{\footnotesize\cd{leave(\allowbreak{}circleId)}} & {\small Member} & {\small Leaves} & {\footnotesize\cd{void}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{shop}
+Decks, looks and the pass.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{list(\allowbreak{})}} & {\small Player} & {\small Items and what you own} & {\footnotesize\cd{List\textless{}ItemView\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{verify(\allowbreak{}sku, \allowbreak{}token)}} & {\small Account} & {\small Checks with Google, then opens it} & {\footnotesize\cd{Entitlement}} & \phtwo \\
+{\footnotesize\cd{restore(\allowbreak{})}} & {\small Account} & {\small Finds past purchases} & {\footnotesize\cd{List\textless{}Entitlement\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{redeem(\allowbreak{}code)}} & {\small Account} & {\small Campus and gift codes} & {\footnotesize\cd{Entitlement}} & \phtwo \\
+{\footnotesize\cd{playWebhook(\allowbreak{}body)}} & {\small Google} & {\small Refunds and renewals} & {\footnotesize\cd{void}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{safety}
+Care.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{report(\allowbreak{}sittingId, \allowbreak{}targetId?, \allowbreak{}reason, \allowbreak{}note?)}} & {\small Seat} & {\small Sends the last 60 s} & {\footnotesize\cd{void}} & \mvp \\
+{\footnotesize\cd{block(\allowbreak{}playerId)}} & {\small Player} & {\small Never seated together} & {\footnotesize\cd{void}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{open}
+Tables for anyone.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{tables(\allowbreak{}filter) / sit(\allowbreak{}sittingId)}} & {\small Account} & {\small Lists tables, takes the waiting chair} & {\footnotesize\cd{List\textless{}OpenTable\textgreater{}}} & \future \\
+{\footnotesize\cd{askChair(\allowbreak{}sittingId, \allowbreak{}why)}} & {\small Account} & {\small For hosted tables} & {\footnotesize\cd{void}} & \future \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{problem}
+Sponsored problems.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{list(\allowbreak{}) / get(\allowbreak{}id)}} & {\small Player} & {\small Problems with prizes} & {\footnotesize\cd{List\textless{}ProblemView\textgreater{}}} & \future \\
+{\footnotesize\cd{enter(\allowbreak{}id, \allowbreak{}planId, \allowbreak{}split)}} & {\small Seat} & {\small Needs everyone to agree} & {\footnotesize\cd{EntryState}} & \future \\
+{\footnotesize\cd{decide(\allowbreak{}id, \allowbreak{}entryId, \allowbreak{}reasons)}} & {\small Panel} & {\small Three people sign} & {\footnotesize\cd{void}} & \future \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{keeper}
+The console.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{tonight(\allowbreak{})}} & {\small Keeper} & {\small Numbers for the first page} & {\footnotesize\cd{TonightView}} & \phtwo \\
+{\footnotesize\cd{topics(\allowbreak{}filter) / saveTopic(\allowbreak{}t)}} & {\small Keeper} & {\small Topic list and edits} & {\footnotesize\cd{List\textless{}TopicRow\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{labRun(\allowbreak{}promptId)}} & {\small Keeper} & {\small Runs the marked plans} & {\footnotesize\cd{LabReport}} & \phtwo \\
+{\footnotesize\cd{publishPrompt(\allowbreak{}promptId)}} & {\small Two keepers} & {\small Puts a judge version live} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{reports(\allowbreak{}state) / decide(\allowbreak{}reportId, \allowbreak{}action)}} & {\small Keeper} & {\small Handles reports} & {\footnotesize\cd{List\textless{}ReportRow\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{costs(\allowbreak{}month) / setLimit(\allowbreak{}paise)}} & {\small Keeper} & {\small Spending and nightly limit} & {\footnotesize\cd{CostView}} & \phtwo \\
+{\footnotesize\cd{setSwitch(\allowbreak{}key, \allowbreak{}value)}} & {\small Keeper} & {\small Turns features on or off} & {\footnotesize\cd{void}} & \phtwo \\
+\bottomrule\end{longtable}
+\Needspace{70mm}\section{Errors}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{42mm}P{44mm}L@{}}\toprule \hd{Code} & \hd{When} & \hd{Phone shows} \\ \midrule
+\cd{table_not_found}, \cd{table_full} & Joining & Table full, with a second table offered \\ \cd{wrong_phase} & The moment has passed & Nothing. The snapshot corrects the screen \\ \cd{own_turn} & Pouring for yourself & The glasses stay closed \\ \cd{held} & Someone holds that box & Their name on the box \\ \cd{old_version} & An edit crossed another & Your words kept, the box reloads \\ \cd{words_blocked} & Stop list & The reason and a nearby topic \\ \cd{judge_unavailable} & No verdict in 30 s & The owl is asleep \\ \cd{limit_reached} & 20 boxes, 6 pins & The button says why \\ \cd{update_needed} & Old app & Please update \\ \bottomrule\end{tabularx}\end{center}
+\Needspace{100mm}\section{The two calls that matter most}
+\begin{codet}{text}{lib/src/endpoints/talk_endpoint.dart (sketch)}
+class TalkEndpoint extends Endpoint {
+  @override
+  bool get requireLogin => true;             // guests hold an identity too
+
+  Future<void> pour(Session session, int turnId, int value) async {
+    final t = await tables.forTurn(session, turnId);    // throws without a chair
+    final me = await session.playerId;
+    if (t.engine.turn.speakerId == me) throw TableError('own_turn');
+    t.engine.pour(me, value.clamp(1, 5));               // last pour wins
+    // the engine closes the window when all have poured or 8 s have passed,
+    // then posts one ChitAnswered event with the warmth and a count
+  }
+}
+\end{codet}
+\Needspace{95mm}\begin{codet}{text}{lib/src/endpoints/sitting_endpoint.dart (sketch)}
+Stream<TableEvent> watch(Session session, int sittingId, int lastSeq) async* {
+  final table = await tables.seatOf(session, sittingId);
+  final live = session.messages.createStream<TableEvent>('table:$sittingId');
+  final buffer = StreamController<TableEvent>();
+  final sub = live.listen(buffer.add, onDone: buffer.close);
+  try {
+    final snap = table.snapshotFor(session);            // after listening starts
+    yield snap;
+    await for (final e in buffer.stream) {
+      if (e.seq > snap.seq && table.maySee(session, e)) yield e;
+    }
+  } finally {
+    await sub.cancel();
+    table.markAway(session);                            // the 60 s chair timer
+  }
+}
+\end{codet}

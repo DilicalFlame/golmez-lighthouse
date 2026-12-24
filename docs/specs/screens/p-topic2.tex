@@ -1,0 +1,10 @@
+% GOLMEZ :: Agreeing on a topic
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[dawn]{Vote}{\Terr{-28}\Rd{PICK ONE}{14}{0.5}{F}\foreach \t/\v/\c [count=\i from 0] in {{Get the cat back from the monkey}/3/h400,{Should kids have phones at dinner?}/1/c050,{Love marriage or arranged?}/1/c050}{\pgfmathsetmacro{\by}{-24-\i*24}\Pan{4.5}{\by}{47}{20}{\c}\mpar{40}{\color{n800}\fbd\Al \t}\node[anchor=north west,inner sep=0] at (8,\by-3.4) {\usebox{\mbx}};\foreach \f in {1,...,\v}{\pgfmathtruncatemacro{\g}{mod(\f*2+\i,8)+1}\face{\g}{4.6+\f*7}{\by-15}{2.7}}}\Foot{\Bs{ADD ANOTHER}}}
+\phone[dawn]{A closer look}{\abarp{arrow-left}{THE TOPIC}\Topic{How do we get our cat back from a monkey who adopted it?}\Sc{Who is affected}\Ch{Us/1,The cat/1,The monkey/1}\Sc{Done means}\Info{The cat is safe, and nobody gets bitten.}\Sc{Size}\Ch{Silly/1}\Foot{\Bt{START}}}
+\phone[dawn]{Ask for one}{\abarp{arrow-left}{ONE WORD}\Fv{Give me one word}{Water}\Sc{Three topics}\foreach \t/\c in {{How does a hostel cut its water use by half?}/h400,{What if water had a monthly quota at home?}/c050,{Why do two villages fight over one river?}/c050}{\Pan{4.5}{\Y}{47}{15}{\c}\mpar{41}{\color{n800}\fbd\Xb \t}\node[anchor=west,inner sep=0] at (8,\Y-7.5) {\usebox{\mbx}};\gap{18.6}\global\let\Y\Y}\txm{28}{-98}{\fcap\Xb}{s200}{Written by AI. You may edit it.}\Foot{\Bt{USE THE FIRST}}}
+\end{phones}
+\end{document}

@@ -1,0 +1,33 @@
+\chapter{Kinds of Sitting}\label{ch:kinds}
+Every kind is a \term{recipe}: a small file that lists phases, times and switches. The engine stays the same.
+\begin{longtable}{@{}P{29mm}P{17mm}P{78mm}P{18mm}@{}}\toprule \hd{Kind} & \hd{People} & \hd{What changes} & \hd{Tier} \\ \midrule\endhead
+Round Table & 2 to 8 & Nothing. This is the game & \mvp \\
+Sprint Debate & 2 to 30 & Two people take sides: 30 s each, then 20 s each. The rest pour. Table and owl count half each & \phtwo \\
+Hall of Tables & 9 to 45 & Several tables, one topic. Plans are compared at the end & \phtwo \\
+Hat Table & 3 to 8 & Each person plays someone in the story and gets a secret wish & \phtwo \\
+Fixer Table & 2 to 8 & Starts from a plan that scored badly. Marks count the improvement & \phtwo \\
+Silent Table & 2 to 8 & Typed turns only & \phtwo \\
+Relay & 2+ tables & Tables swap half made plans once & \future \\
+Hosted Table & 8 + 100 & An audience pours, sends chits and asks for chairs that rotate & \future \\
+Open Table & 2 to 8 & Anyone may sit. Listening for one turn comes first & \future \\ \bottomrule\end{longtable}
+\newcommand{\rc}[2]{\subsection*{#1}\recipe{#2}}
+\rc{Round Table, Full}{Topic/10/j200,Think/14/j100,Talk and pour/58/h400,Pick/14/h200,Make/40/j400,Seal/9/j200,Owl/9/h100}
+\rc{Sprint Debate, 2 min 15 s}{Topic/18/j200,FOR/32/h400,AGAINST/32/j400,Reply/22/h200,Reply/22/j200,Pour/14/h100,Owl/14/tRule}
+\rc{Hall of Tables}{Seat people/20/j100,Round Table at every table/84/h400,Show plans/26/j400,Pour/12/h200,Owl/12/h100}
+\rc{Fixer Table}{Read the broken plan/28/j100,Mark cracks/22/j200,Talk/42/h400,Repair/44/j400,Owl/18/h100}
+\begin{codet}{yaml}{assets/recipes/round_full.v1.yaml}
+id: round_full
+people: [2, 8]
+phases:
+  - {name: topic, seconds: 30}
+  - {name: think, seconds: 60, early: all_ready}
+  - {name: talk,  seconds: 480, turn: 45, pour: 8, order: fewest_turns}
+  - {name: pick,  seconds: 60, keep: 3, tray: 7}
+  - {name: make,  seconds: 300, shapes: [flowchart, sketch]}
+  - {name: seal,  seconds: 15, need: 0.667, extra: 30}
+  - {name: judge, seconds: 30}
+  - {name: result, seconds: 45}
+switches: {ai_seat: false, hats: false, typed_only: false}
+\end{codet}
+\begin{decision}[ \drm{9}: the debate stays small] The first idea was a debate game, and its spirit survives as Sprint Debate. It ends with \ui{MAKE IT A ROUND TABLE}, which turns the argument into a problem to solve.\end{decision}
+\begin{decision}[ \drm{10}: silly first] New players meet a silly topic first. People who have laughed together argue better about hard things later.\end{decision}

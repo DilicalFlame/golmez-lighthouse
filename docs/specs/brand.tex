@@ -1,0 +1,17 @@
+% ==========================================================================
+%  GOLMEZ :: brand. The mark: Sunrise Table. The sun comes up behind a round
+%  table, and its rays are five people sitting around it.
+%  \sunmark{sun}{people}{table}   unit square, no background
+%  \sunfull   full colour, for dark skies     \sunone{colour}   one colour
+%  \bbtile    unit app tile                   \bbmark{size}     inline app tile
+%  The same drawing as SVG and PDF: fig/logo-1-*.
+% ==========================================================================
+\newcommand{\sunmark}[3]{%
+  \fill[#1] (0.28,0.455) arc[start angle=180,end angle=0,radius=0.22] -- cycle;
+  \foreach \a in {14,52,90,128,166}{\fill[#2] (0.5,0.46) ++(\a:0.345) circle (0.058);}
+  \fill[#3] (0.169,0.42) -- (0.831,0.42) arc[start angle=90,end angle=-90,radius=0.039] -- (0.556,0.342) -- (0.572,0.21) -- (0.62,0.21) arc[start angle=90,end angle=-90,radius=0.029] -- (0.38,0.152) arc[start angle=270,end angle=90,radius=0.029] -- (0.428,0.21) -- (0.444,0.342) -- (0.169,0.342) arc[start angle=270,end angle=90,radius=0.039] -- cycle;}
+\newcommand{\sunfull}{\sunmark{h400}{h200}{c050}}
+\newcommand{\sunone}[1]{\sunmark{#1}{#1}{#1}}
+\newcommand{\bbtile}{\begin{scope}[shift={(0.09,0.09)},scale=0.82]\sunfull\end{scope}}
+\newcommand{\bbmark}[1]{\begin{tikzpicture}[x=#1,y=#1,baseline=0.2*#1]
+  \fill[j800,rounded corners=0.23*#1] (0,0) rectangle (1,1);\bbtile\end{tikzpicture}}

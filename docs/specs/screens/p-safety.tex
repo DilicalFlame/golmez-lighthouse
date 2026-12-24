@@ -1,0 +1,10 @@
+% GOLMEZ :: Stopping, reporting and serious topics
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{phones}
+\phone[gloomy]{Pause}{\Terr{-40}\Sheet{68}\Cx{\fti\Al}{s050}{Pause}\gap{4}\R{forward}{Change the topic}{Nobody sees who asked}{}\R{hand-paper}{Stop the clock}{Host only}{}\R{flag}{Report something}{}{}\R{door-open}{Leave quietly}{}{}}
+\phone[gloomy]{Report}{\abarp{times}{REPORT}\Cx{\fmd\Al}{s050}{What happened?}\gap{3}\Rsel{user-slash}{Attacked a person}{}{\faIcon{check}}\R{comment-slash}{Hateful words}{}{}\R{user-secret}{Shared private details}{}{}\R{ellipsis-h}{Something else}{}{}\Info{The last 60 seconds of words are attached. A person reads this within a day.}\Foot{\Bt{SEND}}}
+\phone[gloomy]{A serious topic}{\Terr{-30}\setY{-22}\Topic{What should people inside a bank do during a hostage crisis?}\Info{Use an invented place and invented people. This is practice in thinking.}\Pan{4.5}{\Y}{47}{15}{tBad}\ic[\fhd]{10}{\Y-7.5}{phone}{white}\mpar{33}{\color{white}\fsm\Xb If this is happening now, close the app and call 112.}\node[anchor=west,inner sep=0] at (16,\Y-7.5) {\usebox{\mbx}};\Foott{\Bt{WE ARE PRACTISING}\Bs{CHANGE THE TOPIC}}}
+\end{phones}
+\end{document}

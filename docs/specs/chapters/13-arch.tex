@@ -1,0 +1,45 @@
+\chapter{Architecture}\label{ch:arch}
+\section{Context}
+\begin{figure}[H]\centering\begin{tikzpicture}[node distance=10mm and 14mm]
+\node[tdark,minimum width=34mm,minimum height=14mm] (b) {\textbf{Golmez}\\{\scriptsize tables, plans, marks}};
+\node[tgold,left=of b] (p) {People\\{\scriptsize phones, browsers}};\node[tgold,above=of b] (h) {A room or hall\\{\scriptsize big screen}};\node[tnode,below=of b] (k) {Teachers, keepers\\{\scriptsize browser}};
+\node[tnode,above right=5mm and 16mm of b] (g) {Gnani\\{\scriptsize speech to text}};\node[tnode,right=16mm of b] (m) {Language model\\{\scriptsize owl, Tota, safety}};\node[tnode,below right=5mm and 16mm of b] (y) {Google Play\\{\scriptsize purchases}};
+\foreach \x in {p,h,k,g,m,y}{\draw[tarrow,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (b) -- (\x);}
+\end{tikzpicture}\caption{System context. Outside services are called only by the server, so no key ever reaches a phone.}\label{fig:context}\end{figure}
+\section{Inside}
+\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\hfont\scriptsize}]
+\node[tgroup,minimum width=150mm,minimum height=20mm] at (0,42) {};\node[tlabel,anchor=west] at (-73,49.6) {CLIENTS, one Flutter codebase};
+\foreach \x/\t in {-54/Phone app,-18/Browser play,18/Big screen,54/Host desk and keepers}{\node[tgold,minimum width=28mm] at (\x,41) {\t};}
+\node[tgroupacc,minimum width=150mm,minimum height=52mm] at (0,0) {};\node[tlabel,anchor=west] at (-73,23) {SERVERPOD SERVER on Serverpod Cloud};
+\foreach \x/\y/\t in {-54/13/{Endpoints\\{\tiny calls and streams}},-18/13/{Table engine\\{\tiny phases, clock, line}},18/13/{Plan engine\\{\tiny items, leases, undo}},54/13/{Score engine\\{\tiny warmth, points, weights}},-54/-4/{Voice relay\\{\tiny one mic at a table}},-18/-4/{Owl service\\{\tiny prompt, checks}},18/-4/{Safety service\\{\tiny stop list}},54/-4/{Hall service\\{\tiny seating, compare}},-18/-18/{Future calls\\{\tiny week reports, clean up}},18/-18/{Server events\\{\tiny one channel a table}}}{\node[tnode,minimum width=30mm] at (\x,\y) {\t};}
+\foreach \x/\t in {-54/PostgreSQL,-18/{Redis {\tiny (when more than one server)}},18/File storage,54/Outside services}{\node[tsoft,minimum width=30mm] at (\x,-38) {\t};}
+\draw[tarrow,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (0,32) -- node[right,tlabel]{typed calls, one WebSocket} (0,26);\draw[tarrow,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (0,-26) -- (0,-34);
+\end{tikzpicture}\caption{Containers and parts.}\label{fig:containers}\end{figure}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{38mm}P{40mm}L@{}}\toprule \hd{Need} & \hd{Serverpod feature} & \hd{Use in Golmez} \\ \midrule
+One action reaches all phones & Streaming methods, server events & \cd{sitting.watch} streams the table; events go to channel \cd{table:<id>} \\
+Late joiners see the truth & PostgreSQL & A snapshot at every phase change, plan items saved on each drop \\
+Typed messages & Models in \cd{.spy.yaml} & The same classes on server, phone and screen \\
+Timed work & Future calls & ``Did it work?'' after a week, deleting words after 30 days \\
+Guests and accounts & Authentication module & Guest identity first, Google or email later \\
+Pictures and PDFs & File storage & Plan cards, reports \\ \bottomrule
+\end{tabularx}\end{center}
+\begin{note} Serverpod 4 runs future calls at least once, so each job is written to be safe when repeated. Try the guest sign in path on the first day: if it causes trouble, use a server issued guest token instead.\end{note}
+\section{Code layout}
+\begin{codet}{text}{Project root: golmez/}
+golmez_server/
+  lib/src/endpoints/   one file per endpoint class
+  lib/src/models/      *.spy.yaml
+  lib/src/table/       table_engine.dart  phase.dart  line.dart  recipes.dart
+  lib/src/plan/        plan_engine.dart  lease.dart  to_text.dart  shapes/
+  lib/src/score/       warmth.dart  points.dart  weights.dart     pure functions
+  lib/src/owl/         owl_service.dart  provider.dart  prompt.dart  checks.dart
+  lib/src/voice/       relay.dart  gnani_stream.dart
+  lib/src/safety/      stop_list.dart  reports.dart
+golmez_flutter/
+  lib/world/           painters: sky, table, chai, people, owl, city
+  lib/theme/           sky_theme.dart: six skies, contrast test
+  lib/kit/             buttons, rows, chit, five glasses, clock
+  lib/features/        arrival  setup  talk  make  verdict  shelf  decks  settings
+  lib/screen/          the big screen
+assets/                recipes, topics, sounds
+\end{codet}
