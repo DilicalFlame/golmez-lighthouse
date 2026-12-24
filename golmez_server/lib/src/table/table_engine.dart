@@ -1,0 +1,1190 @@
+import 'dart:math';
+
+import '../generated/protocol.dart';
+import '../plan/to_text.dart';
+import '../score/score.dart';
+import 'recipes.dart';
+import 'topics.dart';
+
+const maxSeats = 8;
+const _chairHeldMs = 60000;
+const _offerAfterMs = 10000;
+const _answerMs = 4000;
+const _namingGraceMs = 12000;
+const _leaseMs = 5000;
+const _owlSleepsMs = 30000;
+const _owlLeastMs = 7000; // time for the knock and the walk to the table
+const _ownPourMs = 12000;
+
+/// What the owl is allowed to know. No names, no warmth, no talk.
+typedef JudgeCase = ({
+  TopicCard topic,
+  PlanShape? shape,
+  List<PlanPiece> pieces,
+  bool agreedByAll,
+});
+
+/// One sitting. The server owns the clock and is the only writer; every public
+/// method is something a person asked for and is refused if the moment is wrong.
+class TableEngine {
+  TableEngine(
+    this.s, {
+    required this.now,
+    required this.judge,
+    this.onChange,
+    this.onPlan,
+    Random? random,
+  }) : _random = random ?? Random.secure();
+
+  final TableState s;
+  final int Function() now;
+  final Future<Verdict> Function(JudgeCase) judge;
+
+  /// Called after every change, with [TableState.seq] already raised.
+  final void Function()? onChange;
+
+  /// Called when the plan is final, and again if a late verdict arrives.
+  final void Function()? onPlan;
+
+  final Random _random;
+  final _undo = <int, List<({PlanPiece? before, int id, int version})>>{};
+  bool _judging = false;
+  Verdict? _verdict;
+
+  static TableState fresh({
+    required int sittingId,
+    required String code,
+    required int hostId,
+    required Rules rules,
+    required int now,
+  }) => TableState(
+    sittingId: sittingId,
+    code: code,
+    rules: rules,
+    hostId: hostId,
+    seats: [],
+    phase: Phase.lobby,
+    step: TalkStep.open,
+    startedMs: now,
+    proposals: [],
+    line: [],
+    offered: [],
+    pours: [],
+    chits: [],
+    pieces: [],
+    holds: [],
+    points: [],
+    blocked: [],
+  );
+
+  // ------------------------------------------------------------- helpers
+
+  Recipe get recipe => Recipe.of(s.rules.pace);
+  Iterable<SeatState> get _here => s.seats.where((x) => !x.left);
+  Iterable<SeatState> get _active => _here.where((x) => x.online);
+
+  SeatState? seatOf(int? playerId) =>
+      _here.where((x) => x.playerId == playerId).firstOrNull;
+
+  SeatState _seat(int playerId) =>
+      seatOf(playerId) ?? _no('no_seat', 'You have no chair at this table.');
+
+  Never _no(String code, [String message = 'Not now.', List<String>? more]) =>
+      throw TableException(code: code, message: message, suggestions: more);
+
+  void _in(Set<Phase> phases) {
+    if (!phases.contains(s.phase) || s.pausedMs != null) _no('wrong_phase');
+  }
+
+  void _host(int me) {
+    _seat(me);
+    if (s.hostId != me) _no('host_only', 'Only the host can do that.');
+  }
+
+  int _id() => s.nextId++;
+
+  void _changed() {
+    s.seq++;
+    onChange?.call();
+  }
+
+  String _name(int? id) =>
+      s.seats.where((x) => x.playerId == id).firstOrNull?.nickname ?? 'Someone';
+
+  // -------------------------------------------------------------- chairs
+
+  void join(Player p) {
+    final id = p.id!;
+    if (s.phase == Phase.closed)
+      _no('table_not_found', 'That table is closed.');
+    if (s.blocked.contains(id))
+      _no('table_not_found', 'No table has that code.');
+    final old = s.seats.where((x) => x.playerId == id).firstOrNull;
+    if (old != null) {
+      if (old.left && _here.length >= maxSeats) {
+        _no('table_full', 'All eight chairs are taken.');
+      }
+      old
+        ..left = false
+        ..online = true
+        ..awayMs = null
+        ..nickname = p.nickname
+        ..person = p.person;
+      return _changed();
+    }
+    if (_here.length >= maxSeats)
+      _no('table_full', 'All eight chairs are taken.');
+    s.seats.add(
+      SeatState(
+        playerId: id,
+        nickname: p.nickname,
+        person: p.person,
+        joinedMs: now(),
+        late: s.phase != Phase.lobby,
+        notes: [],
+      ),
+    );
+    _changed();
+  }
+
+  void leave(int me) {
+    _drop(_seat(me));
+    _changed();
+  }
+
+  void sendOut(int me, int other) {
+    _host(me);
+    if (me == other) _no('wrong_phase');
+    s.blocked.add(other);
+    _drop(_seat(other));
+    _changed();
+  }
+
+  void giveHost(int me, int other) {
+    _host(me);
+    s.hostId = _seat(other).playerId;
+    _changed();
+  }
+
+  void setOnline(int me, bool online) {
+    final seat = seatOf(me);
+    if (seat == null || seat.online == online) return;
+    seat
+      ..online = online
+      ..awayMs = online ? null : now();
+    // Chairs before clocks: a speaker who drops gets ten more seconds.
+    if (!online &&
+        s.step == TalkStep.speaking &&
+        s.turn?.playerId == me &&
+        s.stepEndsMs != null) {
+      s.stepEndsMs = s.stepEndsMs! + 10000;
+    }
+    _changed();
+  }
+
+  void _drop(SeatState seat) {
+    seat
+      ..left = true
+      ..online = false;
+    s.line.removeWhere((l) => l.playerId == seat.playerId);
+    s.holds.removeWhere((h) => h.playerId == seat.playerId);
+    if (s.offerTo == seat.playerId) s.offerTo = null;
+    if (_here.isEmpty) return _close();
+    if (s.hostId == seat.playerId) {
+      final next = _here.reduce((a, b) => b.joinedMs < a.joinedMs ? b : a);
+      s
+        ..hostId = next.playerId
+        ..notice = '${seat.nickname} left. ${next.nickname} is the host now.';
+    }
+    const between = {Phase.lobby, Phase.result, Phase.closed};
+    if (_here.length == 1 && !between.contains(s.phase)) return _close();
+    if (s.turn?.playerId == seat.playerId) {
+      if (s.step == TalkStep.speaking) _openPour();
+    }
+  }
+
+  void _close() {
+    final unfinished = s.pieces.any(
+      (p) => !p.removed && p.kind != PieceKind.title,
+    );
+    s
+      ..phase = Phase.closed
+      ..endsMs = null
+      ..pours = [];
+    if (unfinished && s.points.isEmpty) onPlan?.call();
+  }
+
+  // --------------------------------------------------------------- topic
+
+  TopicCard spin(TopicSize size, {String? not}) {
+    final some = deck.where((t) => t.size == size && t.text != not).toList();
+    return some[_random.nextInt(some.length)].copyWith();
+  }
+
+  void propose(int me, TopicCard card) {
+    _seat(me);
+    _in({Phase.lobby});
+    if (s.proposals.length >= 3) {
+      _no('limit_reached', 'Three topics are on the table already.');
+    }
+    final t = card.copyWith(id: _id(), byPlayerId: me);
+    s.proposals.add(t);
+    _seat(me).topicVote ??= t.id;
+    _changed();
+  }
+
+  void voteTopic(int me, int topicId) {
+    final seat = _seat(me);
+    _in({Phase.lobby});
+    if (!s.proposals.any((t) => t.id == topicId)) _no('wrong_phase');
+    seat.topicVote = topicId;
+    _changed();
+  }
+
+  void describe(int me, int topicId, List<String> affected, String done) {
+    _host(me);
+    _in({Phase.lobby, Phase.topic});
+    final t = [...s.proposals, ?s.topic].where((t) => t.id == topicId);
+    if (t.isEmpty) _no('wrong_phase');
+    for (final x in t) {
+      x
+        ..affected = affected
+        ..done = done;
+    }
+    _changed();
+  }
+
+  void setRules(int me, Rules rules) {
+    _host(me);
+    _in({Phase.lobby});
+    s.rules = rules.copyWith(turnSeconds: rules.turnSeconds.clamp(10, 90));
+    _changed();
+  }
+
+  /// Anyone may change the topic once. Nobody is told who asked.
+  void skip(int me) {
+    final seat = _seat(me);
+    _in({Phase.topic, Phase.think, Phase.talk});
+    if (seat.skipped) _no('limit_reached', 'You have changed the topic once.');
+    seat.skipped = true;
+    final next = spin(s.topic!.size, not: s.topic!.text)..id = _id();
+    _clearRound(keepSkips: true);
+    s
+      ..topic = next
+      ..notice = 'Someone asked for another topic.';
+    _enter(Phase.topic, recipe.topic);
+    _changed();
+  }
+
+  void start(int me) {
+    _host(me);
+    _in({Phase.lobby});
+    if (_active.length < 2)
+      _no('need_two', 'Two people are enough. One is not.');
+    if (s.proposals.isEmpty) {
+      s.topic = spin(TopicSize.silly)..id = _id();
+    } else {
+      int votes(TopicCard t) => _here.where((x) => x.topicVote == t.id).length;
+      // The oldest suggestion wins a tie, so a later one must beat it.
+      s.topic = s.proposals.reduce((a, b) => votes(b) > votes(a) ? b : a);
+    }
+    s.notice = null;
+    _enter(Phase.topic, recipe.topic);
+    _changed();
+  }
+
+  // --------------------------------------------------------------- clock
+
+  void ready(int me) {
+    _seat(me).ready = true;
+    _in({Phase.topic, Phase.think, Phase.make});
+    if (_active.every((x) => x.ready)) _next();
+    _changed();
+  }
+
+  void unready(int me) {
+    _seat(me).ready = false;
+    _changed();
+  }
+
+  void addMinute(int me) {
+    _host(me);
+    _in({Phase.talk, Phase.make});
+    if (s.minutesAdded >= 2) _no('limit_reached', 'Two extra minutes at most.');
+    s
+      ..minutesAdded += 1
+      ..endsMs = s.endsMs! + 60000;
+    _changed();
+  }
+
+  void pause(int me) {
+    _host(me);
+    if (s.pausedMs != null || s.phase == Phase.judging) _no('wrong_phase');
+    s.pausedMs = now();
+    _changed();
+  }
+
+  void resume(int me) {
+    _host(me);
+    _resume();
+  }
+
+  /// After a restart: the time the server was away counts as a pause, and
+  /// everyone gets the usual sixty seconds to come back.
+  void wake(int savedMs) {
+    for (final x in _here) {
+      x
+        ..online = false
+        ..awayMs = now();
+    }
+    if (s.pausedMs == null) {
+      s.pausedMs = min(savedMs, now());
+      _resume();
+    }
+  }
+
+  void _resume() {
+    final p = s.pausedMs;
+    if (p == null) return;
+    final d = now() - p;
+    int? on(int? t) => t == null ? null : t + d;
+    s
+      ..pausedMs = null
+      ..startedMs += d
+      ..endsMs = on(s.endsMs)
+      ..stepStartedMs = on(s.stepStartedMs)
+      ..stepEndsMs = on(s.stepEndsMs)
+      ..idleMs = on(s.idleMs);
+    _changed();
+  }
+
+  void _enter(Phase phase, int? seconds) {
+    s
+      ..phase = phase
+      ..startedMs = now()
+      ..endsMs = seconds == null ? null : now() + seconds * 1000
+      ..stepStartedMs = null
+      ..stepEndsMs = null;
+    for (final x in s.seats) {
+      x.ready = false;
+    }
+  }
+
+  /// Moves on from the present phase.
+  void _next() {
+    switch (s.phase) {
+      case Phase.topic when recipe.think > 0:
+        _enter(Phase.think, recipe.think);
+      case Phase.topic || Phase.think:
+        _enter(Phase.talk, recipe.talk);
+        _openFloor();
+      case Phase.talk:
+        s
+          ..turn = null
+          ..line = []
+          ..offerTo = null;
+        if (s.chits.isEmpty) {
+          _enter(Phase.shape, recipe.shape);
+        } else {
+          _enter(Phase.pick, recipe.pick);
+        }
+      case Phase.pick:
+        _fillTray();
+        _enter(Phase.shape, recipe.shape);
+      case Phase.shape:
+        _chooseShape();
+        _enter(Phase.make, recipe.make);
+      case Phase.make:
+        s.holds = [];
+        for (final x in s.seats) {
+          x.seal = null;
+        }
+        s.notYetReason = null;
+        _enter(Phase.seal, recipe.seal);
+      case Phase.seal:
+        final yes = _active.where((x) => x.seal == true).length;
+        s
+          ..sealed = yes >= sealNeed(_active.length)
+          ..agreedByAll = _active.every((x) => x.seal == true);
+        _enter(Phase.judging, null);
+        s.endsMs = now() + _owlSleepsMs;
+        _askOwl();
+      case Phase.judging:
+        _finish();
+      case Phase.ownPour:
+        final r = [for (final x in _here) ?x.ownPour];
+        s.ownWarmth = r.isEmpty ? null : warmth(r);
+        _finish();
+      case _:
+        break;
+    }
+  }
+
+  /// Called a few times a second.
+  void tick() {
+    final t = now();
+    var changed = false;
+    for (final x in _here.toList()) {
+      if (!x.online && x.awayMs != null && t - x.awayMs! >= _chairHeldMs) {
+        _drop(x);
+        changed = true;
+      }
+    }
+    if (s.phase == Phase.closed || s.pausedMs != null) {
+      if (changed) _changed();
+      return;
+    }
+    final leases = s.holds.length;
+    s.holds.removeWhere((h) => h.untilMs <= t);
+    changed = changed || leases != s.holds.length;
+
+    if (s.phase == Phase.talk) {
+      changed = _tickTalk(t) || changed;
+    } else if (s.phase == Phase.judging) {
+      if (_verdict != null && t - s.startedMs >= _owlLeastMs) {
+        _next();
+        changed = true;
+      } else if (t >= s.endsMs!) {
+        _owlSleeps();
+        changed = true;
+      } else {
+        _askOwl(); // only does something after a restart
+      }
+    } else if (s.endsMs != null && t >= s.endsMs!) {
+      _next();
+      changed = true;
+    }
+    if (s.phase == Phase.result && s.verdict == null) _askOwl();
+    if (changed) _changed();
+  }
+
+  // ---------------------------------------------------------------- talk
+
+  void _openFloor() {
+    s
+      ..step = TalkStep.open
+      ..turn = null
+      ..idleMs = now()
+      ..stepStartedMs = null
+      ..stepEndsMs = null;
+  }
+
+  bool _tickTalk(int t) {
+    switch (s.step) {
+      case TalkStep.open:
+        if (t >= s.endsMs!) {
+          _next();
+          return true;
+        }
+        if (s.line.isNotEmpty) {
+          _startTurn(s.line.removeAt(0));
+          return true;
+        }
+        if (t - s.idleMs! < _offerAfterMs) return false;
+        // Nobody asked for ten seconds: a soft offer to whoever spoke least.
+        s.idleMs = t;
+        var free = _active.where((x) => !s.offered.contains(x.playerId));
+        if (free.isEmpty) {
+          s.offered.clear();
+          free = _active;
+        }
+        if (free.isEmpty) return false;
+        s.offerTo = free.reduce((a, b) => b.turns < a.turns ? b : a).playerId;
+        s.offered.add(s.offerTo!);
+        return true;
+      case TalkStep.speaking:
+        if (t < s.stepEndsMs!) return false;
+        _openPour();
+        return true;
+      case TalkStep.pouring:
+        return _maybeClosePour(t);
+      case TalkStep.answer:
+        if (t < s.stepEndsMs!) return false;
+        _openFloor();
+        return true;
+    }
+  }
+
+  /// Fewest turns so far goes first; a tie goes to whoever asked first.
+  void _sortLine() {
+    int turns(LineEntry e) =>
+        e.playerId == null ? 1 << 20 : seatOf(e.playerId)?.turns ?? 0;
+    s.line.sort((a, b) {
+      final d = turns(a) - turns(b);
+      return d != 0 ? d : a.askedMs - b.askedMs;
+    });
+  }
+
+  void askToSpeak(int me, {int? buildOn, int? noteId}) {
+    _seat(me);
+    _in({Phase.talk});
+    if (s.turn?.playerId == me && s.step != TalkStep.answer) _no('own_turn');
+    _checkBuild(buildOn);
+    final old = s.line.where((l) => l.playerId == me).firstOrNull;
+    if (old != null) {
+      old
+        ..buildOnId = buildOn
+        ..noteId = noteId;
+    } else {
+      s.line.add(
+        LineEntry(
+          playerId: me,
+          askedMs: now(),
+          buildOnId: buildOn,
+          noteId: noteId,
+        ),
+      );
+      _sortLine();
+    }
+    if (s.offerTo == me) s.offerTo = null;
+    _changed();
+  }
+
+  void typeTurn(int me, ChitKind kind, String text, {int? buildOn}) {
+    _seat(me);
+    _in({Phase.talk});
+    if (!s.rules.allowTyped) _no('wrong_phase', 'This table only speaks.');
+    if (s.turn?.playerId == me && s.step != TalkStep.answer) _no('own_turn');
+    _checkBuild(buildOn);
+    final clean = _line(text, 240);
+    s.line.removeWhere((l) => l.playerId == me);
+    s.line.add(
+      LineEntry(
+        playerId: me,
+        askedMs: now(),
+        buildOnId: buildOn,
+        kind: kind,
+        text: clean,
+      ),
+    );
+    _sortLine();
+    if (s.offerTo == me) s.offerTo = null;
+    _changed();
+  }
+
+  void _checkBuild(int? id) {
+    if (id != null && !s.chits.any((c) => c.id == id)) _no('wrong_phase');
+  }
+
+  bool get totaMaySpeak =>
+      s.rules.tota &&
+      s.phase == Phase.talk &&
+      !s.lastWasTota &&
+      !s.line.any((l) => l.playerId == null) &&
+      (s.totaTurns + 1) * 4 <= s.turnCount + 1;
+
+  void totaJoins(String words) {
+    if (!totaMaySpeak) _no('wrong_phase', 'Tota has to wait his turn.');
+    s.line.add(
+      LineEntry(
+        askedMs: now(),
+        kind: ChitKind.idea,
+        text: _line(words, 240),
+      ),
+    );
+    _sortLine();
+    _changed();
+  }
+
+  void stepOut(int me) {
+    _seat(me);
+    s.line.removeWhere((l) => l.playerId == me);
+    if (s.offerTo == me) {
+      s
+        ..offerTo = null
+        ..idleMs = now();
+    }
+    _changed();
+  }
+
+  void _startTurn(LineEntry e) {
+    final seat = seatOf(e.playerId);
+    seat?.turns += 1;
+    final note = seat?.notes.where((n) => n.id == e.noteId).firstOrNull;
+    final short = e.text != null && e.text!.length <= 80;
+    s
+      ..turnCount += 1
+      ..lastWasTota = e.playerId == null
+      ..totaTurns += e.playerId == null ? 1 : 0
+      ..offerTo = null
+      ..notice = null
+      ..turn = Turn(
+        id: _id(),
+        playerId: e.playerId,
+        byTota: e.playerId == null,
+        startedMs: now(),
+        kind: e.kind ?? note?.kind,
+        text: short ? e.text : null,
+        words: e.text,
+        buildOnId: e.buildOnId,
+        typed: e.text != null,
+      );
+    _pendingNote = note?.text;
+    if (e.text != null) return _openPour();
+    s
+      ..step = TalkStep.speaking
+      ..stepStartedMs = now()
+      ..stepEndsMs = now() + s.rules.turnSeconds * 1000;
+  }
+
+  String? _pendingNote;
+
+  void done(int me) {
+    _in({Phase.talk});
+    if (s.step != TalkStep.speaking) _no('wrong_phase');
+    if (s.turn?.playerId != me) _no('not_speaker', 'It is not your turn.');
+    _openPour();
+    _changed();
+  }
+
+  /// Words so far, from speech to text. Never decides anything.
+  void heard(int turnId, String words) {
+    final t = s.turn;
+    if (t == null || t.id != turnId) return;
+    t.words = words.length > 2000 ? words.substring(0, 2000) : words;
+  }
+
+  void _openPour() {
+    final t = s.turn!;
+    t.seconds = ((now() - t.startedMs) / 1000).round();
+    s
+      ..pours = []
+      ..step = TalkStep.pouring
+      ..stepStartedMs = now()
+      ..stepEndsMs = now() + recipe.pour * 1000;
+  }
+
+  void nameChit(int me, int turnId, ChitKind kind, String text) {
+    _in({Phase.talk});
+    final t = s.turn;
+    if (t == null || t.id != turnId || s.step == TalkStep.answer) {
+      _no('wrong_phase');
+    }
+    if (t.playerId != me) _no('not_speaker', 'It is not your turn.');
+    t
+      ..kind = kind
+      ..text = _line(text, 80);
+    _maybeClosePour(now());
+    _changed();
+  }
+
+  Iterable<SeatState> get _pourers =>
+      _active.where((x) => x.playerId != s.turn?.playerId);
+
+  /// 1 to 5, or 0 to skip. The last pour wins.
+  void pour(int me, int turnId, int value) {
+    _seat(me);
+    _in({Phase.talk});
+    final t = s.turn;
+    if (t == null || t.id != turnId || s.step != TalkStep.pouring) {
+      _no('wrong_phase');
+    }
+    if (t.playerId == me) _no('own_turn', 'Nobody pours for their own idea.');
+    s.pours
+      ..removeWhere((p) => p.playerId == me)
+      ..add(PourEntry(playerId: me, value: value.clamp(0, 5)));
+    _maybeClosePour(now());
+    _changed();
+  }
+
+  bool _maybeClosePour(int t) {
+    if (s.step != TalkStep.pouring) return false;
+    final turn = s.turn!;
+    final named = turn.text != null;
+    final all = _pourers.every(
+      (x) => s.pours.any((p) => p.playerId == x.playerId),
+    );
+    final late = t >= s.stepEndsMs!;
+    // A speaker who is still writing the one line gets a little longer.
+    if (!(named && (all || late)) && t < s.stepEndsMs! + _namingGraceMs) {
+      return false;
+    }
+    for (final x in _pourers) {
+      x.pourChances++;
+      if (s.pours.any((p) => p.playerId == x.playerId && p.value > 0)) {
+        x.poursMade++;
+      }
+    }
+    final values = [
+      for (final p in s.pours)
+        if (p.value > 0) p.value,
+    ];
+    s.pours = []; // forgotten here, before anyone sees the answer
+    final text = turn.text ?? _pendingNote ?? _firstLine(turn.words);
+    if (text == null) {
+      _openFloor(); // nothing was said and nothing was written
+      return true;
+    }
+    turn.text = text;
+    final chit = ChitView(
+      id: _id(),
+      authorId: turn.playerId,
+      byTota: turn.byTota,
+      kind: turn.kind ?? ChitKind.idea,
+      text: text,
+      buildOnId: turn.buildOnId,
+      warmth: warmth(values),
+      pours: values.length,
+      words: turn.words,
+      seconds: turn.seconds,
+      typed: turn.typed,
+    );
+    s.chits.add(chit);
+    turn.chitId = chit.id;
+    s
+      ..step = TalkStep.answer
+      ..stepStartedMs = t
+      ..stepEndsMs = t + _answerMs;
+    return true;
+  }
+
+  static String? _firstLine(String? words) {
+    final w = words?.trim() ?? '';
+    if (w.isEmpty) return null;
+    if (w.length <= 80) return w;
+    final cut = w.lastIndexOf(' ', 79);
+    return '${w.substring(0, cut < 40 ? 79 : cut)}…';
+  }
+
+  String _line(String text, int most) {
+    final t = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (t.isEmpty) _no('empty', 'Write a few words first.');
+    if (t.length > most) _no('limit_reached', 'At most $most characters.');
+    return t;
+  }
+
+  void saveNote(int me, ChitKind kind, String text) {
+    final seat = _seat(me);
+    _in({Phase.topic, Phase.think, Phase.talk});
+    if (seat.notes.length >= 12) _no('limit_reached', 'Twelve notes at most.');
+    seat.notes.add(NoteItem(id: _id(), kind: kind, text: _line(text, 80)));
+    _changed();
+  }
+
+  // ---------------------------------------------------------------- pick
+
+  void keep(int me, List<int> ids) {
+    final seat = _seat(me);
+    _in({Phase.pick});
+    final set = ids.toSet();
+    if (set.length > 3) _no('limit_reached', 'Keep three.');
+    if (!set.every((i) => s.chits.any((c) => c.id == i))) _no('wrong_phase');
+    seat.keeps = set.toList();
+    if (_active.every((x) => x.keeps != null)) _next();
+    _changed();
+  }
+
+  void _fillTray() {
+    for (final c in s.chits) {
+      c.kept = _here.where((x) => x.keeps?.contains(c.id) ?? false).length;
+    }
+    final order = [...s.chits]
+      ..sort((a, b) {
+        final k = b.kept - a.kept;
+        return k != 0 ? k : (b.warmth ?? 0) - (a.warmth ?? 0);
+      });
+    for (final c in order.take(7)) {
+      c.inTray = true;
+    }
+  }
+
+  void fetchChit(int me, int chitId) {
+    _seat(me);
+    _in({Phase.shape, Phase.make});
+    final c = s.chits.where((c) => c.id == chitId).firstOrNull;
+    if (c == null) _no('wrong_phase');
+    c.inTray = true;
+    _changed();
+  }
+
+  void voteShape(int me, PlanShape shape) {
+    _seat(me).shapeVote = shape;
+    _in({Phase.shape});
+    if (_active.every((x) => x.shapeVote != null)) _next();
+    _changed();
+  }
+
+  void _chooseShape() {
+    int votes(PlanShape p) => _here.where((x) => x.shapeVote == p).length;
+    final most = PlanShape.values.map(votes).reduce(max);
+    final top = PlanShape.values.where((p) => votes(p) == most).toList();
+    s.shape = top.length == 1 ? top.single : PlanShape.flowchart;
+    s.planId = _id();
+    s.pieces = [
+      PlanPiece(id: _id(), kind: PieceKind.title, text: 'Our plan', version: 1),
+    ];
+  }
+
+  // ---------------------------------------------------------------- make
+
+  PlanPiece _piece(int id) =>
+      s.pieces.where((p) => p.id == id && !p.removed).firstOrNull ??
+      _no('old_version', 'That box is gone.');
+
+  void _free(int me, int id) {
+    final h = s.holds.where((h) => h.pieceId == id).firstOrNull;
+    if (h != null && h.playerId != me && h.untilMs > now()) {
+      _no('held', '${_name(h.playerId)} is moving this box.');
+    }
+  }
+
+  void hold(int me, int id) {
+    _seat(me);
+    _in({Phase.make});
+    _piece(id);
+    _free(me, id);
+    s.holds
+      ..removeWhere((h) => h.pieceId == id || h.playerId == me)
+      ..add(Hold(pieceId: id, playerId: me, untilMs: now() + _leaseMs));
+    _changed();
+  }
+
+  void release(int me, int id) {
+    _seat(me);
+    s.holds.removeWhere((h) => h.pieceId == id && h.playerId == me);
+    _changed();
+  }
+
+  /// Adds (id 0) or changes a piece. An edit names the version it was based on.
+  PlanPiece put(int me, PlanPiece raw) {
+    _seat(me);
+    _in({Phase.make});
+    double at(double v) => v.isFinite ? v.clamp(0, 100).toDouble() : 50;
+    final old = raw.id == 0 ? null : _piece(raw.id);
+    if (old != null) {
+      _free(me, old.id);
+      if (old.version != raw.version) {
+        _no('old_version', 'Someone changed this box. Your words are kept.');
+      }
+    } else if (raw.kind == PieceKind.title) {
+      _no('wrong_phase');
+    }
+    final live = s.pieces.where((p) => !p.removed && p.id != raw.id).toList();
+    final kind = old?.kind ?? raw.kind;
+    int count(bool Function(PlanPiece) f) => live.where(f).length;
+    if (boxKinds.contains(kind) &&
+        count((p) => boxKinds.contains(p.kind)) >= 20) {
+      _no('limit_reached', 'Twenty boxes at most.');
+    }
+    if (kind == PieceKind.pin && count((p) => p.kind == kind) >= 6) {
+      _no('limit_reached', 'Six pins at most.');
+    }
+    if (kind == PieceKind.stroke && count((p) => p.kind == kind) >= 400) {
+      _no('limit_reached', 'The page is full of ink.');
+    }
+    String? text;
+    if (kind != PieceKind.arrow && kind != PieceKind.stroke) {
+      text = _line(raw.text ?? '', kind == PieceKind.title ? 60 : 120);
+      final used = live.fold(0, (n, p) => n + (p.text?.length ?? 0));
+      if (used + text.length > 1200) {
+        _no('limit_reached', '1,200 characters at most.');
+      }
+    }
+    if (kind == PieceKind.arrow) {
+      bool box(int? id) =>
+          live.any((p) => p.id == id && boxKinds.contains(p.kind));
+      if (raw.fromId == raw.toId || !box(raw.fromId) || !box(raw.toId)) {
+        _no('wrong_phase', 'An arrow joins two boxes.');
+      }
+      if (live.any((p) => p.fromId == raw.fromId && p.toId == raw.toId)) {
+        _no('limit_reached', 'Those two are joined already.');
+      }
+    }
+    final points = raw.points;
+    if (kind == PieceKind.stroke &&
+        (points == null || points.length < 4 || points.length > 600)) {
+      _no('limit_reached', 'That line is too long.');
+    }
+    if (raw.chitId != null && !s.chits.any((c) => c.id == raw.chitId)) {
+      _no('wrong_phase');
+    }
+    final label = raw.label?.trim();
+    final made = PlanPiece(
+      id: old?.id ?? _id(),
+      kind: kind,
+      text: text,
+      x: at(raw.x),
+      y: at(raw.y),
+      fromId: raw.fromId,
+      toId: raw.toId,
+      label: label == null || label.length <= 12
+          ? label
+          : label.substring(0, 12),
+      points: kind == PieceKind.stroke ? points!.map(at).toList() : null,
+      pen: raw.pen.clamp(0, 3),
+      chitId: old == null ? raw.chitId : old.chitId, // credit survives edits
+      version: (old?.version ?? 0) + 1,
+    );
+    _write(me, old, made);
+    s.holds.removeWhere((h) => h.pieceId == made.id && h.playerId == me);
+    _changed();
+    return made;
+  }
+
+  void _write(int me, PlanPiece? old, PlanPiece made, {bool remember = true}) {
+    final i = s.pieces.indexWhere((p) => p.id == made.id);
+    i < 0 ? s.pieces.add(made) : s.pieces[i] = made;
+    if (remember) {
+      (_undo[me] ??= []).add((
+        before: old?.copyWith(),
+        id: made.id,
+        version: made.version,
+      ));
+    }
+    for (final x in s.seats) {
+      x.ready = false; // the page changed, so reading it together must wait
+    }
+  }
+
+  void remove(int me, int id) {
+    _seat(me);
+    _in({Phase.make});
+    final p = _piece(id);
+    if (p.kind == PieceKind.title) _no('wrong_phase');
+    _free(me, id);
+    for (final a in s.pieces.where(
+      (a) => !a.removed && (a.fromId == id || a.toId == id),
+    )) {
+      a
+        ..removed = true
+        ..version += 1;
+    }
+    _write(me, p, p.copyWith(removed: true, version: p.version + 1));
+    _changed();
+  }
+
+  /// Takes back your own last action, if nobody has changed that box since.
+  void undo(int me) {
+    _seat(me);
+    _in({Phase.make});
+    final mine = _undo[me];
+    if (mine == null || mine.isEmpty) _no('nothing', 'Nothing to take back.');
+    final last = mine.removeLast();
+    final p = s.pieces.firstWhere((p) => p.id == last.id);
+    if (p.version != last.version) {
+      _no('old_version', 'Someone has changed that box since.');
+    }
+    _free(me, p.id);
+    final back = last.before ?? p.copyWith(removed: true);
+    _write(me, null, back.copyWith(version: p.version + 1), remember: false);
+    _changed();
+  }
+
+  bool mayMove(int me, int? pieceId) =>
+      s.phase == Phase.make &&
+      seatOf(me) != null &&
+      (pieceId == null ||
+          s.holds.any((h) => h.pieceId == pieceId && h.playerId == me));
+
+  // ---------------------------------------------------------------- seal
+
+  void seal(int me, bool yes, String? reason) {
+    final seat = _seat(me);
+    _in({Phase.seal});
+    seat.seal = yes;
+    if (!yes && !s.notYetUsed) {
+      s
+        ..notYetUsed = true
+        ..notYetReason = reason;
+      _enter(Phase.make, 30);
+      return _changed();
+    }
+    if (_active.every((x) => x.seal != null)) _next();
+    _changed();
+  }
+
+  // ----------------------------------------------------------------- owl
+
+  void _askOwl() {
+    if (_judging || s.verdict != null || s.topic == null) return;
+    _judging = true;
+    final round = s.round;
+    judge((
+      topic: s.topic!,
+      shape: s.shape,
+      pieces: [for (final p in s.pieces) p.copyWith()],
+      agreedByAll: s.agreedByAll && s.sealed,
+    )).then(
+      (v) {
+        if (s.round != round) return;
+        _verdict = v;
+        if (s.phase == Phase.result || s.phase == Phase.closed) {
+          s.verdict = v;
+          onPlan?.call();
+          _changed();
+        }
+      },
+      onError: (Object _) {
+        if (s.round != round || s.phase != Phase.judging) return;
+        _owlSleeps();
+        _changed();
+      },
+    );
+  }
+
+  void _owlSleeps() {
+    s.owlAsleep = true;
+    _enter(Phase.ownPour, _ownPourMs ~/ 1000);
+  }
+
+  void pourOwn(int me, int value) {
+    _seat(me).ownPour = value.clamp(1, 5);
+    _in({Phase.ownPour});
+    if (_active.every((x) => x.ownPour != null)) _next();
+    _changed();
+  }
+
+  void _finish() {
+    s
+      ..verdict = _verdict
+      ..points = pointsFor(
+        seats: _here.toList(),
+        chits: s.chits,
+        pieces: s.pieces,
+      );
+    _enter(Phase.result, null);
+    onPlan?.call();
+  }
+
+  // --------------------------------------------------------------- again
+
+  void again(int me) {
+    _host(me);
+    _in({Phase.result});
+    _clearRound();
+    s
+      ..round += 1
+      ..topic = null
+      ..proposals = [];
+    _enter(Phase.lobby, null);
+    _changed();
+  }
+
+  void _clearRound({bool keepSkips = false}) {
+    _undo.clear();
+    _judging = false;
+    _verdict = null;
+    s
+      ..step = TalkStep.open
+      ..minutesAdded = 0
+      ..line = []
+      ..offerTo = null
+      ..offered = []
+      ..turn = null
+      ..turnCount = 0
+      ..totaTurns = 0
+      ..lastWasTota = false
+      ..pours = []
+      ..chits = []
+      ..shape = null
+      ..planId = null
+      ..pieces = []
+      ..holds = []
+      ..notYetUsed = false
+      ..notYetReason = null
+      ..sealed = false
+      ..agreedByAll = false
+      ..verdict = null
+      ..owlAsleep = false
+      ..ownWarmth = null
+      ..points = []
+      ..savedPlanId = null
+      ..notice = null;
+    s.seats.removeWhere((x) => x.left);
+    for (final x in s.seats) {
+      x
+        ..late = false
+        ..turns = 0
+        ..ready = false
+        ..skipped = keepSkips && x.skipped
+        ..topicVote = null
+        ..notes = []
+        ..keeps = null
+        ..shapeVote = null
+        ..seal = null
+        ..pourChances = 0
+        ..poursMade = 0
+        ..ownPour = null;
+    }
+  }
+
+  // ---------------------------------------------------------------- view
+
+  List<SeatView> seatViews() => [
+    for (final x in _here)
+      SeatView(
+        playerId: x.playerId,
+        nickname: x.nickname,
+        person: x.person,
+        host: x.playerId == s.hostId,
+        online: x.online,
+        turns: x.turns,
+        notes: x.notes.length,
+        ready: x.ready,
+        sealed: x.seal == true,
+        topicVote: x.topicVote,
+      ),
+  ];
+
+  /// What [me] may see. Null is the big screen: public things only.
+  TableView view(int? me) {
+    final seat = seatOf(me);
+    final votes = <String, int>{};
+    for (final x in _here) {
+      if (x.shapeVote case final v?) {
+        votes[v.name] = (votes[v.name] ?? 0) + 1;
+      }
+    }
+    return TableView(
+      sittingId: s.sittingId,
+      code: s.code,
+      seq: s.seq,
+      round: s.round,
+      rules: s.rules,
+      meId: seat?.playerId,
+      hostId: s.hostId,
+      seats: seatViews(),
+      phase: s.phase,
+      step: s.step,
+      startedMs: s.startedMs,
+      endsMs: s.endsMs,
+      paused: s.pausedMs != null,
+      stepStartedMs: s.stepStartedMs,
+      stepEndsMs: s.stepEndsMs,
+      topic: s.topic,
+      proposals: s.proposals,
+      line: [for (final l in s.line) l.playerId ?? 0],
+      offerTo: s.offerTo,
+      turn: s.turn,
+      pourCount: s.pours.length,
+      pourNeed: s.step == TalkStep.pouring ? _pourers.length : 0,
+      myPour: s.pours.where((p) => p.playerId == me).firstOrNull?.value,
+      myNotes: seat?.notes ?? [],
+      chits: s.chits,
+      myKeeps: seat?.keeps,
+      keptCount: _active.where((x) => x.keeps != null).length,
+      shape: s.shape,
+      shapeVotes: votes,
+      myShape: seat?.shapeVote,
+      planId: s.planId,
+      pieces: [
+        for (final p in s.pieces)
+          if (!p.removed) p,
+      ],
+      holds: s.holds,
+      sealCount: _active.where((x) => x.seal == true).length,
+      sealNeed: sealNeed(_active.length),
+      mySeal: seat?.seal,
+      notYetUsed: s.notYetUsed,
+      notYetReason: s.notYetReason,
+      agreedByAll: s.agreedByAll,
+      verdict: s.verdict,
+      owlAsleep: s.owlAsleep,
+      ownWarmth: s.ownWarmth,
+      points: s.points,
+      savedPlanId: s.savedPlanId,
+      notice: s.notice,
+      canSkip: seat != null && !seat.skipped,
+    );
+  }
+}

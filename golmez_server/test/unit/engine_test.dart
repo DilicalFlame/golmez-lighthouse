@@ -1,0 +1,422 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:golmez_server/src/generated/protocol.dart';
+import 'package:golmez_server/src/table/table_engine.dart';
+import 'package:serverpod/serverpod.dart' show UuidValue;
+import 'package:test/test.dart';
+
+Verdict verdict() => Verdict(
+  works: 80,
+  complete: 75,
+  fair: 90,
+  effort: 85,
+  fresh: 95,
+  risks: 60,
+  score: 83,
+  stars: 2,
+  missingPeople: [],
+  question: 'q',
+  line: 'l',
+  readings: 2,
+  millis: 1,
+);
+
+/// A table with robots and a clock that only moves when told to.
+class Robots {
+  Robots(int people, {Pace pace = Pace.quick, this.owl, bool tota = false}) {
+    e = TableEngine(
+      TableEngine.fresh(
+        sittingId: 1,
+        code: '4827',
+        hostId: 1,
+        now: 0,
+        rules: Rules(pace: pace, tota: tota),
+      ),
+      now: () => t,
+      judge: owl ?? (_) async => verdict(),
+      onPlan: () => plans++,
+      random: Random(1),
+    );
+    for (var i = 1; i <= people; i++) {
+      sit(i);
+    }
+  }
+
+  final Future<Verdict> Function(JudgeCase)? owl;
+  late final TableEngine e;
+  int t = 0, plans = 0;
+  TableState get s => e.s;
+
+  void sit(int id) => e.join(
+    Player(
+      id: id,
+      authUserId: UuidValue.fromString(
+        '00000000-0000-4000-8000-00000000000$id',
+      ),
+      nickname: 'P$id',
+      person: id,
+      adultDeclaredAt: DateTime(2026),
+    ),
+  );
+
+  Future<void> pass(num seconds) async {
+    for (var i = 0; i < seconds * 4; i++) {
+      t += 250;
+      e.tick();
+      await Future<void>.delayed(Duration.zero);
+    }
+  }
+
+  Future<void> until(Phase p) async {
+    for (var i = 0; i < 20000 && s.phase != p; i++) {
+      await pass(0.25);
+    }
+    expect(s.phase, p);
+  }
+
+  Future<ChitView> typed(int who, String text, {int? on, int pour = 4}) async {
+    e.typeTurn(who, ChitKind.idea, text, buildOn: on);
+    await pass(0.25);
+    for (final x in s.seats.where((x) => !x.left && x.playerId != who)) {
+      e.pour(x.playerId, s.turn!.id, pour);
+    }
+    final c = s.chits.last;
+    await pass(5);
+    return c;
+  }
+
+  Future<void> toMake() async {
+    e.start(s.hostId);
+    await until(Phase.talk);
+    await typed(1, 'Trade bananas');
+    await until(Phase.make);
+  }
+}
+
+Matcher refuses(String code) =>
+    throwsA(isA<TableException>().having((x) => x.code, 'code', code));
+
+PlanPiece box(String text, {PieceKind kind = PieceKind.step, int? chit}) =>
+    PlanPiece(kind: kind, text: text, x: 50, y: 50, chitId: chit);
+
+void main() {
+  for (final pace in Pace.values) {
+    test(
+      'a whole ${pace.name} sitting runs by its clock to the stars',
+      () async {
+        final r = Robots(5, pace: pace);
+        r.e.start(1);
+        await r.until(Phase.talk);
+        await r.typed(2, 'Trade bananas for cat time');
+        await r.until(Phase.make);
+        expect(r.s.chits.single.inTray, isTrue);
+        r.e.put(3, box('Bananas', chit: r.s.chits.single.id));
+        await r.until(Phase.seal);
+        for (final i in [1, 2, 3, 4]) {
+          r.e.seal(i, true, null);
+        }
+        await r.until(Phase.result);
+        expect(r.s.sealed, isTrue);
+        expect(r.s.agreedByAll, isFalse);
+        expect(r.s.verdict!.score, 83);
+        expect(r.s.points.first.playerId, 2);
+        expect(r.s.points.first.voice, isTrue);
+        expect(r.plans, 1);
+        r.e.again(1);
+        expect([r.s.phase, r.s.round, r.s.chits.length], [Phase.lobby, 2, 0]);
+      },
+    );
+  }
+
+  test('one person cannot start', () {
+    expect(() => Robots(1).e.start(1), refuses('need_two'));
+  });
+
+  test('nine people: the ninth is refused', () {
+    final r = Robots(8);
+    expect(() => r.sit(9), refuses('table_full'));
+  });
+
+  test('the line: fewest turns first, then whoever asked first', () async {
+    final r = Robots(4);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    await r.typed(1, 'one');
+    await r.typed(2, 'two');
+    r.e
+      ..askToSpeak(1)
+      ..askToSpeak(2)
+      ..askToSpeak(4)
+      ..askToSpeak(3);
+    expect(r.e.view(1).line, [4, 3, 1, 2]);
+  });
+
+  test(
+    'own pour is refused, and nobody can read a pour from any view',
+    () async {
+      final r = Robots(4);
+      r.e.start(1);
+      await r.until(Phase.talk);
+      r.e.typeTurn(1, ChitKind.idea, 'Trade bananas');
+      await r.pass(0.25);
+      final turn = r.s.turn!.id;
+      expect(() => r.e.pour(1, turn, 5), refuses('own_turn'));
+      r.e.pour(2, turn, 5);
+      for (final who in [1, 3, 4, null]) {
+        final v = r.e.view(who);
+        expect(v.pourCount, 1);
+        expect(v.myPour, isNull);
+        expect(jsonEncode(v.toJson()), isNot(contains('"value"')));
+      }
+      expect(r.e.view(2).myPour, 5);
+      r.e
+        ..pour(3, turn, 4)
+        ..pour(4, turn, 4);
+      expect(r.s.pours, isEmpty, reason: 'forgotten when the glass fills');
+      expect(r.s.chits.single.warmth, 70); // (5 + 4 + 4 + 6) / 5 = 3.8
+    },
+  );
+
+  test('private things stay private', () async {
+    final r = Robots(3);
+    r.e.start(1);
+    await r.until(Phase.think);
+    r.e.saveNote(2, ChitKind.idea, 'a secret thought');
+    expect(jsonEncode(r.e.view(1).toJson()), isNot(contains('secret')));
+    expect(jsonEncode(r.e.view(null).toJson()), isNot(contains('secret')));
+    expect(r.e.view(1).seats[1].notes, 1);
+    expect(r.e.view(2).myNotes.single.text, 'a secret thought');
+  });
+
+  test('a spoken turn: five words, named by the speaker', () async {
+    final r = Robots(3);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    r.e.askToSpeak(2);
+    await r.pass(0.25);
+    expect(r.s.step, TalkStep.speaking);
+    expect(() => r.e.done(1), refuses('not_speaker'));
+    r.e.done(2);
+    final id = r.s.turn!.id;
+    r.e
+      ..pour(1, id, 3)
+      ..pour(3, id, 0);
+    expect(r.s.step, TalkStep.pouring, reason: 'waits for the chit');
+    r.e.nameChit(2, id, ChitKind.problem, '  The monkey   follows ');
+    expect(r.s.chits.single.text, 'The monkey follows');
+    expect(r.s.chits.single.pours, 1);
+  });
+
+  test('a silent turn leaves no chit and the talk goes on', () async {
+    final r = Robots(2);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    r.e.askToSpeak(2);
+    await r.pass(20 + 8 + 13);
+    expect(r.s.chits, isEmpty);
+    expect(r.s.step, TalkStep.open);
+  });
+
+  test('a quiet table: the light turns to someone with no turns', () async {
+    final r = Robots(3);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    await r.typed(1, 'one');
+    await r.pass(11);
+    expect(r.s.offerTo, isIn([2, 3]));
+    final first = r.s.offerTo!;
+    r.e.stepOut(first);
+    await r.pass(11);
+    expect(r.s.offerTo, isNot(first));
+  });
+
+  test('two robots grab one box: one wins, the other sees a name', () async {
+    final r = Robots(3);
+    await r.toMake();
+    final b = r.e.put(1, box('Bananas'));
+    r.e.hold(1, b.id);
+    expect(
+      () => r.e.hold(2, b.id),
+      throwsA(
+        isA<TableException>()
+            .having((x) => x.code, 'code', 'held')
+            .having((x) => x.message, 'message', contains('P1')),
+      ),
+    );
+    expect(() => r.e.put(2, b.copyWith(text: 'x')), refuses('held'));
+    await r.pass(5.25);
+    r.e.hold(2, b.id); // the lease ran out
+    final c = r.e.put(2, b.copyWith(text: 'Two hours'));
+    expect(c.version, 2);
+    expect(() => r.e.put(1, b.copyWith(text: 'old')), refuses('old_version'));
+  });
+
+  test('undo takes back only your own last action', () async {
+    final r = Robots(2);
+    await r.toMake();
+    final a = r.e.put(1, box('A'));
+    final b = r.e.put(2, box('B'));
+    r.e.put(1, PlanPiece(kind: PieceKind.arrow, fromId: a.id, toId: b.id));
+    r.e.undo(1);
+    expect(r.e.view(1).pieces.where((p) => p.kind == PieceKind.arrow), isEmpty);
+    r.e.put(2, a.copyWith(text: 'A2'));
+    expect(() => r.e.undo(1), refuses('old_version'));
+    r.e.remove(2, b.id);
+    r.e.undo(2);
+    expect(r.e.view(1).pieces.map((p) => p.text), containsAll(['A2', 'B']));
+  });
+
+  test('limits: twenty boxes, six pins, and credit survives an edit', () async {
+    final r = Robots(2);
+    await r.toMake();
+    final c = r.s.chits.single.id;
+    final credited = r.e.put(1, box('x', chit: c));
+    expect(
+      r.e
+          .put(
+            2,
+            box('y')
+              ..id = credited.id
+              ..version = 1,
+          )
+          .chitId,
+      c,
+    );
+    for (var i = 0; i < 19; i++) {
+      r.e.put(1, box('b$i'));
+    }
+    expect(() => r.e.put(1, box('no')), refuses('limit_reached'));
+    for (var i = 0; i < 6; i++) {
+      r.e.put(1, box('p$i', kind: PieceKind.pin));
+    }
+    expect(
+      () => r.e.put(1, box('no', kind: PieceKind.pin)),
+      refuses('limit_reached'),
+    );
+  });
+
+  test('not yet gives thirty seconds once', () async {
+    final r = Robots(3);
+    await r.toMake();
+    await r.until(Phase.seal);
+    r.e.seal(2, false, 'We forgot someone');
+    expect(r.s.phase, Phase.make);
+    expect(r.e.view(1).notYetReason, 'We forgot someone');
+    await r.pass(30.25);
+    expect(r.s.phase, Phase.seal);
+    r.e.seal(2, false, null);
+    expect(r.s.phase, Phase.seal);
+    r.e
+      ..seal(1, true, null)
+      ..seal(3, true, null);
+    expect(r.s.sealed, isTrue, reason: '2 of 3');
+  });
+
+  test(
+    'a slow owl falls asleep, the table pours, the score comes later',
+    () async {
+      final late = Completer<Verdict>();
+      final r = Robots(2, owl: (_) => late.future);
+      await r.toMake();
+      await r.until(Phase.judging);
+      await r.pass(30.25);
+      expect(r.s.phase, Phase.ownPour);
+      r.e
+        ..pourOwn(1, 5)
+        ..pourOwn(2, 4);
+      expect([r.s.phase, r.s.ownWarmth], [Phase.result, 69]);
+      expect(r.s.verdict, isNull);
+      late.complete(verdict());
+      await r.pass(0.25);
+      expect(r.s.verdict!.score, 83);
+      expect(r.plans, 2);
+    },
+  );
+
+  test('the owl is never sent names', () async {
+    JudgeCase? seen;
+    final r = Robots(
+      2,
+      owl: (c) async {
+        seen = c;
+        return verdict();
+      },
+    );
+    await r.toMake();
+    await r.until(Phase.judging);
+    expect(
+      jsonEncode([for (final p in seen!.pieces) p.toJson()]),
+      isNot(contains('P1')),
+    );
+  });
+
+  test(
+    'host leaves: whoever sat longest takes over; chairs last 60 s',
+    () async {
+      final r = Robots(3);
+      await r.toMake();
+      r.e.leave(1);
+      expect(r.s.hostId, 2);
+      r.e.setOnline(3, false);
+      await r.pass(59);
+      expect(r.e.seatOf(3), isNotNull);
+      await r.pass(1.5);
+      expect(r.e.seatOf(3), isNull);
+      expect(r.s.phase, Phase.closed, reason: 'one person is left');
+    },
+  );
+
+  test('pause holds every clock', () async {
+    final r = Robots(2);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    final left = r.s.endsMs! - r.t;
+    r.e.pause(1);
+    await r.pass(100);
+    expect(() => r.e.askToSpeak(1), refuses('wrong_phase'));
+    r.e.resume(1);
+    expect(r.s.endsMs! - r.t, left);
+  });
+
+  test('a restart in the middle keeps the table', () async {
+    final r = Robots(2);
+    await r.toMake();
+    r.e.put(1, box('Bananas'));
+    final json = jsonDecode(jsonEncode(r.s.toJson())) as Map<String, dynamic>;
+    final back = TableEngine(
+      TableState.fromJson(json),
+      now: () => r.t,
+      judge: (_) async => verdict(),
+    );
+    expect(back.view(1).toJson().toString(), r.e.view(1).toJson().toString());
+  });
+
+  test('changing the topic names nobody and works once', () async {
+    final r = Robots(2);
+    r.e.start(1);
+    final before = r.s.topic!.text;
+    r.e.skip(2);
+    expect(r.s.topic!.text, isNot(before));
+    expect(jsonEncode(r.e.view(1).toJson()), isNot(contains('"skipped"')));
+    expect(() => r.e.skip(2), refuses('limit_reached'));
+  });
+
+  test('Tota: at most one turn in four and never two in a row', () async {
+    final r = Robots(3, tota: true, pace: Pace.full);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    await r.typed(1, 'one');
+    expect(r.e.totaMaySpeak, isFalse);
+    await r.typed(2, 'two');
+    await r.typed(3, 'three');
+    r.e.totaJoins('What if he is lonely?');
+    await r.pass(0.25);
+    for (final i in [1, 2, 3]) {
+      r.e.pour(i, r.s.turn!.id, 3);
+    }
+    expect(r.s.chits.last.byTota, isTrue);
+    expect(r.e.totaMaySpeak, isFalse);
+  });
+}
