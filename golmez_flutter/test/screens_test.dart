@@ -12,6 +12,7 @@ import 'package:golmez/screens/arrive.dart';
 import 'package:golmez/screens/decks.dart';
 import 'package:golmez/screens/home.dart';
 import 'package:golmez/screens/judge.dart';
+import 'package:golmez/screens/landing.dart';
 import 'package:golmez/screens/make.dart';
 import 'package:golmez/screens/new_table.dart';
 import 'package:golmez/screens/plans.dart';
@@ -556,4 +557,12 @@ void main() {
       ),
     );
   }
+  for (final size in const [Size(1280, 720), Size(1000, 760)]) {
+    testWidgets('front page ${size.width}', (t) async {
+      await shoot(t, 'w-landing-${size.width}', size, const LandingPage());
+    });
+  }
+  testWidgets('front page, whole', (t) async {
+    await shoot(t, 'w-whole', const Size(1100, 3000), const LandingPage());
+  });
 }

@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'client.dart';
 import 'kit/kit.dart';
 import 'screens/arrive.dart';
 import 'screens/home.dart';
+import 'screens/landing.dart';
 import 'screens/stage.dart';
 import 'table/link.dart';
 
@@ -81,7 +83,13 @@ class _GateState extends ConsumerState<Gate> {
       );
     }
     if (!me.hasValue) return const Splash();
-    if (me.value == null) return Welcome(code: widget.code);
+    if (me.value == null) {
+      // A wide browser window is somebody looking at golmez.app.
+      final size = MediaQuery.sizeOf(context);
+      return kIsWeb && size.width >= 800 && size.width > size.height
+          ? LandingPage(code: widget.code)
+          : Welcome(code: widget.code);
+    }
     if (widget.code != null && !_sent) {
       _sent = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
