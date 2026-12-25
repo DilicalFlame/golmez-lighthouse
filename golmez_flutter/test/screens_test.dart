@@ -23,6 +23,7 @@ import 'package:golmez/screens/make.dart';
 import 'package:golmez/screens/new_table.dart';
 import 'package:golmez/screens/plans.dart';
 import 'package:golmez/screens/stage.dart';
+import 'package:golmez/screens/scan.dart';
 import 'package:golmez/screens/table_page.dart';
 import 'package:golmez/screens/talk.dart';
 import 'package:golmez/screens/topics.dart';
@@ -523,7 +524,8 @@ final phones = <String, Widget Function()>{
   '90-desk-live': () => HallDesk(hall(HallStage.working, host: true)),
   '91-desk-compare': () => HallDesk(hall(HallStage.scores, host: true)),
   '92-hall-report': () => HallReportPage(
-    hall(HallStage.scores),
+    1,
+    cat.text,
     report: HallReport(
       people: 28,
       chits: 64,
@@ -534,6 +536,8 @@ final phones = <String, Widget Function()>{
       kinds: {'idea': 27, 'problem': 17, 'variable': 12, 'opinion': 8},
     ),
   ),
+  '96-scan': () => const ScanPage(camera: SizedBox()),
+  '97-events': () => const EventsPage(),
   '93-invites': () => const InvitesPage(),
   '94-circles': () => const CirclesPage(),
   '95-circle': () => CirclePage(circle),
@@ -627,6 +631,27 @@ final news = News(
     ),
   ],
 );
+
+final events = [
+  for (final (i, (topic, stage)) in [
+    ('Two queues, one canteen', HallStage.working),
+    ('Exams at noon?', HallStage.seating),
+    ('Teach recursion to a ten year old', HallStage.closed),
+  ].indexed)
+    HallEvent(
+      id: i,
+      code: '482$i',
+      topic: topic,
+      stage: stage,
+      at: DateTime(2026, 12, 28 - i, 14, 30),
+      planned: true,
+      people: 28,
+      tables: i == 1 ? 0 : 4,
+      plans: i == 2 ? 4 : 0,
+      worked: i == 2 ? 1 : 0,
+      score: i == 2 ? 68 : null,
+    ),
+];
 
 HallView hall(HallStage stage, {bool host = false, int tables = 4}) {
   final names = [
@@ -739,6 +764,7 @@ Future<void> shoot(
           ),
           newsProvider.overrideWith((ref) => Stream.value(news)),
           circlesProvider.overrideWith((ref) async => [circle]),
+          eventsProvider.overrideWith((ref) async => events),
           ...overrides.cast(),
         ],
         child: MaterialApp(
@@ -872,6 +898,13 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text('THAT IS A PLAN'), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+  test('the scanner takes our codes and nothing else', () {
+    expect(codeIn('https://golmez.app/#/t/4827'), '4827');
+    expect(codeIn(' 4827 '), '4827');
+    expect(codeIn('https://golmez.app/#/p/4827'), isNull);
+    expect(codeIn('48271'), isNull);
+    expect(codeIn(null), isNull);
   });
   testWidgets('a plan is sent as a real picture and a real PDF', (t) async {
     final share = _Share(), old = SharePlatform.instance;

@@ -13,6 +13,9 @@ fields:
   ### Who poured what for which table, as "player:table". Forgotten with the hall.
   pours: Map<String, int>
   message: String?
+  ### Set when the hall was planned ahead.
+  startsAt: DateTime?
+  expected: int?
   createdAt: DateTime, default=now
   closedAt: DateTime?
 indexes:

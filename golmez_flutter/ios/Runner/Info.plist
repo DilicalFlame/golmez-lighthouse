@@ -66,6 +66,8 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>To scan the code of a table. No picture is kept.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Your friends read what you say as captions during your turn. Sound is never kept.</string>
 </dict>

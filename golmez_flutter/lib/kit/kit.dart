@@ -638,6 +638,7 @@ class Btn extends StatelessWidget {
     this.h,
     this.size = F.md,
     this.icon,
+    this.label,
   });
   const Btn.bone(
     this.text,
@@ -646,6 +647,7 @@ class Btn extends StatelessWidget {
     this.h,
     this.size = F.md,
     this.icon,
+    this.label,
   }) : kind = BtnKind.bone;
   const Btn.plum(
     this.text,
@@ -654,6 +656,7 @@ class Btn extends StatelessWidget {
     this.h,
     this.size = F.md,
     this.icon,
+    this.label,
   }) : kind = BtnKind.plum;
 
   final String text;
@@ -662,6 +665,9 @@ class Btn extends StatelessWidget {
   final double? h;
   final double size;
   final FaIconData? icon;
+
+  /// Said aloud when the button shows only an icon.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -677,7 +683,7 @@ class Btn extends StatelessWidget {
     final height = h ?? (kind == BtnKind.gold ? 9.0 : 8.4);
     return Tap(
       onTap: onTap,
-      label: text,
+      label: label ?? text,
       builder: (context, down) => Container(
         padding: EdgeInsets.all(0.55 * u),
         margin: EdgeInsets.only(bottom: 0.7 * u),

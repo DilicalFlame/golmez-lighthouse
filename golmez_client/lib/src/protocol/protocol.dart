@@ -12,6 +12,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:golmez_client/src/protocol/circle_view.dart' as _izqfsi5q;
+import 'package:golmez_client/src/protocol/hall_event.dart' as _izuj0zi0;
 import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
 import 'package:golmez_client/src/protocol/topic_card.dart' as _iy2n494p;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
@@ -25,6 +26,7 @@ import 'circle_seat.dart' as _iho08cn5;
 import 'circle_view.dart' as _i8l120dv;
 import 'debate.dart' as _imp9ie0f;
 import 'fix.dart' as _i209fny4;
+import 'hall_event.dart' as _iiwufhvk;
 import 'hall_peek.dart' as _ii1jwgr2;
 import 'hall_report.dart' as _i0fq1uk1;
 import 'hall_seat.dart' as _ima82y7p;
@@ -68,6 +70,7 @@ export 'circle_seat.dart';
 export 'circle_view.dart';
 export 'debate.dart';
 export 'fix.dart';
+export 'hall_event.dart';
 export 'hall_peek.dart';
 export 'hall_report.dart';
 export 'hall_seat.dart';
@@ -126,6 +129,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i8l120dv.CircleView>,
           _isc.getType<_imp9ie0f.Debate>,
           _isc.getType<_i209fny4.Fix>,
+          _isc.getType<_iiwufhvk.HallEvent>,
           _isc.getType<_ii1jwgr2.HallPeek>,
           _isc.getType<_i0fq1uk1.HallReport>,
           _isc.getType<_ima82y7p.HallSeat>,
@@ -169,6 +173,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i8l120dv.CircleView?>,
           _isc.getType<_imp9ie0f.Debate?>,
           _isc.getType<_i209fny4.Fix?>,
+          _isc.getType<_iiwufhvk.HallEvent?>,
           _isc.getType<_ii1jwgr2.HallPeek?>,
           _isc.getType<_i0fq1uk1.HallReport?>,
           _isc.getType<_ima82y7p.HallSeat?>,
@@ -228,6 +233,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_ic7l2zly.NoteItem>>,
           _isc.getType<List<_i0moiy08.Hold>>,
           _isc.getType<List<_izqfsi5q.CircleView>>,
+          _isc.getType<List<_izuj0zi0.HallEvent>>,
           _isc.getType<List<int>>,
           _isc.getType<List<_ijcl09oj.Plan>>,
           _isc.getType<List<_iy2n494p.TopicCard>>,
@@ -244,6 +250,7 @@ class Protocol extends _isc.SerializationManager
           'CircleView',
           'Debate',
           'Fix',
+          'HallEvent',
           'HallPeek',
           'HallReport',
           'HallSeat',
@@ -325,6 +332,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _i209fny4.Fix) {
       return _i209fny4.Fix.fromJson(data) as T;
+    }
+    if (t == _iiwufhvk.HallEvent) {
+      return _iiwufhvk.HallEvent.fromJson(data) as T;
     }
     if (t == _ii1jwgr2.HallPeek) {
       return _ii1jwgr2.HallPeek.fromJson(data) as T;
@@ -454,6 +464,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_i209fny4.Fix?>()) {
       return (data != null ? _i209fny4.Fix.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iiwufhvk.HallEvent?>()) {
+      return (data != null ? _iiwufhvk.HallEvent.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_ii1jwgr2.HallPeek?>()) {
       return (data != null ? _ii1jwgr2.HallPeek.fromJson(data) : null) as T;
@@ -683,6 +696,12 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_izuj0zi0.HallEvent>) {
+      return (data as List)
+              .map((e) => deserialize<_izuj0zi0.HallEvent>(e))
+              .toList()
+          as T;
+    }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
@@ -720,6 +739,7 @@ class Protocol extends _isc.SerializationManager
       _i8l120dv.CircleView => 'CircleView',
       _imp9ie0f.Debate => 'Debate',
       _i209fny4.Fix => 'Fix',
+      _iiwufhvk.HallEvent => 'HallEvent',
       _ii1jwgr2.HallPeek => 'HallPeek',
       _i0fq1uk1.HallReport => 'HallReport',
       _ima82y7p.HallSeat => 'HallSeat',
@@ -783,6 +803,8 @@ class Protocol extends _isc.SerializationManager
         return 'Debate';
       case _i209fny4.Fix():
         return 'Fix';
+      case _iiwufhvk.HallEvent():
+        return 'HallEvent';
       case _ii1jwgr2.HallPeek():
         return 'HallPeek';
       case _i0fq1uk1.HallReport():
@@ -896,6 +918,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'Fix') {
       return deserialize<_i209fny4.Fix>(data['data']);
+    }
+    if (dataClassName == 'HallEvent') {
+      return deserialize<_iiwufhvk.HallEvent>(data['data']);
     }
     if (dataClassName == 'HallPeek') {
       return deserialize<_ii1jwgr2.HallPeek>(data['data']);

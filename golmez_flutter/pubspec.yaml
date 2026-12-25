@@ -37,6 +37,7 @@ dependencies:
   serverpod_auth_idp_flutter: 4.2.0
   share_plus: ^13.3.1
   pdf: ^3.14.0
+  mobile_scanner: ^7.5.1
 
 dev_dependencies:
   # Used for agents to drive the app through the Dart MCP

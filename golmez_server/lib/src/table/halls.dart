@@ -236,6 +236,8 @@ class LiveHall {
       ],
       myTable: mine,
       message: row.message,
+      startsAt: row.startsAt,
+      expected: row.expected,
       tables: [
         for (final (i, id) in row.sittings.indexed)
           _tableView(i + 1, id, me, shown: shown, scores: scores),
@@ -339,8 +341,30 @@ class Halls {
     Session session,
     Player host,
     TopicCard topic,
-    Pace pace,
-  ) async {
+    Pace pace, {
+    DateTime? startsAt,
+    int? expected,
+  }) async {
+    final mine = await Hall.db.find(
+      session,
+      where: (t) => t.hostId.equals(host.id!) & t.closedAt.equals(null),
+    );
+    // Halls nobody closed give their code back after a day.
+    final old = DateTime.now().subtract(const Duration(days: 1));
+    var open = 0;
+    for (final h in mine) {
+      if ((h.startsAt ?? h.createdAt).isBefore(old)) {
+        await (await _wake(session, h)).close(session);
+      } else {
+        open++;
+      }
+    }
+    if (open >= 10) {
+      throw TableException(
+        code: 'limit_reached',
+        message: 'Ten halls at a time. Close one first.',
+      );
+    }
     final row = await Hall.db.insertRow(
       session,
       Hall(
@@ -352,6 +376,8 @@ class Halls {
         people: [],
         sittings: [],
         pours: {},
+        startsAt: startsAt,
+        expected: expected,
       ),
     );
     return _open[row.id!] = LiveHall(row);
@@ -402,6 +428,67 @@ class Halls {
     }
     return (h, p.id!);
   }
+
+  /// A hall for its host, also after it has closed.
+  static Future<LiveHall> past(Session session, int id) async {
+    final p = await Tables.player(session);
+    final row = await Hall.db.findById(session, id);
+    if (row == null || row.hostId != p.id) {
+      throw TableException(
+        code: 'host_only',
+        message: 'Only the host can do that.',
+      );
+    }
+    return _open[id] ?? LiveHall(row);
+  }
+
+  /// Everything this host has planned or run, the next one first.
+  static Future<List<HallEvent>> events(Session session) async {
+    final p = await Tables.player(session);
+    final rows = await Hall.db.find(
+      session,
+      where: (t) => t.hostId.equals(p.id!),
+      orderBy: (t) => t.id.desc(),
+      limit: 50,
+    );
+    final plans = await Plan.db.find(
+      session,
+      where: (t) => t.sittingId.inSet({for (final h in rows) ...h.sittings}),
+    );
+    final all = [
+      for (final h in rows)
+        if ([
+              for (final p in plans)
+                if (h.sittings.contains(p.sittingId)) p,
+            ]
+            case final made)
+          HallEvent(
+            id: h.id!,
+            code: h.code,
+            topic: h.topic.text,
+            stage: h.stage,
+            at: h.startsAt ?? h.createdAt,
+            planned: h.startsAt != null,
+            people: h.people.isEmpty ? h.expected ?? 0 : h.people.length,
+            tables: h.sittings.length,
+            plans: made.length,
+            worked: made.where((p) => p.worked == 'worked').length,
+            score: _mean([for (final p in made) ?p.score]),
+          ),
+    ];
+    int rank(HallEvent e) => e.stage == HallStage.closed ? 1 : 0;
+    return all..sort((a, b) {
+      final r = rank(a) - rank(b);
+      return r != 0
+          ? r
+          : rank(a) == 0
+          ? a.at.compareTo(b.at)
+          : b.at.compareTo(a.at);
+    });
+  }
+
+  static int? _mean(List<int> n) =>
+      n.isEmpty ? null : (n.reduce((a, b) => a + b) / n.length).round();
 
   static Future<(LiveHall, Player)> member(Session session, int id) async {
     final p = await Tables.player(session);

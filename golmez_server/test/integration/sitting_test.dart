@@ -249,6 +249,8 @@ void main() {
           host,
           'Phones at dinner',
           Pace.demo,
+          null,
+          null,
         );
         final screen = <TableEvent>[];
         final pair = await endpoints.screen.pair(sessionBuilder);
@@ -361,6 +363,29 @@ void main() {
         expect(screen.last.hall!.stage, HallStage.scores);
         await endpoints.hall.next(host, h.id);
         await expectLater(look(first), refuses('table_not_found'));
+
+        // The report outlives the hall, and only its host may read it.
+        expect((await endpoints.hall.report(host, h.id)).people, 4);
+        await expectLater(
+          endpoints.hall.report(first, h.id),
+          refuses('host_only'),
+        );
+        final soon = DateTime.now().add(const Duration(days: 3));
+        final next = await endpoints.hall.open(
+          host,
+          'Exams at noon, or not?',
+          Pace.quick,
+          soon,
+          30,
+        );
+        expect(
+          (await endpoints.sitting.peek(first, next.code)).hallId,
+          next.id,
+        );
+        final events = await endpoints.hall.events(host);
+        expect((events.first.id, events.first.people), (next.id, 30));
+        expect(events.firstWhere((e) => e.id == h.id).plans, 2);
+        await endpoints.hall.cancel(host, next.id);
         await sub.cancel();
         for (final (i, g) in group.indexed) {
           await endpoints.sitting.leave(g, sittings[tables[i]]!);

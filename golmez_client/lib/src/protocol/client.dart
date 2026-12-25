@@ -14,6 +14,7 @@ import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
 import 'package:golmez_client/src/protocol/chit_kind.dart' as _ik7027s6;
 import 'package:golmez_client/src/protocol/circle_view.dart' as _izqfsi5q;
+import 'package:golmez_client/src/protocol/hall_event.dart' as _izuj0zi0;
 import 'package:golmez_client/src/protocol/hall_report.dart' as _iml6pjw1;
 import 'package:golmez_client/src/protocol/hall_view.dart' as _i9krs6p8;
 import 'package:golmez_client/src/protocol/news.dart' as _iriq50wm;
@@ -510,15 +511,20 @@ class EndpointHall extends _isc.EndpointRef {
   @override
   String get name => 'hall';
 
+  /// Now, or with [startsAt] on another day. The code works from the start.
   _ida.Future<_i9krs6p8.HallView> open(
     String topic,
     _i6nzy8l0.Pace pace,
+    DateTime? startsAt,
+    int? expected,
   ) => caller.callServerEndpoint<_i9krs6p8.HallView>(
     'hall',
     'open',
     {
       'topic': topic,
       'pace': pace,
+      'startsAt': startsAt,
+      'expected': expected,
     },
   );
 
@@ -611,6 +617,20 @@ class EndpointHall extends _isc.EndpointRef {
         'report',
         {'hallId': hallId},
       );
+
+  _ida.Future<List<_izuj0zi0.HallEvent>> events() =>
+      caller.callServerEndpoint<List<_izuj0zi0.HallEvent>>(
+        'hall',
+        'events',
+        {},
+      );
+
+  /// A planned hall that will not happen.
+  _ida.Future<void> cancel(int hallId) => caller.callServerEndpoint<void>(
+    'hall',
+    'cancel',
+    {'hallId': hallId},
+  );
 }
 
 /// Choosing, making and sealing, and the shelf of finished plans.

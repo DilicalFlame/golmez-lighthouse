@@ -11,3 +11,5 @@ fields:
   myTable: int?
   tables: List<HallPeek>
   message: String?
+  startsAt: DateTime?
+  expected: int?

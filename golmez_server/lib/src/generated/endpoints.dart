@@ -667,6 +667,16 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<_ikeyjb6b.Pace>(),
               nullable: false,
             ),
+            'startsAt': _is.ParameterDescription(
+              name: 'startsAt',
+              type: _is.getType<DateTime?>(),
+              nullable: true,
+            ),
+            'expected': _is.ParameterDescription(
+              name: 'expected',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -676,6 +686,8 @@ class Endpoints extends _is.EndpointDispatch {
                 session,
                 params['topic'],
                 params['pace'],
+                params['startsAt'],
+                params['expected'],
               ),
         ),
         'join': _is.MethodConnector(
@@ -862,6 +874,34 @@ class Endpoints extends _is.EndpointDispatch {
                 _is.Session session,
                 Map<String, dynamic> params,
               ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).report(
+                session,
+                params['hallId'],
+              ),
+        ),
+        'events': _is.MethodConnector(
+          name: 'events',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['hall'] as _in47ro8x.HallEndpoint).events(session),
+        ),
+        'cancel': _is.MethodConnector(
+          name: 'cancel',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).cancel(
                 session,
                 params['hallId'],
               ),

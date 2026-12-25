@@ -30,6 +30,8 @@ abstract class HallView
     this.myTable,
     required this.tables,
     this.message,
+    this.startsAt,
+    this.expected,
   });
 
   factory HallView({
@@ -43,6 +45,8 @@ abstract class HallView
     int? myTable,
     required List<_ii1jwgr2.HallPeek> tables,
     String? message,
+    DateTime? startsAt,
+    int? expected,
   }) = _HallViewImpl;
 
   factory HallView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -65,6 +69,10 @@ abstract class HallView
         jsonSerialization['tables'],
       ),
       message: jsonSerialization['message'] as String?,
+      startsAt: jsonSerialization['startsAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['startsAt']),
+      expected: jsonSerialization['expected'] as int?,
     );
   }
 
@@ -89,6 +97,10 @@ abstract class HallView
 
   String? message;
 
+  DateTime? startsAt;
+
+  int? expected;
+
   /// Returns a shallow copy of this [HallView]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -103,6 +115,8 @@ abstract class HallView
     int? myTable,
     List<_ii1jwgr2.HallPeek>? tables,
     String? message,
+    DateTime? startsAt = const _is.$UndefinedDateTime(),
+    int? expected,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -118,6 +132,8 @@ abstract class HallView
       if (myTable != null) 'myTable': myTable,
       'tables': tables.toJson(valueToJson: (v) => v.toJson()),
       if (message != null) 'message': message,
+      if (startsAt != null) 'startsAt': startsAt?.toJson(),
+      if (expected != null) 'expected': expected,
     };
   }
 
@@ -135,6 +151,8 @@ abstract class HallView
       if (myTable != null) 'myTable': myTable,
       'tables': tables.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       if (message != null) 'message': message,
+      if (startsAt != null) 'startsAt': startsAt?.toJson(),
+      if (expected != null) 'expected': expected,
     };
   }
 
@@ -158,6 +176,8 @@ class _HallViewImpl extends HallView {
     int? myTable,
     required List<_ii1jwgr2.HallPeek> tables,
     String? message,
+    DateTime? startsAt,
+    int? expected,
   }) : super._(
          id: id,
          code: code,
@@ -169,6 +189,8 @@ class _HallViewImpl extends HallView {
          myTable: myTable,
          tables: tables,
          message: message,
+         startsAt: startsAt,
+         expected: expected,
        );
 
   /// Returns a shallow copy of this [HallView]
@@ -186,6 +208,8 @@ class _HallViewImpl extends HallView {
     Object? myTable = _Undefined,
     List<_ii1jwgr2.HallPeek>? tables,
     Object? message = _Undefined,
+    DateTime? startsAt = const _is.$UndefinedDateTime(),
+    Object? expected = _Undefined,
   }) {
     return HallView(
       id: id ?? this.id,
@@ -198,6 +222,8 @@ class _HallViewImpl extends HallView {
       myTable: myTable is int? ? myTable : this.myTable,
       tables: tables ?? this.tables.map((e0) => e0.copyWith()).toList(),
       message: message is String? ? message : this.message,
+      startsAt: startsAt is _is.UndefinedSentinel ? this.startsAt : startsAt,
+      expected: expected is int? ? expected : this.expected,
     );
   }
 }

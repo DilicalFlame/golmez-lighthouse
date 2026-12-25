@@ -13,9 +13,25 @@ class HallEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
-  Future<HallView> open(Session session, String topic, Pace pace) async {
+  /// Now, or with [startsAt] on another day. The code works from the start.
+  Future<HallView> open(
+    Session session,
+    String topic,
+    Pace pace,
+    DateTime? startsAt,
+    int? expected,
+  ) async {
     final me = await Tables.player(session);
     Tables.aiCalls.use(me.id!);
+    final now = DateTime.now();
+    if (startsAt != null &&
+        (startsAt.isBefore(now.subtract(const Duration(hours: 1))) ||
+            startsAt.isAfter(now.add(const Duration(days: 366))))) {
+      throw TableException(
+        code: 'wrong_phase',
+        message: 'Pick a day within the next year.',
+      );
+    }
     var card = deck.where((t) => t.text == topic).firstOrNull;
     if (card == null) {
       final words = _line(topic, 160);
@@ -27,7 +43,15 @@ class HallEndpoint extends Endpoint {
         done: 'A stranger could follow the plan and be finished.',
       );
     }
-    return (await Halls.open(session, me, card, pace)).view(me.id);
+    final h = await Halls.open(
+      session,
+      me,
+      card,
+      pace,
+      startsAt: startsAt,
+      expected: expected?.clamp(2, hallMost),
+    );
+    return h.view(me.id);
   }
 
   Future<HallView> join(Session session, int hallId) async {
@@ -85,9 +109,18 @@ class HallEndpoint extends Endpoint {
     await h.next(session);
   }
 
-  Future<HallReport> report(Session session, int hallId) async {
+  Future<HallReport> report(Session session, int hallId) async =>
+      (await Halls.past(session, hallId)).report(session);
+
+  Future<List<HallEvent>> events(Session session) => Halls.events(session);
+
+  /// A planned hall that will not happen.
+  Future<void> cancel(Session session, int hallId) async {
     final (h, _) = await Halls.host(session, hallId);
-    return h.report(session);
+    if (h.row.stage != HallStage.seating) {
+      throw TableException(code: 'wrong_phase', message: 'It has begun.');
+    }
+    await h.close(session);
   }
 
   String _line(String s, int most) {

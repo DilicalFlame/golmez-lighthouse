@@ -1,0 +1,14 @@
+class: HallEvent
+fields:
+  ### One row of the host's list, planned or past.
+  id: int
+  code: String
+  topic: String
+  stage: HallStage
+  at: DateTime
+  planned: bool
+  people: int
+  tables: int
+  plans: int
+  worked: int
+  score: int?

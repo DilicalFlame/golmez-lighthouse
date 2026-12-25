@@ -30,6 +30,8 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required this.sittings,
     required this.pours,
     this.message,
+    this.startsAt,
+    this.expected,
     DateTime? createdAt,
     this.closedAt,
   }) : createdAt = createdAt ?? DateTime.now();
@@ -45,6 +47,8 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required List<int> sittings,
     required Map<String, int> pours,
     String? message,
+    DateTime? startsAt,
+    int? expected,
     DateTime? createdAt,
     DateTime? closedAt,
   }) = _HallImpl;
@@ -71,6 +75,10 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
         jsonSerialization['pours'],
       ),
       message: jsonSerialization['message'] as String?,
+      startsAt: jsonSerialization['startsAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['startsAt']),
+      expected: jsonSerialization['expected'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -107,6 +115,11 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   String? message;
 
+  /// Set when the hall was planned ahead.
+  DateTime? startsAt;
+
+  int? expected;
+
   DateTime createdAt;
 
   DateTime? closedAt;
@@ -128,6 +141,8 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
     List<int>? sittings,
     Map<String, int>? pours,
     String? message,
+    DateTime? startsAt = const _is.$UndefinedDateTime(),
+    int? expected,
     DateTime? createdAt,
     DateTime? closedAt = const _is.$UndefinedDateTime(),
   });
@@ -145,6 +160,8 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'sittings': sittings.toJson(),
       'pours': pours.toJson(),
       if (message != null) 'message': message,
+      if (startsAt != null) 'startsAt': startsAt?.toJson(),
+      if (expected != null) 'expected': expected,
       'createdAt': createdAt.toJson(),
       if (closedAt != null) 'closedAt': closedAt?.toJson(),
     };
@@ -197,6 +214,8 @@ class _HallImpl extends Hall {
     required List<int> sittings,
     required Map<String, int> pours,
     String? message,
+    DateTime? startsAt,
+    int? expected,
     DateTime? createdAt,
     DateTime? closedAt,
   }) : super._(
@@ -210,6 +229,8 @@ class _HallImpl extends Hall {
          sittings: sittings,
          pours: pours,
          message: message,
+         startsAt: startsAt,
+         expected: expected,
          createdAt: createdAt,
          closedAt: closedAt,
        );
@@ -229,6 +250,8 @@ class _HallImpl extends Hall {
     List<int>? sittings,
     Map<String, int>? pours,
     Object? message = _Undefined,
+    DateTime? startsAt = const _is.$UndefinedDateTime(),
+    Object? expected = _Undefined,
     DateTime? createdAt,
     DateTime? closedAt = const _is.$UndefinedDateTime(),
   }) {
@@ -253,6 +276,8 @@ class _HallImpl extends Hall {
             ),
           ),
       message: message is String? ? message : this.message,
+      startsAt: startsAt is _is.UndefinedSentinel ? this.startsAt : startsAt,
+      expected: expected is int? ? expected : this.expected,
       createdAt: createdAt ?? this.createdAt,
       closedAt: closedAt is _is.UndefinedSentinel ? this.closedAt : closedAt,
     );
@@ -317,6 +342,17 @@ class HallUpdateTable extends _is.UpdateTable<HallTable> {
     value,
   );
 
+  _is.ColumnValue<DateTime, DateTime> startsAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.startsAt,
+        value,
+      );
+
+  _is.ColumnValue<int, int> expected(int? value) => _is.ColumnValue(
+    table.expected,
+    value,
+  );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -371,6 +407,14 @@ class HallTable extends _is.Table<int?> {
       'message',
       this,
     );
+    startsAt = _is.ColumnDateTime(
+      'startsAt',
+      this,
+    );
+    expected = _is.ColumnInt(
+      'expected',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -404,6 +448,11 @@ class HallTable extends _is.Table<int?> {
 
   late final _is.ColumnString message;
 
+  /// Set when the hall was planned ahead.
+  late final _is.ColumnDateTime startsAt;
+
+  late final _is.ColumnInt expected;
+
   late final _is.ColumnDateTime createdAt;
 
   late final _is.ColumnDateTime closedAt;
@@ -420,6 +469,8 @@ class HallTable extends _is.Table<int?> {
     sittings,
     pours,
     message,
+    startsAt,
+    expected,
     createdAt,
     closedAt,
   ];

@@ -16,6 +16,7 @@ import 'dart:io' as _idi;
 import 'dart:typed_data' as _idt;
 import 'package:golmez_server/src/generated/chit_kind.dart' as _izar3a5t;
 import 'package:golmez_server/src/generated/circle_view.dart' as _i2nxppid;
+import 'package:golmez_server/src/generated/hall_event.dart' as _izek7l0x;
 import 'package:golmez_server/src/generated/hall_report.dart' as _im731y6d;
 import 'package:golmez_server/src/generated/hall_view.dart' as _i35da408;
 import 'package:golmez_server/src/generated/news.dart' as _ig43cmxh;
@@ -1135,6 +1136,8 @@ class _HallEndpoint {
     _ist.TestSessionBuilder sessionBuilder,
     String topic,
     _ikeyjb6b.Pace pace,
+    DateTime? startsAt,
+    int? expected,
   ) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1150,6 +1153,8 @@ class _HallEndpoint {
           parameters: _ist.testObjectToJson({
             'topic': topic,
             'pace': pace,
+            'startsAt': startsAt,
+            'expected': expected,
           }),
           serializationManager: _serializationManager,
         );
@@ -1484,6 +1489,67 @@ class _HallEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_im731y6d.HallReport>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_izek7l0x.HallEvent>> events(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'hall',
+            method: 'events',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'hall',
+          methodName: 'events',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_izek7l0x.HallEvent>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> cancel(
+    _ist.TestSessionBuilder sessionBuilder,
+    int hallId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'hall',
+            method: 'cancel',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'hall',
+          methodName: 'cancel',
+          parameters: _ist.testObjectToJson({'hallId': hallId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

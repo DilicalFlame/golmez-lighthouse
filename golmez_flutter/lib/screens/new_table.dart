@@ -73,7 +73,7 @@ class _KindPageState extends State<KindPage> {
           icon: FontAwesomeIcons.tableCellsLarge,
           sub: 'For a class or a team, up to 45',
           rightWidget: chevron,
-          onTap: () => go(context, NewHallPage(topic: widget.topic)),
+          onTap: () => go(context, EventsPage(topic: widget.topic)),
         ),
       ),
     ],

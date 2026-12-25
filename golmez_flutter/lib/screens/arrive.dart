@@ -9,6 +9,7 @@ import '../table/link.dart';
 import 'account.dart';
 import 'hall.dart';
 import 'home.dart';
+import 'scan.dart';
 import 'new_table.dart';
 
 Future<T?> go<T>(BuildContext context, Widget page) => Navigator.of(
@@ -238,6 +239,12 @@ class _JoinPageState extends ConsumerState<JoinPage> {
 
   Future<void> _press(String k) async {
     if (_busy) return;
+    if (k == '#') {
+      final code = await go<String>(context, const ScanPage());
+      if (code == null || !mounted) return;
+      setState(() => _code = code);
+      return _try();
+    }
     if (k == '<') {
       if (_code.isNotEmpty) {
         setState(() => _code = _code.substring(0, _code.length - 1));
@@ -346,34 +353,37 @@ class _JoinPageState extends ConsumerState<JoinPage> {
                   w: 700,
                 ),
                 const Gap(5),
-                for (final row in const ['123', '456', '789', ' 0<'])
+                for (final row in const ['123', '456', '789', '#0<'])
                   Builder(
                     builder: (context) => Row(
                       spacing: 2 * context.u,
                       children: [
                         for (final k in row.split(''))
                           Expanded(
-                            child: k == ' '
-                                ? const SizedBox()
-                                : Padding(
-                                    padding: EdgeInsets.only(
-                                      bottom: 1.5 * context.u,
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom: 1.5 * context.u,
+                              ),
+                              child: '<#'.contains(k)
+                                  ? Btn.bone(
+                                      '',
+                                      () => _press(k),
+                                      h: 10,
+                                      size: F.hd,
+                                      icon: k == '#'
+                                          ? FontAwesomeIcons.qrcode
+                                          : FontAwesomeIcons.deleteLeft,
+                                      label: k == '#'
+                                          ? 'Scan the code'
+                                          : 'Delete a digit',
+                                    )
+                                  : Btn.bone(
+                                      k,
+                                      () => _press(k),
+                                      h: 10,
+                                      size: F.hd,
                                     ),
-                                    child: k == '<'
-                                        ? Btn.bone(
-                                            '',
-                                            () => _press(k),
-                                            h: 10,
-                                            size: F.hd,
-                                            icon: FontAwesomeIcons.deleteLeft,
-                                          )
-                                        : Btn.bone(
-                                            k,
-                                            () => _press(k),
-                                            h: 10,
-                                            size: F.hd,
-                                          ),
-                                  ),
+                            ),
                           ),
                       ],
                     ),

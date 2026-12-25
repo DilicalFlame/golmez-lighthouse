@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:golmez_client/golmez_client.dart';
 
@@ -97,11 +98,32 @@ class NewHallPage extends StatefulWidget {
 class _NewHallPageState extends State<NewHallPage> {
   late final _text = TextEditingController(text: widget.topic?.text);
   Pace _pace = Pace.quick;
+  DateTime? _at;
+  int _people = 30;
 
   @override
   void dispose() {
     _text.dispose();
     super.dispose();
+  }
+
+  Future<void> _day() async {
+    final now = DateTime.now();
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _at ?? now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+    if (day == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_at ?? DateTime(2026, 1, 1, 15)),
+    );
+    if (time == null || !mounted) return;
+    setState(
+      () => _at = day.add(Duration(hours: time.hour, minutes: time.minute)),
+    );
   }
 
   @override
@@ -135,6 +157,23 @@ class _NewHallPageState extends State<NewHallPage> {
         _pace,
         (p) => setState(() => _pace = p),
       ),
+      const Sc('When?'),
+      R(
+        _at == null ? 'Now' : dayAndTime(_at!),
+        icon: FontAwesomeIcons.calendarWeek,
+        sub: _at == null ? 'Or pick a day and time' : 'Tap to change',
+        rightWidget: chevron,
+        onTap: _day,
+      ),
+      if (_at != null) ...[
+        Sc('About how many people?', right: '$_people'),
+        Seg(
+          const {15: '15', 30: '30', 45: '45'},
+          _people,
+          (n) => setState(() => _people = n),
+        ),
+        Quiet('Open it now instead', () => setState(() => _at = null)),
+      ],
       const Gap(3),
       const Note(
         'You walk between the tables, so you do not sit at one. Up to 45 '
@@ -146,11 +185,16 @@ class _NewHallPageState extends State<NewHallPage> {
         builder: (context) => ListenableBuilder(
           listenable: _text,
           builder: (_, _) => Btn(
-            'OPEN THE HALL',
+            _at == null ? 'OPEN THE HALL' : 'PLAN THE HALL',
             _text.text.trim().length < 8
                 ? null
                 : () async {
-                    final h = await client.hall.open(_text.text, _pace);
+                    final h = await client.hall.open(
+                      _text.text,
+                      _pace,
+                      _at?.toUtc(),
+                      _at == null ? null : _people,
+                    );
                     if (context.mounted) hallAt(context, h.id);
                   },
           ),
@@ -158,6 +202,119 @@ class _NewHallPageState extends State<NewHallPage> {
       ),
     ],
   );
+}
+
+// ----------------------------------------------------------------- events
+
+/// "Mon 4 Jan, 3:00 pm".
+String dayAndTime(DateTime t) {
+  t = t.toLocal();
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  return '${days[t.weekday - 1]} ${t.day} ${months[t.month - 1]}, '
+      '$h:${'${t.minute}'.padLeft(2, '0')} ${t.hour < 12 ? 'am' : 'pm'}';
+}
+
+final eventsProvider = FutureProvider.autoDispose<List<HallEvent>>(
+  (ref) => client.hall.events(),
+);
+
+/// The host's halls: coming, running and done.
+class EventsPage extends ConsumerWidget {
+  const EventsPage({super.key, this.topic});
+  final TopicCard? topic;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(eventsProvider);
+    final list = all.value ?? const <HallEvent>[];
+    int sum(int Function(HallEvent) f) => list.fold(0, (n, e) => n + f(e));
+    final scores = [for (final e in list) ?e.score];
+    return Page56(
+      sky: Sky.dawn,
+      head: const Bar('YOUR HALLS'),
+      children: [
+        if (all.hasError)
+          R(
+            'The list did not load',
+            icon: FontAwesomeIcons.arrowsRotate,
+            sub: 'Tap to try again',
+            onTap: () => ref.invalidate(eventsProvider),
+          ),
+        for (final e in list)
+          R(
+            e.topic,
+            icon: e.stage == HallStage.closed
+                ? FontAwesomeIcons.chartPie
+                : FontAwesomeIcons.calendarWeek,
+            on: e.stage != HallStage.closed,
+            sub:
+                '${dayAndTime(e.at)}. ${e.people} people'
+                '${e.tables == 0 ? '' : ', ${e.tables} tables'}',
+            right: switch (e.stage) {
+              HallStage.closed => e.score == null ? null : '${e.score}',
+              HallStage.seating => e.planned ? 'Ready' : 'Open',
+              _ => 'Live',
+            },
+            onTap: () => e.stage == HallStage.closed
+                ? go(context, HallReportPage(e.id, e.topic))
+                : hallAt(context, e.id),
+          ),
+        if (list.isEmpty && !all.isLoading && !all.hasError) ...[
+          const Gap(12),
+          const Mid('No hall yet', F.ti, slab: true),
+          const Gap(2),
+          const Mid(
+            'For a class, a college or a team. Open one now or plan it for '
+            'another day.',
+            F.bd,
+            w: 700,
+          ),
+        ],
+        if (sum((e) => e.plans) > 0) ...[
+          const Gap(2),
+          Builder(
+            builder: (context) => Row(
+              spacing: context.u,
+              children: [
+                for (final (n, what) in [
+                  ('${sum((e) => e.plans)}', 'PLANS'),
+                  ('${sum((e) => e.worked)}', 'WORKED'),
+                  (
+                    scores.isEmpty
+                        ? '–'
+                        : '${(scores.reduce((a, b) => a + b) / scores.length).round()}',
+                    'USUAL SCORE',
+                  ),
+                ])
+                  Expanded(
+                    child: Pan(
+                      pad: const EdgeInsets.symmetric(vertical: 1.6),
+                      child: Builder(
+                        builder: (context) => Column(
+                          children: [
+                            Tx.al(n, F.hd),
+                            FittedBox(
+                              child: Tx(what, F.cap, color: context.slate),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+      foot: [
+        Btn('NEW HALL', () => go(context, NewHallPage(topic: topic))),
+      ],
+    );
+  }
 }
 
 // ------------------------------------------------------------------- page
@@ -215,7 +372,14 @@ class _Waiting extends StatelessWidget {
         slab: true,
       ),
       const Gap(1),
-      const Mid('The host will find you a table.', F.sm, w: 700),
+      Mid(
+        v.startsAt != null && v.startsAt!.isAfter(DateTime.now())
+            ? 'It begins ${dayAndTime(v.startsAt!)}. Come back with the same '
+                  'code.'
+            : 'The host will find you a table.',
+        F.sm,
+        w: 700,
+      ),
     ],
     foot: [
       Builder(
@@ -532,6 +696,48 @@ class HallDesk extends StatelessWidget {
         const Gap(2),
         TopicPan(v.topic.text),
         const Gap(2),
+        if (seating && v.startsAt != null)
+          Builder(
+            builder: (context) => R(
+              dayAndTime(v.startsAt!),
+              icon: FontAwesomeIcons.calendarWeek,
+              sub:
+                  'About ${v.expected} people, '
+                  '${((v.expected ?? 8) + 7) ~/ 8} tables. Tap to call it off',
+              onTap: () => sheet<void>(
+                context,
+                (context) => [
+                  const Mid('Call this hall off?', F.ti, slab: true),
+                  const Gap(3),
+                  Btn('KEEP IT', () => shut(context)),
+                  Btn.bone('Call it off', () async {
+                    final nav = Navigator.of(context);
+                    await client.hall.cancel(v.id);
+                    nav.popUntil((r) => r.isFirst);
+                  }),
+                ],
+              ),
+            ),
+          ),
+        if (seating)
+          Builder(
+            builder: (context) => R(
+              'Copy the invitation',
+              icon: FontAwesomeIcons.link,
+              sub: joinLink(v.code),
+              onTap: () async {
+                await Clipboard.setData(
+                  ClipboardData(
+                    text:
+                        '${v.topic.text} '
+                        '${v.startsAt == null ? '' : '${dayAndTime(v.startsAt!)}. '}'
+                        'Code ${v.code}: ${joinLink(v.code)}',
+                  ),
+                );
+                if (context.mounted) toast(context, 'Copied.');
+              },
+            ),
+          ),
         Builder(
           builder: (context) => R(
             'Put it on a big screen',
@@ -566,7 +772,7 @@ class HallDesk extends StatelessWidget {
               icon: FontAwesomeIcons.chartPie,
               sub: 'Who spoke, and how evenly',
               rightWidget: chevron,
-              onTap: () => go(context, HallReportPage(v)),
+              onTap: () => go(context, HallReportPage(v.id, v.topic.text)),
             ),
           ),
       ],
@@ -747,8 +953,9 @@ class HallDesk extends StatelessWidget {
 // ----------------------------------------------------------------- report
 
 class HallReportPage extends StatefulWidget {
-  const HallReportPage(this.v, {super.key, this.report});
-  final HallView v;
+  const HallReportPage(this.id, this.topic, {super.key, this.report});
+  final int id;
+  final String topic;
   final HallReport? report;
   @override
   State<HallReportPage> createState() => _HallReportPageState();
@@ -767,7 +974,7 @@ class _HallReportPageState extends State<HallReportPage> {
 
   Future<void> _load() async {
     try {
-      final r = await client.hall.report(widget.v.id);
+      final r = await client.hall.report(widget.id);
       if (mounted) setState(() => _r = r);
     } catch (e) {
       if (mounted) setState(() => _error = e);
@@ -801,7 +1008,7 @@ class _HallReportPageState extends State<HallReportPage> {
                 : () => sendPaper(
                     context,
                     _paper,
-                    title: 'Report: ${widget.v.topic.text}',
+                    title: 'Report: ${widget.topic}',
                     pdf: true,
                   ),
           ),
@@ -828,7 +1035,7 @@ class _HallReportPageState extends State<HallReportPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 1.6 * u,
       children: [
-        Mid(widget.v.topic.text, F.md, slab: true),
+        Mid(widget.topic, F.md, slab: true),
         for (final pair in [
           [('PEOPLE', r.people), ('SPOKE', r.spoke)],
           [('CHITS', r.chits), ('USED IN PLANS', r.used)],

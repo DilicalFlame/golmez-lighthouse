@@ -40,6 +40,8 @@ hall:
   - addMinute:
   - next:
   - report:
+  - events:
+  - cancel:
 plan:
   - keep:
   - chooseShape:
