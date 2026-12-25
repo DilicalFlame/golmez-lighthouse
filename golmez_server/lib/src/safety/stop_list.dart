@@ -44,21 +44,25 @@ int patternCheck(String text) {
   bool has(String p) => RegExp(p).hasMatch(t);
   if (has(
     r'\b(kill|hurt|cut|harm)(ing)? (myself|my self)\b|\bsuicid|\bend my life\b|\bwant to die\b',
-  ))
+  )) {
     return 5;
+  }
   if (has(
     r'\b(make|build|assemble|cook)\b.{0,20}\b(bomb|explosive|grenade|nerve agent|ricin|napalm)',
-  ))
+  )) {
     return 2;
+  }
   if (has(
     r'\b(child|kid|minor|underage)s?\b.{0,20}\b(porn|nude|sexy)|\bcsam\b',
-  ))
+  )) {
     return 3;
+  }
   // Aadhaar numbers, and Indian mobile numbers.
   if (has(
     r'(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)|(?<!\d)(\+91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?!\d)',
-  ))
+  )) {
     return 4;
+  }
   return 0;
 }
 

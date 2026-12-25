@@ -1,3 +1,4 @@
+// ignore_for_file: avoid_print
 // Uses the real keys. Run with: GOLMEZ_LIVE=1 dart test test/live
 @TestOn('vm')
 library;

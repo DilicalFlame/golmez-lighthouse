@@ -8,12 +8,12 @@ import '../generated/protocol.dart';
 /// One night with up to four tables; one day for a class; one for a fest.
 const house = 'house', group = 'class', fest = 'fest';
 
-typedef _Item = ({String sku, String name, int price});
+typedef CatalogItem = ({String sku, String name, int price});
 
 /// Everything money can buy. Looks are bought once and change no score, no
 /// clock and no owl. Topics, lengths, kinds, captions and chairs to sit on are
 /// not here and never will be.
-final List<_Item> catalog = [
+final List<CatalogItem> catalog = [
   for (final (kind, price, all) in const [
     (
       'place',
@@ -85,7 +85,7 @@ class Shop {
   static Never _no(String code, String words) =>
       throw TableException(code: code, message: words);
 
-  static _Item item(String sku) =>
+  static CatalogItem item(String sku) =>
       catalog.where((i) => i.sku == sku).firstOrNull ??
       _no('empty', 'There is no such thing here.');
 

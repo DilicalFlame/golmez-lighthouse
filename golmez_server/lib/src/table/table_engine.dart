@@ -358,10 +358,12 @@ class TableEngine {
 
   void join(Player p) {
     final id = p.id!;
-    if (s.phase == Phase.closed)
+    if (s.phase == Phase.closed) {
       _no('table_not_found', 'That table is closed.');
-    if (s.blocked.contains(id))
+    }
+    if (s.blocked.contains(id)) {
       _no('table_not_found', 'No table has that code.');
+    }
     if (_guest(id) case final g?) {
       g
         ..online = true
@@ -390,8 +392,9 @@ class TableEngine {
         ..chair = p.chair;
       return _changed();
     }
-    if (_here.length >= maxSeats)
+    if (_here.length >= maxSeats) {
       _no('table_full', 'All eight chairs are taken.');
+    }
     s.seats.add(
       SeatState(
         playerId: id,
@@ -582,8 +585,9 @@ class TableEngine {
   void start(int me) {
     _host(me);
     _in({Phase.lobby});
-    if (_active.length < 2)
+    if (_active.length < 2) {
       _no('need_two', 'Two people are enough. One is not.');
+    }
     final kind = s.rules.kind;
     if (kind == TableKind.hat && _active.length < 3) {
       _no('need_two', 'A Hat Table needs three people.');
@@ -1239,8 +1243,9 @@ class TableEngine {
       _endSpeech();
       return _changed();
     }
-    if (!s.rules.allowTyped && s.rules.kind != TableKind.silent)
+    if (!s.rules.allowTyped && s.rules.kind != TableKind.silent) {
       _no('wrong_phase', 'This table only speaks.');
+    }
     if (s.turn?.playerId == me && s.step != TalkStep.answer) _no('own_turn');
     _checkBuild(buildOn);
     final clean = _line(text, 240);
