@@ -1033,7 +1033,9 @@ Future<void> shoot(
         overrides: [
           if (reads == null) playerProvider.overrideWith(_Me.new),
           plansProvider.overrideWith(
-            (ref) async => [plan, plan.copyWith(worked: 'worked', stars: 3)],
+            (ref) async => name == 'c4-no-plans'
+                ? []
+                : [plan, plan.copyWith(worked: 'worked', stars: 3)],
           ),
           if (reads == null) ...[
             newsProvider.overrideWith((ref) => Stream.value(news)),
@@ -1181,6 +1183,19 @@ void main() {
       quiet,
       keeper,
     ], cat.text);
+  });
+  testWidgets('a first look at Plans', (t) async {
+    await shoot(
+      t,
+      'c4-no-plans',
+      const Size(360, 760),
+      PlansTab(NavBar(1, (_) {})),
+      [
+        playerProvider.overrideWith(_Me.new),
+        keeperProvider.overrideWith((ref) async => false),
+      ],
+      'MAKE A PLAN',
+    );
   });
   testWidgets('every drawn picture', (t) async {
     // The spec shows the same drawings: see pics.py there.

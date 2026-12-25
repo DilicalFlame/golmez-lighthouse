@@ -215,6 +215,7 @@ class _PlansTabState extends ConsumerState<PlansTab> {
   @override
   Widget build(BuildContext context) {
     final plans = ref.watch(plansProvider);
+    final none = plans.value?.isEmpty ?? false;
     final shown = [
       for (final p in plans.value ?? const <Plan>[])
         if (_only == 0 || (_only == 1) == (p.worked == 'worked')) p,
@@ -224,12 +225,44 @@ class _PlansTabState extends ConsumerState<PlansTab> {
       head: const Bar('PLANS', left: SizedBox()),
       nav: widget.nav,
       children: [
-        Chips(
-          const {0: 'All', 1: 'Worked', 2: 'To try'},
-          (i) => i == _only,
-          (i) => setState(() => _only = i),
-        ),
-        const Gap(3),
+        // Somebody new has to learn what a plan is before they can want one.
+        if (none) ...[
+          const Gap(3),
+          const Mid('No plans yet', F.ti, slab: true),
+          const Gap(2),
+          const Mid(
+            'A plan is what your table agrees to do about a problem.',
+            F.bd,
+            w: 700,
+          ),
+          const Gap(5),
+          Builder(
+            builder: (context) => Row(
+              children: [
+                for (final (icon, what) in const [
+                  (FontAwesomeIcons.comments, 'Talk it over'),
+                  (FontAwesomeIcons.diagramProject, 'Draw the plan'),
+                  (FontAwesomeIcons.solidStar, 'Earn its stars'),
+                ])
+                  Expanded(
+                    child: Column(
+                      spacing: 1.4 * context.u,
+                      children: [Pic(icon, 11), Mid(what, F.sm)],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const Gap(7),
+          const Sc('See what others made'),
+        ] else ...[
+          Chips(
+            const {0: 'All', 1: 'Worked', 2: 'To try'},
+            (i) => i == _only,
+            (i) => setState(() => _only = i),
+          ),
+          const Gap(3),
+        ],
         Tiles([
           (
             icon: FontAwesomeIcons.trophy,
@@ -254,11 +287,9 @@ class _PlansTabState extends ConsumerState<PlansTab> {
             sub: 'Tap to try again',
             onTap: () => ref.invalidate(plansProvider),
           )
-        else if (shown.isEmpty && !plans.isLoading) ...[
-          const Gap(16),
-          const Mid('An empty shelf', F.ti, slab: true),
-          const Gap(2),
-          const Mid('Plans you seal with friends are kept here.', F.bd, w: 700),
+        else if (shown.isEmpty && !none && !plans.isLoading) ...[
+          const Gap(8),
+          Mid(_only == 1 ? 'None has worked yet' : 'Nothing left to try', F.bd),
         ],
         for (final p in shown)
           Builder(
@@ -274,6 +305,12 @@ class _PlansTabState extends ConsumerState<PlansTab> {
               onTap: () => go(context, PlanPage(p)),
             ),
           ),
+      ],
+      foot: [
+        Builder(
+          builder: (context) =>
+              Btn('MAKE A PLAN', () => go(context, const KindPage())),
+        ),
       ],
     );
   }
