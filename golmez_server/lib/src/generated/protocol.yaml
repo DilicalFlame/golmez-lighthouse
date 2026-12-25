@@ -18,6 +18,9 @@ jwtRefresh:
 account:
   - guest:
   - me:
+  - carry:
+  - bring:
+  - delete:
 plan:
   - keep:
   - chooseShape:

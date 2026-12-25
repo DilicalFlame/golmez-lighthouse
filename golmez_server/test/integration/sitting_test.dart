@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:golmez_server/src/generated/protocol.dart';
 import 'package:golmez_server/src/safety/stop_list.dart';
+import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:test/test.dart';
 
 import 'test_tools/serverpod_test_tools.dart';
@@ -119,6 +120,13 @@ void main() {
         },
       );
 
+      setUpAll(
+        () => AuthServices.set(
+          tokenManagerBuilders: [JwtConfigFromPasswords()],
+          identityProviderBuilders: [],
+        ),
+      );
+
       test(
         'when every author agrees then a plan is public, without names',
         () async {
@@ -192,11 +200,40 @@ void main() {
           expect(again.proposals.single.text, 'Phones at dinner');
           await endpoints.sitting.leave(c, again.sittingId);
 
-          await endpoints.plan.show(a, id, false, true);
+          // Riya signs in on an account that has played before.
+          final account = as(8);
+          final before = await endpoints.account.guest(
+            account,
+            'Riya K',
+            2,
+            true,
+          );
+          final secret = await endpoints.account.carry(a);
+          final after = await endpoints.account.bring(account, secret);
+          expect(after.id, before.id);
+          await expectLater(
+            endpoints.account.bring(c, secret),
+            refuses('nothing'),
+          );
+          expect(await endpoints.plan.mine(a), isEmpty);
+          final moved = (await endpoints.plan.mine(account)).single;
+          expect(moved.people.first.playerId, before.id);
+          expect(moved.shown, isTrue);
+          await endpoints.plan.show(account, id, false, true);
           await expectLater(
             endpoints.public.plan(sessionBuilder, id),
             refuses('plan_not_found'),
           );
+
+          // Kabir leaves for good: the plan stays, the name does not.
+          await endpoints.account.delete(b);
+          expect(
+            (await endpoints.plan.mine(account)).single.people.last.nickname,
+            'A former guest',
+          );
+          // Nobody is left: the plan goes too.
+          await endpoints.account.delete(account);
+          expect(await Plan.db.findById(session, id), isNull);
           await endpoints.sitting.leave(a, t.sittingId);
         },
       );

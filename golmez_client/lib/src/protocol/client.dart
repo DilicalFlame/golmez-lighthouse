@@ -415,6 +415,29 @@ class EndpointAccount extends _isc.EndpointRef {
         'me',
         {},
       );
+
+  /// Before signing in: a secret that lets the account take this guest over.
+  _ida.Future<String> carry() => caller.callServerEndpoint<String>(
+    'account',
+    'carry',
+    {},
+  );
+
+  /// After signing in: the guest becomes this account, plans and stars too.
+  _ida.Future<_iv7a0s3c.Player> bring(String secret) =>
+      caller.callServerEndpoint<_iv7a0s3c.Player>(
+        'account',
+        'bring',
+        {'secret': secret},
+      );
+
+  /// Takes this person out of everything. Plans stay with the others at the
+  /// table, where the name becomes a former guest.
+  _ida.Future<void> delete() => caller.callServerEndpoint<void>(
+    'account',
+    'delete',
+    {},
+  );
 }
 
 /// Choosing, making and sealing, and the shelf of finished plans.

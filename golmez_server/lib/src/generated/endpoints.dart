@@ -487,6 +487,45 @@ class Endpoints extends _is.EndpointDispatch {
                 session,
               ),
         ),
+        'carry': _is.MethodConnector(
+          name: 'carry',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['account'] as _iaho7ul5.AccountEndpoint)
+                  .carry(session),
+        ),
+        'bring': _is.MethodConnector(
+          name: 'bring',
+          params: {
+            'secret': _is.ParameterDescription(
+              name: 'secret',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['account'] as _iaho7ul5.AccountEndpoint).bring(
+                    session,
+                    params['secret'],
+                  ),
+        ),
+        'delete': _is.MethodConnector(
+          name: 'delete',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['account'] as _iaho7ul5.AccountEndpoint)
+                  .delete(session),
+        ),
       },
     );
     connectors['plan'] = _is.EndpointConnector(
