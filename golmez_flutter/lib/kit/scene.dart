@@ -18,6 +18,18 @@ final _faces = [
   (h400, skA, brand.j600),
 ];
 
+/// Wood, its dark edge, its shine and its middle.
+final _woods = {
+  'mango': (h600, h800, h400, h200),
+  'night': (brand.j600, brand.n800, brand.j400, brand.j200),
+  'marble': (c200, const Color(0xFFB9A98C), c050, c050),
+  'brass': (h800, const Color(0xFF4A3205), h200, h100),
+};
+
+/// The top of the table we sit at, set by the page that shows one.
+// ponytail: one for the whole app, since one table is on screen at a time.
+String tableLook = 'mango';
+
 enum Pose { stand, speak, cheer }
 
 /// Draws with the design book's own millimetres: x to the right, y down.
@@ -337,14 +349,16 @@ class Pen {
   // ---------------------------------------------------------- furniture
 
   /// The round table from above.
-  void table(double x, double y, double r) {
+  void table(double x, double y, double r, {String? look}) {
+    final (wood, edge, shine, mid) =
+        _woods[look ?? tableLook] ?? _woods['mango']!;
     circle(x, y, r * 1.5, h200, 0.10);
     circle(x, y + 0.05 * r, r * 1.05, c.n900);
-    circle(x, y + 0.045 * r, r, h800);
-    circle(x, y, r, h600);
-    canvas.drawCircle(Offset(x, y), r * 0.93, line(h800, 0.25, 0.5));
-    circle(x, y, r * 0.8, h400, 0.35);
-    circle(x, y, r * 0.55, h200, 0.35);
+    circle(x, y + 0.045 * r, r, edge);
+    circle(x, y, r, wood);
+    canvas.drawCircle(Offset(x, y), r * 0.93, line(edge, 0.25, 0.5));
+    circle(x, y, r * 0.8, shine, 0.35);
+    circle(x, y, r * 0.55, mid, 0.35);
   }
 
   /// Where person [i] of [n] sits; the first is at the bottom.
@@ -355,8 +369,9 @@ class Pen {
 
   /// The table from the side; y is its top.
   void sideTable(double x, double y, double w) {
+    final (wood, edge, shine, _) = _woods[tableLook] ?? _woods['mango']!;
     oval(x, y + 0.95 * w, 0.62 * w, 0.1 * w, c.n900, 0.4);
-    box(x - 0.09 * w, y, 0.18 * w, 0.9 * w, h800);
+    box(x - 0.09 * w, y, 0.18 * w, 0.9 * w, edge);
     canvas.drawPath(
       Path()
         ..moveTo(x - 0.42 * w, y + 0.95 * w)
@@ -369,12 +384,12 @@ class Pen {
           y + 0.95 * w,
         )
         ..close(),
-      _p(h800),
+      _p(edge),
     );
     oval(x, y + 0.04 * w, w * 1.03, w * 0.36, c.n900);
-    oval(x, y + 0.06 * w, w, w * 0.32, h800);
-    oval(x, y, w, w * 0.32, h600);
-    oval(x, y, w * 0.76, w * 0.22, h400, 0.45);
+    oval(x, y + 0.06 * w, w, w * 0.32, edge);
+    oval(x, y, w, w * 0.32, wood);
+    oval(x, y, w * 0.76, w * 0.22, shine, 0.45);
     oval(x, y, w * 0.44, w * 0.12, h100, 0.4);
   }
 

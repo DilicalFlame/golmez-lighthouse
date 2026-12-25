@@ -8,6 +8,7 @@ import '../table/mic.dart';
 import 'account.dart';
 import 'arrive.dart';
 import 'circle.dart';
+import 'keepers.dart';
 import 'learn.dart';
 import 'plans.dart';
 
@@ -99,6 +100,14 @@ class YouTab extends ConsumerWidget {
           rightWidget: chevron,
           onTap: () => go(context, const CirclesPage()),
         ),
+        if (ref.watch(keeperProvider).value ?? false)
+          R(
+            "Keepers' console",
+            icon: FontAwesomeIcons.key,
+            sub: 'Reports, topics, costs',
+            rightWidget: chevron,
+            onTap: () => go(context, const KeepersPage()),
+          ),
         R(
           'Name and face',
           icon: FontAwesomeIcons.user,
@@ -287,6 +296,12 @@ class PrivacyPage extends StatelessWidget {
     sky: Sky.night,
     head: const Bar('PRIVACY'),
     foot: [
+      Builder(
+        builder: (context) => Quiet(
+          'People I never sit with',
+          () => go(context, const BlockedPage()),
+        ),
+      ),
       Quiet(
         'Delete everything of mine',
         () => go(context, const LeavingPage()),
@@ -315,4 +330,36 @@ class PrivacyPage extends StatelessWidget {
       ),
     ],
   );
+}
+
+final blockedProvider = FutureProvider.autoDispose<Map<int, String>>(
+  (ref) => client.safety.blocked(),
+);
+
+class BlockedPage extends ConsumerWidget {
+  const BlockedPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(blockedProvider);
+    return Page56(
+      sky: Sky.night,
+      head: const Bar('NEVER TOGETHER'),
+      children: [
+        if (all.value?.isEmpty ?? false) ...[
+          const Gap(20),
+          const Mid('Nobody. Good.', F.ti, slab: true),
+        ],
+        for (final e in (all.value ?? const <int, String>{}).entries)
+          R(
+            e.value,
+            icon: FontAwesomeIcons.userSlash,
+            sub: 'Tap to allow it again',
+            onTap: () async {
+              await client.safety.unblock(e.key);
+              ref.invalidate(blockedProvider);
+            },
+          ),
+      ],
+    );
+  }
 }

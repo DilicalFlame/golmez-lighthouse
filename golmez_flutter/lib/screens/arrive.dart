@@ -9,6 +9,7 @@ import '../table/link.dart';
 import 'account.dart';
 import 'hall.dart';
 import 'home.dart';
+import 'open.dart';
 import 'scan.dart';
 import 'new_table.dart';
 
@@ -388,6 +389,12 @@ class _JoinPageState extends ConsumerState<JoinPage> {
                       ],
                     ),
                   ),
+                Builder(
+                  builder: (context) => Quiet(
+                    'Find an open table',
+                    () => go(context, const OpenTablesPage()),
+                  ),
+                ),
               ],
             ),
           ),

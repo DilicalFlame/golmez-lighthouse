@@ -6,6 +6,7 @@ import 'kit/kit.dart';
 import 'screens/arrive.dart';
 import 'screens/card.dart';
 import 'screens/home.dart';
+import 'screens/keepers.dart';
 import 'screens/landing.dart';
 import 'screens/stage.dart';
 import 'table/link.dart';
@@ -34,7 +35,7 @@ class GolmezApp extends StatelessWidget {
       ),
     ),
     // `/screen` is the television, `/t/4827` sits down at a table,
-    // `/p/12` is a plan its authors made public.
+    // `/p/12` is a plan its authors made public, `/keepers` is for the team.
     onGenerateInitialRoutes: (name) => [_route(name)],
     onGenerateRoute: (s) => _route(s.name ?? '/'),
   );
@@ -54,6 +55,8 @@ class GolmezApp extends StatelessWidget {
       builder: (_) => Scaffold(
         body: path.firstOrNull == 'screen'
             ? const StagePage()
+            : path.firstOrNull == 'keepers'
+            ? const KeepersPage()
             : planId != null
             ? PublicPlanPage(planId)
             : Gate(code: code),

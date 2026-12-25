@@ -23,7 +23,10 @@ import 'package:golmez/screens/make.dart';
 import 'package:golmez/screens/new_table.dart';
 import 'package:golmez/screens/plans.dart';
 import 'package:golmez/screens/stage.dart';
+import 'package:golmez/screens/keepers.dart';
+import 'package:golmez/screens/open.dart';
 import 'package:golmez/screens/scan.dart';
+import 'package:golmez/screens/shop.dart';
 import 'package:golmez/screens/table_page.dart';
 import 'package:golmez/screens/talk.dart';
 import 'package:golmez/screens/topics.dart';
@@ -165,12 +168,16 @@ TableView view(
   bool poured = false,
   Fix? fix,
   Hat? hat,
+  List<GuestView> guests = const [],
+  List<SentChit> sent = const [],
+  bool open = false,
+  bool hosted = false,
 }) => TableView(
   sittingId: 1,
   code: '4827',
   seq: 1,
   round: 1,
-  rules: Rules(tota: true, kind: kind),
+  rules: Rules(tota: true, kind: kind, open: open, hosted: hosted),
   debate: debate,
   debatePoured: poured,
   fix: fix,
@@ -212,6 +219,9 @@ TableView view(
   pourCount: 3,
   pourNeed: 4,
   myPour: pour,
+  guests: guests,
+  sent: sent,
+  guest: guests.any((g) => g.playerId == me),
   myNotes: [
     NoteItem(id: 1, kind: ChitKind.idea, text: 'Trade bananas for cat time'),
     NoteItem(id: 2, kind: ChitKind.problem, text: 'The cat likes it there'),
@@ -536,6 +546,67 @@ final phones = <String, Widget Function()>{
       kinds: {'idea': 27, 'problem': 17, 'variable': 12, 'opinion': 8},
     ),
   ),
+  '20-open': () => const OpenTablesPage(),
+  '21-manners': () => MannersPage(openTables.first),
+  '22-waiting': () => GuestPage(
+    view(
+      Phase.talk,
+      me: 21,
+      open: true,
+      guests: audience(1),
+      step: TalkStep.speaking,
+      turn: turn(3),
+    ),
+    said,
+  ),
+  '23-audience': () => GuestPage(
+    view(Phase.talk, me: 21, hosted: true, guests: audience(9)),
+    null,
+  ),
+  '24-audience-pour': () => GuestPage(
+    view(
+      Phase.talk,
+      me: 21,
+      hosted: true,
+      guests: audience(9),
+      step: TalkStep.pouring,
+      turn: turn(3, text: 'Trade bananas'),
+    ),
+    null,
+  ),
+  '25-audience-end': () => GuestPage(
+    view(Phase.result, me: 21, hosted: true, guests: audience(9), v: verdict),
+    null,
+  ),
+  '26-host-room': () => HostRoomPage(
+    1,
+    shown: view(
+      Phase.talk,
+      hosted: true,
+      n: 8,
+      guests: audience(9),
+      line: [2, 5],
+      step: TalkStep.speaking,
+      turn: turn(3),
+      sent: [
+        SentChit(
+          id: 1,
+          playerId: 22,
+          nickname: 'Dev',
+          text: 'What does the cat want?',
+        ),
+      ],
+    ),
+  ),
+  '27-paid-deck': () => const PaidDeckPage('deck:love'),
+  '28-looks': () => const LooksPage(),
+  '29-pass': () => const PassPage(),
+  '30-pass-done': () => PassDonePage(shopItems.first),
+  '31-gift': () => const RedeemPage(),
+  '32-decks': () => DecksTab(NavBar(2, (_) {})),
+  '33-blocked': () => const BlockedPage(),
+  '34-one-report': () => OneReportPage(reportRows.first),
+  '35-mark': () => MarkPage(labPlans.first),
   '96-scan': () => const ScanPage(camera: SizedBox()),
   '97-events': () => const EventsPage(),
   '93-invites': () => const InvitesPage(),
@@ -631,6 +702,154 @@ final news = News(
     ),
   ],
 );
+
+List<GuestView> audience(int n) => [
+  for (var i = 0; i < n; i++)
+    GuestView(
+      playerId: 21 + i,
+      nickname: names[i % 5],
+      person: i % 8 + 1,
+      why: i == 1 ? "I read our hostel's water meter every week" : null,
+    ),
+];
+final openTables = [
+  for (final (i, (topic, size)) in [
+    ('Two villages, one river', TopicSize.world),
+    ('Exams without marks', TopicSize.campus),
+    ('The last samosa', TopicSize.silly),
+  ].indexed)
+    SittingPeek(
+      sittingId: i,
+      code: '482$i',
+      people: view(Phase.lobby, n: 3 + i).seats,
+      topic: topic,
+      size: size,
+      full: i == 2,
+      watching: i,
+      phase: i == 1 ? Phase.talk : Phase.lobby,
+    ),
+];
+final shopItems = [
+  for (final (sku, name, price) in [
+    ('pass', 'Host pass', 199),
+    ('campus', 'Campus kit', 2499),
+    ('deck:love', 'Love and family', 49),
+    ('deck:work', 'Interviews', 49),
+    ('look:night', 'Night jamun', 79),
+    ('look:marble', 'Marble', 79),
+    ('look:brass', 'Brass', 79),
+  ])
+    ShopItem(
+      sku: sku,
+      name: name,
+      price: price,
+      what: [],
+      owned: false,
+      left: sku == 'pass' ? 12 : null,
+      endsAt: sku == 'pass' ? DateTime(2027, 1, 24) : null,
+    ),
+];
+final reportRows = [
+  for (final (i, (reason, harm)) in [
+    ('Hateful words', 4),
+    ('Something else', 1),
+  ].indexed)
+    ReportRow(
+      id: i,
+      sittingId: 5512,
+      reason: reason,
+      note: 'It happened twice.',
+      excerpt: 'only somebody from your side would think that way',
+      about: true,
+      harm: harm,
+      at: DateTime.now().subtract(Duration(hours: 3 - i)),
+      closing: i == 0,
+    ),
+];
+final labPlans = [
+  for (final (i, t) in ['Phone free dinner', 'Two queues'].indexed)
+    LabPlan(
+      planId: i,
+      topic: t,
+      asText: '1. Put the phones in a box\n2. Eat together',
+      owl: 83 - i * 20,
+      people: 78 - i * 14,
+      mine: i == 0 ? 80 : null,
+    ),
+];
+final consoleData = [
+  keeperProvider.overrideWith((ref) async => true),
+  tonightProvider.overrideWith(
+    (ref) async => Tonight(
+      tables: 42,
+      people: 183,
+      plans: 116,
+      usual: 104,
+      owlMillis: 11000,
+      spent: 61100,
+      limit: 150000,
+      hours: [
+        2,
+        1,
+        0,
+        0,
+        1,
+        3,
+        5,
+        4,
+        6,
+        8,
+        11,
+        14,
+        18,
+        22,
+        9,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+      ],
+      reports: 2,
+      oldestReport: DateTime.now().subtract(const Duration(hours: 3)),
+      topicsWaiting: 1,
+    ),
+  ),
+  keeperTopicsProvider.overrideWith(
+    (ref) async => [
+      for (final (i, s) in TopicState.values.indexed)
+        TopicRow(
+          text: cat.text,
+          card: cat,
+          state: s,
+          approvals: [],
+          plays: 640,
+          skips: i * 60,
+        ),
+    ],
+  ),
+  labProvider.overrideWith((ref) async => labPlans),
+  reportsProvider.overrideWith((ref) async => reportRows),
+  costsProvider.overrideWith(
+    (ref) async => CostView(
+      days: [],
+      sittings: 59,
+      speech: 59800,
+      owl: 1062,
+      limit: 150000,
+    ),
+  ),
+  switchesProvider.overrideWith(
+    (ref) async => {'voice': true, 'openTables': true, 'passes': false},
+  ),
+  giftsProvider.overrideWith(
+    (ref) async => [GiftCode(code: 'K7PMQ2RX4A', sku: 'pass', left: 9)],
+  ),
+];
 
 final events = [
   for (final (i, (topic, stage)) in [
@@ -765,6 +984,15 @@ Future<void> shoot(
           newsProvider.overrideWith((ref) => Stream.value(news)),
           circlesProvider.overrideWith((ref) async => [circle]),
           eventsProvider.overrideWith((ref) async => events),
+          if (overrides.isEmpty)
+            keeperProvider.overrideWith((ref) async => false),
+          openTablesProvider.overrideWith((ref) async => openTables),
+          shopProvider.overrideWith((ref) async => shopItems),
+          paidDeckProvider.overrideWith(
+            (ref, sku) async =>
+                DeckView(item: shopItems[2], total: 20, cards: [cat, cat, cat]),
+          ),
+          blockedProvider.overrideWith((ref) async => {2: 'Kabir'}),
           ...overrides.cast(),
         ],
         child: MaterialApp(
@@ -780,7 +1008,11 @@ Future<void> shoot(
       ),
     ),
   );
-  await tester.pump(const Duration(milliseconds: 50));
+  // One frame for each thing a page waits for: the person, the list.
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  expect(find.text('One moment'), findsNothing);
   await tester.pump(const Duration(seconds: 2));
   expect(tester.takeException(), isNull, reason: name);
   final dir = Platform.environment['GOLMEZ_SHOTS'];
@@ -834,6 +1066,25 @@ void main() {
     testWidgets(e.key, (t) async {
       await shoot(t, '${e.key}-small', const Size(320, 568), e.value());
       await shoot(t, e.key, const Size(360, 760), e.value());
+    });
+  }
+  for (var i = 0; i < 7; i++) {
+    testWidgets('the console, page $i', (t) async {
+      final data = consoleData;
+      await shoot(
+        t,
+        'k$i-console',
+        const Size(1440, 900),
+        KeepersPage(at: i),
+        data,
+      );
+      await shoot(
+        t,
+        'k$i-console-phone',
+        const Size(360, 640),
+        KeepersPage(at: i),
+        data,
+      );
     });
   }
   for (final e in stages.entries) {

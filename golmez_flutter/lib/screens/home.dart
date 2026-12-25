@@ -36,6 +36,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(playerProvider).value!;
+    tableLook = me.look;
     final nav = NavBar(_at, (i) => setState(() => _at = i));
     return switch (_at) {
       1 => PlansTab(nav),
@@ -88,6 +89,18 @@ class _TableTab extends ConsumerWidget {
             ),
           ],
         ),
+        if (me.warning case final warning?)
+          R(
+            'Please read this',
+            icon: FontAwesomeIcons.triangleExclamation,
+            sub: warning,
+            on: true,
+            right: 'OK',
+            onTap: () async {
+              await client.account.heardWarning();
+              await ref.read(playerProvider.notifier).refresh();
+            },
+          ),
         if (chair != null || (news?.remakes.isNotEmpty ?? false))
           R(
             chair != null

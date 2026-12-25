@@ -241,7 +241,7 @@ class _RulesPageState extends State<RulesPage> {
     Pace.full => 45,
     Pace.deep => 90,
   };
-  bool _typed = true, _tota = false;
+  bool _typed = true, _tota = false, _open = false, _hosted = false;
 
   @override
   Widget build(BuildContext context) => Page56(
@@ -283,6 +283,22 @@ class _RulesPageState extends State<RulesPage> {
         _tota,
         () => setState(() => _tota = !_tota),
       ),
+      if (widget.kind == TableKind.round) ...[
+        Toggle(
+          'Open to strangers',
+          'Anyone 18 or older may sit',
+          FontAwesomeIcons.doorOpen,
+          _open,
+          () => setState(() => _open = !_open),
+        ),
+        Toggle(
+          'With an audience',
+          'Up to 100 pour and ask for a chair',
+          FontAwesomeIcons.users,
+          _hosted,
+          () => setState(() => _hosted = !_hosted),
+        ),
+      ],
       const R(
         'The judge',
         icon: FontAwesomeIcons.gavel,
@@ -299,6 +315,8 @@ class _RulesPageState extends State<RulesPage> {
               allowTyped: _typed,
               tota: _tota,
               kind: widget.kind,
+              open: _open,
+              hosted: _hosted,
             ),
           );
           if (widget.topic case final topic?) {

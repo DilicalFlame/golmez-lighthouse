@@ -12,6 +12,7 @@ import 'hall.dart';
 import 'judge.dart';
 import 'kinds.dart';
 import 'make.dart';
+import 'open.dart';
 import 'talk.dart';
 import 'topics.dart';
 
@@ -44,7 +45,7 @@ class TablePage extends ConsumerWidget {
         );
       }
     });
-    if (link.gone != null || (v != null && v.me == null)) {
+    if (link.gone != null || (v != null && v.me == null && !v.guest)) {
       return Page56(
         sky: Sky.gloomy,
         floor: 40,
@@ -57,6 +58,7 @@ class TablePage extends ConsumerWidget {
         foot: [Btn('BACK TO THE TERRACE', () => Navigator.of(context).pop())],
       );
     }
+    tableLook = v?.look ?? 'mango';
     if (v == null || link.lost) return _Lost(v?.me?.person ?? 2, v != null);
     return PopScope(
       canPop: v.phase == Phase.closed,
@@ -68,6 +70,7 @@ class TablePage extends ConsumerWidget {
   }
 
   Widget _phase(TableView v, Link link) => switch (v.phase) {
+    _ when v.guest => GuestPage(v, link.caption),
     Phase.lobby => LobbyPage(v),
     Phase.topic when v.debate != null => DebateSidesPage(v),
     Phase.topic when v.fix != null => FixPage(v),
@@ -179,7 +182,17 @@ Future<void> stopSheet(BuildContext context, TableView v) {
     return [
       const Mid('Pause', F.ti, slab: true),
       const Gap(3),
-      if (live.contains(v.phase) && v.canSkip)
+      if (v.iHost && (v.rules.open || v.rules.hosted))
+        R(
+          'The audience',
+          icon: FontAwesomeIcons.users,
+          sub:
+              '${v.guests.length} here, '
+              '${v.guests.where((g) => g.why != null).length} asking for a '
+              'chair',
+          onTap: () => go(context, HostRoomPage(id)),
+        ),
+      if (!v.guest && live.contains(v.phase) && v.canSkip)
         R(
           'Change the topic',
           icon: FontAwesomeIcons.forward,
@@ -384,6 +397,16 @@ class LobbyPage extends StatelessWidget {
             v.fix == null &&
             v.hallId == null)
           Quiet('Suggest another', () => _suggest(context)),
+        if (v.rules.open || v.rules.hosted) ...[
+          const Gap(1),
+          Note(
+            v.rules.open
+                ? 'An open table: anyone may sit. Newcomers hear one turn first.'
+                : 'With an audience of up to a hundred. They pour and send '
+                      'chits.',
+            icon: FontAwesomeIcons.users,
+          ),
+        ],
         if (_kindNotes[v.rules.kind] case (final icon, final words)) ...[
           const Gap(1),
           Note(words, icon: icon),
@@ -670,6 +693,15 @@ Future<void> chairSheet(BuildContext context, TableView v, SeatView s) => sheet(
         ),
       ] else
         Mid(s.host ? 'Hosting tonight' : 'At the table', F.bd),
+      if (s.playerId != v.meId) ...[
+        const Gap(1),
+        R(
+          'Never seat us together again',
+          icon: FontAwesomeIcons.userSlash,
+          sub: 'They are not told',
+          onTap: () => then(client.safety.block(s.playerId)),
+        ),
+      ],
     ];
   },
 );

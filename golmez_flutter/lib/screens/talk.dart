@@ -7,7 +7,9 @@ import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import '../table/mic.dart';
+import 'arrive.dart';
 import 'kinds.dart';
+import 'open.dart';
 import 'table_page.dart';
 
 /// Around the table: ask, speak, pour, answer.
@@ -161,6 +163,20 @@ class _Listening extends StatelessWidget {
           for (final c in v.chits.reversed)
             ChitRow(c, v.by(c), onTap: () => chitSheet(context, v, c)),
         ],
+        if (v.iHost && v.guests.isNotEmpty)
+          Builder(
+            builder: (context) => R(
+              'The audience',
+              icon: FontAwesomeIcons.users,
+              sub:
+                  '${v.guests.length} here, '
+                  '${v.guests.where((g) => g.why != null).length} asking, '
+                  '${v.sent.length} chits',
+              on: v.sent.isNotEmpty,
+              rightWidget: chevron,
+              onTap: () => go(context, HostRoomPage(id)),
+            ),
+          ),
         if (v.rules.tota && !waiting)
           Builder(
             builder: (context) => R(
@@ -234,6 +250,11 @@ Future<void> chitSheet(BuildContext context, TableView v, ChitView c) =>
       final from = v.chit(c.buildOnId);
       return [
         ChitRow(c, '${v.by(c)}, ${kindNames[c.kind]!.toLowerCase()}'),
+        if (v.iHost && (v.rules.open || v.rules.hosted))
+          Quiet('Take this chit off the table', () async {
+            await client.open.removeChit(v.sittingId, c.id);
+            if (context.mounted) shut(context);
+          }),
         if (c.words != null && c.words != c.text) ...[
           const Gap(1),
           Note('“${c.words}”', icon: FontAwesomeIcons.quoteLeft),
