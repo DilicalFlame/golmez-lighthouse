@@ -69,6 +69,7 @@ class AccountEndpoint extends Endpoint {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
   }) async {
     if (owlLanguage != null && !owlLanguages.containsKey(owlLanguage)) {
@@ -83,6 +84,7 @@ class AccountEndpoint extends Endpoint {
         captions: captions,
         alwaysType: alwaysType,
         keepWords: keepWords,
+        nearby: nearby,
         owlLanguage: owlLanguage,
       ),
     );
@@ -116,6 +118,7 @@ class AccountEndpoint extends Endpoint {
         'captions': me.captions,
         'alwaysType': me.alwaysType,
         'keepWords': me.keepWords,
+        'nearby': me.nearby,
         'owlLanguage': me.owlLanguage,
         'table': me.look,
       },

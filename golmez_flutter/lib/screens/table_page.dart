@@ -323,12 +323,6 @@ class _ReportPageState extends State<ReportPage> {
 
 // ------------------------------------------------------------------ lobby
 
-String joinLink(String code) {
-  final base = Uri.base;
-  final web = base.scheme.startsWith('http');
-  return web ? '${base.origin}/#/t/$code' : 'https://golmez.app/#/t/$code';
-}
-
 class LobbyPage extends StatelessWidget {
   const LobbyPage(this.v, {super.key});
   final TableView v;
@@ -375,6 +369,7 @@ class LobbyPage extends StatelessWidget {
           onTap: (i) => chairSheet(context, v, v.seats[i]),
           on: [chitOn(0, 0, 9, c050, 6)],
         ),
+        if (v.hallId == null) _NearHere(v),
         if (v.proposals.isEmpty)
           Mid(
             v.iHost
@@ -410,20 +405,32 @@ class LobbyPage extends StatelessWidget {
         const Gap(1),
         if (v.iHost)
           Builder(
-            builder: (context) => Column(
+            builder: (context) => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 8 * context.u,
               children: [
-                R(
-                  'Put it on a big screen',
-                  icon: FontAwesomeIcons.tv,
+                Prop(
+                  'Big screen',
+                  14,
+                  (p) {
+                    p.canvas
+                      ..translate(1.5, 0.3)
+                      ..scale(1.1);
+                    pics[FontAwesomeIcons.tv]!(p);
+                  },
+                  label: 'Put it on a big screen',
                   onTap: () => go(context, PairPage(v.sittingId)),
                 ),
                 if (v.rules.kind != TableKind.debate)
-                  Toggle(
-                    'AI seat: Tota',
-                    'Speaks only when asked',
-                    FontAwesomeIcons.robot,
-                    v.rules.tota,
-                    () => v.rules.tota
+                  Prop(
+                    v.rules.tota ? 'Tota sits here' : 'Invite Tota',
+                    10,
+                    (p) => p.tota(5, 11.2, 4.3),
+                    on: v.rules.tota,
+                    label: v.rules.tota
+                        ? 'Tota, the AI seat, is at the table. Send him away'
+                        : 'Invite Tota, the AI seat',
+                    onTap: () => v.rules.tota
                         ? client.sitting.rules(
                             v.sittingId,
                             v.rules.copyWith(tota: false),
@@ -450,6 +457,64 @@ class LobbyPage extends StatelessWidget {
         else
           Btn('${v.nameOf(v.hostId).toUpperCase()} WILL START', null),
       ],
+    );
+  }
+}
+
+/// Friends on the same Wi-Fi who have no table yet. One tap calls them over.
+class _NearHere extends ConsumerStatefulWidget {
+  const _NearHere(this.v);
+  final TableView v;
+  @override
+  ConsumerState<_NearHere> createState() => _NearHereState();
+}
+
+class _NearHereState extends ConsumerState<_NearHere> {
+  final _called = <int>{};
+  @override
+  Widget build(BuildContext context) {
+    final near = [
+      for (final p in ref.watch(nearProvider).value?.people ?? <NearPerson>[])
+        if (widget.v.seat(p.playerId) == null) p,
+    ];
+    if (near.isEmpty) return const SizedBox();
+    final u = context.u;
+    return Padding(
+      padding: EdgeInsets.only(bottom: 2 * u),
+      child: Column(
+        spacing: 1.2 * u,
+        children: [
+          const Mid('Also here. Tap to call them over', F.cap),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 2.5 * u,
+            runSpacing: 1.5 * u,
+            children: [
+              for (final p in near.take(8))
+                Prop(
+                  _called.contains(p.playerId) ? 'Called' : p.nickname,
+                  9,
+                  (pen) => pen.guy(
+                    p.person,
+                    4.5,
+                    11.3,
+                    3.6,
+                    pose: _called.contains(p.playerId)
+                        ? Pose.cheer
+                        : Pose.stand,
+                  ),
+                  near: true,
+                  on: _called.contains(p.playerId),
+                  label: 'Call ${p.nickname}',
+                  onTap: () async {
+                    await client.nearby.call(p.playerId);
+                    if (mounted) setState(() => _called.add(p.playerId));
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

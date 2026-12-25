@@ -2,11 +2,13 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:golmez_client/golmez_client.dart';
 
 import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import 'account.dart';
+import 'circle.dart';
 import 'hall.dart';
 import 'home.dart';
 import 'open.dart';
@@ -342,12 +344,7 @@ class _JoinPageState extends ConsumerState<JoinPage> {
                 ),
                 CodePlates(_code),
                 const Gap(3),
-                const Mid(
-                  "Look at the host's phone or the big screen",
-                  F.sm,
-                  w: 700,
-                ),
-                const Gap(5),
+                NearTables(ref.watch(nearProvider).value?.tables ?? const []),
                 for (final row in const ['123', '456', '789', '#0<'])
                   Builder(
                     builder: (context) => Row(
@@ -418,6 +415,58 @@ class _JoinPageState extends ConsumerState<JoinPage> {
     LogicalKeyboardKey.numpad8,
     LogicalKeyboardKey.numpad9,
   ];
+}
+
+/// Tables on the same Wi-Fi, small and from above. One tap sits down.
+class NearTables extends StatelessWidget {
+  const NearTables(this.all, {super.key});
+  final List<SittingPeek> all;
+  @override
+  Widget build(BuildContext context) => all.isEmpty
+      ? const Column(
+          children: [
+            Mid("Look at the host's phone or the big screen", F.sm, w: 700),
+            Gap(1),
+            Mid('Tables on your Wi-Fi show up here', F.cap),
+            Gap(3),
+          ],
+        )
+      : Column(
+          children: [
+            const Mid('Or sit down here', F.sm, slab: true),
+            const Gap(1),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (final t in all.take(3))
+                  Expanded(
+                    child: Tap(
+                      label:
+                          'Table of ${hostOf(t)}, ${t.people.length} people. '
+                          'Sit down',
+                      onTap: () async {
+                        await client.sitting.join(t.code);
+                        if (context.mounted) sitAt(context, t.sittingId);
+                      },
+                      builder: (context, down) => Column(
+                        children: [
+                          Art(15, 14, (p) {
+                            p.table(7.5, 7, down ? 3.6 : 4);
+                            for (final (i, s) in t.people.indexed) {
+                              final o = Pen.chair(7.5, 7, 5.2, i, 8);
+                              p.face(s.person, o.dx, o.dy, 1.6);
+                            }
+                          }),
+                          NearTag(hostOf(t), gold: true),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const Gap(2.5),
+          ],
+        );
 }
 
 /// The table code on four pieces of paper.

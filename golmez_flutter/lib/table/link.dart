@@ -59,6 +59,31 @@ Future<void> _measure() async {
   _measured = true;
 }
 
+/// Who has the app open on the same Wi-Fi, and their tables. The terrace keeps
+/// listening while other pages lie on top of it.
+final nearProvider = StreamProvider.autoDispose<Near>((ref) async* {
+  // A new name, face or choice to hide: come in again.
+  ref.watch(
+    playerProvider.select((p) {
+      final me = p.value;
+      return (me?.id, me?.nickname, me?.person, me?.nearby);
+    }),
+  );
+  var on = true;
+  ref.onDispose(() => on = false);
+  while (on) {
+    try {
+      await for (final n in client.nearby.watch()) {
+        door = n.door;
+        yield n;
+      }
+    } catch (_) {
+      // The line fell. Try again below.
+    }
+    await Future<void>.delayed(const Duration(seconds: 3));
+  }
+});
+
 @immutable
 class Link {
   const Link({

@@ -10,7 +10,6 @@ import '../table/link.dart';
 import 'arrive.dart';
 import 'card.dart';
 import 'home.dart';
-import 'table_page.dart';
 import 'new_table.dart';
 
 final circlesProvider = FutureProvider<List<CircleView>>((ref) async {

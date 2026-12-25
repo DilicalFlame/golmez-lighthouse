@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart';
@@ -305,6 +306,7 @@ class Sitter {
     this.online = true,
     this.says = const [],
     this.invite,
+    this.near = false,
     this.onTap,
   });
 
@@ -313,6 +315,9 @@ class Sitter {
   final String name;
   final int? id;
   final bool host, online;
+
+  /// Is on the same Wi-Fi right now, and wears their name to show it.
+  final bool near;
 
   /// What they answer when they are tapped.
   final List<String> says;
@@ -658,6 +663,16 @@ class _TerraceState extends State<Terrace>
                             child: Center(child: Plate('Drag to look around')),
                           ),
                         ),
+                      for (final x in seen)
+                        if (x.id.startsWith('seat') &&
+                            !(speaking && x.id == said.id))
+                          if (widget.seats[int.parse(x.id.substring(4))]
+                              case Sitter(
+                                near: true,
+                                invite: null,
+                                :final name,
+                              ))
+                            _Tag(e.at(x.x, x.h + x.r * 1.3, x.z), name, h),
                       if (!speaking)
                         for (final x in seen)
                           if (x.id.startsWith('seat'))
@@ -704,6 +719,55 @@ class _TerraceState extends State<Terrace>
           ),
         ),
       );
+}
+
+/// The name of somebody on the same Wi-Fi, above their head.
+class _Tag extends StatelessWidget {
+  const _Tag(this.at, this.name, this.h);
+  final Offset at;
+  final String name;
+  final double h;
+  @override
+  Widget build(BuildContext context) {
+    final u = context.u;
+    return Positioned(
+      left: (at.dx - 12) * u,
+      bottom: (h - at.dy) * u,
+      width: 24 * u,
+      child: IgnorePointer(
+        child: ExcludeSemantics(
+          child: Center(child: NearTag(name)),
+        ),
+      ),
+    );
+  }
+}
+
+/// A name with the waves of a Wi-Fi: this person is here now.
+class NearTag extends StatelessWidget {
+  const NearTag(this.name, {super.key, this.gold = false});
+  final String name;
+  final bool gold;
+  @override
+  Widget build(BuildContext context) {
+    final u = context.u;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 1.5 * u, vertical: 0.6 * u),
+      decoration: BoxDecoration(
+        color: gold ? h400 : c050,
+        borderRadius: BorderRadius.circular(1.6 * u),
+        border: Border.all(color: context.c.n900, width: 0.4 * u),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 1 * u,
+        children: [
+          Ic(FontAwesomeIcons.wifi, F.tiny, color: brand.j400),
+          Flexible(child: Tx.al(name, F.cap, color: brand.n800, lines: 1)),
+        ],
+      ),
+    );
+  }
 }
 
 /// A few words above somebody's head, kept inside the window.
@@ -862,6 +926,44 @@ class _RoundState extends State<Round>
         ? whole
         : Tap(onTap: () => widget.onTap!(i), builder: (_, _) => whole);
   }
+}
+
+/// A drawn thing or person standing beside the table, with its name on a plate.
+class Prop extends StatelessWidget {
+  const Prop(
+    this.name,
+    this.w,
+    this.draw, {
+    super.key,
+    required this.onTap,
+    this.label,
+    this.on = false,
+    this.near = false,
+  });
+  final String name;
+  final String? label;
+
+  /// Millimetres wide; every one is 11.5 high and stands on the lower edge.
+  final double w;
+  final void Function(Pen p) draw;
+  final bool on, near;
+  final FutureOr<void> Function()? onTap;
+  @override
+  Widget build(BuildContext context) => Tap(
+    label: label ?? name,
+    selected: on ? true : null,
+    onTap: onTap,
+    builder: (context, down) => AnimatedSlide(
+      duration: Duration(milliseconds: context.calm ? 0 : 160),
+      offset: Offset(0, down ? -0.12 : 0),
+      child: Column(
+        children: [
+          Art(w, 11.5, draw),
+          near ? NearTag(name, gold: on) : Plate(name, gold: on),
+        ],
+      ),
+    ),
+  );
 }
 
 /// What Vakil Ullu says outside a sitting.

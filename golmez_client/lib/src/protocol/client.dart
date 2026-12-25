@@ -22,6 +22,7 @@ import 'package:golmez_client/src/protocol/hall_event.dart' as _izuj0zi0;
 import 'package:golmez_client/src/protocol/hall_report.dart' as _iml6pjw1;
 import 'package:golmez_client/src/protocol/hall_view.dart' as _i9krs6p8;
 import 'package:golmez_client/src/protocol/lab_plan.dart' as _ivn0dh4o;
+import 'package:golmez_client/src/protocol/near.dart' as _ikzm4omc;
 import 'package:golmez_client/src/protocol/news.dart' as _iriq50wm;
 import 'package:golmez_client/src/protocol/pace.dart' as _i6nzy8l0;
 import 'package:golmez_client/src/protocol/pair_code.dart' as _ibskv0ct;
@@ -432,6 +433,7 @@ class EndpointAccount extends _isc.EndpointRef {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
   }) => caller.callServerEndpoint<_iv7a0s3c.Player>(
     'account',
@@ -442,6 +444,7 @@ class EndpointAccount extends _isc.EndpointRef {
       'captions': captions,
       'alwaysType': alwaysType,
       'keepWords': keepWords,
+      'nearby': nearby,
       'owlLanguage': owlLanguage,
     },
   );
@@ -875,6 +878,29 @@ class EndpointKeeper extends _isc.EndpointRef {
     'keeper',
     'readAgain',
     {'planId': planId},
+  );
+}
+
+/// Finds the people and the tables on the same Wi-Fi, without a code.
+/// {@category Endpoint}
+class EndpointNearby extends _isc.EndpointRef {
+  EndpointNearby(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'nearby';
+
+  _ida.Stream<_ikzm4omc.Near> watch() => caller
+      .callStreamingServerEndpoint<_ida.Stream<_ikzm4omc.Near>, _ikzm4omc.Near>(
+        'nearby',
+        'watch',
+        {},
+        {},
+      );
+
+  _ida.Future<void> call(int playerId) => caller.callServerEndpoint<void>(
+    'nearby',
+    'call',
+    {'playerId': playerId},
   );
 }
 
@@ -1901,6 +1927,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointKeeper keeper = EndpointKeeper(this);
 
+  late final EndpointNearby nearby = EndpointNearby(this);
+
   late final EndpointOpen open = EndpointOpen(this);
 
   late final EndpointPlan plan = EndpointPlan(this);
@@ -1934,6 +1962,7 @@ class Client extends _isc.ServerpodClientShared {
     'circle': circle,
     'hall': hall,
     'keeper': keeper,
+    'nearby': nearby,
     'open': open,
     'plan': plan,
     'problem': problem,

@@ -308,6 +308,49 @@ void main() {
         );
       });
 
+      test('when they share a Wi-Fi then they find each other', () async {
+        final riya = as(41), kabir = as(42), zoya = as(43), dev = as(44);
+        final ids = [
+          for (final (i, s) in [riya, kabir, zoya, dev].indexed)
+            (await endpoints.account.guest(s, 'N$i', i + 1, true)).id!,
+        ];
+        await endpoints.account.settings(dev, nearby: false);
+        final seen = <int, Near>{};
+        final subs = [
+          for (final (i, s) in [riya, kabir, zoya, dev].indexed)
+            endpoints.nearby.watch(s).listen((n) => seen[i] = n),
+        ];
+        Future<void> wait([int ms = 400]) =>
+            Future<void>.delayed(Duration(milliseconds: ms));
+        await wait();
+        List<int> people(int i) => [
+          for (final p in seen[i]!.people) p.playerId,
+        ];
+        expect(people(0), [ids[1], ids[2]]);
+        expect(people(3), isEmpty, reason: 'who hides sees nobody');
+        // A wave, then a table: it shows up without a code.
+        await endpoints.nearby.call(riya, ids[1]);
+        await wait();
+        expect(seen[1]!.call!.from.nickname, 'N0');
+        expect(seen[1]!.call!.code, isNull);
+        final t = await endpoints.sitting.open(riya, Rules(pace: Pace.demo));
+        final sat = endpoints.sitting.watch(riya, t.sittingId).listen((_) {});
+        await wait(2300);
+        expect(seen[1]!.tables.single.code, t.code);
+        expect(people(1), [ids[2]]);
+        await endpoints.nearby.call(riya, ids[1]);
+        await wait();
+        expect(seen[1]!.call!.code, t.code);
+        // Whoever is blocked is gone at once, with their table.
+        await endpoints.safety.block(zoya, ids[0]);
+        await endpoints.sitting.join(kabir, t.code);
+        await wait(2300);
+        expect(seen[2]!.tables, isEmpty);
+        for (final s in [...subs, sat]) {
+          await s.cancel();
+        }
+      });
+
       test('when a gift code is used then it opens once per person', () async {
         final riya = as(24), kabir = as(25);
         final me = await endpoints.account.guest(riya, 'Riya', 2, true);

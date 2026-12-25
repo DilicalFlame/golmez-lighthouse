@@ -16,7 +16,6 @@ import 'judge.dart';
 import 'make.dart';
 import 'new_table.dart';
 import 'plans.dart';
-import 'table_page.dart';
 
 /// Hands what is drawn under [paper] to the share window, or saves it where
 /// there is none.

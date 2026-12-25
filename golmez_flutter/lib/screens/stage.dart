@@ -13,7 +13,6 @@ import 'judge.dart';
 import 'kinds.dart';
 import 'make.dart';
 import 'talk.dart';
-import 'table_page.dart';
 
 /// The big screen, 180 by 101.25 millimetres of the design book. It has no
 /// buttons and shows public things only.

@@ -27,6 +27,7 @@ abstract class Player
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     this.restUntil,
     this.warning,
@@ -39,6 +40,7 @@ abstract class Player
        captions = captions ?? true,
        alwaysType = alwaysType ?? false,
        keepWords = keepWords ?? true,
+       nearby = nearby ?? true,
        owlLanguage = owlLanguage ?? 'english',
        createdAt = createdAt ?? DateTime.now(),
        lastSeenAt = lastSeenAt ?? DateTime.now();
@@ -56,6 +58,7 @@ abstract class Player
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     DateTime? restUntil,
     String? warning,
@@ -89,6 +92,9 @@ abstract class Player
       keepWords: jsonSerialization['keepWords'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['keepWords']),
+      nearby: jsonSerialization['nearby'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['nearby']),
       owlLanguage: jsonSerialization['owlLanguage'] as String?,
       restUntil: jsonSerialization['restUntil'] == null
           ? null
@@ -134,6 +140,9 @@ abstract class Player
   /// Off: what I said is deleted with the sitting, not after thirty days.
   bool keepWords;
 
+  /// Off: people on the same Wi-Fi do not see me, and I do not see them.
+  bool nearby;
+
   String owlLanguage;
 
   DateTime? restUntil;
@@ -160,6 +169,7 @@ abstract class Player
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     DateTime? restUntil = const _isc.$UndefinedDateTime(),
     String? warning,
@@ -182,6 +192,7 @@ abstract class Player
       'captions': captions,
       'alwaysType': alwaysType,
       'keepWords': keepWords,
+      'nearby': nearby,
       'owlLanguage': owlLanguage,
       if (restUntil != null) 'restUntil': restUntil?.toJson(),
       if (warning != null) 'warning': warning,
@@ -206,6 +217,7 @@ abstract class Player
       'captions': captions,
       'alwaysType': alwaysType,
       'keepWords': keepWords,
+      'nearby': nearby,
       'owlLanguage': owlLanguage,
       if (restUntil != null) 'restUntil': restUntil?.toJson(),
       if (warning != null) 'warning': warning,
@@ -236,6 +248,7 @@ class _PlayerImpl extends Player {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     DateTime? restUntil,
     String? warning,
@@ -254,6 +267,7 @@ class _PlayerImpl extends Player {
          captions: captions,
          alwaysType: alwaysType,
          keepWords: keepWords,
+         nearby: nearby,
          owlLanguage: owlLanguage,
          restUntil: restUntil,
          warning: warning,
@@ -278,6 +292,7 @@ class _PlayerImpl extends Player {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     DateTime? restUntil = const _isc.$UndefinedDateTime(),
     Object? warning = _Undefined,
@@ -297,6 +312,7 @@ class _PlayerImpl extends Player {
       captions: captions ?? this.captions,
       alwaysType: alwaysType ?? this.alwaysType,
       keepWords: keepWords ?? this.keepWords,
+      nearby: nearby ?? this.nearby,
       owlLanguage: owlLanguage ?? this.owlLanguage,
       restUntil: restUntil is _isc.UndefinedSentinel
           ? this.restUntil

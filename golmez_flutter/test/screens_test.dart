@@ -751,6 +751,21 @@ final openTables = [
       phase: i == 1 ? Phase.talk : Phase.lobby,
     ),
 ];
+final near = Near(
+  people: [
+    NearPerson(playerId: 31, nickname: 'Asha', person: 6),
+    NearPerson(playerId: 32, nickname: 'Dev', person: 8),
+  ],
+  tables: [
+    SittingPeek(
+      sittingId: 9,
+      code: '3316',
+      people: view(Phase.lobby, n: 2).seats,
+      full: false,
+      phase: Phase.lobby,
+    ),
+  ],
+);
 final shopItems = [
   for (final (sku, name, price) in [
     ('pass', 'Host pass', 199),
@@ -1044,6 +1059,11 @@ Future<void> shoot(
           eventsProvider.overrideWith((ref) async => events),
           if (overrides.isEmpty)
             keeperProvider.overrideWith((ref) async => false),
+          nearProvider.overrideWith(
+            (ref) => Stream.value(
+              name.startsWith('n') ? near : Near(people: [], tables: []),
+            ),
+          ),
           openTablesProvider.overrideWith((ref) async => openTables),
           shopProvider.overrideWith((ref) async => shopItems),
           paidDeckProvider.overrideWith(
@@ -1184,6 +1204,14 @@ void main() {
       keeper,
     ], cat.text);
   });
+  testWidgets('friends on the same Wi-Fi', (t) async {
+    for (final size in const [Size(320, 568), Size(360, 760)]) {
+      final n = 'n-${size.width}';
+      await shoot(t, '$n-home', size, const HomePage());
+      await shoot(t, '$n-join', size, const JoinPage());
+      await shoot(t, '$n-lobby', size, phones['14-lobby']!());
+    }
+  });
   testWidgets('a first look at Plans', (t) async {
     await shoot(
       t,
@@ -1239,6 +1267,9 @@ void main() {
           newsProvider.overrideWith((ref) => Stream.value(news)),
           circlesProvider.overrideWith((ref) async => [circle]),
           keeperProvider.overrideWith((ref) async => false),
+          nearProvider.overrideWith(
+            (ref) => Stream.value(Near(people: [], tables: [])),
+          ),
         ],
         child: MaterialApp(
           home: Scaffold(

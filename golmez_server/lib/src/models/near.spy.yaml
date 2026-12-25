@@ -1,0 +1,9 @@
+class: Near
+fields:
+  ### Everyone who has the app open on the same Wi-Fi and sits nowhere yet.
+  people: List<NearPerson>
+  ### Their tables that have not begun.
+  tables: List<SittingPeek>
+  call: NearCall?
+  ### This computer on the Wi-Fi, while the app is being built.
+  door: String?

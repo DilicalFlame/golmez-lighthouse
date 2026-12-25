@@ -1,19 +1,38 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:golmez_client/golmez_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
 
-// When you are running the app on a physical device, you need to set the
-// server URL to the IP address of your computer. You can find the IP
-// address by running `ipconfig` on Windows or `ifconfig` on Mac/Linux.
-//
-// You can set the variable when running or building your app like this:
-// E.g. `flutter run --dart-define=SERVER_URL=https://api.example.com/`.
-//
-// Otherwise, the server URL is fetched from the assets/config.json file or
-// defaults to http://$localhost:8080/ if not found.
-final serverUrl = getServerUrl();
+import 'kept.dart';
+
+const _me = {'localhost', '127.0.0.1'};
+
+/// The server, from the assets/config.json file. While the app is being built
+/// that is this computer; a phone that opened the page over Wi-Fi has to call
+/// the computer it got the page from, and not itself.
+Future<String> serverUrl() async {
+  final url = Uri.parse(await getServerUrl()), here = Uri.base.host;
+  return kIsWeb && _me.contains(url.host) && !_me.contains(here)
+      ? url.replace(host: here).toString()
+      : url.toString();
+}
+
+/// This computer's address on the Wi-Fi, while the app is being built.
+/// "localhost" means nothing to a phone that scans a code.
+String? door;
+
+/// The link that puts somebody at a table.
+String joinLink(String code) {
+  final base = Uri.base;
+  final at = !base.scheme.startsWith('http')
+      ? 'https://golmez.app'
+      : door != null && _me.contains(base.host)
+      ? base.replace(host: door!).origin
+      : base.origin;
+  return '$at/#/t/$code';
+}
 
 /// Sets up a global client object that can be used to talk to the server from
 /// anywhere in our app. The client is generated from your server code
@@ -28,9 +47,20 @@ late final Client client;
 late final Future<void> clientReady;
 
 Future<void> initializeClient() async {
-  client = Client(await serverUrl)
+  // While building, `/?player=2` is another person in another tab.
+  final who = kDebugMode ? Uri.base.queryParameters['player'] : null;
+  final key = who == null ? null : 'golmez_player_$who';
+  final plain = plainStorage();
+  client = Client(await serverUrl())
     ..connectivityMonitor = FlutterConnectivityMonitor()
-    ..authSessionManager = FlutterAuthSessionManager();
+    ..authSessionManager = FlutterAuthSessionManager(
+      storage: plain == null
+          ? SecureClientAuthSuccessStorage(authSuccessStorageKey: key)
+          : KeyValueClientAuthSuccessStorage(
+              keyValueStorage: plain,
+              authSuccessStorageKey: key,
+            ),
+    );
   clientReady = client.auth.initialize();
   unawaited(clientReady);
 }

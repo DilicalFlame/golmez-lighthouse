@@ -27,6 +27,7 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     this.restUntil,
     this.warning,
@@ -39,6 +40,7 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
        captions = captions ?? true,
        alwaysType = alwaysType ?? false,
        keepWords = keepWords ?? true,
+       nearby = nearby ?? true,
        owlLanguage = owlLanguage ?? 'english',
        createdAt = createdAt ?? DateTime.now(),
        lastSeenAt = lastSeenAt ?? DateTime.now();
@@ -56,6 +58,7 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     DateTime? restUntil,
     String? warning,
@@ -89,6 +92,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       keepWords: jsonSerialization['keepWords'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['keepWords']),
+      nearby: jsonSerialization['nearby'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['nearby']),
       owlLanguage: jsonSerialization['owlLanguage'] as String?,
       restUntil: jsonSerialization['restUntil'] == null
           ? null
@@ -134,6 +140,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
   /// Off: what I said is deleted with the sitting, not after thirty days.
   bool keepWords;
 
+  /// Off: people on the same Wi-Fi do not see me, and I do not see them.
+  bool nearby;
+
   String owlLanguage;
 
   DateTime? restUntil;
@@ -163,6 +172,7 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     DateTime? restUntil = const _is.$UndefinedDateTime(),
     String? warning,
@@ -185,6 +195,7 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'captions': captions,
       'alwaysType': alwaysType,
       'keepWords': keepWords,
+      'nearby': nearby,
       'owlLanguage': owlLanguage,
       if (restUntil != null) 'restUntil': restUntil?.toJson(),
       if (warning != null) 'warning': warning,
@@ -209,6 +220,7 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'captions': captions,
       'alwaysType': alwaysType,
       'keepWords': keepWords,
+      'nearby': nearby,
       'owlLanguage': owlLanguage,
       if (restUntil != null) 'restUntil': restUntil?.toJson(),
       if (warning != null) 'warning': warning,
@@ -261,6 +273,7 @@ class _PlayerImpl extends Player {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     DateTime? restUntil,
     String? warning,
@@ -279,6 +292,7 @@ class _PlayerImpl extends Player {
          captions: captions,
          alwaysType: alwaysType,
          keepWords: keepWords,
+         nearby: nearby,
          owlLanguage: owlLanguage,
          restUntil: restUntil,
          warning: warning,
@@ -303,6 +317,7 @@ class _PlayerImpl extends Player {
     bool? captions,
     bool? alwaysType,
     bool? keepWords,
+    bool? nearby,
     String? owlLanguage,
     DateTime? restUntil = const _is.$UndefinedDateTime(),
     Object? warning = _Undefined,
@@ -322,6 +337,7 @@ class _PlayerImpl extends Player {
       captions: captions ?? this.captions,
       alwaysType: alwaysType ?? this.alwaysType,
       keepWords: keepWords ?? this.keepWords,
+      nearby: nearby ?? this.nearby,
       owlLanguage: owlLanguage ?? this.owlLanguage,
       restUntil: restUntil is _is.UndefinedSentinel
           ? this.restUntil
@@ -391,6 +407,11 @@ class PlayerUpdateTable extends _is.UpdateTable<PlayerTable> {
 
   _is.ColumnValue<bool, bool> keepWords(bool value) => _is.ColumnValue(
     table.keepWords,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> nearby(bool value) => _is.ColumnValue(
+    table.nearby,
     value,
   );
 
@@ -477,6 +498,11 @@ class PlayerTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    nearby = _is.ColumnBool(
+      'nearby',
+      this,
+      hasDefault: true,
+    );
     owlLanguage = _is.ColumnString(
       'owlLanguage',
       this,
@@ -528,6 +554,9 @@ class PlayerTable extends _is.Table<int?> {
   /// Off: what I said is deleted with the sitting, not after thirty days.
   late final _is.ColumnBool keepWords;
 
+  /// Off: people on the same Wi-Fi do not see me, and I do not see them.
+  late final _is.ColumnBool nearby;
+
   late final _is.ColumnString owlLanguage;
 
   late final _is.ColumnDateTime restUntil;
@@ -552,6 +581,7 @@ class PlayerTable extends _is.Table<int?> {
     captions,
     alwaysType,
     keepWords,
+    nearby,
     owlLanguage,
     restUntil,
     warning,

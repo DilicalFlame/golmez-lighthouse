@@ -330,6 +330,19 @@ class PrivacyPage extends ConsumerWidget {
               ),
             ),
       ),
+      Toggle(
+        'Seen on this Wi-Fi',
+        'Your name and face. Off: you see nobody too',
+        FontAwesomeIcons.wifi,
+        ref.watch(playerProvider).value?.nearby ?? true,
+        () => ref
+            .read(playerProvider.notifier)
+            .change(
+              client.account.settings(
+                nearby: !(ref.read(playerProvider).value?.nearby ?? true),
+              ),
+            ),
+      ),
       Builder(
         builder: (context) => R(
           'Download my data',

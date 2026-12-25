@@ -14,6 +14,8 @@ fields:
   alwaysType: bool, default=false
   ### Off: what I said is deleted with the sitting, not after thirty days.
   keepWords: bool, default=true
+  ### Off: people on the same Wi-Fi do not see me, and I do not see them.
+  nearby: bool, default=true
   owlLanguage: String, default='english'
   restUntil: DateTime?
   warning: String?

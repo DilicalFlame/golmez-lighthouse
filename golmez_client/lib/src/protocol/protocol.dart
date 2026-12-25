@@ -51,6 +51,9 @@ import 'hat.dart' as _i5psaetr;
 import 'hold.dart' as _i0moiy08;
 import 'lab_plan.dart' as _imhqft9h;
 import 'line_entry.dart' as _iniifodp;
+import 'near.dart' as _igqc5dwk;
+import 'near_call.dart' as _ijn8fszo;
+import 'near_person.dart' as _ih56f6nt;
 import 'news.dart' as _i68012sm;
 import 'note_item.dart' as _ic7l2zly;
 import 'pace.dart' as _i26a4ops;
@@ -110,6 +113,9 @@ export 'hat.dart';
 export 'hold.dart';
 export 'lab_plan.dart';
 export 'line_entry.dart';
+export 'near.dart';
+export 'near_call.dart';
+export 'near_person.dart';
 export 'news.dart';
 export 'note_item.dart';
 export 'pace.dart';
@@ -184,6 +190,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i0moiy08.Hold>,
           _isc.getType<_imhqft9h.LabPlan>,
           _isc.getType<_iniifodp.LineEntry>,
+          _isc.getType<_igqc5dwk.Near>,
+          _isc.getType<_ijn8fszo.NearCall>,
+          _isc.getType<_ih56f6nt.NearPerson>,
           _isc.getType<_i68012sm.News>,
           _isc.getType<_ic7l2zly.NoteItem>,
           _isc.getType<_i26a4ops.Pace>,
@@ -243,6 +252,9 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i0moiy08.Hold?>,
           _isc.getType<_imhqft9h.LabPlan?>,
           _isc.getType<_iniifodp.LineEntry?>,
+          _isc.getType<_igqc5dwk.Near?>,
+          _isc.getType<_ijn8fszo.NearCall?>,
+          _isc.getType<_ih56f6nt.NearPerson?>,
           _isc.getType<_i68012sm.News?>,
           _isc.getType<_ic7l2zly.NoteItem?>,
           _isc.getType<_i26a4ops.Pace?>,
@@ -291,6 +303,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<Map<String, int>>,
           _isc.getType<List<_ima82y7p.HallSeat>>,
           _isc.getType<List<_ii1jwgr2.HallPeek>>,
+          _isc.getType<List<_ih56f6nt.NearPerson>>,
           _isc.getType<List<_iw1yz5wm.SittingPeek>>,
           _isc.getType<List<_id1gf86w.Remake>>,
           _isc.getType<List<_ijitp6s4.ChitView>>,
@@ -350,6 +363,9 @@ class Protocol extends _isc.SerializationManager
           'Hold',
           'LabPlan',
           'LineEntry',
+          'Near',
+          'NearCall',
+          'NearPerson',
           'News',
           'NoteItem',
           'Pace',
@@ -479,6 +495,15 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _iniifodp.LineEntry) {
       return _iniifodp.LineEntry.fromJson(data) as T;
+    }
+    if (t == _igqc5dwk.Near) {
+      return _igqc5dwk.Near.fromJson(data) as T;
+    }
+    if (t == _ijn8fszo.NearCall) {
+      return _ijn8fszo.NearCall.fromJson(data) as T;
+    }
+    if (t == _ih56f6nt.NearPerson) {
+      return _ih56f6nt.NearPerson.fromJson(data) as T;
     }
     if (t == _i68012sm.News) {
       return _i68012sm.News.fromJson(data) as T;
@@ -657,6 +682,15 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_iniifodp.LineEntry?>()) {
       return (data != null ? _iniifodp.LineEntry.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_igqc5dwk.Near?>()) {
+      return (data != null ? _igqc5dwk.Near.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ijn8fszo.NearCall?>()) {
+      return (data != null ? _ijn8fszo.NearCall.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ih56f6nt.NearPerson?>()) {
+      return (data != null ? _ih56f6nt.NearPerson.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_i68012sm.News?>()) {
       return (data != null ? _i68012sm.News.fromJson(data) : null) as T;
     }
@@ -821,6 +855,12 @@ class Protocol extends _isc.SerializationManager
     if (t == List<_ii1jwgr2.HallPeek>) {
       return (data as List)
               .map((e) => deserialize<_ii1jwgr2.HallPeek>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ih56f6nt.NearPerson>) {
+      return (data as List)
+              .map((e) => deserialize<_ih56f6nt.NearPerson>(e))
               .toList()
           as T;
     }
@@ -1039,6 +1079,9 @@ class Protocol extends _isc.SerializationManager
       _i0moiy08.Hold => 'Hold',
       _imhqft9h.LabPlan => 'LabPlan',
       _iniifodp.LineEntry => 'LineEntry',
+      _igqc5dwk.Near => 'Near',
+      _ijn8fszo.NearCall => 'NearCall',
+      _ih56f6nt.NearPerson => 'NearPerson',
       _i68012sm.News => 'News',
       _ic7l2zly.NoteItem => 'NoteItem',
       _i26a4ops.Pace => 'Pace',
@@ -1134,6 +1177,12 @@ class Protocol extends _isc.SerializationManager
         return 'LabPlan';
       case _iniifodp.LineEntry():
         return 'LineEntry';
+      case _igqc5dwk.Near():
+        return 'Near';
+      case _ijn8fszo.NearCall():
+        return 'NearCall';
+      case _ih56f6nt.NearPerson():
+        return 'NearPerson';
       case _i68012sm.News():
         return 'News';
       case _ic7l2zly.NoteItem():
@@ -1295,6 +1344,15 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'LineEntry') {
       return deserialize<_iniifodp.LineEntry>(data['data']);
+    }
+    if (dataClassName == 'Near') {
+      return deserialize<_igqc5dwk.Near>(data['data']);
+    }
+    if (dataClassName == 'NearCall') {
+      return deserialize<_ijn8fszo.NearCall>(data['data']);
+    }
+    if (dataClassName == 'NearPerson') {
+      return deserialize<_ih56f6nt.NearPerson>(data['data']);
     }
     if (dataClassName == 'News') {
       return deserialize<_i68012sm.News>(data['data']);

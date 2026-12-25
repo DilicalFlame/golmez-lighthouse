@@ -66,6 +66,9 @@ keeper:
   - lab:
   - mark:
   - readAgain:
+nearby:
+  - watch:
+  - call:
 open:
   - allowed:
   - tables:

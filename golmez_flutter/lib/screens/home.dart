@@ -40,6 +40,18 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final me = ref.watch(playerProvider).value!;
     tableLook = me.look;
+    // Somebody calls while we read our plans.
+    ref.listen(nearProvider, (old, now) {
+      final c = now.value?.call;
+      if (c == null || c.id == old?.value?.call?.id) return;
+      if (_at == 0 && (ModalRoute.of(context)?.isCurrent ?? true)) return;
+      toast(
+        sheetContext(context),
+        c.code == null
+            ? '${c.from.nickname} waves at you.'
+            : '${c.from.nickname} calls you to table ${c.code}.',
+      );
+    });
     final nav = NavBar(_at, (i) => setState(() => _at = i));
     return switch (_at) {
       1 => PlansTab(nav),
@@ -85,7 +97,58 @@ class _TableTabState extends ConsumerState<_TableTab> {
     // Whoever saved a chair sits right beside us.
     final host = chair?.people.where((p) => p.host).firstOrNull;
     friends.removeWhere((p) => chair != null && p.nickname == hostOf(chair));
-    final taken = 1 + min(friends.length, 6) + (first || chair != null ? 1 : 0);
+    // Whoever is on the same Wi-Fi sits down by themselves: first those who
+    // have a table, then the rest. A circle's friends take what is left.
+    final near = ref.watch(nearProvider).value;
+    final call = near?.call;
+    Future<void> sit(SittingPeek t) async {
+      await client.sitting.join(t.code);
+      if (context.mounted) sitAt(context, t.sittingId);
+    }
+
+    final hosts = [
+      for (final (i, t)
+          in (near?.tables ?? const <SittingPeek>[]).take(3).indexed)
+        if (t.code != chair?.code)
+          if (t.people.where((p) => p.host).firstOrNull ?? t.people.firstOrNull
+              case final p?)
+            Sitter(
+              p.person,
+              p.nickname,
+              near: true,
+              // One bubble at a time, or they cover each other.
+              invite: call?.code == t.code
+                  ? 'Come here, ${me.nickname}!'
+                  : i == 0 && call?.code == null
+                  ? 'Sit with us!'
+                  : null,
+              onTap: () => sit(t),
+            ),
+    ];
+    final here = [
+      for (final p in near?.people ?? const <NearPerson>[])
+        Sitter(
+          p.person,
+          p.nickname,
+          near: true,
+          invite: call?.from.playerId == p.playerId ? 'Hello!' : null,
+          onTap: () async {
+            await client.nearby.call(p.playerId);
+            if (context.mounted) {
+              toast(sheetContext(context), 'You wave at ${p.nickname}.');
+            }
+          },
+        ),
+    ].take((first || chair != null ? 6 : 7) - hosts.length).toList();
+    friends.removeWhere(
+      (p) => [
+        ...hosts,
+        ...here,
+      ].any((n) => n.name == p.nickname && n.person == p.person),
+    );
+    final before =
+        1 + hosts.length + here.length + (first || chair != null ? 1 : 0);
+    final taken = min(8, before + min<int>(friends.length, 6));
     final sky = _hour ?? skyNow();
     void start() => go(context, const KindPage());
     return Page56(
@@ -129,7 +192,8 @@ class _TableTabState extends ConsumerState<_TableTab> {
               invite: 'I saved you a chair!',
               onTap: () => go(context, const InvitesPage()),
             ),
-          for (final p in friends.take(6))
+          ...here,
+          for (final p in friends.take(taken - before))
             Sitter(
               p.person,
               p.nickname,
@@ -137,6 +201,8 @@ class _TableTabState extends ConsumerState<_TableTab> {
             ),
           // Always one free chair, so there is somebody to call.
           for (var i = taken; i < max(5, taken + 1) && i < 8; i++) null,
+          // On my other side, away from the chair somebody saved.
+          ...hosts.reversed,
         ],
       ),
       children: [

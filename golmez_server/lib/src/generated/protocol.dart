@@ -60,6 +60,9 @@ import 'keeper.dart' as _idcrqzs5;
 import 'keeper_log.dart' as _iqfs9xn8;
 import 'lab_plan.dart' as _imhqft9h;
 import 'line_entry.dart' as _iniifodp;
+import 'near.dart' as _igqc5dwk;
+import 'near_call.dart' as _ijn8fszo;
+import 'near_person.dart' as _ih56f6nt;
 import 'news.dart' as _i68012sm;
 import 'note_item.dart' as _ic7l2zly;
 import 'pace.dart' as _i26a4ops;
@@ -136,6 +139,9 @@ export 'keeper.dart';
 export 'keeper_log.dart';
 export 'lab_plan.dart';
 export 'line_entry.dart';
+export 'near.dart';
+export 'near_call.dart';
+export 'near_person.dart';
 export 'news.dart';
 export 'note_item.dart';
 export 'pace.dart';
@@ -226,6 +232,9 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iqfs9xn8.KeeperLog>,
           _is.getType<_imhqft9h.LabPlan>,
           _is.getType<_iniifodp.LineEntry>,
+          _is.getType<_igqc5dwk.Near>,
+          _is.getType<_ijn8fszo.NearCall>,
+          _is.getType<_ih56f6nt.NearPerson>,
           _is.getType<_i68012sm.News>,
           _is.getType<_ic7l2zly.NoteItem>,
           _is.getType<_i26a4ops.Pace>,
@@ -302,6 +311,9 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iqfs9xn8.KeeperLog?>,
           _is.getType<_imhqft9h.LabPlan?>,
           _is.getType<_iniifodp.LineEntry?>,
+          _is.getType<_igqc5dwk.Near?>,
+          _is.getType<_ijn8fszo.NearCall?>,
+          _is.getType<_ih56f6nt.NearPerson?>,
           _is.getType<_i68012sm.News?>,
           _is.getType<_ic7l2zly.NoteItem?>,
           _is.getType<_i26a4ops.Pace?>,
@@ -359,6 +371,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<Map<String, int>>,
           _is.getType<List<int?>>,
           _is.getType<List<_ii1jwgr2.HallPeek>>,
+          _is.getType<List<_ih56f6nt.NearPerson>>,
           _is.getType<List<_iw1yz5wm.SittingPeek>>,
           _is.getType<List<_id1gf86w.Remake>>,
           _is.getType<List<_ijitp6s4.ChitView>>,
@@ -433,6 +446,9 @@ class Protocol extends _is.DatabaseSerializationManager
           'KeeperLog',
           'LabPlan',
           'LineEntry',
+          'Near',
+          'NearCall',
+          'NearPerson',
           'News',
           'NoteItem',
           'Pace',
@@ -1513,6 +1529,13 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'true',
         ),
         _isp.ColumnDefinition(
+          name: 'nearby',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
           name: 'owlLanguage',
           columnType: _isp.ColumnType.text,
           isNullable: false,
@@ -2243,6 +2266,15 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iniifodp.LineEntry) {
       return _iniifodp.LineEntry.fromJson(data) as T;
     }
+    if (t == _igqc5dwk.Near) {
+      return _igqc5dwk.Near.fromJson(data) as T;
+    }
+    if (t == _ijn8fszo.NearCall) {
+      return _ijn8fszo.NearCall.fromJson(data) as T;
+    }
+    if (t == _ih56f6nt.NearPerson) {
+      return _ih56f6nt.NearPerson.fromJson(data) as T;
+    }
     if (t == _i68012sm.News) {
       return _i68012sm.News.fromJson(data) as T;
     }
@@ -2472,6 +2504,15 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_iniifodp.LineEntry?>()) {
       return (data != null ? _iniifodp.LineEntry.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_igqc5dwk.Near?>()) {
+      return (data != null ? _igqc5dwk.Near.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ijn8fszo.NearCall?>()) {
+      return (data != null ? _ijn8fszo.NearCall.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ih56f6nt.NearPerson?>()) {
+      return (data != null ? _ih56f6nt.NearPerson.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_i68012sm.News?>()) {
       return (data != null ? _i68012sm.News.fromJson(data) : null) as T;
     }
@@ -2663,6 +2704,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_ii1jwgr2.HallPeek>) {
       return (data as List)
               .map((e) => deserialize<_ii1jwgr2.HallPeek>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ih56f6nt.NearPerson>) {
+      return (data as List)
+              .map((e) => deserialize<_ih56f6nt.NearPerson>(e))
               .toList()
           as T;
     }
@@ -2927,6 +2974,9 @@ class Protocol extends _is.DatabaseSerializationManager
       _iqfs9xn8.KeeperLog => 'KeeperLog',
       _imhqft9h.LabPlan => 'LabPlan',
       _iniifodp.LineEntry => 'LineEntry',
+      _igqc5dwk.Near => 'Near',
+      _ijn8fszo.NearCall => 'NearCall',
+      _ih56f6nt.NearPerson => 'NearPerson',
       _i68012sm.News => 'News',
       _ic7l2zly.NoteItem => 'NoteItem',
       _i26a4ops.Pace => 'Pace',
@@ -3047,6 +3097,12 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'LabPlan';
       case _iniifodp.LineEntry():
         return 'LineEntry';
+      case _igqc5dwk.Near():
+        return 'Near';
+      case _ijn8fszo.NearCall():
+        return 'NearCall';
+      case _ih56f6nt.NearPerson():
+        return 'NearPerson';
       case _i68012sm.News():
         return 'News';
       case _ic7l2zly.NoteItem():
@@ -3254,6 +3310,15 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'LineEntry') {
       return deserialize<_iniifodp.LineEntry>(data['data']);
+    }
+    if (dataClassName == 'Near') {
+      return deserialize<_igqc5dwk.Near>(data['data']);
+    }
+    if (dataClassName == 'NearCall') {
+      return deserialize<_ijn8fszo.NearCall>(data['data']);
+    }
+    if (dataClassName == 'NearPerson') {
+      return deserialize<_ih56f6nt.NearPerson>(data['data']);
     }
     if (dataClassName == 'News') {
       return deserialize<_i68012sm.News>(data['data']);

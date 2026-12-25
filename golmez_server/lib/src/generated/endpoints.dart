@@ -32,6 +32,7 @@ import '../endpoints/account_endpoint.dart' as _iaho7ul5;
 import '../endpoints/circle_endpoint.dart' as _i35yc453;
 import '../endpoints/hall_endpoint.dart' as _in47ro8x;
 import '../endpoints/keeper_endpoint.dart' as _ifbkq9yz;
+import '../endpoints/nearby_endpoint.dart' as _iwkz4h1c;
 import '../endpoints/open_endpoint.dart' as _iaq7hb9o;
 import '../endpoints/plan_endpoint.dart' as _ix8ykye2;
 import '../endpoints/problem_endpoint.dart' as _ibeie6v7;
@@ -97,6 +98,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'keeper',
+          null,
+        ),
+      'nearby': _iwkz4h1c.NearbyEndpoint()
+        ..initialize(
+          server,
+          'nearby',
           null,
         ),
       'open': _iaq7hb9o.OpenEndpoint()
@@ -549,6 +556,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<bool?>(),
               nullable: true,
             ),
+            'nearby': _is.ParameterDescription(
+              name: 'nearby',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
             'owlLanguage': _is.ParameterDescription(
               name: 'owlLanguage',
               type: _is.getType<String?>(),
@@ -567,6 +579,7 @@ class Endpoints extends _is.EndpointDispatch {
                     captions: params['captions'],
                     alwaysType: params['alwaysType'],
                     keepWords: params['keepWords'],
+                    nearby: params['nearby'],
                     owlLanguage: params['owlLanguage'],
                   ),
         ),
@@ -1371,6 +1384,44 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['planId'],
                   ),
+        ),
+      },
+    );
+    connectors['nearby'] = _is.EndpointConnector(
+      name: 'nearby',
+      endpoint: endpoints['nearby']!,
+      methodConnectors: {
+        'call': _is.MethodConnector(
+          name: 'call',
+          params: {
+            'playerId': _is.ParameterDescription(
+              name: 'playerId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['nearby'] as _iwkz4h1c.NearbyEndpoint).call(
+                session,
+                params['playerId'],
+              ),
+        ),
+        'watch': _is.MethodStreamConnector(
+          name: 'watch',
+          params: {},
+          streamParams: {},
+          returnType: _is.MethodStreamReturnType.streamType,
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+                Map<String, Stream> streamParams,
+              ) => (endpoints['nearby'] as _iwkz4h1c.NearbyEndpoint).watch(
+                session,
+              ),
         ),
       },
     );

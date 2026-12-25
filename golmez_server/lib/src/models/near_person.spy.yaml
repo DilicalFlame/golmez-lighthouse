@@ -1,0 +1,5 @@
+class: NearPerson
+fields:
+  playerId: int
+  nickname: String
+  person: int

@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import '../table/nearby.dart';
 import '../table/tables.dart';
 
 /// Care. A person reads reports within a day.
@@ -15,6 +16,7 @@ class SafetyEndpoint extends Endpoint {
     await PlayerBlock.db.insert(session, [
       PlayerBlock(playerId: me, blockedId: playerId),
     ], ignoreConflicts: true);
+    Nearby.part(me, playerId);
   }
 
   /// Everyone this person has blocked, to change their mind.

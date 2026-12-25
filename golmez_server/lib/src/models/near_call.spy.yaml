@@ -1,0 +1,7 @@
+class: NearCall
+fields:
+  ### Somebody on the same Wi-Fi waves, or calls us to their table.
+  id: int
+  from: NearPerson
+  ### Null is only a wave.
+  code: String?
