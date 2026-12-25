@@ -1632,30 +1632,6 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'plan',
       endpoint: endpoints['plan']!,
       methodConnectors: {
-        'keep': _is.MethodConnector(
-          name: 'keep',
-          params: {
-            'sittingId': _is.ParameterDescription(
-              name: 'sittingId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'chitIds': _is.ParameterDescription(
-              name: 'chitIds',
-              type: _is.getType<List<int>>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['plan'] as _ix8ykye2.PlanEndpoint).keep(
-                session,
-                params['sittingId'],
-                params['chitIds'],
-              ),
-        ),
         'chooseShape': _is.MethodConnector(
           name: 'chooseShape',
           params: {
@@ -1680,30 +1656,6 @@ class Endpoints extends _is.EndpointDispatch {
                     params['sittingId'],
                     params['shape'],
                   ),
-        ),
-        'fetch': _is.MethodConnector(
-          name: 'fetch',
-          params: {
-            'sittingId': _is.ParameterDescription(
-              name: 'sittingId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-            'chitId': _is.ParameterDescription(
-              name: 'chitId',
-              type: _is.getType<int>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['plan'] as _ix8ykye2.PlanEndpoint).fetch(
-                session,
-                params['sittingId'],
-                params['chitId'],
-              ),
         ),
         'hold': _is.MethodConnector(
           name: 'hold',
@@ -3090,6 +3042,37 @@ class Endpoints extends _is.EndpointDispatch {
                 params['kind'],
                 params['text'],
               ),
+        ),
+        'renameChit': _is.MethodConnector(
+          name: 'renameChit',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'chitId': _is.ParameterDescription(
+              name: 'chitId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'text': _is.ParameterDescription(
+              name: 'text',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['talk'] as _ic4y6mmn.TalkEndpoint).renameChit(
+                    session,
+                    params['sittingId'],
+                    params['chitId'],
+                    params['text'],
+                  ),
         ),
         'type': _is.MethodConnector(
           name: 'type',

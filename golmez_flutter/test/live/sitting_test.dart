@@ -174,14 +174,11 @@ void main() {
       );
       await tap('Boiling');
       await tap('POUR');
-      await see('KEEP THREE', seconds: 90);
-      await tap('Trade two bananas');
-      await tap('Kabir brings');
-      await tap('KEEP THESE 2');
-      await kabir.plan.keep(id, [for (final c in his.chits) c.id]);
+      await see('What shall we make?', seconds: 90);
       await tap('Flowchart');
       await kabir.plan.chooseShape(id, PlanShape.flowchart);
       await see('READ IT TOGETHER');
+      await tap('Trade two bananas');
       await t.tap(find.bySemanticsLabel('Add a box'));
       await t.pump(const Duration(milliseconds: 500));
       await t.enterText(

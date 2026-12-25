@@ -408,13 +408,13 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ia97bvra.GiftCode>>,
           _is.getType<List<_iu4eqju7.LabPlan>>,
           _is.getType<List<_iyle6tjz.SittingPeek>>,
-          _is.getType<List<int>>,
           _is.getType<List<_ikgnaonb.WeekPlan>>,
           _is.getType<List<_id9auwp6.ProblemView>>,
           _is.getType<List<_ixc7zx54.EntryView>>,
           _is.getType<Map<int, String>>,
           _is.getType<List<_ija1xwfm.ShopItem>>,
           _is.getType<List<_ixvvb6zz.Receipt>>,
+          _is.getType<List<int>>,
           _is.getType<List<_iaghs2kl.TopicCard>>,
           _is.getType<List<String>>,
         ],
@@ -2944,9 +2944,6 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
-    if (t == List<int>) {
-      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
-    }
     if (t == List<_ikgnaonb.WeekPlan>) {
       return (data as List)
               .map((e) => deserialize<_ikgnaonb.WeekPlan>(e))
@@ -2987,6 +2984,9 @@ class Protocol extends _is.DatabaseSerializationManager
               .map((e) => deserialize<_ixvvb6zz.Receipt>(e))
               .toList()
           as T;
+    }
+    if (t == List<int>) {
+      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
     if (t == List<_iaghs2kl.TopicCard>) {
       return (data as List)

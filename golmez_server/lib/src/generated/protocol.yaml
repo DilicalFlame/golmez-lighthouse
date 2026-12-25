@@ -80,9 +80,7 @@ open:
   - hush:
   - removeChit:
 plan:
-  - keep:
   - chooseShape:
-  - fetch:
   - hold:
   - release:
   - move:
@@ -152,6 +150,7 @@ talk:
   - saveNote:
   - done:
   - nameChit:
+  - renameChit:
   - type:
   - pour:
   - askTota:

@@ -51,7 +51,7 @@ String hallWord(HallPeek t) => t.done
         null || Phase.lobby => 'Sitting down',
         Phase.topic || Phase.think => 'Thinking',
         Phase.talk => 'Talking',
-        Phase.pick || Phase.shape || Phase.make => 'Making',
+        Phase.shape || Phase.make => 'Making',
         Phase.closed => 'Gone home',
         _ => 'Sealed',
       };
@@ -62,7 +62,7 @@ double hallPart(HallPeek t) {
     null || Phase.lobby => (0.0, 0.0),
     Phase.topic || Phase.think => (0.05, 0.15),
     Phase.talk => (0.15, 0.55),
-    Phase.pick || Phase.shape => (0.55, 0.65),
+    Phase.shape => (0.55, 0.65),
     Phase.make => (0.65, 0.92),
     Phase.closed => (0.0, 0.0),
     _ => (1.0, 1.0),
@@ -151,9 +151,9 @@ class _NewHallPageState extends State<NewHallPage> {
       Seg(
         const {
           Pace.demo: '3 min',
-          Pace.quick: '6 min',
-          Pace.full: '17 min',
-          Pace.deep: '47 min',
+          Pace.quick: '5 min',
+          Pace.full: '16 min',
+          Pace.deep: '45 min',
         },
         _pace,
         (p) => setState(() => _pace = p),

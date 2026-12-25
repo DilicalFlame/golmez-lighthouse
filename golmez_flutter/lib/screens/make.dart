@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:golmez_client/golmez_client.dart';
 
@@ -45,64 +46,7 @@ String titleOf(List<PlanPiece> pieces) =>
 
 double _whole(TableView v) => (v.endsMs! - v.startedMs) / 1000;
 
-// ------------------------------------------------------------------ pick
-
-class PickPage extends StatefulWidget {
-  const PickPage(this.v, {super.key});
-  final TableView v;
-  @override
-  State<PickPage> createState() => _PickPageState();
-}
-
-class _PickPageState extends State<PickPage> {
-  final _keep = <int>{};
-  bool _sent = false;
-  @override
-  Widget build(BuildContext context) {
-    final v = widget.v;
-    final sent = v.myKeeps != null || _sent;
-    final most = min(3, v.chits.length);
-    // What is picked counts, also when nobody pressed the button in time.
-    if (!sent && _keep.isNotEmpty && v.secondsLeft(v.endsMs) < 1.5) {
-      _sent = true;
-      client.plan.keep(v.sittingId, _keep.toList()).ignore();
-    }
-    return Page56(
-      sky: Sky.sunset,
-      head: Clock(
-        'KEEP THREE',
-        v.secondsLeft(v.endsMs),
-        _whole(v),
-        right: StopBtn(v),
-      ),
-      children: [
-        for (final c in v.chits)
-          ChitRow(
-            c,
-            _keep.contains(c.id) ? 'Kept by you' : '${v.by(c)}. Tap to keep',
-            on: _keep.contains(c.id),
-            onTap: sent
-                ? null
-                : () => setState(() {
-                    if (!_keep.remove(c.id) && _keep.length < 3) {
-                      _keep.add(c.id);
-                    }
-                  }),
-          ),
-      ],
-      foot: [
-        sent
-            ? Btn('${v.keptCount} OF ${v.seats.length} HAVE CHOSEN', null)
-            : Btn(
-                'KEEP THESE ${_keep.length}',
-                _keep.length < most
-                    ? null
-                    : () => client.plan.keep(v.sittingId, _keep.toList()),
-              ),
-      ],
-    );
-  }
-}
+// ------------------------------------------------------------------ choose
 
 /// One thing to vote for, with a dot for every vote.
 class Ballot extends StatelessWidget {
@@ -713,7 +657,7 @@ class _MakePageState extends State<MakePage> {
           const Gap(1),
           Note('Someone said: ${v.notYetReason}', icon: FontAwesomeIcons.route),
         ],
-        const Gap(1),
+        if (looseChits(v).isNotEmpty) _Loose(v) else const Gap(1),
         Expanded(child: page ? _canvas() : _Lines(v)),
         if (_tool == _Tool.arrow)
           Mid(
@@ -790,7 +734,7 @@ class _MakePageState extends State<MakePage> {
             Builder(
               builder: (context) => RoundBtn(
                 FontAwesomeIcons.inbox,
-                'The tray',
+                'Everything we said',
                 () => traySheet(context, v),
               ),
             ),
@@ -841,7 +785,7 @@ class _MakePageState extends State<MakePage> {
                     child: Tx(
                       _draws
                           ? 'Pick the pen and draw it. Then add pins.'
-                          : 'Press + and put the first box down.',
+                          : 'Tap an idea above, or press +',
                       F.bd,
                       align: TextAlign.center,
                       color: context.slate,
@@ -915,49 +859,54 @@ class _Lines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = numbered(v.pieces);
-    return ListView(
-      children: [
-        if (v.shape == PlanShape.poster) ...[
-          PosterArt(lines),
-          const Gap(2),
-        ],
-        if (lines.isEmpty)
-          Note(switch (v.shape) {
-            PlanShape.speech =>
-              'Who are you talking to? Start with one true sentence.',
-            PlanShape.poster =>
-              'Two or three words, very big. Then one small line.',
-            PlanShape.scene =>
-              'Where are we, and who speaks first? “Papa: So who is this friend?”',
-            _ => 'What happens first? Say who does it.',
-          }),
-        for (final (i, p) in lines.indexed)
-          Pan(
-            onTap: () => pieceSheet(context, v, p),
-            label: 'Line ${i + 1}: ${p.text}. ${_then(lines, p)}',
-            pad: const EdgeInsets.fromLTRB(2, 2, 3, 2),
-            child: Row(
-              spacing: 2 * context.u,
-              children: [
-                CircleAvatar(
-                  radius: 3 * context.u,
-                  backgroundColor: context.c.j800,
-                  child: Tx.al('${i + 1}', F.bd, color: context.c.s400),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Tx(p.text ?? '', F.sm, color: context.c.n800),
-                      if (_then(lines, p) case final next when next.isNotEmpty)
-                        Tx(next, F.cap, w: 700, color: context.slate),
-                    ],
+    return Roll(
+      pad: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (v.shape == PlanShape.poster) ...[
+            PosterArt(lines),
+            const Gap(2),
+          ],
+          if (lines.isEmpty)
+            Note(switch (v.shape) {
+              PlanShape.speech =>
+                'Who are you talking to? Start with one true sentence.',
+              PlanShape.poster =>
+                'Two or three words, very big. Then one small line.',
+              PlanShape.scene =>
+                'Where are we, and who speaks first? “Papa: So who is this friend?”',
+              _ => 'What happens first? Say who does it.',
+            }),
+          for (final (i, p) in lines.indexed)
+            Pan(
+              onTap: () => pieceSheet(context, v, p),
+              label: 'Line ${i + 1}: ${p.text}. ${_then(lines, p)}',
+              pad: const EdgeInsets.fromLTRB(2, 2, 3, 2),
+              child: Row(
+                spacing: 2 * context.u,
+                children: [
+                  CircleAvatar(
+                    radius: 3 * context.u,
+                    backgroundColor: context.c.j800,
+                    child: Tx.al('${i + 1}', F.bd, color: context.c.s400),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Tx(p.text ?? '', F.sm, color: context.c.n800),
+                        if (_then(lines, p) case final next
+                            when next.isNotEmpty)
+                          Tx(next, F.cap, w: 700, color: context.slate),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -1056,15 +1005,89 @@ class _LineEditState extends State<LineEdit> {
   );
 }
 
-/// A free place for the next piece: under the lowest one.
+/// A free place for the next piece: down the middle, then beside it.
 (double, double) _nextSpot(TableView v) {
   final boxes = numbered(v.pieces);
-  if (boxes.isEmpty) return (50, 4);
-  if (v.shape != PlanShape.flowchart) {
-    return (0, min(99, boxes.last.y + 4.5));
+  if (v.shape == PlanShape.flowchart || v.shape == PlanShape.invention) {
+    for (final x in const [50.0, 8.0, 92.0]) {
+      for (var y = 4.0; y <= 98; y += 17) {
+        if (boxes.every(
+          (b) => (b.x - x).abs() >= 40 || (b.y - y).abs() >= 13,
+        )) {
+          return (x, y);
+        }
+      }
+    }
+    return (50, 50);
   }
-  final y = boxes.last.y + 17;
-  return y <= 98 ? (50, y) : (boxes.length.isEven ? 8 : 92, 50);
+  return (0, boxes.isEmpty ? 4 : min(99, boxes.last.y + 4.5));
+}
+
+/// What was said and is not on the board yet, warmest first.
+List<ChitView> looseChits(TableView v) {
+  final used = {for (final p in v.pieces) ?p.chitId};
+  return v.chits.where((c) => !used.contains(c.id)).toList()
+    ..sort((a, b) => (b.warmth ?? 0) - (a.warmth ?? 0));
+}
+
+Future<void> _place(TableView v, ChitView c, [PieceKind? kind]) {
+  final (x, y) = _nextSpot(v);
+  return client.plan.put(
+    v.sittingId,
+    PlanPiece(
+      kind:
+          kind ??
+          switch (v.shape) {
+            PlanShape.flowchart => PieceKind.step,
+            PlanShape.invention => PieceKind.pin,
+            _ => PieceKind.line,
+          },
+      text: c.text,
+      x: x,
+      y: y,
+      chitId: c.id,
+    ),
+  );
+}
+
+/// Every chit of the talk lies here until somebody puts it on the board.
+class _Loose extends StatelessWidget {
+  const _Loose(this.v);
+  final TableView v;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 12.5 * context.u,
+    child: ScrollConfiguration(
+      behavior: ScrollConfiguration.of(
+        context,
+      ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(vertical: 1 * context.u),
+        children: [
+          for (final (i, c) in looseChits(v).indexed)
+            Padding(
+              key: ValueKey(c.id),
+              padding: EdgeInsets.only(right: 1.8 * context.u),
+              child: Semantics(
+                button: true,
+                label: '${c.text}. Put it on the board',
+                excludeSemantics: true,
+                child: Chit(
+                  c.text.length > 46 ? '${c.text.substring(0, 45)}…' : c.text,
+                  w: 27,
+                  h: 9.6,
+                  size: F.cap,
+                  turn: i.isEven ? -1.5 : 1.5,
+                  color: [c050, h100, context.c.j100][i % 3],
+                  onTap: () => _place(v, c),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 Future<void> addSheet(BuildContext context, TableView v) =>
@@ -1084,11 +1107,11 @@ class _AddState extends State<_Add> {
       ? PieceKind.start
       : PieceKind.step;
 
-  Future<void> _put(String text, [int? chit]) {
+  Future<void> _put(String text) {
     final (x, y) = _nextSpot(widget.v);
     return client.plan.put(
       widget.v.sittingId,
-      PlanPiece(kind: _kind, text: text, x: x, y: y, chitId: chit),
+      PlanPiece(kind: _kind, text: text, x: x, y: y),
     );
   }
 
@@ -1119,13 +1142,13 @@ class _AddState extends State<_Add> {
           hint: 'Bring his favourite: small ones',
           onSave: _put,
         ),
-        const Sc('Or from the tray'),
-        for (final c in widget.v.chits.where((c) => c.inTray))
+        if (looseChits(widget.v).isNotEmpty) const Sc('Or something we said'),
+        for (final c in looseChits(widget.v))
           ChitRow(
             c,
             widget.v.by(c),
             onTap: () async {
-              await _put(c.text, c.id);
+              await _place(widget.v, c, _kind);
               if (context.mounted) shut(context);
             },
           ),
@@ -1200,30 +1223,25 @@ Future<void> pieceSheet(BuildContext context, TableView v, PlanPiece p) {
 Future<void> traySheet(BuildContext context, TableView v) => sheet(context, (
   context,
 ) {
-  final tray = v.chits.where((c) => c.inTray),
-      shelf = v.chits.where((c) => !c.inTray);
-  final used = {for (final p in v.pieces) ?p.chitId};
+  final loose = looseChits(v);
   return [
-    const Mid('The tray', F.ti, slab: true),
+    const Mid('Everything we said', F.ti, slab: true),
     const Gap(3),
     if (v.chits.isEmpty)
       const Mid('No chits this time. Make it up as you go.', F.bd),
-    for (final c in tray)
-      ChitRow(
-        c,
-        used.contains(c.id) ? '${v.by(c)}, in the plan' : v.by(c),
-        on: used.contains(c.id),
-      ),
-    if (shelf.isNotEmpty) const Sc('On the shelf', right: 'tap to bring back'),
-    for (final c in shelf)
+    if (loose.isNotEmpty) const Sc('Tap to put it on the board'),
+    for (final c in loose)
       ChitRow(
         c,
         v.by(c),
         onTap: () async {
-          await client.plan.fetch(v.sittingId, c.id);
+          await _place(v, c);
           if (context.mounted) shut(context);
         },
       ),
+    if (loose.length < v.chits.length) const Sc('On the board'),
+    for (final c in v.chits)
+      if (!loose.contains(c)) ChitRow(c, v.by(c), on: true),
   ];
 });
 

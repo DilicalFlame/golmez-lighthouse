@@ -17,7 +17,6 @@ enum Phase implements _isc.SerializableModel {
   topic,
   think,
   talk,
-  pick,
   shape,
   make,
   seal,
@@ -36,8 +35,6 @@ enum Phase implements _isc.SerializableModel {
         return Phase.think;
       case 'talk':
         return Phase.talk;
-      case 'pick':
-        return Phase.pick;
       case 'shape':
         return Phase.shape;
       case 'make':

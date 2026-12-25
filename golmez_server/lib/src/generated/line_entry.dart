@@ -18,15 +18,19 @@ abstract class LineEntry
   LineEntry._({
     this.playerId,
     required this.askedMs,
+    int? presses,
+    this.pressedIn,
     this.buildOnId,
     this.noteId,
     this.kind,
     this.text,
-  });
+  }) : presses = presses ?? 1;
 
   factory LineEntry({
     int? playerId,
     required int askedMs,
+    int? presses,
+    int? pressedIn,
     int? buildOnId,
     int? noteId,
     _ikut2djy.ChitKind? kind,
@@ -37,6 +41,8 @@ abstract class LineEntry
     return LineEntry(
       playerId: jsonSerialization['playerId'] as int?,
       askedMs: jsonSerialization['askedMs'] as int,
+      presses: jsonSerialization['presses'] as int?,
+      pressedIn: jsonSerialization['pressedIn'] as int?,
       buildOnId: jsonSerialization['buildOnId'] as int?,
       noteId: jsonSerialization['noteId'] as int?,
       kind: jsonSerialization['kind'] == null
@@ -49,6 +55,11 @@ abstract class LineEntry
   int? playerId;
 
   int askedMs;
+
+  /// How often they pressed the button: once in each turn of somebody else.
+  int presses;
+
+  int? pressedIn;
 
   int? buildOnId;
 
@@ -64,6 +75,8 @@ abstract class LineEntry
   LineEntry copyWith({
     int? playerId,
     int? askedMs,
+    int? presses,
+    int? pressedIn,
     int? buildOnId,
     int? noteId,
     _ikut2djy.ChitKind? kind,
@@ -75,6 +88,8 @@ abstract class LineEntry
       '__className__': 'LineEntry',
       if (playerId != null) 'playerId': playerId,
       'askedMs': askedMs,
+      'presses': presses,
+      if (pressedIn != null) 'pressedIn': pressedIn,
       if (buildOnId != null) 'buildOnId': buildOnId,
       if (noteId != null) 'noteId': noteId,
       if (kind != null) 'kind': kind?.toJson(),
@@ -88,6 +103,8 @@ abstract class LineEntry
       '__className__': 'LineEntry',
       if (playerId != null) 'playerId': playerId,
       'askedMs': askedMs,
+      'presses': presses,
+      if (pressedIn != null) 'pressedIn': pressedIn,
       if (buildOnId != null) 'buildOnId': buildOnId,
       if (noteId != null) 'noteId': noteId,
       if (kind != null) 'kind': kind?.toJson(),
@@ -107,6 +124,8 @@ class _LineEntryImpl extends LineEntry {
   _LineEntryImpl({
     int? playerId,
     required int askedMs,
+    int? presses,
+    int? pressedIn,
     int? buildOnId,
     int? noteId,
     _ikut2djy.ChitKind? kind,
@@ -114,6 +133,8 @@ class _LineEntryImpl extends LineEntry {
   }) : super._(
          playerId: playerId,
          askedMs: askedMs,
+         presses: presses,
+         pressedIn: pressedIn,
          buildOnId: buildOnId,
          noteId: noteId,
          kind: kind,
@@ -127,6 +148,8 @@ class _LineEntryImpl extends LineEntry {
   LineEntry copyWith({
     Object? playerId = _Undefined,
     int? askedMs,
+    int? presses,
+    Object? pressedIn = _Undefined,
     Object? buildOnId = _Undefined,
     Object? noteId = _Undefined,
     Object? kind = _Undefined,
@@ -135,6 +158,8 @@ class _LineEntryImpl extends LineEntry {
     return LineEntry(
       playerId: playerId is int? ? playerId : this.playerId,
       askedMs: askedMs ?? this.askedMs,
+      presses: presses ?? this.presses,
+      pressedIn: pressedIn is int? ? pressedIn : this.pressedIn,
       buildOnId: buildOnId is int? ? buildOnId : this.buildOnId,
       noteId: noteId is int? ? noteId : this.noteId,
       kind: kind is _ikut2djy.ChitKind? ? kind : this.kind,

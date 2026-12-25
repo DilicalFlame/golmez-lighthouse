@@ -160,8 +160,7 @@ class GuestPage extends StatelessWidget {
                   : tailOf(caption!, 130)
             : last?.text ?? v.topic?.text ?? '',
       ),
-      Phase.pick ||
-      Phase.shape => ('CHOOSING', 'Which chits go into the plan?'),
+      Phase.shape => ('CHOOSING', 'What kind of plan shall it be?'),
       Phase.make => ('MAKING', 'They are putting the plan together.'),
       Phase.seal || Phase.judging => ('THE OWL', 'The plan is being judged.'),
       Phase.ownPour || Phase.result || Phase.closed => (

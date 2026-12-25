@@ -29,11 +29,12 @@ class TalkPage extends StatelessWidget {
         caption,
         key: ValueKey(v.turn!.id),
       ),
-      TalkStep.pouring when mine && v.turn!.text == null => NamePage(
-        v,
-        caption,
-        key: ValueKey(v.turn!.id),
-      ),
+      TalkStep.pouring when mine && v.turn!.text == null && v.turn!.byHand =>
+        NamePage(
+          v,
+          caption,
+          key: ValueKey(v.turn!.id),
+        ),
       TalkStep.pouring when mine || v.myPour != null => _Waiting(v),
       TalkStep.pouring => PourPage(v, caption, key: ValueKey(v.turn!.id)),
       TalkStep.answer => _Answer(v),
@@ -180,7 +181,7 @@ class _Listening extends StatelessWidget {
   Widget build(BuildContext context) {
     final id = v.sittingId;
     final waiting = v.line.contains(v.meId);
-    final offered = v.offerTo == v.meId;
+
     final speaking = v.step == TalkStep.speaking;
     final recent = v.chits.length > 4
         ? v.chits.sublist(v.chits.length - 4)
@@ -232,13 +233,7 @@ class _Listening extends StatelessWidget {
           )
         else
           Mid(
-            offered
-                ? 'It is quiet. Would you like to go next?'
-                : v.offerTo != null
-                ? 'A chair for ${v.nameOf(v.offerTo)}, if they like'
-                : v.chits.isEmpty
-                ? 'Who goes first?'
-                : 'Who has something to add?',
+            v.chits.isEmpty ? 'Who goes first?' : 'Who has something to add?',
             F.md,
             slab: true,
           ),
@@ -251,7 +246,15 @@ class _Listening extends StatelessWidget {
           ),
         ],
         if (waiting) ...[
-          const Sc('The line', right: 'fewest turns first'),
+          Sc(
+            switch (v.line.indexOf(v.meId!)) {
+              0 => 'You are next',
+              1 => 'You are 2nd in line',
+              2 => 'You are 3rd in line',
+              final i => 'You are ${i + 1}th in line',
+            },
+            right: 'fewest turns, then most asked',
+          ),
           for (final (i, p) in v.line.take(3).indexed)
             R(
               p == 0 ? 'Tota' : v.nameOf(p),
@@ -260,7 +263,10 @@ class _Listening extends StatelessWidget {
               onTap: v.seat(p) == null
                   ? null
                   : () => chairSheet(context, v, v.seat(p)!),
-              sub: p == 0 ? 'AI seat' : '${v.seat(p)?.turns ?? 0} turns so far',
+              sub: p == 0
+                  ? 'AI seat'
+                  : '${_times(v.seat(p)?.turns ?? 0, 'turn')}, asked '
+                        '${_times(v.asked[i], 'time')}',
               right: const ['Next', '2nd', '3rd'][i],
             ),
           if (v.myNotes.isNotEmpty) ...[
@@ -298,12 +304,16 @@ class _Listening extends StatelessWidget {
           ),
       ],
       foot: [
-        if (waiting)
-          Btn.bone('STEP OUT OF THE LINE', () => client.talk.stepOut(id))
-        else if (v.rules.kind == TableKind.silent) ...[
-          SilentLine(v),
-          if (offered) Quiet('Not now', () => client.talk.stepOut(id)),
-        ] else ...[
+        if (waiting) ...[
+          // Once in each turn of somebody else: it moves you up the line.
+          Btn(
+            v.mayPress ? 'I STILL WANT TO SPEAK' : 'YOU ARE IN THE LINE',
+            v.mayPress ? () => client.talk.askToSpeak(id, null, null) : null,
+          ),
+          Quiet('Step out of the line', () => client.talk.stepOut(id)),
+        ] else if (v.rules.kind == TableKind.silent)
+          SilentLine(v)
+        else ...[
           if (Ease.type && v.rules.allowTyped)
             Builder(
               builder: (context) =>
@@ -311,12 +321,10 @@ class _Listening extends StatelessWidget {
             )
           else
             Btn(
-              offered ? 'YES, MY TURN' : 'I WANT TO SPEAK',
+              'I WANT TO SPEAK',
               () => client.talk.askToSpeak(id, null, null),
             ),
-          if (offered)
-            Btn.bone('Not now', () => client.talk.stepOut(id))
-          else if (Ease.type && v.rules.allowTyped)
+          if (Ease.type && v.rules.allowTyped)
             Btn.bone(
               'I will speak this time',
               () => client.talk.askToSpeak(id, null, null),
@@ -328,7 +336,7 @@ class _Listening extends StatelessWidget {
             ),
         ],
         // The talk ends early only when everybody says so.
-        if (!waiting && !offered && v.step == TalkStep.open)
+        if (!waiting && v.step == TalkStep.open)
           Quiet(
             v.me!.ready ? 'Wait, I have more to say' : 'I have said enough',
             () => client.sitting.ready(id, !v.me!.ready),
@@ -336,6 +344,49 @@ class _Listening extends StatelessWidget {
       ],
     );
   }
+}
+
+String _times(int n, String what) => n == 1 ? '1 $what' : '$n ${what}s';
+
+/// The author's own words in place of the scribe's, before or after pouring.
+Future<void> wordsSheet(BuildContext context, TableView v, [ChitView? chit]) {
+  final turn = v.turn;
+  return sheet(
+    context,
+    (context) => [
+      const Mid('Say it your way', F.ti, slab: true),
+      const Gap(3),
+      LineEdit(
+        start: chit?.text ?? turn?.text ?? '',
+        max: 80,
+        hint: 'The one thing you want them to keep',
+        save: 'PUT IT ON THE TABLE',
+        onSave: (text) {
+          // It may have become a chit while I was writing.
+          final now = ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(tableProvider(v.sittingId)).view;
+          final id =
+              chit?.id ??
+              (now?.step == TalkStep.pouring && now?.turn?.id == turn?.id
+                  ? null
+                  : now?.chits
+                        .where((c) => c.authorId == v.meId)
+                        .lastOrNull
+                        ?.id);
+          return id == null
+              ? client.talk.nameChit(
+                  v.sittingId,
+                  turn!.id,
+                  turn.kind ?? ChitKind.idea,
+                  text,
+                )
+              : client.talk.renameChit(v.sittingId, id, text);
+        },
+      ),
+    ],
+  );
 }
 
 String tailOf(String s, int n) {
@@ -377,6 +428,8 @@ Future<void> chitSheet(BuildContext context, TableView v, ChitView c) =>
       final from = v.chit(c.buildOnId);
       return [
         ChitRow(c, '${v.by(c)}, ${kindNames[c.kind]!.toLowerCase()}'),
+        if (c.authorId == v.meId && v.debate == null)
+          Quiet('Change the words', () => wordsSheet(context, v, c)),
         if (v.iHost && (v.rules.open || v.rules.hosted))
           Quiet('Take this chit off the table', () async {
             await client.open.removeChit(v.sittingId, c.id);
@@ -744,7 +797,7 @@ class _NamePageState extends State<NamePage> {
       right: StopBtn(widget.v),
     ),
     children: [
-      const Sc('In one line'),
+      const Sc('In one line', right: 'I could not catch it'),
       Field(
         _text,
         max: 80,
@@ -864,14 +917,15 @@ class _Waiting extends StatelessWidget {
   final TableView v;
   @override
   Widget build(BuildContext context) {
-    final others = v.pourNeed;
+    final others = v.pourNeed, t = v.turn!;
+    final mine = t.playerId == v.meId;
     return Page56(
       sky: Sky.sunny,
       floor: 32,
       head: talkClock(v),
       children: [
         Round(
-          60,
+          mine ? 52 : 60,
           r: 14.5,
           seats: sitters(v.seats),
           onTap: (i) => chairSheet(context, v, v.seats[i]),
@@ -883,13 +937,37 @@ class _Waiting extends StatelessWidget {
         ),
         Mid('${v.pourCount} of $others have poured', F.ti, slab: true),
         const Gap(1.5),
-        Mid(
-          v.turn!.text == null
-              ? 'The chit is being named'
-              : 'Someone is still thinking',
-          F.sm,
-          w: 700,
-        ),
+        if (mine && t.text != null) ...[
+          const Gap(1.5),
+          Center(
+            child: PopIn(
+              key: ValueKey(t.text),
+              child: Chit(
+                t.text!,
+                w: 46,
+                onTap: () => wordsSheet(context, v),
+              ),
+            ),
+          ),
+        ] else
+          Mid(
+            t.text != null
+                ? 'Someone is still thinking'
+                : mine
+                ? 'Your words are becoming a chit'
+                : 'The chit is being written',
+            F.sm,
+            w: 700,
+          ),
+      ],
+      foot: [
+        if (mine)
+          Builder(
+            builder: (context) => Btn.bone(
+              t.text == null ? 'I will write it myself' : 'Change the words',
+              () => wordsSheet(context, v),
+            ),
+          ),
       ],
     );
   }
@@ -945,6 +1023,11 @@ class _Answer extends StatelessWidget {
               : 'NEXT: ${next == 0 ? 'TOTA' : v.nameOf(next).toUpperCase()}',
           null,
         ),
+        if (c.authorId != null && c.authorId == v.meId)
+          Builder(
+            builder: (context) =>
+                Quiet('Change the words', () => wordsSheet(context, v, c)),
+          ),
       ],
     );
   }

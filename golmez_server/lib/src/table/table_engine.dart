@@ -24,9 +24,10 @@ const _signMs = 2500;
 /// After everybody has voted there is a moment to change one's mind.
 const _settleMs = 3000;
 const _chairsMoveMs = 600000;
-const _offerAfterMs = 10000;
+
 const _answerMs = 4000;
 const _namingGraceMs = 12000;
+const _lastWordsMs = 1200;
 const _leaseMs = 5000;
 const _owlSleepsMs = 30000;
 const _owlLeastMs = 7000; // time for the knock and the walk to the table
@@ -48,6 +49,7 @@ class TableEngine {
     required this.now,
     required this.judge,
     this.judgeDebate,
+    this.scribe,
     this.onChange,
     this.onPlan,
     Random? random,
@@ -59,6 +61,10 @@ class TableEngine {
 
   /// Marks for both sides of a debate, and one remark.
   final Future<(int, int, String)> Function(TopicCard, Debate)? judgeDebate;
+
+  /// Makes one short line out of what somebody said. Null when it said nothing.
+  final Future<(ChitKind, String)?> Function(String topic, String words)?
+  scribe;
 
   /// Called after every change, with [TableState.seq] already raised.
   final void Function()? onChange;
@@ -88,7 +94,7 @@ class TableEngine {
     startedMs: now,
     proposals: [],
     line: [],
-    offered: [],
+
     pours: [],
     chits: [],
     pieces: [],
@@ -340,13 +346,10 @@ class TableEngine {
 
   void removeChit(int me, int id) {
     _host(me);
-    _in({Phase.talk, Phase.pick});
+    _in({Phase.talk});
     s.chits.removeWhere((c) => c.id == id);
     for (final c in s.chits) {
       if (c.buildOnId == id) c.buildOnId = null;
-    }
-    for (final x in s.seats) {
-      x.keeps?.remove(id);
     }
     _changed();
   }
@@ -460,7 +463,7 @@ class TableEngine {
       ..online = false;
     s.line.removeWhere((l) => l.playerId == seat.playerId);
     s.holds.removeWhere((h) => h.playerId == seat.playerId);
-    if (s.offerTo == seat.playerId) s.offerTo = null;
+
     if (_here.isEmpty) return _close();
     if (s.hostId == seat.playerId) {
       final next = _here.reduce((a, b) => b.joinedMs < a.joinedMs ? b : a);
@@ -901,8 +904,7 @@ class TableEngine {
       ..startedMs += d
       ..endsMs = on(s.endsMs)
       ..stepStartedMs = on(s.stepStartedMs)
-      ..stepEndsMs = on(s.stepEndsMs)
-      ..idleMs = on(s.idleMs);
+      ..stepEndsMs = on(s.stepEndsMs);
     _changed();
   }
 
@@ -941,15 +943,7 @@ class TableEngine {
       case Phase.talk:
         s
           ..turn = null
-          ..line = []
-          ..offerTo = null;
-        if (s.chits.isEmpty) {
-          _toPage();
-        } else {
-          _enter(Phase.pick, recipe.pick);
-        }
-      case Phase.pick:
-        _fillTray();
+          ..line = [];
         _toPage();
       case Phase.shape:
         _chooseShape()
@@ -1080,7 +1074,6 @@ class TableEngine {
     s
       ..step = TalkStep.open
       ..turn = null
-      ..idleMs = now()
       ..stepStartedMs = null
       ..stepEndsMs = null;
   }
@@ -1102,24 +1095,13 @@ class TableEngine {
           _next();
           return true;
         }
-        if (t - s.idleMs! < _offerAfterMs) return false;
-        // Nobody asked for ten seconds: a soft offer to whoever spoke least.
-        s.idleMs = t;
-        var free = _active.where((x) => !s.offered.contains(x.playerId));
-        if (free.isEmpty) {
-          s.offered.clear();
-          free = _active;
-        }
-        if (free.isEmpty) return false;
-        s.offerTo = free.reduce((a, b) => b.turns < a.turns ? b : a).playerId;
-        s.offered.add(s.offerTo!);
-        return true;
+        return false; // nobody is pushed to speak
       case TalkStep.speaking:
         if (t < s.stepEndsMs!) return false;
         _openPour();
         return true;
       case TalkStep.pouring:
-        return _maybeClosePour(t);
+        return _maybeClosePour(t) || _askScribe(t);
       case TalkStep.answer:
         if (t < s.stepEndsMs!) return false;
         _openFloor();
@@ -1134,7 +1116,6 @@ class TableEngine {
       x.more = x.ready ? false : null; // they have said so already
     }
     s
-      ..offerTo = null
       ..step = TalkStep.bell
       ..stepStartedMs = now()
       ..stepEndsMs = now() + _bellMs;
@@ -1187,43 +1168,62 @@ class TableEngine {
     seat.ready = false;
   }
 
-  /// Fewest turns so far goes first; a tie goes to whoever asked first.
+  /// Fewest turns so far goes first, then whoever pressed most often while
+  /// others spoke, then whoever asked first.
   void _sortLine() {
     int turns(LineEntry e) =>
         e.playerId == null ? 1 << 20 : seatOf(e.playerId)?.turns ?? 0;
     s.line.sort((a, b) {
-      final d = turns(a) - turns(b);
-      return d != 0 ? d : a.askedMs - b.askedMs;
+      final d = turns(a) - turns(b), p = b.presses - a.presses;
+      return d != 0
+          ? d
+          : p != 0
+          ? p
+          : a.askedMs - b.askedMs;
     });
   }
+
+  /// One press for each turn of somebody else: wanting it longer counts,
+  /// hammering the button does not.
+  bool _mayPress(LineEntry l) =>
+      s.turn != null &&
+      s.turn!.playerId != l.playerId &&
+      s.turn!.id != l.pressedIn;
 
   void askToSpeak(int me, {int? buildOn, int? noteId}) {
     final seat = _seat(me);
     _in({Phase.talk});
     if (s.debate != null) _no('wrong_phase');
-    if (s.rules.kind == TableKind.silent) {
+    final old = s.line.where((l) => l.playerId == me).firstOrNull;
+    if (s.rules.kind == TableKind.silent && old == null) {
       _no('wrong_phase', 'This table only types.');
     }
     if (s.turn?.playerId == me && s.step != TalkStep.answer) _no('own_turn');
     _checkBuild(buildOn);
     _stillOpen(seat);
-    final old = s.line.where((l) => l.playerId == me).firstOrNull;
     if (old != null) {
       old
-        ..buildOnId = buildOn
-        ..noteId = noteId;
+        ..buildOnId = buildOn ?? old.buildOnId
+        ..noteId = noteId ?? old.noteId;
+      // Choosing a note is not pressing the button again.
+      if (buildOn == null && noteId == null && _mayPress(old)) {
+        old
+          ..presses += 1
+          ..pressedIn = s.turn?.id;
+      }
+      _sortLine();
     } else {
       s.line.add(
         LineEntry(
           playerId: me,
           askedMs: now(),
+          pressedIn: s.turn?.id,
           buildOnId: buildOn,
           noteId: noteId,
         ),
       );
       _sortLine();
     }
-    if (s.offerTo == me) s.offerTo = null;
     _changed();
   }
 
@@ -1245,18 +1245,20 @@ class TableEngine {
     _checkBuild(buildOn);
     final clean = _line(text, 240);
     _stillOpen(seat);
-    s.line.removeWhere((l) => l.playerId == me);
+    final old = s.line.where((l) => l.playerId == me).firstOrNull;
+    s.line.remove(old);
     s.line.add(
       LineEntry(
         playerId: me,
-        askedMs: now(),
+        askedMs: old?.askedMs ?? now(),
+        presses: old?.presses ?? 1,
+        pressedIn: old?.pressedIn ?? s.turn?.id,
         buildOnId: buildOn,
         kind: kind,
         text: clean,
       ),
     );
     _sortLine();
-    if (s.offerTo == me) s.offerTo = null;
     _changed();
   }
 
@@ -1288,11 +1290,6 @@ class TableEngine {
   void stepOut(int me) {
     _seat(me);
     s.line.removeWhere((l) => l.playerId == me);
-    if (s.offerTo == me) {
-      s
-        ..offerTo = null
-        ..idleMs = now();
-    }
     _changed();
   }
 
@@ -1305,7 +1302,6 @@ class TableEngine {
       ..turnCount += 1
       ..lastWasTota = e.playerId == null
       ..totaTurns += e.playerId == null ? 1 : 0
-      ..offerTo = null
       ..notice = null
       ..turn = Turn(
         id: _id(),
@@ -1327,6 +1323,7 @@ class TableEngine {
   }
 
   String? _pendingNote;
+  int? _scribed; // the turn the scribe is busy with
 
   void done(int me) {
     _in({Phase.talk});
@@ -1351,6 +1348,69 @@ class TableEngine {
       ..step = TalkStep.pouring
       ..stepStartedMs = now()
       ..stepEndsMs = now() + recipe.pour * 1000;
+  }
+
+  /// People speak, and the scribe writes the one line, so nobody has to type.
+  /// Whoever said it can change it. Without words or a scribe they write it.
+  bool _askScribe(int t) {
+    final turn = s.turn!;
+    if (turn.text != null || turn.byHand || _scribed == turn.id) return false;
+    final since = t - s.stepStartedMs!;
+    // The last words are still on their way from the ear.
+    if (!turn.typed && since < _lastWordsMs) return false;
+    final words = turn.words?.trim() ?? '';
+    if (words.isEmpty && _pendingNote != null) {
+      turn.text = _pendingNote;
+      return true;
+    }
+    if (words.isEmpty && since < 2 * _lastWordsMs) return false;
+    void byHand() {
+      // Tota does not write, and neither does somebody who has gone.
+      seatOf(turn.playerId)?.online ?? false
+          ? turn.byHand = true
+          : turn.text = _firstLine(words);
+    }
+
+    if (words.isEmpty || scribe == null) {
+      byHand();
+      return true;
+    }
+    _scribed = turn.id;
+    bool waits() =>
+        s.turn?.id == turn.id &&
+        s.step == TalkStep.pouring &&
+        turn.text == null;
+    scribe!(s.topic!.text, words).then(
+      (made) {
+        if (!waits()) return;
+        final line = _firstLine(made?.$2.replaceAll(RegExp(r'\s+'), ' '));
+        if (line == null) {
+          byHand();
+        } else {
+          turn
+            ..kind ??= made!.$1
+            ..text = line;
+        }
+        _changed();
+      },
+      onError: (Object _) {
+        if (!waits()) return;
+        byHand();
+        _changed();
+      },
+    );
+    return false;
+  }
+
+  /// The author's own words win over the scribe's, also after the pouring.
+  void renameChit(int me, int chitId, String text) {
+    _seat(me);
+    _in({Phase.talk, Phase.shape, Phase.make});
+    final c = s.chits.where((c) => c.id == chitId).firstOrNull;
+    if (c == null) _no('wrong_phase');
+    if (c.authorId != me) _no('not_speaker', 'Only its author changes a chit.');
+    c.text = _line(text, 80);
+    _changed();
   }
 
   void nameChit(int me, int turnId, ChitKind kind, String text) {
@@ -1462,40 +1522,6 @@ class TableEngine {
 
   // ---------------------------------------------------------------- pick
 
-  void keep(int me, List<int> ids) {
-    final seat = _seat(me);
-    _in({Phase.pick});
-    final set = ids.toSet();
-    if (set.length > 3) _no('limit_reached', 'Keep three.');
-    if (!set.every((i) => s.chits.any((c) => c.id == i))) _no('wrong_phase');
-    seat.keeps = set.toList();
-    if (_active.every((x) => x.keeps != null)) _next();
-    _changed();
-  }
-
-  void _fillTray() {
-    for (final c in s.chits) {
-      c.kept = _here.where((x) => x.keeps?.contains(c.id) ?? false).length;
-    }
-    final order = [...s.chits]
-      ..sort((a, b) {
-        final k = b.kept - a.kept;
-        return k != 0 ? k : (b.warmth ?? 0) - (a.warmth ?? 0);
-      });
-    for (final c in order.take(7)) {
-      c.inTray = true;
-    }
-  }
-
-  void fetchChit(int me, int chitId) {
-    _seat(me);
-    _in({Phase.shape, Phase.make});
-    final c = s.chits.where((c) => c.id == chitId).firstOrNull;
-    if (c == null) _no('wrong_phase');
-    c.inTray = true;
-    _changed();
-  }
-
   void voteShape(int me, PlanShape shape) {
     final seat = _seat(me);
     _in({Phase.shape});
@@ -1581,6 +1607,11 @@ class TableEngine {
       _no('wrong_phase');
     }
     final live = s.pieces.where((p) => !p.removed && p.id != raw.id).toList();
+    if (old == null &&
+        raw.chitId != null &&
+        live.any((p) => p.chitId == raw.chitId)) {
+      _no('held', 'That one is on the board already.');
+    }
     final kind = old?.kind ?? raw.kind;
     int count(bool Function(PlanPiece) f) => live.where(f).length;
     if (boxKinds.contains(kind) &&
@@ -1793,8 +1824,6 @@ class TableEngine {
       ..step = TalkStep.open
       ..minutesAdded = 0
       ..line = []
-      ..offerTo = null
-      ..offered = []
       ..turn = null
       ..turnCount = 0
       ..totaTurns = 0
@@ -1829,7 +1858,6 @@ class TableEngine {
         ..skipped = keepSkips && x.skipped
         ..topicVote = null
         ..notes = []
-        ..keeps = null
         ..more = null
         ..shapeVote = null
         ..seal = null
@@ -1898,7 +1926,10 @@ class TableEngine {
       topic: s.topic,
       proposals: s.proposals,
       line: [for (final l in s.line) l.playerId ?? 0],
-      offerTo: s.offerTo,
+      asked: [for (final l in s.line) l.presses],
+      mayPress: s.line.any(
+        (l) => l.playerId == me && me != null && _mayPress(l),
+      ),
       turn: s.turn,
       pourCount: d == null
           ? s.pours.length
@@ -1911,8 +1942,7 @@ class TableEngine {
       myPour: s.pours.where((p) => p.playerId == me).firstOrNull?.value,
       myNotes: seat?.notes ?? [],
       chits: s.chits,
-      myKeeps: seat?.keeps,
-      keptCount: _active.where((x) => x.keeps != null).length,
+
       shape: s.shape,
       shapeVotes: votes,
       tied: s.tied,

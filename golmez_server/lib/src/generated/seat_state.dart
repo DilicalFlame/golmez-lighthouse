@@ -33,7 +33,6 @@ abstract class SeatState
     bool? skipped,
     this.topicVote,
     required this.notes,
-    this.keeps,
     this.shapeVote,
     this.more,
     this.seal,
@@ -67,7 +66,6 @@ abstract class SeatState
     bool? skipped,
     int? topicVote,
     required List<_ic7l2zly.NoteItem> notes,
-    List<int>? keeps,
     _isaxhi7j.PlanShape? shapeVote,
     bool? more,
     bool? seal,
@@ -107,11 +105,6 @@ abstract class SeatState
       notes: _iz5htk8q.Protocol().deserialize<List<_ic7l2zly.NoteItem>>(
         jsonSerialization['notes'],
       ),
-      keeps: jsonSerialization['keeps'] == null
-          ? null
-          : _iz5htk8q.Protocol().deserialize<List<int>>(
-              jsonSerialization['keeps'],
-            ),
       shapeVote: jsonSerialization['shapeVote'] == null
           ? null
           : _isaxhi7j.PlanShape.fromJson(
@@ -173,8 +166,6 @@ abstract class SeatState
 
   List<_ic7l2zly.NoteItem> notes;
 
-  List<int>? keeps;
-
   _isaxhi7j.PlanShape? shapeVote;
 
   /// When the bell rings: one more minute, or the plan. Null has not said.
@@ -212,7 +203,6 @@ abstract class SeatState
     bool? skipped,
     int? topicVote,
     List<_ic7l2zly.NoteItem>? notes,
-    List<int>? keeps = const _is.$UndefinedList<int>(),
     _isaxhi7j.PlanShape? shapeVote,
     bool? more,
     bool? seal,
@@ -241,7 +231,6 @@ abstract class SeatState
       'skipped': skipped,
       if (topicVote != null) 'topicVote': topicVote,
       'notes': notes.toJson(valueToJson: (v) => v.toJson()),
-      if (keeps != null) 'keeps': keeps?.toJson(),
       if (shapeVote != null) 'shapeVote': shapeVote?.toJson(),
       if (more != null) 'more': more,
       if (seal != null) 'seal': seal,
@@ -288,7 +277,6 @@ class _SeatStateImpl extends SeatState {
     bool? skipped,
     int? topicVote,
     required List<_ic7l2zly.NoteItem> notes,
-    List<int>? keeps,
     _isaxhi7j.PlanShape? shapeVote,
     bool? more,
     bool? seal,
@@ -313,7 +301,6 @@ class _SeatStateImpl extends SeatState {
          skipped: skipped,
          topicVote: topicVote,
          notes: notes,
-         keeps: keeps,
          shapeVote: shapeVote,
          more: more,
          seal: seal,
@@ -344,7 +331,6 @@ class _SeatStateImpl extends SeatState {
     bool? skipped,
     Object? topicVote = _Undefined,
     List<_ic7l2zly.NoteItem>? notes,
-    List<int>? keeps = const _is.$UndefinedList<int>(),
     Object? shapeVote = _Undefined,
     Object? more = _Undefined,
     Object? seal = _Undefined,
@@ -370,9 +356,6 @@ class _SeatStateImpl extends SeatState {
       skipped: skipped ?? this.skipped,
       topicVote: topicVote is int? ? topicVote : this.topicVote,
       notes: notes ?? this.notes.map((e0) => e0.copyWith()).toList(),
-      keeps: keeps is _is.UndefinedSentinel
-          ? this.keeps?.map((e0) => e0).toList()
-          : keeps,
       shapeVote: shapeVote is _isaxhi7j.PlanShape? ? shapeVote : this.shapeVote,
       more: more is bool? ? more : this.more,
       seal: seal is bool? ? seal : this.seal,

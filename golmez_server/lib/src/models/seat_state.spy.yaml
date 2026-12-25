@@ -16,7 +16,6 @@ fields:
   skipped: bool, default=false
   topicVote: int?
   notes: List<NoteItem>
-  keeps: List<int>?
   shapeVote: PlanShape?
   ### When the bell rings: one more minute, or the plan. Null has not said.
   more: bool?

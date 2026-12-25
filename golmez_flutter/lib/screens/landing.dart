@@ -258,7 +258,7 @@ class _LandingPageState extends State<LandingPage> {
                     const Tx(
                       'Any classroom works: each table of two to eight opens its own '
                       'code, any projector becomes its big screen, and a Quick '
-                      'sitting takes six minutes. Joining is always free, in '
+                      'sitting takes five minutes. Joining is always free, in '
                       'any browser, and nobody learns who rated whom.',
                       9,
                       w: 600,

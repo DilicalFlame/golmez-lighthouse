@@ -2750,41 +2750,6 @@ class _PlanEndpoint {
 
   final _is.SerializationManager _serializationManager;
 
-  _ida.Future<void> keep(
-    _ist.TestSessionBuilder sessionBuilder,
-    int sittingId,
-    List<int> chitIds,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'plan',
-            method: 'keep',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'plan',
-          methodName: 'keep',
-          parameters: _ist.testObjectToJson({
-            'sittingId': sittingId,
-            'chitIds': chitIds,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
   _ida.Future<void> chooseShape(
     _ist.TestSessionBuilder sessionBuilder,
     int sittingId,
@@ -2804,41 +2769,6 @@ class _PlanEndpoint {
           parameters: _ist.testObjectToJson({
             'sittingId': sittingId,
             'shape': shape,
-          }),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<void>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<void> fetch(
-    _ist.TestSessionBuilder sessionBuilder,
-    int sittingId,
-    int chitId,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'plan',
-            method: 'fetch',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'plan',
-          methodName: 'fetch',
-          parameters: _ist.testObjectToJson({
-            'sittingId': sittingId,
-            'chitId': chitId,
           }),
           serializationManager: _serializationManager,
         );
@@ -4976,6 +4906,43 @@ class _TalkEndpoint {
             'sittingId': sittingId,
             'turnId': turnId,
             'kind': kind,
+            'text': text,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> renameChit(
+    _ist.TestSessionBuilder sessionBuilder,
+    int sittingId,
+    int chitId,
+    String text,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'talk',
+            method: 'renameChit',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'talk',
+          methodName: 'renameChit',
+          parameters: _ist.testObjectToJson({
+            'sittingId': sittingId,
+            'chitId': chitId,
             'text': text,
           }),
           serializationManager: _serializationManager,

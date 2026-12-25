@@ -334,13 +334,13 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_itvbmjbm.GiftCode>>,
           _isc.getType<List<_ivn0dh4o.LabPlan>>,
           _isc.getType<List<_i6uj90z4.SittingPeek>>,
-          _isc.getType<List<int>>,
           _isc.getType<List<_ii60p8rq.WeekPlan>>,
           _isc.getType<List<_iljl3fgj.ProblemView>>,
           _isc.getType<List<_itn1ko08.EntryView>>,
           _isc.getType<Map<int, String>>,
           _isc.getType<List<_isusijdh.ShopItem>>,
           _isc.getType<List<_iksqzib0.Receipt>>,
+          _isc.getType<List<int>>,
           _isc.getType<List<_iy2n494p.TopicCard>>,
           _isc.getType<List<String>>,
         ],
@@ -1024,9 +1024,6 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
-    if (t == List<int>) {
-      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
-    }
     if (t == List<_ii60p8rq.WeekPlan>) {
       return (data as List)
               .map((e) => deserialize<_ii60p8rq.WeekPlan>(e))
@@ -1067,6 +1064,9 @@ class Protocol extends _isc.SerializationManager
               .map((e) => deserialize<_iksqzib0.Receipt>(e))
               .toList()
           as T;
+    }
+    if (t == List<int>) {
+      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
     if (t == List<_iy2n494p.TopicCard>) {
       return (data as List)

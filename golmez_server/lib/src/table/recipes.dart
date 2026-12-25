@@ -7,14 +7,13 @@ class Recipe {
     required this.think,
     required this.talk,
     required this.turn,
-    required this.pick,
     required this.make,
     required this.seal,
     this.pour = 8,
     this.shape = 15,
   });
 
-  final int topic, think, talk, turn, pour, pick, shape, make, seal;
+  final int topic, think, talk, turn, pour, shape, make, seal;
 
   static Recipe of(Pace pace) => switch (pace) {
     // The spec gives no turn or pour length for the demo pace. 12 and 5 fit
@@ -25,7 +24,6 @@ class Recipe {
       talk: 60,
       turn: 12,
       pour: 5,
-      pick: 15,
       shape: 10,
       make: 40,
       seal: 10,
@@ -35,7 +33,6 @@ class Recipe {
       think: 20,
       talk: 120,
       turn: 20,
-      pick: 25,
       make: 90,
       seal: 20,
     ),
@@ -44,7 +41,6 @@ class Recipe {
       think: 60,
       talk: 480,
       turn: 45,
-      pick: 60,
       make: 300,
       seal: 30,
     ),
@@ -53,7 +49,6 @@ class Recipe {
       think: 120,
       talk: 1500,
       turn: 90,
-      pick: 120,
       make: 900,
       seal: 45,
     ),

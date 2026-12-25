@@ -56,15 +56,14 @@ abstract class TableView
     this.topic,
     required this.proposals,
     required this.line,
-    this.offerTo,
+    required this.asked,
+    bool? mayPress,
     this.turn,
     required this.pourCount,
     required this.pourNeed,
     this.myPour,
     required this.myNotes,
     required this.chits,
-    this.myKeeps,
-    required this.keptCount,
     this.shape,
     this.tied,
     bool? byLot,
@@ -101,6 +100,7 @@ abstract class TableView
   }) : waiting = waiting ?? false,
        moreCount = moreCount ?? 0,
        enoughCount = enoughCount ?? 0,
+       mayPress = mayPress ?? false,
        byLot = byLot ?? false,
        debatePoured = debatePoured ?? false,
        guest = guest ?? false;
@@ -128,15 +128,14 @@ abstract class TableView
     _ix72jbte.TopicCard? topic,
     required List<_ix72jbte.TopicCard> proposals,
     required List<int> line,
-    int? offerTo,
+    required List<int> asked,
+    bool? mayPress,
     _i0nsa51h.Turn? turn,
     required int pourCount,
     required int pourNeed,
     int? myPour,
     required List<_ic7l2zly.NoteItem> myNotes,
     required List<_ijitp6s4.ChitView> chits,
-    List<int>? myKeeps,
-    required int keptCount,
     _isaxhi7j.PlanShape? shape,
     List<_isaxhi7j.PlanShape>? tied,
     bool? byLot,
@@ -212,7 +211,12 @@ abstract class TableView
       line: _i3xxop22.Protocol().deserialize<List<int>>(
         jsonSerialization['line'],
       ),
-      offerTo: jsonSerialization['offerTo'] as int?,
+      asked: _i3xxop22.Protocol().deserialize<List<int>>(
+        jsonSerialization['asked'],
+      ),
+      mayPress: jsonSerialization['mayPress'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['mayPress']),
       turn: jsonSerialization['turn'] == null
           ? null
           : _i3xxop22.Protocol().deserialize<_i0nsa51h.Turn>(
@@ -227,12 +231,6 @@ abstract class TableView
       chits: _i3xxop22.Protocol().deserialize<List<_ijitp6s4.ChitView>>(
         jsonSerialization['chits'],
       ),
-      myKeeps: jsonSerialization['myKeeps'] == null
-          ? null
-          : _i3xxop22.Protocol().deserialize<List<int>>(
-              jsonSerialization['myKeeps'],
-            ),
-      keptCount: jsonSerialization['keptCount'] as int,
       shape: jsonSerialization['shape'] == null
           ? null
           : _isaxhi7j.PlanShape.fromJson(
@@ -372,7 +370,10 @@ abstract class TableView
 
   List<int> line;
 
-  int? offerTo;
+  /// How often each of them has pressed, in the order of the line.
+  List<int> asked;
+
+  bool mayPress;
 
   _i0nsa51h.Turn? turn;
 
@@ -385,10 +386,6 @@ abstract class TableView
   List<_ic7l2zly.NoteItem> myNotes;
 
   List<_ijitp6s4.ChitView> chits;
-
-  List<int>? myKeeps;
-
-  int keptCount;
 
   _isaxhi7j.PlanShape? shape;
 
@@ -482,15 +479,14 @@ abstract class TableView
     _ix72jbte.TopicCard? topic = const _UndefinedTableView$topic(),
     List<_ix72jbte.TopicCard>? proposals,
     List<int>? line,
-    int? offerTo,
+    List<int>? asked,
+    bool? mayPress,
     _i0nsa51h.Turn? turn = const _UndefinedTableView$turn(),
     int? pourCount,
     int? pourNeed,
     int? myPour,
     List<_ic7l2zly.NoteItem>? myNotes,
     List<_ijitp6s4.ChitView>? chits,
-    List<int>? myKeeps = const _isc.$UndefinedList<int>(),
-    int? keptCount,
     _isaxhi7j.PlanShape? shape,
     List<_isaxhi7j.PlanShape>? tied =
         const _isc.$UndefinedList<_isaxhi7j.PlanShape>(),
@@ -552,15 +548,14 @@ abstract class TableView
       if (topic != null) 'topic': topic?.toJson(),
       'proposals': proposals.toJson(valueToJson: (v) => v.toJson()),
       'line': line.toJson(),
-      if (offerTo != null) 'offerTo': offerTo,
+      'asked': asked.toJson(),
+      'mayPress': mayPress,
       if (turn != null) 'turn': turn?.toJson(),
       'pourCount': pourCount,
       'pourNeed': pourNeed,
       if (myPour != null) 'myPour': myPour,
       'myNotes': myNotes.toJson(valueToJson: (v) => v.toJson()),
       'chits': chits.toJson(valueToJson: (v) => v.toJson()),
-      if (myKeeps != null) 'myKeeps': myKeeps?.toJson(),
-      'keptCount': keptCount,
       if (shape != null) 'shape': shape?.toJson(),
       if (tied != null) 'tied': tied?.toJson(valueToJson: (v) => v.toJson()),
       'byLot': byLot,
@@ -623,15 +618,14 @@ abstract class TableView
       if (topic != null) 'topic': topic?.toJsonForProtocol(),
       'proposals': proposals.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'line': line.toJson(),
-      if (offerTo != null) 'offerTo': offerTo,
+      'asked': asked.toJson(),
+      'mayPress': mayPress,
       if (turn != null) 'turn': turn?.toJsonForProtocol(),
       'pourCount': pourCount,
       'pourNeed': pourNeed,
       if (myPour != null) 'myPour': myPour,
       'myNotes': myNotes.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'chits': chits.toJson(valueToJson: (v) => v.toJsonForProtocol()),
-      if (myKeeps != null) 'myKeeps': myKeeps?.toJson(),
-      'keptCount': keptCount,
       if (shape != null) 'shape': shape?.toJson(),
       if (tied != null) 'tied': tied?.toJson(valueToJson: (v) => v.toJson()),
       'byLot': byLot,
@@ -730,15 +724,14 @@ class _TableViewImpl extends TableView {
     _ix72jbte.TopicCard? topic,
     required List<_ix72jbte.TopicCard> proposals,
     required List<int> line,
-    int? offerTo,
+    required List<int> asked,
+    bool? mayPress,
     _i0nsa51h.Turn? turn,
     required int pourCount,
     required int pourNeed,
     int? myPour,
     required List<_ic7l2zly.NoteItem> myNotes,
     required List<_ijitp6s4.ChitView> chits,
-    List<int>? myKeeps,
-    required int keptCount,
     _isaxhi7j.PlanShape? shape,
     List<_isaxhi7j.PlanShape>? tied,
     bool? byLot,
@@ -795,15 +788,14 @@ class _TableViewImpl extends TableView {
          topic: topic,
          proposals: proposals,
          line: line,
-         offerTo: offerTo,
+         asked: asked,
+         mayPress: mayPress,
          turn: turn,
          pourCount: pourCount,
          pourNeed: pourNeed,
          myPour: myPour,
          myNotes: myNotes,
          chits: chits,
-         myKeeps: myKeeps,
-         keptCount: keptCount,
          shape: shape,
          tied: tied,
          byLot: byLot,
@@ -866,15 +858,14 @@ class _TableViewImpl extends TableView {
     _ix72jbte.TopicCard? topic = const _UndefinedTableView$topic(),
     List<_ix72jbte.TopicCard>? proposals,
     List<int>? line,
-    Object? offerTo = _Undefined,
+    List<int>? asked,
+    bool? mayPress,
     _i0nsa51h.Turn? turn = const _UndefinedTableView$turn(),
     int? pourCount,
     int? pourNeed,
     Object? myPour = _Undefined,
     List<_ic7l2zly.NoteItem>? myNotes,
     List<_ijitp6s4.ChitView>? chits,
-    List<int>? myKeeps = const _isc.$UndefinedList<int>(),
-    int? keptCount,
     Object? shape = _Undefined,
     List<_isaxhi7j.PlanShape>? tied =
         const _isc.$UndefinedList<_isaxhi7j.PlanShape>(),
@@ -934,17 +925,14 @@ class _TableViewImpl extends TableView {
       proposals:
           proposals ?? this.proposals.map((e0) => e0.copyWith()).toList(),
       line: line ?? this.line.map((e0) => e0).toList(),
-      offerTo: offerTo is int? ? offerTo : this.offerTo,
+      asked: asked ?? this.asked.map((e0) => e0).toList(),
+      mayPress: mayPress ?? this.mayPress,
       turn: turn is _isc.UndefinedSentinel ? this.turn?.copyWith() : turn,
       pourCount: pourCount ?? this.pourCount,
       pourNeed: pourNeed ?? this.pourNeed,
       myPour: myPour is int? ? myPour : this.myPour,
       myNotes: myNotes ?? this.myNotes.map((e0) => e0.copyWith()).toList(),
       chits: chits ?? this.chits.map((e0) => e0.copyWith()).toList(),
-      myKeeps: myKeeps is _isc.UndefinedSentinel
-          ? this.myKeeps?.map((e0) => e0).toList()
-          : myKeeps,
-      keptCount: keptCount ?? this.keptCount,
       shape: shape is _isaxhi7j.PlanShape? ? shape : this.shape,
       tied: tied is _isc.UndefinedSentinel
           ? this.tied?.map((e0) => e0).toList()

@@ -165,7 +165,6 @@ void main() {
                     text: 'Idea $i',
                     words: 'the words of $i',
                     pours: 3,
-                    inTray: true,
                   ),
               ],
               people: [

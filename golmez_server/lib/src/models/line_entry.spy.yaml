@@ -2,6 +2,9 @@ class: LineEntry
 fields:
   playerId: int?
   askedMs: int
+  ### How often they pressed the button: once in each turn of somebody else.
+  presses: int, default=1
+  pressedIn: int?
   buildOnId: int?
   noteId: int?
   kind: ChitKind?

@@ -1021,18 +1021,6 @@ class EndpointPlan extends _isc.EndpointRef {
   @override
   String get name => 'plan';
 
-  _ida.Future<void> keep(
-    int sittingId,
-    List<int> chitIds,
-  ) => caller.callServerEndpoint<void>(
-    'plan',
-    'keep',
-    {
-      'sittingId': sittingId,
-      'chitIds': chitIds,
-    },
-  );
-
   _ida.Future<void> chooseShape(
     int sittingId,
     _igznmu2l.PlanShape shape,
@@ -1042,18 +1030,6 @@ class EndpointPlan extends _isc.EndpointRef {
     {
       'sittingId': sittingId,
       'shape': shape,
-    },
-  );
-
-  _ida.Future<void> fetch(
-    int sittingId,
-    int chitId,
-  ) => caller.callServerEndpoint<void>(
-    'plan',
-    'fetch',
-    {
-      'sittingId': sittingId,
-      'chitId': chitId,
     },
   );
 
@@ -1739,6 +1715,21 @@ class EndpointTalk extends _isc.EndpointRef {
       'sittingId': sittingId,
       'turnId': turnId,
       'kind': kind,
+      'text': text,
+    },
+  );
+
+  /// The author changes the line the scribe wrote.
+  _ida.Future<void> renameChit(
+    int sittingId,
+    int chitId,
+    String text,
+  ) => caller.callServerEndpoint<void>(
+    'talk',
+    'renameChit',
+    {
+      'sittingId': sittingId,
+      'chitId': chitId,
       'text': text,
     },
   );

@@ -30,6 +30,7 @@ class Robots {
     int people, {
     Pace pace = Pace.quick,
     this.owl,
+    this.scribe,
     bool tota = false,
     TableKind kind = TableKind.round,
   }) {
@@ -43,6 +44,7 @@ class Robots {
       ),
       now: () => t,
       judge: owl ?? (_) async => verdict(),
+      scribe: scribe,
       judgeDebate: (_, _) async => (70, 60, 'Good point.'),
       onPlan: () => plans++,
       random: Random(1),
@@ -53,6 +55,7 @@ class Robots {
   }
 
   final Future<Verdict> Function(JudgeCase)? owl;
+  final Future<(ChitKind, String)?> Function(String, String)? scribe;
   late final TableEngine e;
   int t = 0, plans = 0;
   TableState get s => e.s;
@@ -124,7 +127,6 @@ void main() {
         await r.until(Phase.talk);
         await r.typed(2, 'Trade bananas for cat time');
         await r.until(Phase.make);
-        expect(r.s.chits.single.inTray, isTrue);
         r.e.put(3, box('Bananas', chit: r.s.chits.single.id));
         await r.until(Phase.seal);
         for (final i in [1, 2, 3, 4]) {
@@ -224,11 +226,11 @@ void main() {
       ..ready(2)
       ..ready(3)
       ..ready(4);
-    expect(r.s.phase, Phase.pick);
+    expect(r.s.phase, Phase.shape);
 
     final quiet = Robots(2);
     quiet.e.start(1);
-    await quiet.until(Phase.pick).catchError((_) {});
+    await quiet.until(Phase.shape).catchError((_) {});
     expect(quiet.s.phase, isNot(Phase.talk));
   });
 
@@ -242,7 +244,7 @@ void main() {
     expect(r.s.phase, Phase.talk);
     r.e.ready(2);
     await r.pass(0.25);
-    expect(r.s.phase, Phase.pick);
+    expect(r.s.phase, Phase.shape);
   });
 
   test('one person is never everybody: the clock waits', () async {
@@ -354,17 +356,107 @@ void main() {
     expect(r.s.step, TalkStep.open);
   });
 
-  test('a quiet table: the light turns to someone with no turns', () async {
+  test('nobody is pushed to speak', () async {
     final r = Robots(3);
     r.e.start(1);
     await r.until(Phase.talk);
-    await r.typed(1, 'one');
-    await r.pass(11);
-    expect(r.s.offerTo, isIn([2, 3]));
-    final first = r.s.offerTo!;
-    r.e.stepOut(first);
-    await r.pass(11);
-    expect(r.s.offerTo, isNot(first));
+    await r.pass(60);
+    expect((r.s.step, r.s.turn, r.s.turnCount), (TalkStep.open, null, 0));
+  });
+
+  test('the line: the same turns, then who pressed in most turns', () async {
+    final r = Robots(5, pace: Pace.full);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    Future<void> turn() async {
+      final t = r.s.turn!, who = t.playerId!;
+      if (r.s.step == TalkStep.speaking) r.e.done(who);
+      r.e.nameChit(who, t.id, ChitKind.idea, 'one');
+      for (final x in r.s.seats.where((x) => x.playerId != who)) {
+        r.e.pour(x.playerId, t.id, 3);
+      }
+      await r.pass(4.5);
+    }
+
+    r.e.askToSpeak(1);
+    await r.pass(0.25);
+    r.e
+      ..askToSpeak(2)
+      ..askToSpeak(3)
+      ..askToSpeak(3) // hammering in one turn changes nothing
+      ..askToSpeak(4)
+      ..askToSpeak(5);
+    expect(r.e.view(1).line, [2, 3, 4, 5]);
+    expect(r.e.view(1).asked, [1, 1, 1, 1]);
+    expect(r.e.view(4).mayPress, isFalse);
+    await turn();
+    expect(r.s.turn!.playerId, 2);
+    expect(r.e.view(4).mayPress, isTrue);
+    r.e
+      ..askToSpeak(4)
+      ..askToSpeak(1);
+    expect(r.e.view(1).line, [4, 3, 5, 1], reason: '1 has had a turn');
+    r.e.askToSpeak(1);
+    await turn();
+    expect(r.s.turn!.playerId, 4);
+  });
+
+  test('the scribe writes the chit and the speaker can change it', () async {
+    String? heard;
+    final r = Robots(
+      3,
+      scribe: (topic, words) async {
+        heard = words;
+        return (ChitKind.problem, 'The monkey follows the cat');
+      },
+    );
+    r.e.start(1);
+    await r.until(Phase.talk);
+    r.e.askToSpeak(2);
+    await r.pass(0.25);
+    r.e.heard(r.s.turn!.id, 'well you know the monkey just');
+    r.e.done(2);
+    final id = r.s.turn!.id;
+    r.e.heard(id, 'well you know the monkey just follows the cat home');
+    r.e
+      ..pour(1, id, 3)
+      ..pour(3, id, 3);
+    await r.pass(2);
+    expect(heard, endsWith('home'), reason: 'the last words were waited for');
+    final c = r.s.chits.single;
+    expect((c.text, c.kind), ('The monkey follows the cat', ChitKind.problem));
+    expect(r.s.step, TalkStep.answer, reason: 'nobody had to type');
+    expect(() => r.e.renameChit(1, c.id, 'x'), refuses('not_speaker'));
+    r.e.renameChit(2, c.id, 'He follows her home');
+    expect(r.s.chits.single.text, 'He follows her home');
+  });
+
+  test('without words or a scribe the speaker writes the chit', () async {
+    for (final words in ['', 'give him bananas']) {
+      final r = Robots(3, scribe: (_, _) => Future.error('no'));
+      r.e.start(1);
+      await r.until(Phase.talk);
+      r.e.askToSpeak(2);
+      await r.pass(0.25);
+      r.e
+        ..heard(r.s.turn!.id, words)
+        ..done(2);
+      await r.pass(3);
+      expect((r.s.turn!.byHand, r.s.step), (true, TalkStep.pouring));
+      r.e.nameChit(2, r.s.turn!.id, ChitKind.idea, 'Bananas');
+      await r.pass(8);
+      expect(r.s.chits.single.text, 'Bananas');
+    }
+  });
+
+  test('one chit is put on the board once', () async {
+    final r = Robots(2);
+    await r.toMake();
+    final c = r.s.chits.single;
+    final b = r.e.put(1, box(c.text, chit: c.id));
+    expect(() => r.e.put(2, box(c.text, chit: c.id)), refuses('held'));
+    r.e.remove(1, b.id);
+    r.e.put(2, box(c.text, chit: c.id));
   });
 
   test('two robots grab one box: one wins, the other sees a name', () async {

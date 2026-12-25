@@ -23,15 +23,15 @@ fields:
   topic: TopicCard?
   proposals: List<TopicCard>
   line: List<int>
-  offerTo: int?
+  ### How often each of them has pressed, in the order of the line.
+  asked: List<int>
+  mayPress: bool, default=false
   turn: Turn?
   pourCount: int
   pourNeed: int
   myPour: int?
   myNotes: List<NoteItem>
   chits: List<ChitView>
-  myKeeps: List<int>?
-  keptCount: int
   shape: PlanShape?
   tied: List<PlanShape>?
   byLot: bool, default=false

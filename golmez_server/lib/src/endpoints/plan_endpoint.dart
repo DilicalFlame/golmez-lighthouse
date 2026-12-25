@@ -12,11 +12,6 @@ class PlanEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
-  Future<void> keep(Session session, int sittingId, List<int> chitIds) async {
-    final (t, me) = await Tables.seat(session, sittingId);
-    t.engine.keep(me, chitIds);
-  }
-
   Future<void> chooseShape(
     Session session,
     int sittingId,
@@ -24,11 +19,6 @@ class PlanEndpoint extends Endpoint {
   ) async {
     final (t, me) = await Tables.seat(session, sittingId);
     t.engine.voteShape(me, shape);
-  }
-
-  Future<void> fetch(Session session, int sittingId, int chitId) async {
-    final (t, me) = await Tables.seat(session, sittingId);
-    t.engine.fetchChit(me, chitId);
   }
 
   Future<void> hold(Session session, int sittingId, int pieceId) async {

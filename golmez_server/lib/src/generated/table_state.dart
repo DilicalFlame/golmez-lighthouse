@@ -55,9 +55,6 @@ abstract class TableState
     this.topic,
     required this.proposals,
     required this.line,
-    this.offerTo,
-    required this.offered,
-    this.idleMs,
     this.turn,
     int? turnCount,
     int? totaTurns,
@@ -128,9 +125,6 @@ abstract class TableState
     _ix72jbte.TopicCard? topic,
     required List<_ix72jbte.TopicCard> proposals,
     required List<_iniifodp.LineEntry> line,
-    int? offerTo,
-    required List<int> offered,
-    int? idleMs,
     _i0nsa51h.Turn? turn,
     int? turnCount,
     int? totaTurns,
@@ -203,11 +197,6 @@ abstract class TableState
       line: _iz5htk8q.Protocol().deserialize<List<_iniifodp.LineEntry>>(
         jsonSerialization['line'],
       ),
-      offerTo: jsonSerialization['offerTo'] as int?,
-      offered: _iz5htk8q.Protocol().deserialize<List<int>>(
-        jsonSerialization['offered'],
-      ),
-      idleMs: jsonSerialization['idleMs'] as int?,
       turn: jsonSerialization['turn'] == null
           ? null
           : _iz5htk8q.Protocol().deserialize<_i0nsa51h.Turn>(
@@ -349,12 +338,6 @@ abstract class TableState
 
   List<_iniifodp.LineEntry> line;
 
-  int? offerTo;
-
-  List<int> offered;
-
-  int? idleMs;
-
   _i0nsa51h.Turn? turn;
 
   int turnCount;
@@ -448,9 +431,6 @@ abstract class TableState
     _ix72jbte.TopicCard? topic = const _UndefinedTableState$topic(),
     List<_ix72jbte.TopicCard>? proposals,
     List<_iniifodp.LineEntry>? line,
-    int? offerTo,
-    List<int>? offered,
-    int? idleMs,
     _i0nsa51h.Turn? turn = const _UndefinedTableState$turn(),
     int? turnCount,
     int? totaTurns,
@@ -512,9 +492,6 @@ abstract class TableState
       if (topic != null) 'topic': topic?.toJson(),
       'proposals': proposals.toJson(valueToJson: (v) => v.toJson()),
       'line': line.toJson(valueToJson: (v) => v.toJson()),
-      if (offerTo != null) 'offerTo': offerTo,
-      'offered': offered.toJson(),
-      if (idleMs != null) 'idleMs': idleMs,
       if (turn != null) 'turn': turn?.toJson(),
       'turnCount': turnCount,
       'totaTurns': totaTurns,
@@ -613,9 +590,6 @@ class _TableStateImpl extends TableState {
     _ix72jbte.TopicCard? topic,
     required List<_ix72jbte.TopicCard> proposals,
     required List<_iniifodp.LineEntry> line,
-    int? offerTo,
-    required List<int> offered,
-    int? idleMs,
     _i0nsa51h.Turn? turn,
     int? turnCount,
     int? totaTurns,
@@ -671,9 +645,6 @@ class _TableStateImpl extends TableState {
          topic: topic,
          proposals: proposals,
          line: line,
-         offerTo: offerTo,
-         offered: offered,
-         idleMs: idleMs,
          turn: turn,
          turnCount: turnCount,
          totaTurns: totaTurns,
@@ -735,9 +706,6 @@ class _TableStateImpl extends TableState {
     _ix72jbte.TopicCard? topic = const _UndefinedTableState$topic(),
     List<_ix72jbte.TopicCard>? proposals,
     List<_iniifodp.LineEntry>? line,
-    Object? offerTo = _Undefined,
-    List<int>? offered,
-    Object? idleMs = _Undefined,
     _i0nsa51h.Turn? turn = const _UndefinedTableState$turn(),
     int? turnCount,
     int? totaTurns,
@@ -797,9 +765,6 @@ class _TableStateImpl extends TableState {
       proposals:
           proposals ?? this.proposals.map((e0) => e0.copyWith()).toList(),
       line: line ?? this.line.map((e0) => e0.copyWith()).toList(),
-      offerTo: offerTo is int? ? offerTo : this.offerTo,
-      offered: offered ?? this.offered.map((e0) => e0).toList(),
-      idleMs: idleMs is int? ? idleMs : this.idleMs,
       turn: turn is _is.UndefinedSentinel ? this.turn?.copyWith() : turn,
       turnCount: turnCount ?? this.turnCount,
       totaTurns: totaTurns ?? this.totaTurns,

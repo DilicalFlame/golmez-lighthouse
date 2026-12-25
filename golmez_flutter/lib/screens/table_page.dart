@@ -81,7 +81,7 @@ class TablePage extends ConsumerWidget {
     Phase.think => ThinkPage(v),
     Phase.talk when v.debate != null => DebateTalkPage(v, link.caption),
     Phase.talk => TalkPage(v, link.caption),
-    Phase.pick => PickPage(v),
+
     Phase.shape => ShapePage(v),
     Phase.make => MakePage(v, link.hands),
     Phase.seal => SealPage(v),
@@ -109,12 +109,12 @@ class TablePage extends ConsumerWidget {
     Phase.think => ('THINK ALONE', 'Write what you would say. It is private.'),
 
     Phase.talk => ('LET US TALK', 'One at a time, $time together'),
-    Phase.pick => ('KEEP THREE', 'The talk is over. Which ideas go on?'),
+
     Phase.shape when v.tied != null => (
       'EQUAL!',
       '${v.tied!.map(name).join(' or ')}? Vote once more',
     ),
-    Phase.shape => ('WHAT SHALL WE MAKE?', 'Most votes win'),
+    Phase.shape => ('WHAT SHALL WE MAKE?', 'The talk is over. Most votes win'),
     Phase.make when v.notYetUsed => ('NOT YET', 'Thirty more seconds'),
     Phase.make when v.fix != null => ('MEND IT', 'You have $time'),
     Phase.make => (

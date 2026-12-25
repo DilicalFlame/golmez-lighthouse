@@ -24,15 +24,11 @@ abstract class ChitView
     this.buildOnId,
     this.warmth,
     int? pours,
-    int? kept,
-    bool? inTray,
     this.words,
     int? seconds,
     bool? typed,
   }) : byTota = byTota ?? false,
        pours = pours ?? 0,
-       kept = kept ?? 0,
-       inTray = inTray ?? false,
        seconds = seconds ?? 0,
        typed = typed ?? false;
 
@@ -45,8 +41,6 @@ abstract class ChitView
     int? buildOnId,
     int? warmth,
     int? pours,
-    int? kept,
-    bool? inTray,
     String? words,
     int? seconds,
     bool? typed,
@@ -64,10 +58,6 @@ abstract class ChitView
       buildOnId: jsonSerialization['buildOnId'] as int?,
       warmth: jsonSerialization['warmth'] as int?,
       pours: jsonSerialization['pours'] as int?,
-      kept: jsonSerialization['kept'] as int?,
-      inTray: jsonSerialization['inTray'] == null
-          ? null
-          : _is.BoolJsonExtension.fromJson(jsonSerialization['inTray']),
       words: jsonSerialization['words'] as String?,
       seconds: jsonSerialization['seconds'] as int?,
       typed: jsonSerialization['typed'] == null
@@ -92,10 +82,6 @@ abstract class ChitView
 
   int pours;
 
-  int kept;
-
-  bool inTray;
-
   String? words;
 
   int seconds;
@@ -114,8 +100,6 @@ abstract class ChitView
     int? buildOnId,
     int? warmth,
     int? pours,
-    int? kept,
-    bool? inTray,
     String? words,
     int? seconds,
     bool? typed,
@@ -132,8 +116,6 @@ abstract class ChitView
       if (buildOnId != null) 'buildOnId': buildOnId,
       if (warmth != null) 'warmth': warmth,
       'pours': pours,
-      'kept': kept,
-      'inTray': inTray,
       if (words != null) 'words': words,
       'seconds': seconds,
       'typed': typed,
@@ -152,8 +134,6 @@ abstract class ChitView
       if (buildOnId != null) 'buildOnId': buildOnId,
       if (warmth != null) 'warmth': warmth,
       'pours': pours,
-      'kept': kept,
-      'inTray': inTray,
       if (words != null) 'words': words,
       'seconds': seconds,
       'typed': typed,
@@ -178,8 +158,6 @@ class _ChitViewImpl extends ChitView {
     int? buildOnId,
     int? warmth,
     int? pours,
-    int? kept,
-    bool? inTray,
     String? words,
     int? seconds,
     bool? typed,
@@ -192,8 +170,6 @@ class _ChitViewImpl extends ChitView {
          buildOnId: buildOnId,
          warmth: warmth,
          pours: pours,
-         kept: kept,
-         inTray: inTray,
          words: words,
          seconds: seconds,
          typed: typed,
@@ -212,8 +188,6 @@ class _ChitViewImpl extends ChitView {
     Object? buildOnId = _Undefined,
     Object? warmth = _Undefined,
     int? pours,
-    int? kept,
-    bool? inTray,
     Object? words = _Undefined,
     int? seconds,
     bool? typed,
@@ -227,8 +201,6 @@ class _ChitViewImpl extends ChitView {
       buildOnId: buildOnId is int? ? buildOnId : this.buildOnId,
       warmth: warmth is int? ? warmth : this.warmth,
       pours: pours ?? this.pours,
-      kept: kept ?? this.kept,
-      inTray: inTray ?? this.inTray,
       words: words is String? ? words : this.words,
       seconds: seconds ?? this.seconds,
       typed: typed ?? this.typed,

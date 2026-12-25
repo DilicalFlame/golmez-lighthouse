@@ -6,6 +6,8 @@ fields:
   startedMs: int
   kind: ChitKind?
   text: String?
+  ### The scribe could not write the chit, so the speaker does.
+  byHand: bool, default=false
   words: String?
   buildOnId: int?
   typed: bool, default=false

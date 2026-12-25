@@ -345,10 +345,7 @@ class StageLive extends ConsumerWidget {
         v.step == TalkStep.answer && v.chit(v.turn?.chitId) != null
             ? _answer(v, v.chit(v.turn!.chitId)!)
             : _talk(v, link, clock),
-      Phase.pick ||
-      Phase.shape ||
-      Phase.make ||
-      Phase.seal => _make(v, link, clock),
+      Phase.shape || Phase.make || Phase.seal => _make(v, link, clock),
       Phase.judging || Phase.ownPour => Stage180(Sky.night, 52, [
         Sp(
           90,
@@ -593,17 +590,14 @@ class StageLive extends ConsumerWidget {
 
   Widget _make(TableView v, Link link, String clock) {
     final making = v.phase == Phase.make || v.phase == Phase.seal;
-    final tray = v.chits
-        .where((c) => making ? c.inTray : true)
-        .take(making ? 3 : 12)
-        .toList();
+    final tray = looseChits(v).take(making ? 3 : 12).toList();
     if (!making) {
       return Stage180(Sky.sunset, 40, [
         Sp(
           90,
           13,
           Shout(
-            v.phase == Phase.pick ? 'KEEP THREE' : 'WHAT SHALL WE MAKE?',
+            'WHAT SHALL WE MAKE?',
             17,
             color: c050,
           ),
@@ -622,8 +616,7 @@ class StageLive extends ConsumerWidget {
             ),
           ),
         Sp(164, 13, Mid(clock, 17, slab: true)),
-        if (v.phase == Phase.shape)
-          Sp(90, 92, Mid(shapeStand(v), 12, slab: true)),
+        Sp(90, 92, Mid(shapeStand(v), 12, slab: true)),
       ]);
     }
     final list =
@@ -675,7 +668,8 @@ class StageLive extends ConsumerWidget {
             153,
             18,
             Builder(
-              builder: (context) => Tx.al('THE TRAY', 13, color: context.glow),
+              builder: (context) =>
+                  Tx.al('NOT USED YET', 13, color: context.glow),
             ),
           ),
         for (final (i, c) in tray.indexed)

@@ -58,6 +58,18 @@ class TalkEndpoint extends Endpoint {
     t.engine.nameChit(me, turnId, kind, text);
   }
 
+  /// The author changes the line the scribe wrote.
+  Future<void> renameChit(
+    Session session,
+    int sittingId,
+    int chitId,
+    String text,
+  ) async {
+    final (t, me) = await Tables.seat(session, sittingId);
+    await StopList.check(session, text);
+    t.engine.renameChit(me, chitId, text);
+  }
+
   Future<void> type(
     Session session,
     int sittingId,

@@ -22,12 +22,14 @@ abstract class Turn
     required this.startedMs,
     this.kind,
     this.text,
+    bool? byHand,
     this.words,
     this.buildOnId,
     bool? typed,
     int? seconds,
     this.chitId,
   }) : byTota = byTota ?? false,
+       byHand = byHand ?? false,
        typed = typed ?? false,
        seconds = seconds ?? 0;
 
@@ -38,6 +40,7 @@ abstract class Turn
     required int startedMs,
     _ikut2djy.ChitKind? kind,
     String? text,
+    bool? byHand,
     String? words,
     int? buildOnId,
     bool? typed,
@@ -57,6 +60,9 @@ abstract class Turn
           ? null
           : _ikut2djy.ChitKind.fromJson((jsonSerialization['kind'] as String)),
       text: jsonSerialization['text'] as String?,
+      byHand: jsonSerialization['byHand'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['byHand']),
       words: jsonSerialization['words'] as String?,
       buildOnId: jsonSerialization['buildOnId'] as int?,
       typed: jsonSerialization['typed'] == null
@@ -79,6 +85,9 @@ abstract class Turn
 
   String? text;
 
+  /// The scribe could not write the chit, so the speaker does.
+  bool byHand;
+
   String? words;
 
   int? buildOnId;
@@ -99,6 +108,7 @@ abstract class Turn
     int? startedMs,
     _ikut2djy.ChitKind? kind,
     String? text,
+    bool? byHand,
     String? words,
     int? buildOnId,
     bool? typed,
@@ -115,6 +125,7 @@ abstract class Turn
       'startedMs': startedMs,
       if (kind != null) 'kind': kind?.toJson(),
       if (text != null) 'text': text,
+      'byHand': byHand,
       if (words != null) 'words': words,
       if (buildOnId != null) 'buildOnId': buildOnId,
       'typed': typed,
@@ -133,6 +144,7 @@ abstract class Turn
       'startedMs': startedMs,
       if (kind != null) 'kind': kind?.toJson(),
       if (text != null) 'text': text,
+      'byHand': byHand,
       if (words != null) 'words': words,
       if (buildOnId != null) 'buildOnId': buildOnId,
       'typed': typed,
@@ -157,6 +169,7 @@ class _TurnImpl extends Turn {
     required int startedMs,
     _ikut2djy.ChitKind? kind,
     String? text,
+    bool? byHand,
     String? words,
     int? buildOnId,
     bool? typed,
@@ -169,6 +182,7 @@ class _TurnImpl extends Turn {
          startedMs: startedMs,
          kind: kind,
          text: text,
+         byHand: byHand,
          words: words,
          buildOnId: buildOnId,
          typed: typed,
@@ -187,6 +201,7 @@ class _TurnImpl extends Turn {
     int? startedMs,
     Object? kind = _Undefined,
     Object? text = _Undefined,
+    bool? byHand,
     Object? words = _Undefined,
     Object? buildOnId = _Undefined,
     bool? typed,
@@ -200,6 +215,7 @@ class _TurnImpl extends Turn {
       startedMs: startedMs ?? this.startedMs,
       kind: kind is _ikut2djy.ChitKind? ? kind : this.kind,
       text: text is String? ? text : this.text,
+      byHand: byHand ?? this.byHand,
       words: words is String? ? words : this.words,
       buildOnId: buildOnId is int? ? buildOnId : this.buildOnId,
       typed: typed ?? this.typed,

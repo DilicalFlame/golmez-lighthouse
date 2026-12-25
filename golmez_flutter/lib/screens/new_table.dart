@@ -147,9 +147,9 @@ class _PacePageState extends State<PacePage> {
   Pace _pace = Pace.quick;
   static const _all = [
     (Pace.demo, 'Demo', '3 min', 'To show a friend', 0.08, 0.42, 0.72),
-    (Pace.quick, 'Quick', '6 min', 'A tea break', 0.11, 0.38, 0.72),
-    (Pace.full, 'Full', '17 min', 'The real thing', 0.09, 0.56, 0.92),
-    (Pace.deep, 'Deep', '47 min', 'A serious problem', 0.06, 0.60, 0.96),
+    (Pace.quick, 'Quick', '5 min', 'A tea break', 0.11, 0.38, 0.72),
+    (Pace.full, 'Full', '16 min', 'The real thing', 0.09, 0.56, 0.92),
+    (Pace.deep, 'Deep', '45 min', 'A serious problem', 0.06, 0.60, 0.96),
   ];
 
   @override

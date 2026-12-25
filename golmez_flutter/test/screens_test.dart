@@ -56,7 +56,6 @@ final chits = [
     text: 'Trade bananas for one hour with the cat',
     warmth: 63,
     pours: 4,
-    inTray: true,
     words: 'give him two bananas, he gives us the cat for one hour',
   ),
   ChitView(
@@ -67,7 +66,6 @@ final chits = [
     warmth: 71,
     buildOnId: 1,
     pours: 4,
-    inTray: true,
   ),
   ChitView(
     id: 3,
@@ -77,7 +75,6 @@ final chits = [
         'If we just take the cat the monkey follows it all the way home again',
     warmth: 59,
     pours: 4,
-    inTray: true,
   ),
   ChitView(
     id: 4,
@@ -156,9 +153,8 @@ TableView view(
   Turn? turn,
   bool ready = false,
   List<int> line = const [],
-  int? offer,
+  bool press = false,
   int? pour,
-  List<int>? keeps,
   bool? seal,
   Verdict? v,
   TopicCard? topic,
@@ -220,7 +216,8 @@ TableView view(
     cat.copyWith(id: 2, text: 'Should kids have phones at dinner?'),
   ],
   line: line,
-  offerTo: offer,
+  asked: [for (final _ in line) 2],
+  mayPress: press,
   turn: turn,
   pourCount: 3,
   pourNeed: 4,
@@ -233,8 +230,6 @@ TableView view(
     NoteItem(id: 2, kind: ChitKind.problem, text: 'The cat likes it there'),
   ],
   chits: phase.index < Phase.talk.index ? [] : chits,
-  myKeeps: keeps,
-  keptCount: 3,
   shape: shape,
   shapeVotes: votes,
   tied: tied,
@@ -396,7 +391,26 @@ final phones = <String, Widget Function()>{
     ),
     said,
   ),
-  '24-offer': () => TalkPage(view(Phase.talk, offer: 1), null),
+  '24-press': () => TalkPage(
+    view(
+      Phase.talk,
+      step: TalkStep.speaking,
+      turn: turn(3),
+      line: [5, 1],
+      press: true,
+    ),
+    said,
+  ),
+  '24-writing': () =>
+      TalkPage(view(Phase.talk, step: TalkStep.pouring, turn: turn(1)), said),
+  '24-written': () => TalkPage(
+    view(
+      Phase.talk,
+      step: TalkStep.pouring,
+      turn: turn(1, text: 'Trade bananas for one hour with the cat'),
+    ),
+    said,
+  ),
   '25-speak': () => TalkPage(
     view(Phase.talk, step: TalkStep.speaking, turn: turn(1)),
     'give him two bananas',
@@ -405,8 +419,14 @@ final phones = <String, Widget Function()>{
     view(Phase.talk, step: TalkStep.speaking, turn: turn(1), left: 0.19),
     null,
   ),
-  '27-name': () =>
-      TalkPage(view(Phase.talk, step: TalkStep.pouring, turn: turn(1)), said),
+  '27-name': () => TalkPage(
+    view(
+      Phase.talk,
+      step: TalkStep.pouring,
+      turn: turn(1)..byHand = true,
+    ),
+    said,
+  ),
   '28-pour': () => TalkPage(
     view(
       Phase.talk,
@@ -425,7 +445,9 @@ final phones = <String, Widget Function()>{
     null,
   ),
   '31-build': () => BuildPage(view(Phase.talk), chits.first),
-  '32-pick': () => PickPage(view(Phase.pick)),
+  '32-empty': () => MakePage(view(Phase.make, plan: []), const {}),
+  '32-empty-steps': () =>
+      MakePage(view(Phase.make, plan: [], shape: PlanShape.steps), const {}),
   '33-shape': () => ShapePage(view(Phase.shape)),
   '33-tie': () => ShapePage(
     view(
@@ -444,9 +466,9 @@ final phones = <String, Widget Function()>{
     final v = view(Phase.shape, tied: [PlanShape.steps, PlanShape.poster]);
     return SignPage(v, signFor(v)!);
   },
-  '33-sign-pick': () => SignPage(
-    view(Phase.pick),
-    signFor(view(Phase.pick))!,
+  '33-sign-shape': () => SignPage(
+    view(Phase.shape),
+    signFor(view(Phase.shape))!,
   ),
   '33-waiting': () => PausedPage(view(Phase.make, n: 4, waiting: true)),
   '33-closed': () => ClosedPage(
@@ -1073,7 +1095,6 @@ final stages = <String, TableView>{
     turn: turn(1, chit: 1),
   ),
   '4-bell': view(Phase.talk, me: 0, step: TalkStep.bell),
-  '5-pick': view(Phase.pick, me: 0),
   '5-shape': view(Phase.shape, me: 0),
   '6-make': view(Phase.make, me: 0),
   '7-judge': view(Phase.judging, me: 0),

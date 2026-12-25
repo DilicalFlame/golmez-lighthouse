@@ -10,6 +10,7 @@ import '../care/words.dart';
 import '../generated/protocol.dart';
 import '../owl/groq.dart';
 import '../owl/owl_service.dart';
+import '../owl/scribe.dart';
 import '../plan/to_text.dart';
 import '../safety/stop_list.dart';
 import 'table_engine.dart';
@@ -55,6 +56,7 @@ class LiveTable {
       now: nowMs,
       judge: (c) => judge(c, language: s.owlLanguage),
       judgeDebate: (t, d) => _judgeDebate(t, d, s.owlLanguage),
+      scribe: _scribe,
       onChange: _changed,
       onPlan: _savePlan,
     );
@@ -95,6 +97,15 @@ class LiveTable {
           language: language,
         )
       : Future.error('no key');
+
+  static Future<(ChitKind, String)?> _scribe(String topic, String words) async {
+    if (!Groq.available) throw StateError('no key');
+    final chit = await writeChit(topic, words);
+    if (chit != null) {
+      await Serverpod.instance.withSession((s) => StopList.check(s, chit.$2));
+    }
+    return chit;
+  }
 
   void _tick() {
     engine.tick();

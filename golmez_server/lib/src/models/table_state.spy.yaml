@@ -25,9 +25,6 @@ fields:
   topic: TopicCard?
   proposals: List<TopicCard>
   line: List<LineEntry>
-  offerTo: int?
-  offered: List<int>
-  idleMs: int?
   turn: Turn?
   turnCount: int, default=0
   totaTurns: int, default=0
