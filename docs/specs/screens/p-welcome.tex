@@ -1,10 +1,11 @@
 % GOLMEZ :: Arrival
 \documentclass[tikz,border=0]{standalone}
 \input{screens/kit}
+\input{screens/terrace}
 \begin{document}
 \begin{phones}
 \phone[dawn]{Splash}{\Terr{-96}\begin{scope}[shift={(5,-70)},scale=46]\sunmark{h400}{h400}{n800}\end{scope}\Shout{28}{-80}{23}{c050}{GOLMEZ}\setY{-87}\Cx{\fmd\Xb}{s400}{Sit down. Solve it.}}
-\phone[dawn]{Welcome}{\Terr{-44}\Pend{28}{-12}{5}\Shout{28}{-32}{12.5}{c050}{Big problem?}\Shout{28}{-39}{12.5}{h400}{Pull up a chair.}\Sit{28}{-68}{23}{3,5,7,4}{4}{5}{0}\chitm{22}{-67.6}{5}{c050}{10}\chitm{33}{-68.6}{5}{h100}{-12}\Chai{28}{-68}{1.7}{4}\setY{-90}\Bt{JOIN A TABLE}\Bs{Start a table}}
+\phone[dawn]{Welcome}{\TerraceWelcome\Shout{28}{-17}{12.5}{c050}{Big problem?}\Shout{28}{-24}{12.5}{h400}{Pull up a chair.}\setY{-90}\Bt{JOIN A TABLE}\Bs{Start a table}}
 \phone[dawn]{Pick your seat}{\Nightbg\abarp{arrow-left}{WHO ARE YOU?}\Pend{28}{-19}{4}\Guy{2}{28}{-56}{8}{2}\Plate{28}{-58}{RIYA}\foreach \i in {1,2,3,4}{\face{\i}{-2+\i*12}{-70}{4.2}}\ring{22}{-70}{5.3}{h400}\foreach \i in {5,6,7,8}{\face{\i}{-50+\i*12}{-81}{4.2}}\setY{-88}\Pan{4.5}{\Y}{47}{7}{c050}\txl{7.5}{\Y-3.5}{\fbd\Xb}{uInk}{Riya}\txe{49}{\Y-3.5}{\fcap\Bd}{uSlate}{Nickname}\txm{28}{-100}{\ftiny\Bd}{s200}{I am 18 or older and accept the terms}\Foot{\Bt{SIT DOWN}}}
 \end{phones}
 \end{document}

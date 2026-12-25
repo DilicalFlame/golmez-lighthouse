@@ -1,10 +1,11 @@
 % GOLMEZ :: The terrace
 \documentclass[tikz,border=0]{standalone}
 \input{screens/kit}
+\input{screens/terrace}
 \begin{document}
 \begin{phones}
-\phone[sunny]{Home}{\Terr{-46}\Pend{28}{-20}{4.4}\Me{2}{Riya}{9}{0.6}\Purse{27}\Pan{6}{-32}{44}{14}{c050}\Rib{28}{-29.6}{24}{TODAY'S TOPIC}\txm{28}{-39.6}{\fbd\Al}{n800}{Who gets the last samosa?}\Sit{28}{-74}{20}{2}{1}{6}{2}\chitm{20}{-73}{5}{c050}{10}\Chai{38}{-75}{1.8}{3}\setY{-88}\gold{4.5}{-86}{31}{10}{START A TABLE}\bone{38}{-86}{13.5}{10}{JOIN}\Nav{1}}
-\phone[starry]{First night}{\Terr{-46}\Pend{28}{-20}{4.4}\Me{2}{Riya}{1}{0.1}\Purse{0}\Sit{28}{-74}{20}{2}{1}{6}{0}\Bubble{8}{-28}{40}{14}{18}{An empty chair! Call one friend. Two is enough.}\gold{4.5}{-86}{31}{10}{START A TABLE}\bone{38}{-86}{13.5}{10}{JOIN}\Nav{1}}
+\phone[sunny]{Home}{\TerraceHome\face{2}{9.5}{-10.6}{4.4}\Pan{15.6}{-7.6}{12}{5.4}{c050}\txl{18}{-10.3}{\fsm\Xb}{uInk}{Riya}\Pan{38.5}{-7.6}{13}{5.4}{c050}\ic[\fbd]{42}{-10.3}{star}{h600}\txe{49.6}{-10.3}{\fsm\Al}{uInk}{27}\setY{-72.6}\Rc{scroll}{Who gets the last samosa?}{Today's topic}\gold{4.5}{-86.6}{31}{10}{START A TABLE}\bone{38}{-86.6}{13.5}{10}{JOIN}\Nav{1}}
+\phone[starry]{First night}{\TerraceNight\Pend{28}{-13}{3.6}\face{3}{9.5}{-10.6}{4.4}\Pan{15.6}{-7.6}{12}{5.4}{c050}\txl{18}{-10.3}{\fsm\Xb}{uInk}{Kabir}\Pan{38.5}{-7.6}{13}{5.4}{c050}\ic[\fbd]{42}{-10.3}{star}{h600}\txe{49.6}{-10.3}{\fsm\Al}{uInk}{0}\Plate{28}{-24}{Drag to look around}\setY{-72.6}\Rc{graduation-cap}{New here? Forty seconds}{Play one turn with the monkey}\gold{4.5}{-86.6}{31}{10}{START A TABLE}\bone{38}{-86.6}{13.5}{10}{JOIN}\Nav{1}}
 \phone[sunset]{Invites}{\abar{arrow-left}{INVITES}{check-double}\Pan{4.5}{\Y}{47}{30}{h400}\txl{8}{\Y-4.6}{\fmd\Al}{n800}{Kabir saved you a chair}\txl{8}{\Y-9.4}{\fsm\Bd}{h800}{Table 4827: The monkey took our cat}\foreach \f [count=\i] in {3,5,7,4}{\face{\f}{4.6+\i*8}{\Y-16}{3.4}}\plum{8}{\Y-21}{40}{6.4}{SIT DOWN}\gap{36}\R{redo}{Zoya remade your plan}{Phone free dinner, 88}{2h}\R{lightbulb}{Two stars for Hostel 5}{Best plan this week}{1d}\Rf{6}{Dev wants a rematch}{Pineapple on pizza}{3d}}
 \end{phones}
 \end{document}

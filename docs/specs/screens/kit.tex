@@ -478,7 +478,11 @@
 \renewcommand{\Nav}[1]{\fill[n900] (0,-103) rectangle (56,-118);\fill[j600] (0,-103.6) rectangle (56,-118);\foreach \i/\n/\t in {1/dot-circle/Table,2/project-diagram/Plans,3/layer-group/Decks,4/user/You}{\pgfmathsetmacro{\nx}{8+(\i-1)*13.33}\ifnum\i=#1 \fill[n900,rounded corners=2.6mm] (\nx-6.2,-100.4) rectangle ++(12.4,-13.4);\fill[h400,rounded corners=2.2mm] (\nx-5.7,-100.9) rectangle ++(11.4,-12.4);\ic[\fhd]{\nx}{-105.4}{\n}{n800}\txm{\nx}{-110.6}{\fcap\Al}{n800}{\t}\else\ic[\fmd]{\nx}{-107.4}{\n}{j200}\txm{\nx}{-111.9}{\fcap\Xb}{j100}{\t}\fi}}
 
 % terrace with lamp and the top view table: y centre, radius, ids, count, face size
-\newcommand{\Tabl}[5]{\Terr{-32}\Pend{28}{-24}{4}\RT{28}{#1}{#2}\Around{28}{#1}{#2*1.42}{#3}{#4}{#5}}
+% the table in play, tilted: x, y, radius
+\newcommand{\RTt}[3]{\fill[h200,opacity=0.16] (#1,#2-6) ellipse (#3*1.6 and #3*1.36);\fill[n900,opacity=0.2] (#1,#2-5) ellipse (#3*1.12 and #3*0.98);\fill[n900] (#1,#2-1.5) ellipse (#3+0.5 and #3*0.88+0.5) (#1,#2-0.3) ellipse (#3+0.5 and #3*0.88+0.5);\fill[h800] (#1,#2-1.2) ellipse (#3 and #3*0.88);\fill[h600] (#1,#2) ellipse (#3 and #3*0.88);\foreach \a in {0,60,...,300}{\fill[h800,opacity=0.13] (#1,#2) -- ({#1+0.93*#3*cos(\a)},{#2+0.82*#3*sin(\a)}) -- ({#1+0.93*#3*cos(\a+15)},{#2+0.82*#3*sin(\a+15)}) -- ({#1+0.93*#3*cos(\a+30)},{#2+0.82*#3*sin(\a+30)}) -- cycle;}\draw[h800,opacity=0.5,line width=0.7pt] (#1,#2) ellipse (#3*0.93 and #3*0.82);\fill[h400,opacity=0.35] (#1,#2) ellipse (#3*0.76 and #3*0.67);\fill[h200,opacity=0.35] (#1,#2) ellipse (#3*0.45 and #3*0.4);}
+\newcommand{\nameof}[1]{\ifcase#1\or Asha\or Riya\or Kabir\or Gurpreet\or Zoya\or Dev\or Meera\or Ishaan\fi}
+\newcommand{\Aroundt}[6]{\Around{#1}{#2}{#3}{#4}{#5}{#6}\foreach \f [count=\i from 0] in {#4}{\pgfmathsetmacro{\aa}{-90-360/#5*\i}\node[fill=c050,draw=n900,line width=0.9pt,rounded corners=1.1mm,inner xsep=1mm,inner ysep=0.55mm,font=\ftiny\Al,text=n800] at ({#1+#3*cos(\aa)},{#2+#3*sin(\aa)-#6}) {\nameof{\f}};}}
+\newcommand{\Tabl}[5]{\Terr{-32}\Pend{28}{-24}{4}\RTt{28}{#1}{#2}\Aroundt{28}{#1}{#2*1.42}{#3}{#4}{#5}}
 % people behind a side table: x, table y, half width, ids, count, size, pose
 \newcommand{\Sit}[7]{\foreach \f [count=\i] in {#4}{\pgfmathsetmacro{\gx}{#1+(\i-(#5+1)/2)*(2*#3/#5)*0.92}\pgfmathsetmacro{\gy}{#2+0.12*#3-abs(\i-(#5+1)/2)*0.05*#3}\Guy{\f}{\gx}{\gy}{#6}{#7}}\TabS{#1}{#2}{#3}}
 % kind names used on chits: lightbulb idea, exclamation-triangle problem, sliders-h variable, comment opinion
