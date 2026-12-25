@@ -21,8 +21,8 @@ A code always starts on a phone. The host opens a table and gets four digits for
 \mapcol{a}{0.0}{-16}{1 Arrival}\foreach \t in {{Splash},{Welcome},{Pick your seat},{Sign in, email code},{Voice check},{Learn: rate},{Learn: drop a chit},{Learn: build}}{\mapit{\t}}
 \mapcol{b}{32.5}{-16}{2 Table tab}\foreach \t in {{Home},{First night},{Invites},{The code},{Scan},{Table full}}{\mapit{\t}}
 \mapcol{c}{65.0}{-16}{3 Setting up}\foreach \t in {{Kind of sitting},{Pace},{House rules},{Four sizes, spin},{Write your own},{Vote},{A closer look},{Ask for one},{Lobby, players},{Call friends},{A chair, AI seat},{Big screen}}{\mapit{\t}}
-\mapcol{d}{97.5}{-16}{4 The talk}\foreach \t in {{The topic},{Think, ready},{Listening},{The line, you are next},{Speaking, five seconds},{Name your chit},{Pour, waiting},{The answer},{A chit, build on it},{Typed turn},{Tota}}{\mapit{\t}}
-\mapcol{e}{130.0}{-16}{5 The making}\foreach \t in {{Keep three},{The tray, the shelf},{Six shapes},{Flowchart, add a box},{Invention, labels},{Speech, steps},{Poster, scene},{Read, seal, not yet},{A knock, reading, score},{Marks, best, question},{Voice, points, everyone},{Plan card, again}}{\mapit{\t}}
+\mapcol{d}{97.5}{-16}{4 The talk}\foreach \t in {{The topic},{Think, ready},{Listening},{The line, you are next},{Speaking, five seconds},{Your chit, change it},{Pour, waiting},{The answer},{A chit, build on it},{Typed turn},{Tota}}{\mapit{\t}}
+\mapcol{e}{130.0}{-16}{5 The making}\foreach \t in {{Everything we said},{Six shapes},{Flowchart, add a box},{Invention, labels},{Speech, steps},{Poster, scene},{Read, seal, not yet},{A knock, reading, score},{Marks, best, question},{Voice, points, everyone},{Plan card, again}}{\mapit{\t}}
 \foreach \k in {a,b,c,d,e}{\draw[tLine] (root.south) -- (65,-5) -| (h\k.north);}\foreach \p/\q in {a/b,b/c,c/d,d/e}{\draw[tarrow] (h\p) -- (h\q);}
 \node[tnode,minimum width=60mm] (tabs) at (65,-112) {Reached from the tab bar, or from any screen};
 \mapcol{f}{0.0}{-128}{Plans tab}\foreach \t in {{My plans},{A plan},{How we got here},{Remake},{Who can see it},{Plan of the week},{Did it work?}}{\mapit{\t}}

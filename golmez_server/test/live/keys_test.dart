@@ -65,7 +65,7 @@ void main() {
       made.forEach(print);
       expect(made[0]!.$2.length, lessThan(81));
       expect(made[0]!.$2.toLowerCase(), contains('banana'));
-      expect(made[1]!.$1, ChitKind.problem);
+      expect(made[1]!.$2, contains('follow'));
       expect(made[2], isNull);
     });
 

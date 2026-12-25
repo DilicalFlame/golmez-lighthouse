@@ -11,7 +11,7 @@ Relay & 2+ tables & Tables swap half made plans once & \future \\
 Hosted Table & 8 + 100 & An audience pours, sends chits and asks for chairs that rotate & \future \\
 Open Table & 2 to 8 & Anyone may sit. Listening for one turn comes first & \future \\ \bottomrule\end{longtable}
 \newcommand{\rc}[2]{\subsection*{#1}\recipe{#2}}
-\rc{Round Table, Full}{Topic/10/j200,Think/14/j100,Talk and pour/58/h400,Pick/14/h200,Make/40/j400,Seal/9/j200,Owl/9/h100}
+\rc{Round Table, Full}{Topic/10/j200,Think/14/j100,Talk and pour/58/h400,Vote/8/h200,Make/40/j400,Seal/9/j200,Owl/9/h100}
 \rc{Sprint Debate, 2 min 15 s}{Topic/18/j200,FOR/32/h400,AGAINST/32/j400,Reply/22/h200,Reply/22/j200,Pour/14/h100,Owl/14/tRule}
 \rc{Hall of Tables}{Seat people/20/j100,Round Table at every table/84/h400,Show plans/26/j400,Pour/12/h200,Owl/12/h100}
 \rc{Fixer Table}{Read the broken plan/28/j100,Mark cracks/22/j200,Talk/42/h400,Repair/44/j400,Owl/18/h100}
@@ -21,8 +21,8 @@ people: [2, 8]
 phases:
   - {name: topic, seconds: 30}
   - {name: think, seconds: 60, early: all_ready}
-  - {name: talk,  seconds: 480, turn: 45, pour: 8, order: fewest_turns}
-  - {name: pick,  seconds: 60, keep: 3, tray: 7}
+  - {name: talk,  seconds: 480, turn: 45, pour: 8, order: [fewest_turns, most_presses]}
+  - {name: vote,  seconds: 15, tie: [again, coin]}
   - {name: make,  seconds: 300, shapes: [flowchart, sketch]}
   - {name: seal,  seconds: 30, need: 0.667, extra: 30}
   - {name: judge, seconds: 30}

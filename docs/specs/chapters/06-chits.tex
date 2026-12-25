@@ -1,13 +1,13 @@
 \chapter{Chits, Chai and Points}\label{ch:chits}
 \section{The life of an idea}
 \begin{figure}[H]\centering\begin{tikzpicture}[node distance=9mm and 7mm,every node/.style={font=\hfont\scriptsize}]
-\node[tsoft] (n) {note\\{\tiny private}};\node[tnode,right=of n] (s) {spoken or typed\\{\tiny up to 45 s}};\node[tacc,right=of s] (c) {chit\\{\tiny one line, one kind}};\node[tgold,right=of c] (w) {warmth\\{\tiny 0 to 100}};\node[tnode,right=of w] (t) {tray\\{\tiny seven most kept}};\node[tgold,right=of t] (p) {in the plan\\{\tiny author credited}};
-\node[tnode,below=of c] (b) {built on\\{\tiny tied with a string}};\node[tsoft,below=of t] (k) {parked\\{\tiny can return}};
-\foreach \a/\b in {n/s,s/c,c/w,w/t,t/p}{\draw[tarrow] (\a) -- (\b);}\draw[tarrow] (c) -- (b);\draw[tarrow] (b) -| (w);\draw[tdash] (w) |- (k);\draw[tdash] (k) -| (p);
+\node[tsoft] (n) {note\\{\tiny private}};\node[tnode,right=of n] (s) {spoken or typed\\{\tiny up to 45 s}};\node[tacc,right=of s] (c) {chit\\{\tiny one line, one kind}};\node[tgold,right=of c] (w) {warmth\\{\tiny 0 to 100}};\node[tnode,right=of w] (t) {by the board\\{\tiny every chit}};\node[tgold,right=of t] (p) {in the plan\\{\tiny author credited}};
+\node[tnode,below=of c] (b) {built on\\{\tiny tied with a string}};
+\foreach \a/\b in {n/s,s/c,c/w,w/t,t/p}{\draw[tarrow] (\a) -- (\b);}\draw[tarrow] (c) -- (b);\draw[tarrow] (b) -| (w);
 \end{tikzpicture}\caption{From a private note to a step in the plan.}\label{fig:life}\end{figure}
 \begin{center}\begin{tabularx}{\textwidth}{@{}P{24mm}L P{58mm}@{}}\toprule \hd{Kind} & \hd{Means} & \hd{Example} \\ \midrule
 Idea & Something we could do & Trade bananas for an hour with the cat \\ Problem & Something in the way & The monkey will follow her home \\ Variable & Something that changes the answer & How high the tree is \\ Opinion & What someone feels or values & Maybe the cat chose freedom \\ Build & Any of these, tied to another chit & Make it two hours each week \\ \bottomrule\end{tabularx}\end{center}
-\begin{decision}[ \drm{5}: people write their own chits] The speaker trims the point to one line of at most 80 characters while the others pour. No AI summary is used, because a changed word can change an idea, and because the talk belongs to people.\end{decision}
+\begin{decision}[ \drm{5}: the scribe writes, the speaker decides] Typing a chit after every turn slowed the table down. Now a small language model turns the spoken words into one line of at most 80 characters and picks its kind, in about a second, while the others pour. It is told to keep the speaker's meaning and words, to add nothing, and it is never told who spoke. The author can change the words at once or later, and nobody else can. If nothing was heard, or the model fails, the speaker writes the line. A typed turn of 80 characters or less is the chit itself.\end{decision}
 \section{Pouring}
 After each turn everyone except the speaker has eight seconds to pour: \textbf{1} cold, \textbf{2} lukewarm, \textbf{3} warm, \textbf{4} hot, \textbf{5} boiling. The question on screen is always \ui{How warm is this idea?} and never \ui{How good is Riya?}
 

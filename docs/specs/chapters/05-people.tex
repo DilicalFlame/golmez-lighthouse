@@ -6,11 +6,11 @@ For \(p\) people in one place, the number of tables is \(t=\lceil p/8\rceil\), a
 \begin{decision}[ \drm{3}: eight chairs] Past eight, most people only listen. A bigger group gets more tables and a reason to compare them.\end{decision}
 \section{The line}
 \begin{figure}[H]\centering\begin{tikzpicture}[node distance=7mm and 5mm,every node/.style={font=\hfont\scriptsize}]
-\node[tsoft] (a) {Someone taps\\I want to speak};\node[tnode,right=of a] (b) {Fewest turns\\so far goes first};\node[tnode,right=of b] (c) {Tie: whoever\\asked first};\node[tgold,right=of c] (d) {Next speaker\\picks a note};\node[tacc,right=of d] (e) {Speaks};
-\node[tnode,below=9mm of a.south west,anchor=north west] (f) {Nobody in line for 10 s};\node[tnode,right=of f] (g) {The light turns to someone\\with no turns: a soft offer};\node[tnode,right=of g] (h) {They may pass};
-\foreach \x/\y in {a/b,b/c,c/d,d/e,f/g,g/h}{\draw[tarrow] (\x) -- (\y);}\draw[tdash] (h.east) -| node[near end,right,tlabel]{yes} (e.south);
+\node[tsoft] (a) {Someone taps\\I want to speak};\node[tnode,right=of a] (b) {Fewest turns\\so far goes first};\node[tnode,right=of b] (c) {Then: who pressed\\in most turns};\node[tgold,right=of c] (d) {Then: whoever\\asked first};\node[tacc,right=of d] (e) {Speaks};
+\node[tnode,below=9mm of c] (f) {Waiting: I still want to speak,\\once in each turn of somebody else};
+\foreach \x/\y in {a/b,b/c,c/d,d/e}{\draw[tarrow] (\x) -- (\y);}\draw[tdash] (f) -- (c);
 \end{tikzpicture}\caption{Who speaks next. The rule is short enough to say aloud, so nobody has to trust a machine.}\label{fig:line}\end{figure}
-\begin{decision}[ \drm{4}: nobody is forced to speak] An offer can always be passed, with no mark against the person. A typed chit counts exactly like a spoken one.\end{decision}
+\begin{decision}[ \drm{4}: nobody is forced to speak] The table never points at a quiet person. Only somebody who taps \ui{I want to speak} joins the line. Among those who wait, fewer turns go first. When that is equal, the person who pressed in the most turns of others goes first. A press counts once in each turn, so wanting it longer helps and hammering the button does not. A typed chit counts exactly like a spoken one.\end{decision}
 \section{Joining late, leaving and coming back}
 \begin{center}\begin{tabularx}{\textwidth}{@{}P{40mm}L@{}}\toprule
 Joins during Talk & Takes a chair at once, sees every chit so far and goes to the front of the line \\

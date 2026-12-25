@@ -16,7 +16,7 @@ seat & sittingId, playerId, turns, typed, joinedPhase, points?, title? & 1 year 
 topic & text, soThat?, opening, size, affected[], done, deckId?, authorId?, state, plays, skips & Always \\
 note & sittingId, playerId, kind, text & Until the sitting ends \\
 turn & sittingId, playerId?, aiSeat, buildOnChitId?, seconds, typed, words? & Words 30 days \\
-chit & turnId, kind, text, warmth?, pours, kept, inTray & With the plan \\
+chit & turnId, kind, text, warmth?, pours & With the plan \\
 pour & turnId, playerId, value & Deleted when the sitting ends \\
 plan & sittingId, shape, title, asText, sealed, agreedByAll, scope, remakeOf? & Until its authors delete it \\
 planItem & planId, kind, text, x, y, w, h, from?, to?, points?, chitId?, version, removed & With plan \\
@@ -40,8 +40,6 @@ fields:
   buildOnChitId: int?, relation(parent=chit, onDelete=SetNull)
   warmth: int?              # 0 to 100, set once when the window closes
   pours: int, default=0
-  kept: int, default=0
-  inTray: bool, default=false
 \end{codet}
 \Needspace{95mm}\begin{codet}{yaml}{lib/src/models/plan_item.spy.yaml}
 class: PlanItem

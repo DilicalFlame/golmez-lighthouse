@@ -11,7 +11,7 @@ Two to eight people sit at one table with one problem, silly or serious. They ta
 \node[tacc,right=of k,minimum width=24mm] (m) {Make\\{\scriptsize one shared plan}};
 \node[tgold,right=of m,minimum width=24mm] (o) {The owl\\{\scriptsize six marks}};
 \node[tnode,below=11mm of k,minimum width=24mm] (p) {Pour\\{\scriptsize everyone rates it}};
-\node[tnode,below=11mm of m,minimum width=24mm] (c) {Tray\\{\scriptsize seven best chits}};
+\node[tnode,below=11mm of m,minimum width=24mm] (c) {Chits\\{\scriptsize every idea stays}};
 \node[tnode,below=11mm of o,minimum width=24mm] (r) {Result\\{\scriptsize table and people}};
 \foreach \a/\b in {t/k,k/m,m/o,o/r,p/c,c/m}{\draw[tarrow] (\a) -- (\b);}
 \draw[tarrow,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (k) -- node[right,tlabel]{each turn} (p);
@@ -30,7 +30,7 @@ Two to eight people sit at one table with one problem, silly or serious. They ta
 \section{Facts at a glance}
 \begin{center}\begin{tabularx}{\textwidth}{@{}P{42mm}L@{}}\toprule
 Players & 2 to 8 at a table. Larger groups split into tables of five to eight and compare plans \\
-Time & Quick 6 min, Full 17 min, Deep 47 min, and a three minute demo pace \\
+Time & Quick 5 min, Full 16 min, Deep 45 min, and a three minute demo pace \\
 Needs & A phone each. A television or laptop is optional \\
 Made with & Flutter, Serverpod 4, PostgreSQL, Gnani speech to text, a language model for judging \\
 Earns through & Places, chairs and cups; open house for more than eight; groups. Later, sponsored problems \\
