@@ -10,3 +10,5 @@ fields:
   ready: bool
   sealed: bool
   topicVote: int?
+  ### Only told when the plan has been judged.
+  hat: Hat?

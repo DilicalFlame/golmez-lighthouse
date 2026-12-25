@@ -39,8 +39,14 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.score,
     int? stars,
     this.worked,
+    this.remakeOf,
+    this.consents,
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   }) : stars = stars ?? 0,
+       shown = shown ?? false,
+       hideNames = hideNames ?? true,
        createdAt = createdAt ?? DateTime.now();
 
   factory Plan({
@@ -60,6 +66,10 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
     int? score,
     int? stars,
     String? worked,
+    int? remakeOf,
+    List<int>? consents,
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   }) = _PlanImpl;
 
@@ -99,6 +109,18 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
       score: jsonSerialization['score'] as int?,
       stars: jsonSerialization['stars'] as int?,
       worked: jsonSerialization['worked'] as String?,
+      remakeOf: jsonSerialization['remakeOf'] as int?,
+      consents: jsonSerialization['consents'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<List<int>>(
+              jsonSerialization['consents'],
+            ),
+      shown: jsonSerialization['shown'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['shown']),
+      hideNames: jsonSerialization['hideNames'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['hideNames']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -142,6 +164,15 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   String? worked;
 
+  int? remakeOf;
+
+  /// Who agreed to show it to everyone. It is public when all of them have.
+  List<int>? consents;
+
+  bool shown;
+
+  bool hideNames;
+
   DateTime createdAt;
 
   @override
@@ -167,6 +198,10 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
     int? score,
     int? stars,
     String? worked,
+    int? remakeOf,
+    List<int>? consents = const _is.$UndefinedList<int>(),
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   });
   @override
@@ -189,6 +224,10 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (score != null) 'score': score,
       'stars': stars,
       if (worked != null) 'worked': worked,
+      if (remakeOf != null) 'remakeOf': remakeOf,
+      if (consents != null) 'consents': consents?.toJson(),
+      'shown': shown,
+      'hideNames': hideNames,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -213,6 +252,10 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (score != null) 'score': score,
       'stars': stars,
       if (worked != null) 'worked': worked,
+      if (remakeOf != null) 'remakeOf': remakeOf,
+      if (consents != null) 'consents': consents?.toJson(),
+      'shown': shown,
+      'hideNames': hideNames,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -270,6 +313,10 @@ class _PlanImpl extends Plan {
     int? score,
     int? stars,
     String? worked,
+    int? remakeOf,
+    List<int>? consents,
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -288,6 +335,10 @@ class _PlanImpl extends Plan {
          score: score,
          stars: stars,
          worked: worked,
+         remakeOf: remakeOf,
+         consents: consents,
+         shown: shown,
+         hideNames: hideNames,
          createdAt: createdAt,
        );
 
@@ -312,6 +363,10 @@ class _PlanImpl extends Plan {
     Object? score = _Undefined,
     int? stars,
     Object? worked = _Undefined,
+    Object? remakeOf = _Undefined,
+    List<int>? consents = const _is.$UndefinedList<int>(),
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   }) {
     return Plan(
@@ -333,6 +388,12 @@ class _PlanImpl extends Plan {
       score: score is int? ? score : this.score,
       stars: stars ?? this.stars,
       worked: worked is String? ? worked : this.worked,
+      remakeOf: remakeOf is int? ? remakeOf : this.remakeOf,
+      consents: consents is _is.UndefinedSentinel
+          ? this.consents?.map((e0) => e0).toList()
+          : consents,
+      shown: shown ?? this.shown,
+      hideNames: hideNames ?? this.hideNames,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -429,6 +490,27 @@ class PlanUpdateTable extends _is.UpdateTable<PlanTable> {
     value,
   );
 
+  _is.ColumnValue<int, int> remakeOf(int? value) => _is.ColumnValue(
+    table.remakeOf,
+    value,
+  );
+
+  _is.ColumnValue<List<int>, List<int>> consents(List<int>? value) =>
+      _is.ColumnValue(
+        table.consents,
+        value,
+      );
+
+  _is.ColumnValue<bool, bool> shown(bool value) => _is.ColumnValue(
+    table.shown,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> hideNames(bool value) => _is.ColumnValue(
+    table.hideNames,
+    value,
+  );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -501,6 +583,24 @@ class PlanTable extends _is.Table<int?> {
       'worked',
       this,
     );
+    remakeOf = _is.ColumnInt(
+      'remakeOf',
+      this,
+    );
+    consents = _is.ColumnSerializable<List<int>>(
+      'consents',
+      this,
+    );
+    shown = _is.ColumnBool(
+      'shown',
+      this,
+      hasDefault: true,
+    );
+    hideNames = _is.ColumnBool(
+      'hideNames',
+      this,
+      hasDefault: true,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -540,6 +640,15 @@ class PlanTable extends _is.Table<int?> {
 
   late final _is.ColumnString worked;
 
+  late final _is.ColumnInt remakeOf;
+
+  /// Who agreed to show it to everyone. It is public when all of them have.
+  late final _is.ColumnSerializable<List<int>> consents;
+
+  late final _is.ColumnBool shown;
+
+  late final _is.ColumnBool hideNames;
+
   late final _is.ColumnDateTime createdAt;
 
   @override
@@ -560,6 +669,10 @@ class PlanTable extends _is.Table<int?> {
     score,
     stars,
     worked,
+    remakeOf,
+    consents,
+    shown,
+    hideNames,
     createdAt,
   ];
 }

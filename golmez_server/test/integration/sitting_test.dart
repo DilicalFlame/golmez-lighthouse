@@ -118,6 +118,88 @@ void main() {
           await endpoints.sitting.leave(riya, id);
         },
       );
+
+      test(
+        'when every author agrees then a plan is public, without names',
+        () async {
+          final a = as(5), b = as(6), c = as(7);
+          final riya = await endpoints.account.guest(a, 'Riya', 2, true);
+          final kabir = await endpoints.account.guest(b, 'Kabir', 3, true);
+          await endpoints.account.guest(c, 'Zoya', 5, true);
+          final t = await endpoints.sitting.open(a, Rules());
+          SeatView seat(Player p) => SeatView(
+            playerId: p.id!,
+            nickname: p.nickname,
+            person: p.person,
+            host: false,
+            online: true,
+            turns: 0,
+            notes: 0,
+            ready: false,
+            sealed: true,
+          );
+          final session = sessionBuilder.build();
+          final plan = await Plan.db.insertRow(
+            session,
+            Plan(
+              sittingId: t.sittingId,
+              title: 'Phone free dinner',
+              topic: TopicCard(
+                text: 'Phones at dinner',
+                size: TopicSize.home,
+                affected: ['Us'],
+                done: 'We talk',
+              ),
+              shape: PlanShape.steps,
+              pieces: [
+                PlanPiece(id: 2, kind: PieceKind.line, text: 'A basket'),
+              ],
+              chits: [],
+              people: [seat(riya), seat(kabir)],
+              points: [],
+              asText: '1. A basket',
+              sealed: true,
+              agreedByAll: true,
+              score: 40,
+            ),
+          );
+          final id = plan.id!;
+          await PlanMember.db.insert(session, [
+            PlanMember(planId: id, playerId: riya.id!),
+            PlanMember(planId: id, playerId: kabir.id!),
+          ]);
+
+          await endpoints.plan.show(a, id, true, false);
+          await expectLater(
+            endpoints.public.plan(sessionBuilder, id),
+            refuses('plan_not_found'),
+          );
+          await expectLater(
+            endpoints.plan.show(c, id, true, false),
+            refuses('plan_not_found'),
+          );
+          await expectLater(
+            endpoints.plan.remake(c, id, Pace.quick),
+            refuses('plan_not_found'),
+          );
+          await endpoints.plan.show(b, id, true, true);
+          final seen = await endpoints.public.plan(sessionBuilder, id);
+          expect(seen.pieces.single.text, 'A basket');
+          expect(seen.toString(), isNot(contains('Kabir')));
+
+          final again = await endpoints.plan.remake(c, id, Pace.quick);
+          expect([again.fix!.score, again.rules.kind], [40, TableKind.fixer]);
+          expect(again.proposals.single.text, 'Phones at dinner');
+          await endpoints.sitting.leave(c, again.sittingId);
+
+          await endpoints.plan.show(a, id, false, true);
+          await expectLater(
+            endpoints.public.plan(sessionBuilder, id),
+            refuses('plan_not_found'),
+          );
+          await endpoints.sitting.leave(a, t.sittingId);
+        },
+      );
     },
     rollbackDatabase: RollbackDatabase.disabled,
   );

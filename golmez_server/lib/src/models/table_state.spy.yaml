@@ -45,3 +45,5 @@ fields:
   savedPlanId: int?
   notice: String?
   blocked: List<int>
+  debate: Debate?
+  fix: Fix?

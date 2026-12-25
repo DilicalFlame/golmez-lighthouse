@@ -10,7 +10,9 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:golmez_client/src/protocol/protocol.dart' as _i3xxop22;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'hat.dart' as _i5psaetr;
 
 abstract class SeatView
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
@@ -25,6 +27,7 @@ abstract class SeatView
     required this.ready,
     required this.sealed,
     this.topicVote,
+    this.hat,
   });
 
   factory SeatView({
@@ -38,6 +41,7 @@ abstract class SeatView
     required bool ready,
     required bool sealed,
     int? topicVote,
+    _i5psaetr.Hat? hat,
   }) = _SeatViewImpl;
 
   factory SeatView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -52,6 +56,11 @@ abstract class SeatView
       ready: _isc.BoolJsonExtension.fromJson(jsonSerialization['ready']),
       sealed: _isc.BoolJsonExtension.fromJson(jsonSerialization['sealed']),
       topicVote: jsonSerialization['topicVote'] as int?,
+      hat: jsonSerialization['hat'] == null
+          ? null
+          : _i3xxop22.Protocol().deserialize<_i5psaetr.Hat>(
+              jsonSerialization['hat'],
+            ),
     );
   }
 
@@ -75,6 +84,9 @@ abstract class SeatView
 
   int? topicVote;
 
+  /// Only told when the plan has been judged.
+  _i5psaetr.Hat? hat;
+
   /// Returns a shallow copy of this [SeatView]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -89,6 +101,7 @@ abstract class SeatView
     bool? ready,
     bool? sealed,
     int? topicVote,
+    _i5psaetr.Hat? hat = const _UndefinedSeatView$hat(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -104,6 +117,7 @@ abstract class SeatView
       'ready': ready,
       'sealed': sealed,
       if (topicVote != null) 'topicVote': topicVote,
+      if (hat != null) 'hat': hat?.toJson(),
     };
   }
 
@@ -121,6 +135,7 @@ abstract class SeatView
       'ready': ready,
       'sealed': sealed,
       if (topicVote != null) 'topicVote': topicVote,
+      if (hat != null) 'hat': hat?.toJsonForProtocol(),
     };
   }
 
@@ -131,6 +146,11 @@ abstract class SeatView
 }
 
 class _Undefined {}
+
+class _UndefinedSeatView$hat extends _isc.UndefinedSentinel
+    implements _i5psaetr.Hat {
+  const _UndefinedSeatView$hat();
+}
 
 class _SeatViewImpl extends SeatView {
   _SeatViewImpl({
@@ -144,6 +164,7 @@ class _SeatViewImpl extends SeatView {
     required bool ready,
     required bool sealed,
     int? topicVote,
+    _i5psaetr.Hat? hat,
   }) : super._(
          playerId: playerId,
          nickname: nickname,
@@ -155,6 +176,7 @@ class _SeatViewImpl extends SeatView {
          ready: ready,
          sealed: sealed,
          topicVote: topicVote,
+         hat: hat,
        );
 
   /// Returns a shallow copy of this [SeatView]
@@ -172,6 +194,7 @@ class _SeatViewImpl extends SeatView {
     bool? ready,
     bool? sealed,
     Object? topicVote = _Undefined,
+    _i5psaetr.Hat? hat = const _UndefinedSeatView$hat(),
   }) {
     return SeatView(
       playerId: playerId ?? this.playerId,
@@ -184,6 +207,7 @@ class _SeatViewImpl extends SeatView {
       ready: ready ?? this.ready,
       sealed: sealed ?? this.sealed,
       topicVote: topicVote is int? ? topicVote : this.topicVote,
+      hat: hat is _isc.UndefinedSentinel ? this.hat?.copyWith() : hat,
     );
   }
 }

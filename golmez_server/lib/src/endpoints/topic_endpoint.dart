@@ -5,6 +5,7 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 import '../owl/groq.dart';
 import '../safety/stop_list.dart';
+import '../table/kinds.dart' as kinds;
 import '../table/tables.dart';
 import '../table/topics.dart';
 
@@ -21,6 +22,8 @@ class TopicEndpoint extends Endpoint {
   Future<List<TopicCard>> cards(Session session, TopicSize size) async =>
       deck.where((t) => t.size == size).toList();
 
+  Future<List<TopicCard>> debates(Session session) async => kinds.debates;
+
   /// Puts a topic up for the vote. Our own words pass the stop list first.
   Future<void> propose(
     Session session,
@@ -30,7 +33,10 @@ class TopicEndpoint extends Endpoint {
     TopicSize size,
   ) async {
     final (t, me) = await Tables.seat(session, sittingId);
-    final known = deck.where((c) => c.text == text).firstOrNull;
+    final known = [
+      ...deck,
+      ...kinds.debates,
+    ].where((c) => c.text == text).firstOrNull;
     if (known != null) return t.engine.propose(me, known);
     final clean = _clean(text, 160);
     final end = soThat == null || soThat.trim().isEmpty

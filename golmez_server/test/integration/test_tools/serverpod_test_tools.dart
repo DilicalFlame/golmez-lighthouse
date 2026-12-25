@@ -15,6 +15,7 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'dart:typed_data' as _idt;
 import 'package:golmez_server/src/generated/chit_kind.dart' as _izar3a5t;
+import 'package:golmez_server/src/generated/pace.dart' as _ikeyjb6b;
 import 'package:golmez_server/src/generated/pair_code.dart' as _iwh1bd9e;
 import 'package:golmez_server/src/generated/plan.dart' as _ilczmhzk;
 import 'package:golmez_server/src/generated/plan_piece.dart' as _iyopk86z;
@@ -175,6 +176,8 @@ class TestEndpoints {
 
   late final _PlanEndpoint plan;
 
+  late final _PublicEndpoint public;
+
   late final _SafetyEndpoint safety;
 
   late final _ScreenEndpoint screen;
@@ -212,6 +215,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     plan = _PlanEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    public = _PublicEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1270,6 +1277,78 @@ class _PlanEndpoint {
     });
   }
 
+  _ida.Future<_iw8k2qxc.TableView> remake(
+    _ist.TestSessionBuilder sessionBuilder,
+    int planId,
+    _ikeyjb6b.Pace pace,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'plan',
+            method: 'remake',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'plan',
+          methodName: 'remake',
+          parameters: _ist.testObjectToJson({
+            'planId': planId,
+            'pace': pace,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iw8k2qxc.TableView>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ilczmhzk.Plan> show(
+    _ist.TestSessionBuilder sessionBuilder,
+    int planId,
+    bool yes,
+    bool hideNames,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'plan',
+            method: 'show',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'plan',
+          methodName: 'show',
+          parameters: _ist.testObjectToJson({
+            'planId': planId,
+            'yes': yes,
+            'hideNames': hideNames,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ilczmhzk.Plan>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_ilczmhzk.Plan> worked(
     _ist.TestSessionBuilder sessionBuilder,
     int planId,
@@ -1290,6 +1369,48 @@ class _PlanEndpoint {
             'planId': planId,
             'answer': answer,
           }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ilczmhzk.Plan>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _PublicEndpoint {
+  _PublicEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_ilczmhzk.Plan> plan(
+    _ist.TestSessionBuilder sessionBuilder,
+    int planId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'public',
+            method: 'plan',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'public',
+          methodName: 'plan',
+          parameters: _ist.testObjectToJson({'planId': planId}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =
@@ -1954,6 +2075,175 @@ class _SittingEndpoint {
       }
     });
   }
+
+  _ida.Future<void> crack(
+    _ist.TestSessionBuilder sessionBuilder,
+    int sittingId,
+    List<int> pieceIds,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'sitting',
+            method: 'crack',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'sitting',
+          methodName: 'crack',
+          parameters: _ist.testObjectToJson({
+            'sittingId': sittingId,
+            'pieceIds': pieceIds,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> takeSide(
+    _ist.TestSessionBuilder sessionBuilder,
+    int sittingId,
+    bool first,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'sitting',
+            method: 'takeSide',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'sitting',
+          methodName: 'takeSide',
+          parameters: _ist.testObjectToJson({
+            'sittingId': sittingId,
+            'first': first,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> pourSides(
+    _ist.TestSessionBuilder sessionBuilder,
+    int sittingId,
+    int a,
+    int b,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'sitting',
+            method: 'pourSides',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'sitting',
+          methodName: 'pourSides',
+          parameters: _ist.testObjectToJson({
+            'sittingId': sittingId,
+            'a': a,
+            'b': b,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> swapSides(
+    _ist.TestSessionBuilder sessionBuilder,
+    int sittingId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'sitting',
+            method: 'swapSides',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'sitting',
+          methodName: 'swapSides',
+          parameters: _ist.testObjectToJson({'sittingId': sittingId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> makeRound(
+    _ist.TestSessionBuilder sessionBuilder,
+    int sittingId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'sitting',
+            method: 'makeRound',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'sitting',
+          methodName: 'makeRound',
+          parameters: _ist.testObjectToJson({'sittingId': sittingId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 }
 
 class _TalkEndpoint {
@@ -2310,6 +2600,36 @@ class _TopicEndpoint {
           endpointPath: 'topic',
           methodName: 'cards',
           parameters: _ist.testObjectToJson({'size': size}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_iaghs2kl.TopicCard>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_iaghs2kl.TopicCard>> debates(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'topic',
+            method: 'debates',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'topic',
+          methodName: 'debates',
+          parameters: _ist.testObjectToJson({}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =

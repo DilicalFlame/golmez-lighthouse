@@ -4,3 +4,4 @@ fields:
   turnSeconds: int, default=20
   allowTyped: bool, default=true
   tota: bool, default=false
+  kind: TableKind, default=round

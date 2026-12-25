@@ -16,4 +16,9 @@ fields:
   score: int?
   stars: int, default=0
   worked: String?
+  remakeOf: int?
+  ### Who agreed to show it to everyone. It is public when all of them have.
+  consents: List<int>?
+  shown: bool, default=false
+  hideNames: bool, default=true
   createdAt: DateTime, default=now

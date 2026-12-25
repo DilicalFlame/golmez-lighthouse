@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:golmez_server/src/generated/protocol.dart' as _iz5htk8q;
 import 'package:serverpod/serverpod.dart' as _is;
+import 'hat.dart' as _i5psaetr;
 import 'note_item.dart' as _ic7l2zly;
 import 'plan_shape.dart' as _isaxhi7j;
 
@@ -37,6 +38,9 @@ abstract class SeatState
     int? pourChances,
     int? poursMade,
     this.ownPour,
+    this.hat,
+    this.cracks,
+    this.debatePour,
   }) : late = late ?? false,
        online = online ?? true,
        left = left ?? false,
@@ -66,6 +70,9 @@ abstract class SeatState
     int? pourChances,
     int? poursMade,
     int? ownPour,
+    _i5psaetr.Hat? hat,
+    List<int>? cracks,
+    List<int>? debatePour,
   }) = _SeatStateImpl;
 
   factory SeatState.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -111,6 +118,21 @@ abstract class SeatState
       pourChances: jsonSerialization['pourChances'] as int?,
       poursMade: jsonSerialization['poursMade'] as int?,
       ownPour: jsonSerialization['ownPour'] as int?,
+      hat: jsonSerialization['hat'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<_i5psaetr.Hat>(
+              jsonSerialization['hat'],
+            ),
+      cracks: jsonSerialization['cracks'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<List<int>>(
+              jsonSerialization['cracks'],
+            ),
+      debatePour: jsonSerialization['debatePour'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<List<int>>(
+              jsonSerialization['debatePour'],
+            ),
     );
   }
 
@@ -153,6 +175,12 @@ abstract class SeatState
 
   int? ownPour;
 
+  _i5psaetr.Hat? hat;
+
+  List<int>? cracks;
+
+  List<int>? debatePour;
+
   /// Returns a shallow copy of this [SeatState]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -176,6 +204,9 @@ abstract class SeatState
     int? pourChances,
     int? poursMade,
     int? ownPour,
+    _i5psaetr.Hat? hat = const _UndefinedSeatState$hat(),
+    List<int>? cracks = const _is.$UndefinedList<int>(),
+    List<int>? debatePour = const _is.$UndefinedList<int>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -200,6 +231,9 @@ abstract class SeatState
       'pourChances': pourChances,
       'poursMade': poursMade,
       if (ownPour != null) 'ownPour': ownPour,
+      if (hat != null) 'hat': hat?.toJson(),
+      if (cracks != null) 'cracks': cracks?.toJson(),
+      if (debatePour != null) 'debatePour': debatePour?.toJson(),
     };
   }
 
@@ -215,6 +249,11 @@ abstract class SeatState
 }
 
 class _Undefined {}
+
+class _UndefinedSeatState$hat extends _is.UndefinedSentinel
+    implements _i5psaetr.Hat {
+  const _UndefinedSeatState$hat();
+}
 
 class _SeatStateImpl extends SeatState {
   _SeatStateImpl({
@@ -237,6 +276,9 @@ class _SeatStateImpl extends SeatState {
     int? pourChances,
     int? poursMade,
     int? ownPour,
+    _i5psaetr.Hat? hat,
+    List<int>? cracks,
+    List<int>? debatePour,
   }) : super._(
          playerId: playerId,
          nickname: nickname,
@@ -257,6 +299,9 @@ class _SeatStateImpl extends SeatState {
          pourChances: pourChances,
          poursMade: poursMade,
          ownPour: ownPour,
+         hat: hat,
+         cracks: cracks,
+         debatePour: debatePour,
        );
 
   /// Returns a shallow copy of this [SeatState]
@@ -283,6 +328,9 @@ class _SeatStateImpl extends SeatState {
     int? pourChances,
     int? poursMade,
     Object? ownPour = _Undefined,
+    _i5psaetr.Hat? hat = const _UndefinedSeatState$hat(),
+    List<int>? cracks = const _is.$UndefinedList<int>(),
+    List<int>? debatePour = const _is.$UndefinedList<int>(),
   }) {
     return SeatState(
       playerId: playerId ?? this.playerId,
@@ -306,6 +354,13 @@ class _SeatStateImpl extends SeatState {
       pourChances: pourChances ?? this.pourChances,
       poursMade: poursMade ?? this.poursMade,
       ownPour: ownPour is int? ? ownPour : this.ownPour,
+      hat: hat is _is.UndefinedSentinel ? this.hat?.copyWith() : hat,
+      cracks: cracks is _is.UndefinedSentinel
+          ? this.cracks?.map((e0) => e0).toList()
+          : cracks,
+      debatePour: debatePour is _is.UndefinedSentinel
+          ? this.debatePour?.map((e0) => e0).toList()
+          : debatePour,
     );
   }
 }

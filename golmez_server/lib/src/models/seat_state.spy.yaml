@@ -21,3 +21,6 @@ fields:
   pourChances: int, default=0
   poursMade: int, default=0
   ownPour: int?
+  hat: Hat?
+  cracks: List<int>?
+  debatePour: List<int>?

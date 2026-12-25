@@ -1,0 +1,9 @@
+class: Fix
+fields:
+  ### The broken plan a Fixer Table starts from.
+  planId: int?
+  title: String
+  shape: PlanShape
+  pieces: List<PlanPiece>
+  score: int?
+  why: String?

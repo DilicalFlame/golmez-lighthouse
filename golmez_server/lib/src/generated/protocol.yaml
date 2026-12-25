@@ -32,7 +32,11 @@ plan:
   - pourOwn:
   - mine:
   - get:
+  - remake:
+  - show:
   - worked:
+public:
+  - plan:
 safety:
   - report:
 screen:
@@ -55,6 +59,11 @@ sitting:
   - giveHost:
   - sendOut:
   - again:
+  - crack:
+  - takeSide:
+  - pourSides:
+  - swapSides:
+  - makeRound:
 talk:
   - askToSpeak:
   - stepOut:
@@ -67,6 +76,7 @@ talk:
 topic:
   - spin:
   - cards:
+  - debates:
   - propose:
   - vote:
   - describe:

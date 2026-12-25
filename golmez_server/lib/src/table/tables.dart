@@ -52,6 +52,7 @@ class LiveTable {
       state,
       now: nowMs,
       judge: _judge,
+      judgeDebate: _judgeDebate,
       onChange: _changed,
       onPlan: _savePlan,
     );
@@ -71,6 +72,11 @@ class LiveTable {
   static Future<Verdict> _judge(JudgeCase c) => Groq.available
       ? OwlService(takesSides: StopList.takesSides).judge(c)
       : OwlService.standIn().judge(c);
+
+  static Future<(int, int, String)> _judgeDebate(TopicCard t, Debate d) =>
+      Groq.available
+      ? judgeDebate(t, d, takesSides: StopList.takesSides)
+      : Future.error('no key');
 
   void _tick() {
     engine.tick();
@@ -132,6 +138,7 @@ class LiveTable {
       verdict: s.verdict,
       score: s.verdict?.score,
       stars: s.verdict?.stars ?? 0,
+      remakeOf: s.fix?.planId,
     );
     final round = s.round;
     final had = _planOfRound[round];
@@ -157,7 +164,14 @@ class LiveTable {
             } else {
               saved = await Plan.db.updateRow(
                 session,
-                plan.copyWith(id: old.id, createdAt: old.createdAt),
+                plan.copyWith(
+                  id: old.id,
+                  createdAt: old.createdAt,
+                  worked: old.worked,
+                  consents: old.consents,
+                  shown: old.shown,
+                  hideNames: old.hideNames,
+                ),
                 transaction: tx,
               );
             }

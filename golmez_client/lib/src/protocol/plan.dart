@@ -39,8 +39,14 @@ abstract class Plan
     this.score,
     int? stars,
     this.worked,
+    this.remakeOf,
+    this.consents,
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   }) : stars = stars ?? 0,
+       shown = shown ?? false,
+       hideNames = hideNames ?? true,
        createdAt = createdAt ?? DateTime.now();
 
   factory Plan({
@@ -60,6 +66,10 @@ abstract class Plan
     int? score,
     int? stars,
     String? worked,
+    int? remakeOf,
+    List<int>? consents,
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   }) = _PlanImpl;
 
@@ -99,6 +109,18 @@ abstract class Plan
       score: jsonSerialization['score'] as int?,
       stars: jsonSerialization['stars'] as int?,
       worked: jsonSerialization['worked'] as String?,
+      remakeOf: jsonSerialization['remakeOf'] as int?,
+      consents: jsonSerialization['consents'] == null
+          ? null
+          : _i3xxop22.Protocol().deserialize<List<int>>(
+              jsonSerialization['consents'],
+            ),
+      shown: jsonSerialization['shown'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['shown']),
+      hideNames: jsonSerialization['hideNames'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['hideNames']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -140,6 +162,15 @@ abstract class Plan
 
   String? worked;
 
+  int? remakeOf;
+
+  /// Who agreed to show it to everyone. It is public when all of them have.
+  List<int>? consents;
+
+  bool shown;
+
+  bool hideNames;
+
   DateTime createdAt;
 
   /// Returns a shallow copy of this [Plan]
@@ -162,6 +193,10 @@ abstract class Plan
     int? score,
     int? stars,
     String? worked,
+    int? remakeOf,
+    List<int>? consents = const _isc.$UndefinedList<int>(),
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   });
   @override
@@ -184,6 +219,10 @@ abstract class Plan
       if (score != null) 'score': score,
       'stars': stars,
       if (worked != null) 'worked': worked,
+      if (remakeOf != null) 'remakeOf': remakeOf,
+      if (consents != null) 'consents': consents?.toJson(),
+      'shown': shown,
+      'hideNames': hideNames,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -208,6 +247,10 @@ abstract class Plan
       if (score != null) 'score': score,
       'stars': stars,
       if (worked != null) 'worked': worked,
+      if (remakeOf != null) 'remakeOf': remakeOf,
+      if (consents != null) 'consents': consents?.toJson(),
+      'shown': shown,
+      'hideNames': hideNames,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -243,6 +286,10 @@ class _PlanImpl extends Plan {
     int? score,
     int? stars,
     String? worked,
+    int? remakeOf,
+    List<int>? consents,
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -261,6 +308,10 @@ class _PlanImpl extends Plan {
          score: score,
          stars: stars,
          worked: worked,
+         remakeOf: remakeOf,
+         consents: consents,
+         shown: shown,
+         hideNames: hideNames,
          createdAt: createdAt,
        );
 
@@ -285,6 +336,10 @@ class _PlanImpl extends Plan {
     Object? score = _Undefined,
     int? stars,
     Object? worked = _Undefined,
+    Object? remakeOf = _Undefined,
+    List<int>? consents = const _isc.$UndefinedList<int>(),
+    bool? shown,
+    bool? hideNames,
     DateTime? createdAt,
   }) {
     return Plan(
@@ -306,6 +361,12 @@ class _PlanImpl extends Plan {
       score: score is int? ? score : this.score,
       stars: stars ?? this.stars,
       worked: worked is String? ? worked : this.worked,
+      remakeOf: remakeOf is int? ? remakeOf : this.remakeOf,
+      consents: consents is _isc.UndefinedSentinel
+          ? this.consents?.map((e0) => e0).toList()
+          : consents,
+      shown: shown ?? this.shown,
+      hideNames: hideNames ?? this.hideNames,
       createdAt: createdAt ?? this.createdAt,
     );
   }

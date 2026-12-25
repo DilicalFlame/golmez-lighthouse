@@ -3,6 +3,7 @@ import 'dart:math';
 import '../generated/protocol.dart';
 import '../plan/to_text.dart';
 import '../score/score.dart';
+import 'kinds.dart';
 import 'recipes.dart';
 import 'topics.dart';
 
@@ -31,6 +32,7 @@ class TableEngine {
     this.s, {
     required this.now,
     required this.judge,
+    this.judgeDebate,
     this.onChange,
     this.onPlan,
     Random? random,
@@ -39,6 +41,9 @@ class TableEngine {
   final TableState s;
   final int Function() now;
   final Future<Verdict> Function(JudgeCase) judge;
+
+  /// Marks for both sides of a debate, and one remark.
+  final Future<(int, int, String)> Function(TopicCard, Debate)? judgeDebate;
 
   /// Called after every change, with [TableState.seq] already raised.
   final void Function()? onChange;
@@ -198,6 +203,17 @@ class TableEngine {
     }
     const between = {Phase.lobby, Phase.result, Phase.closed};
     if (_here.length == 1 && !between.contains(s.phase)) return _close();
+    if (s.debate case final d?) {
+      // An empty side in the topic phase can be taken by somebody else.
+      if (s.phase == Phase.topic) {
+        if (d.aId == seat.playerId) d.aId = null;
+        if (d.bId == seat.playerId) d.bId = null;
+      } else if (s.step == TalkStep.speaking &&
+          s.turn?.playerId == seat.playerId) {
+        _endSpeech();
+      }
+      return;
+    }
     if (s.turn?.playerId == seat.playerId) {
       if (s.step == TalkStep.speaking) _openPour();
     }
@@ -257,7 +273,10 @@ class TableEngine {
   void setRules(int me, Rules rules) {
     _host(me);
     _in({Phase.lobby});
-    s.rules = rules.copyWith(turnSeconds: rules.turnSeconds.clamp(10, 90));
+    s.rules = rules.copyWith(
+      turnSeconds: rules.turnSeconds.clamp(10, 90),
+      kind: s.rules.kind,
+    );
     _changed();
   }
 
@@ -265,6 +284,7 @@ class TableEngine {
   void skip(int me) {
     final seat = _seat(me);
     _in({Phase.topic, Phase.think, Phase.talk});
+    if (s.debate != null || s.fix != null) _no('wrong_phase');
     if (seat.skipped) _no('limit_reached', 'You have changed the topic once.');
     seat.skipped = true;
     final next = spin(s.topic!.size, not: s.topic!.text)..id = _id();
@@ -272,6 +292,7 @@ class TableEngine {
     s
       ..topic = next
       ..notice = 'Someone asked for another topic.';
+    _dealHats();
     _enter(Phase.topic, recipe.topic);
     _changed();
   }
@@ -281,15 +302,220 @@ class TableEngine {
     _in({Phase.lobby});
     if (_active.length < 2)
       _no('need_two', 'Two people are enough. One is not.');
+    final kind = s.rules.kind;
+    if (kind == TableKind.hat && _active.length < 3) {
+      _no('need_two', 'A Hat Table needs three people.');
+    }
     if (s.proposals.isEmpty) {
-      s.topic = spin(TopicSize.silly)..id = _id();
+      s.topic =
+          kind == TableKind.debate
+                ? debates[_random.nextInt(debates.length)].copyWith()
+                : spin(TopicSize.silly)
+            ..id = _id();
     } else {
       int votes(TopicCard t) => _here.where((x) => x.topicVote == t.id).length;
       // The oldest suggestion wins a tie, so a later one must beat it.
       s.topic = s.proposals.reduce((a, b) => votes(b) > votes(a) ? b : a);
     }
     s.notice = null;
-    _enter(Phase.topic, recipe.topic);
+    if (kind == TableKind.debate) return _openDebate();
+    _dealHats();
+    _enter(Phase.topic, s.fix == null ? recipe.topic : recipe.topic + 10);
+    _changed();
+  }
+
+  void _dealHats() {
+    if (s.rules.kind != TableKind.hat) return;
+    final here = _here.toList();
+    for (final (i, h) in hatsFor(s.topic!, here.length, _random).indexed) {
+      here[i].hat = h;
+    }
+  }
+
+  // --------------------------------------------------------------- fixer
+
+  /// Puts a broken plan on the table before anybody starts.
+  void bringPlan(Fix fix, TopicCard topic) {
+    s
+      ..fix = fix
+      ..proposals = [topic.copyWith(id: _id(), byPlayerId: s.hostId)];
+    for (final p in fix.pieces) {
+      if (p.id >= s.nextId) s.nextId = p.id + 1;
+    }
+    _changed();
+  }
+
+  /// The boxes that look cracked to me.
+  void crack(int me, List<int> ids) {
+    final seat = _seat(me);
+    _in({Phase.topic, Phase.think});
+    final fix = s.fix;
+    if (fix == null || !ids.every((i) => fix.pieces.any((p) => p.id == i))) {
+      _no('wrong_phase');
+    }
+    seat.cracks = ids.toSet().toList();
+    _changed();
+  }
+
+  // -------------------------------------------------------------- debate
+
+  void _openDebate({Debate? swapped}) {
+    final (a, b) = sidesOf(s.topic!.text);
+    s
+      ..round += swapped == null ? 0 : 1
+      ..debate = swapped ?? Debate(sideA: a, sideB: b, words: []);
+    _enter(Phase.topic, 18);
+    _changed();
+  }
+
+  /// Sits down on a side, or stands up again. Nobody is made to speak while
+  /// somebody else wants to.
+  void takeSide(int me, bool a) {
+    _seat(me);
+    _in({Phase.topic});
+    final d = s.debate;
+    if (d == null) _no('wrong_phase');
+    final holder = a ? d.aId : d.bId;
+    if (holder != null && holder != me) {
+      _no('held', '${_name(holder)} has taken that side.');
+    }
+    if (d.aId == me) d.aId = null;
+    if (d.bId == me) d.bId = null;
+    if (holder == null) a ? d.aId = me : d.bId = me;
+    _seat(me).ready = false;
+    _changed();
+  }
+
+  void _startDebate() {
+    final d = s.debate!;
+    final free = [
+      for (final x in _active)
+        if (x.playerId != d.aId && x.playerId != d.bId) x.playerId,
+    ]..shuffle(_random);
+    if (d.aId == null && free.isNotEmpty) d.aId = free.removeLast();
+    if (d.bId == null && free.isNotEmpty) d.bId = free.removeLast();
+    if (d.aId == null || d.bId == null) return _close();
+    _enter(Phase.talk, null);
+    _nextSpeech();
+  }
+
+  /// A opens, B opens, A replies, B replies. Then the others pour.
+  void _nextSpeech() {
+    final d = s.debate!, n = d.words.length;
+    if (n >= 4) {
+      s.turn = null;
+      if (_audience.isEmpty) return _debateToOwl();
+      s
+        ..step = TalkStep.pouring
+        ..stepStartedMs = now()
+        ..stepEndsMs = now() + 14000;
+      return;
+    }
+    final who = n.isEven ? d.aId : d.bId;
+    s.turn = Turn(id: _id(), playerId: who, startedMs: now());
+    if (seatOf(who) == null) return _endSpeech(); // that chair is empty now
+    s
+      ..step = TalkStep.speaking
+      ..stepStartedMs = now()
+      ..stepEndsMs = now() + (n < 2 ? opening : reply) * 1000;
+  }
+
+  void _endSpeech() {
+    s.debate!.words.add(s.turn?.words?.trim() ?? '');
+    _nextSpeech();
+  }
+
+  Iterable<SeatState> get _audience => _active.where(
+    (x) => x.playerId != s.debate!.aId && x.playerId != s.debate!.bId,
+  );
+
+  void pourSides(int me, int a, int b) {
+    final seat = _seat(me);
+    _in({Phase.talk});
+    final d = s.debate;
+    if (d == null || s.step != TalkStep.pouring) _no('wrong_phase');
+    if (me == d.aId || me == d.bId) _no('own_turn', 'Not for your own side.');
+    seat.debatePour = [a.clamp(1, 5), b.clamp(1, 5)];
+    if (_audience.every((x) => x.debatePour != null)) _debateToOwl();
+    _changed();
+  }
+
+  void _debateToOwl() {
+    final d = s.debate!;
+    final poured = [for (final x in _here) ?x.debatePour];
+    if (poured.isNotEmpty) {
+      d
+        ..tableA = warmth([for (final p in poured) p[0]])
+        ..tableB = warmth([for (final p in poured) p[1]]);
+    }
+    for (final x in s.seats) {
+      x.debatePour = null; // forgotten before anyone sees the answer
+    }
+    s.step = TalkStep.open;
+    _enter(Phase.judging, null);
+    s.endsMs = now() + _owlSleepsMs;
+    _askOwl();
+  }
+
+  void _askDebateOwl() {
+    final d = s.debate!, round = s.round, ask = judgeDebate;
+    // Nothing was heard and nothing was typed: only the table can say.
+    if (ask == null || d.words.every((w) => w.isEmpty)) {
+      s.owlAsleep = true;
+      return;
+    }
+    ask(s.topic!, d).then(
+      (v) {
+        if (s.round != round || s.phase != Phase.judging) return;
+        d
+          ..owlA = v.$1.clamp(0, 100)
+          ..owlB = v.$2.clamp(0, 100)
+          ..line = v.$3;
+      },
+      onError: (Object _) {
+        if (s.round == round) s.owlAsleep = true;
+      },
+    );
+  }
+
+  /// The same two people, each on the other side.
+  void swapSides(int me) {
+    _host(me);
+    _in({Phase.result});
+    final d = s.debate;
+    if (d == null) _no('wrong_phase');
+    final topic = s.topic!;
+    _clearRound();
+    s.topic = topic;
+    _openDebate(
+      swapped: Debate(
+        aId: seatOf(d.bId)?.playerId,
+        bId: seatOf(d.aId)?.playerId,
+        sideA: d.sideA,
+        sideB: d.sideB,
+        words: [],
+      ),
+    );
+  }
+
+  /// Turns the argument into a problem to solve.
+  void makeRound(int me) {
+    _host(me);
+    _in({Phase.result});
+    if (s.debate == null) _no('wrong_phase');
+    final t = s.topic!;
+    again(me);
+    s.rules.kind = TableKind.round;
+    s.proposals = [
+      TopicCard(
+        id: _id(),
+        text: 'How do we settle this: ${t.text}',
+        size: t.size,
+        affected: t.affected,
+        done: 'Both sides could live with it.',
+        byPlayerId: me,
+      ),
+    ];
     _changed();
   }
 
@@ -298,7 +524,11 @@ class TableEngine {
   void ready(int me) {
     _seat(me).ready = true;
     _in({Phase.topic, Phase.think, Phase.make});
-    if (_active.every((x) => x.ready)) _next();
+    final d = s.debate;
+    final all = d == null
+        ? _active.every((x) => x.ready)
+        : [d.aId, d.bId].every((id) => seatOf(id)?.ready ?? false);
+    if (all) _next();
     _changed();
   }
 
@@ -310,6 +540,7 @@ class TableEngine {
   void addMinute(int me) {
     _host(me);
     _in({Phase.talk, Phase.make});
+    if (s.debate != null) _no('wrong_phase');
     if (s.minutesAdded >= 2) _no('limit_reached', 'Two extra minutes at most.');
     s
       ..minutesAdded += 1
@@ -373,8 +604,14 @@ class TableEngine {
   /// Moves on from the present phase.
   void _next() {
     switch (s.phase) {
-      case Phase.topic when recipe.think > 0:
-        _enter(Phase.think, recipe.think);
+      case Phase.topic when s.debate != null:
+        _startDebate();
+      // A hat has to be read and a plan has to be looked at, at any pace.
+      case Phase.topic
+          when recipe.think > 0 ||
+              s.fix != null ||
+              s.rules.kind == TableKind.hat:
+        _enter(Phase.think, max(recipe.think, 12));
       case Phase.topic || Phase.think:
         _enter(Phase.talk, recipe.talk);
         _openFloor();
@@ -384,13 +621,13 @@ class TableEngine {
           ..line = []
           ..offerTo = null;
         if (s.chits.isEmpty) {
-          _enter(Phase.shape, recipe.shape);
+          _toPage();
         } else {
           _enter(Phase.pick, recipe.pick);
         }
       case Phase.pick:
         _fillTray();
-        _enter(Phase.shape, recipe.shape);
+        _toPage();
       case Phase.shape:
         _chooseShape();
         _enter(Phase.make, recipe.make);
@@ -420,6 +657,19 @@ class TableEngine {
     }
   }
 
+  /// A broken plan has its shape already, so nobody votes for one.
+  void _toPage() {
+    final fix = s.fix;
+    if (fix == null) return _enter(Phase.shape, recipe.shape);
+    s
+      ..shape = fix.shape
+      ..planId = _id()
+      ..pieces = [
+        for (final p in fix.pieces) p.copyWith(chitId: null, version: 1),
+      ];
+    _enter(Phase.make, recipe.make);
+  }
+
   /// Called a few times a second.
   void tick() {
     final t = now();
@@ -438,7 +688,10 @@ class TableEngine {
     s.holds.removeWhere((h) => h.untilMs <= t);
     changed = changed || leases != s.holds.length;
 
-    if (s.phase == Phase.talk) {
+    if (s.debate != null &&
+        (s.phase == Phase.talk || s.phase == Phase.judging)) {
+      changed = _tickDebate(t) || changed;
+    } else if (s.phase == Phase.talk) {
       changed = _tickTalk(t) || changed;
     } else if (s.phase == Phase.judging) {
       if (_verdict != null && t - s.startedMs >= _owlLeastMs) {
@@ -454,8 +707,27 @@ class TableEngine {
       _next();
       changed = true;
     }
-    if (s.phase == Phase.result && s.verdict == null) _askOwl();
+    if (s.phase == Phase.result && s.verdict == null && s.debate == null) {
+      _askOwl();
+    }
     if (changed) _changed();
+  }
+
+  bool _tickDebate(int t) {
+    if (s.phase == Phase.talk) {
+      if (t < s.stepEndsMs!) return false;
+      s.step == TalkStep.speaking ? _endSpeech() : _debateToOwl();
+      return true;
+    }
+    final d = s.debate!;
+    final heard = d.owlA != null || s.owlAsleep;
+    if (!(heard && t - s.startedMs >= _owlLeastMs) && t < s.endsMs!) {
+      _askOwl(); // only does something after a restart
+      return false;
+    }
+    s.owlAsleep = d.owlA == null;
+    _enter(Phase.result, null);
+    return true;
   }
 
   // ---------------------------------------------------------------- talk
@@ -518,6 +790,10 @@ class TableEngine {
   void askToSpeak(int me, {int? buildOn, int? noteId}) {
     _seat(me);
     _in({Phase.talk});
+    if (s.debate != null) _no('wrong_phase');
+    if (s.rules.kind == TableKind.silent) {
+      _no('wrong_phase', 'This table only types.');
+    }
     if (s.turn?.playerId == me && s.step != TalkStep.answer) _no('own_turn');
     _checkBuild(buildOn);
     final old = s.line.where((l) => l.playerId == me).firstOrNull;
@@ -543,7 +819,17 @@ class TableEngine {
   void typeTurn(int me, ChitKind kind, String text, {int? buildOn}) {
     _seat(me);
     _in({Phase.talk});
-    if (!s.rules.allowTyped) _no('wrong_phase', 'This table only speaks.');
+    if (s.debate != null) {
+      // A debater without a microphone writes the speech instead.
+      if (s.step != TalkStep.speaking) _no('wrong_phase');
+      if (s.turn?.playerId != me) _no('not_speaker', 'It is not your turn.');
+      final said = s.turn!.words?.trim() ?? '';
+      s.turn!.words = '$said ${_line(text, 400)}'.trim();
+      _endSpeech();
+      return _changed();
+    }
+    if (!s.rules.allowTyped && s.rules.kind != TableKind.silent)
+      _no('wrong_phase', 'This table only speaks.');
     if (s.turn?.playerId == me && s.step != TalkStep.answer) _no('own_turn');
     _checkBuild(buildOn);
     final clean = _line(text, 240);
@@ -633,7 +919,7 @@ class TableEngine {
     _in({Phase.talk});
     if (s.step != TalkStep.speaking) _no('wrong_phase');
     if (s.turn?.playerId != me) _no('not_speaker', 'It is not your turn.');
-    _openPour();
+    s.debate == null ? _openPour() : _endSpeech();
     _changed();
   }
 
@@ -998,6 +1284,7 @@ class TableEngine {
   void _askOwl() {
     if (_judging || s.verdict != null || s.topic == null) return;
     _judging = true;
+    if (s.debate != null) return _askDebateOwl();
     final round = s.round;
     judge((
       topic: s.topic!,
@@ -1056,6 +1343,8 @@ class TableEngine {
       ..round += 1
       ..topic = null
       ..proposals = [];
+    // The broken plan is mended; the next one is an ordinary table.
+    if (s.rules.kind == TableKind.fixer) s.rules.kind = TableKind.round;
     _enter(Phase.lobby, null);
     _changed();
   }
@@ -1089,7 +1378,9 @@ class TableEngine {
       ..ownWarmth = null
       ..points = []
       ..savedPlanId = null
+      ..debate = null
       ..notice = null;
+    if (!keepSkips) s.fix = null;
     s.seats.removeWhere((x) => x.left);
     for (final x in s.seats) {
       x
@@ -1104,6 +1395,9 @@ class TableEngine {
         ..seal = null
         ..pourChances = 0
         ..poursMade = 0
+        ..hat = null
+        ..cracks = null
+        ..debatePour = null
         ..ownPour = null;
     }
   }
@@ -1123,16 +1417,21 @@ class TableEngine {
         ready: x.ready,
         sealed: x.seal == true,
         topicVote: x.topicVote,
+        hat: s.phase == Phase.result ? x.hat : null,
       ),
   ];
 
   /// What [me] may see. Null is the big screen: public things only.
   TableView view(int? me) {
     final seat = seatOf(me);
-    final votes = <String, int>{};
+    final votes = <String, int>{}, cracks = <String, int>{};
+    final d = s.debate;
     for (final x in _here) {
       if (x.shapeVote case final v?) {
         votes[v.name] = (votes[v.name] ?? 0) + 1;
+      }
+      for (final id in x.cracks ?? const <int>[]) {
+        cracks['$id'] = (cracks['$id'] ?? 0) + 1;
       }
     }
     return TableView(
@@ -1156,8 +1455,14 @@ class TableEngine {
       line: [for (final l in s.line) l.playerId ?? 0],
       offerTo: s.offerTo,
       turn: s.turn,
-      pourCount: s.pours.length,
-      pourNeed: s.step == TalkStep.pouring ? _pourers.length : 0,
+      pourCount: d == null
+          ? s.pours.length
+          : _here.where((x) => x.debatePour != null).length,
+      pourNeed: s.step != TalkStep.pouring
+          ? 0
+          : d == null
+          ? _pourers.length
+          : _audience.length,
       myPour: s.pours.where((p) => p.playerId == me).firstOrNull?.value,
       myNotes: seat?.notes ?? [],
       chits: s.chits,
@@ -1184,7 +1489,17 @@ class TableEngine {
       points: s.points,
       savedPlanId: s.savedPlanId,
       notice: s.notice,
-      canSkip: seat != null && !seat.skipped,
+      canSkip:
+          seat != null && !seat.skipped && s.debate == null && s.fix == null,
+      // The numbers wait until the owl has spoken too.
+      debate: s.phase == Phase.result
+          ? d
+          : d?.copyWith(tableA: null, tableB: null, owlA: null, owlB: null),
+      debatePoured: seat?.debatePour != null,
+      fix: s.fix,
+      cracks: cracks,
+      myCracks: seat?.cracks ?? [],
+      myHat: seat?.hat,
     );
   }
 }

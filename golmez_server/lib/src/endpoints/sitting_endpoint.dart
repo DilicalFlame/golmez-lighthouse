@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import '../table/kinds.dart';
 import '../table/table_engine.dart';
 import '../table/tables.dart';
 
@@ -22,6 +23,10 @@ class SittingEndpoint extends Endpoint {
     final me = await Tables.player(session);
     Tables.aiCalls.use(me.id!);
     final t = await Tables.open(session, me, rules);
+    if (rules.kind == TableKind.fixer) {
+      final b = brokenPlan();
+      t.engine.bringPlan(b.fix, b.topic);
+    }
     return t.engine.view(me.id);
   }
 
@@ -85,4 +90,22 @@ class SittingEndpoint extends Endpoint {
 
   Future<void> again(Session session, int sittingId) =>
       _do(session, sittingId, (e, me) => e.again(me));
+
+  /// Fixer Table: the boxes that look cracked.
+  Future<void> crack(Session session, int sittingId, List<int> pieceIds) =>
+      _do(session, sittingId, (e, me) => e.crack(me, pieceIds));
+
+  // Sprint Debate.
+
+  Future<void> takeSide(Session session, int sittingId, bool first) =>
+      _do(session, sittingId, (e, me) => e.takeSide(me, first));
+
+  Future<void> pourSides(Session session, int sittingId, int a, int b) =>
+      _do(session, sittingId, (e, me) => e.pourSides(me, a, b));
+
+  Future<void> swapSides(Session session, int sittingId) =>
+      _do(session, sittingId, (e, me) => e.swapSides(me));
+
+  Future<void> makeRound(Session session, int sittingId) =>
+      _do(session, sittingId, (e, me) => e.makeRound(me));
 }

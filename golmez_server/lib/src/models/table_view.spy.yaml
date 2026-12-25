@@ -47,3 +47,9 @@ fields:
   savedPlanId: int?
   notice: String?
   canSkip: bool
+  debate: Debate?
+  debatePoured: bool, default=false
+  fix: Fix?
+  cracks: Map<String, int>
+  myCracks: List<int>
+  myHat: Hat?

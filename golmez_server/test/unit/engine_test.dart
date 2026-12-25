@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:golmez_server/src/generated/protocol.dart';
+import 'package:golmez_server/src/table/kinds.dart';
 import 'package:golmez_server/src/table/table_engine.dart';
 import 'package:serverpod/serverpod.dart' show UuidValue;
 import 'package:test/test.dart';
@@ -25,17 +26,24 @@ Verdict verdict() => Verdict(
 
 /// A table with robots and a clock that only moves when told to.
 class Robots {
-  Robots(int people, {Pace pace = Pace.quick, this.owl, bool tota = false}) {
+  Robots(
+    int people, {
+    Pace pace = Pace.quick,
+    this.owl,
+    bool tota = false,
+    TableKind kind = TableKind.round,
+  }) {
     e = TableEngine(
       TableEngine.fresh(
         sittingId: 1,
         code: '4827',
         hostId: 1,
         now: 0,
-        rules: Rules(pace: pace, tota: tota),
+        rules: Rules(pace: pace, tota: tota, kind: kind),
       ),
       now: () => t,
       judge: owl ?? (_) async => verdict(),
+      judgeDebate: (_, _) async => (70, 60, 'Good point.'),
       onPlan: () => plans++,
       random: Random(1),
     );
@@ -418,5 +426,142 @@ void main() {
     }
     expect(r.s.chits.last.byTota, isTrue);
     expect(r.e.totaMaySpeak, isFalse);
+  });
+
+  test('two sides come out of a topic', () {
+    expect(sidesOf('Love marriage or arranged?'), (
+      'Love marriage',
+      'Arranged',
+    ));
+    expect(sidesOf('Should exams exist?'), ('For', 'Against'));
+    expect(sidesOf('This or that or both?'), ('For', 'Against'));
+    for (final d in debates) {
+      expect(sidesOf(d.text).$1, isNot('For'), reason: d.text);
+    }
+  });
+
+  test('a debate: sides, four speeches, secret pours, half and half', () async {
+    final r = Robots(4, kind: TableKind.debate);
+    r.e.start(1);
+    r.e.takeSide(2, true);
+    expect(() => r.e.takeSide(3, true), refuses('held'));
+    expect(() => r.e.skip(1), refuses('wrong_phase'));
+    await r.until(Phase.talk);
+    final d = r.s.debate!;
+    expect(d.aId, 2);
+    expect(d.bId, isNot(2));
+    final b = d.bId!, rest = [1, 3, 4]..remove(b);
+    expect(r.s.turn!.playerId, 2);
+    expect(() => r.e.typeTurn(b, ChitKind.idea, 'x'), refuses('not_speaker'));
+    r.e.typeTurn(2, ChitKind.idea, 'Families choose with a cooler head');
+    expect(r.s.turn!.playerId, b);
+    r.e.heard(r.s.turn!.id, 'but I marry one person');
+    r.e.done(b);
+    await r.pass(reply * 2 + 1);
+    expect(d.words, [
+      'Families choose with a cooler head',
+      'but I marry one person',
+      '',
+      '',
+    ]);
+    expect(r.s.step, TalkStep.pouring);
+    expect(() => r.e.pourSides(2, 5, 1), refuses('own_turn'));
+    for (final x in rest) {
+      r.e.pourSides(x, 5, 3);
+    }
+    expect(r.s.phase, Phase.judging);
+    expect(d.tableA, 75);
+    expect(r.e.view(1).debate!.tableA, isNull); // not before the owl
+    expect(r.s.seats.every((x) => x.debatePour == null), isTrue);
+    await r.until(Phase.result);
+    final v = r.e.view(1).debate!;
+    expect([v.tableA, v.owlA, v.owlB], [75, 70, 60]);
+    expect(r.plans, 0);
+
+    r.e.swapSides(1);
+    expect([r.s.phase, r.s.debate!.aId, r.s.debate!.bId], [Phase.topic, b, 2]);
+    r.e
+      ..ready(2)
+      ..ready(b);
+    await r.until(Phase.result);
+    r.e.makeRound(1);
+    expect(r.s.rules.kind, TableKind.round);
+    expect(r.s.proposals.single.text, startsWith('How do we settle this'));
+    r.e.start(1);
+    await r.until(Phase.talk);
+    expect(r.s.debate, isNull);
+  });
+
+  test('a debate of two ends with the owl alone, even in silence', () async {
+    final r = Robots(2, kind: TableKind.debate);
+    r.e.start(1);
+    await r.until(Phase.result);
+    expect(r.s.owlAsleep, isTrue);
+    expect([r.s.debate!.owlA, r.s.debate!.tableA], [null, null]);
+  });
+
+  test('a debater who leaves is not waited for', () async {
+    final r = Robots(4, kind: TableKind.debate);
+    r.e.start(1);
+    r.e
+      ..takeSide(2, true)
+      ..takeSide(3, false);
+    await r.until(Phase.talk);
+    r.e.leave(2);
+    expect(r.s.turn!.playerId, 3);
+    r.e.done(3);
+    expect(r.s.turn!.playerId, 3); // A's reply was skipped too
+    await r.until(Phase.result);
+  });
+
+  test('hats: one each, private until the end, three people', () async {
+    final two = Robots(2, kind: TableKind.hat);
+    expect(() => two.e.start(1), refuses('need_two'));
+    final r = Robots(8, kind: TableKind.hat, pace: Pace.demo);
+    r.e.start(1);
+    final hats = [for (final x in r.s.seats) x.hat!.who];
+    expect(hats.toSet(), hasLength(8));
+    final mine = jsonEncode(r.e.view(1).toJson());
+    expect(mine, contains(r.s.seats[0].hat!.wish));
+    expect(mine, isNot(contains(r.s.seats[1].hat!.wish)));
+    await r.until(Phase.think);
+    await r.until(Phase.result);
+    expect(r.e.view(1).seats[1].hat!.wish, r.s.seats[1].hat!.wish);
+  });
+
+  test(
+    'a fixer table starts from the broken plan and keeps its shape',
+    () async {
+      final r = Robots(3, kind: TableKind.fixer);
+      final b = brokenPlan();
+      r.e.bringPlan(b.fix, b.topic);
+      r.e.start(1);
+      r.e
+        ..crack(1, [2, 3])
+        ..crack(2, [3]);
+      expect(r.e.view(3).cracks, {'2': 1, '3': 2});
+      expect(() => r.e.crack(1, [99]), refuses('wrong_phase'));
+      await r.until(Phase.talk);
+      await r.typed(2, 'Ask him what he does there');
+      await r.until(Phase.make);
+      expect(r.s.shape, PlanShape.steps);
+      final box3 = r.s.pieces.firstWhere((p) => p.id == 3);
+      r.e.put(1, box3.copyWith(text: 'Eat together first'));
+      expect(b.fix.pieces[2].text, isNot('Eat together first'));
+      expect(r.s.pieces.map((p) => p.id).toSet(), hasLength(r.s.pieces.length));
+      await r.until(Phase.result);
+      expect(r.s.fix!.score, 31);
+      r.e.again(1);
+      expect([r.s.fix, r.s.rules.kind], [null, TableKind.round]);
+    },
+  );
+
+  test('a silent table only types', () async {
+    final r = Robots(2, kind: TableKind.silent);
+    r.s.rules.allowTyped = false;
+    r.e.start(1);
+    await r.until(Phase.talk);
+    expect(() => r.e.askToSpeak(1), refuses('wrong_phase'));
+    expect((await r.typed(1, 'Night owls lose marks')).text, contains('owls'));
   });
 }

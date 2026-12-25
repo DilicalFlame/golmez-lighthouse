@@ -13,6 +13,7 @@
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
 import 'package:golmez_client/src/protocol/chit_kind.dart' as _ik7027s6;
+import 'package:golmez_client/src/protocol/pace.dart' as _i6nzy8l0;
 import 'package:golmez_client/src/protocol/pair_code.dart' as _ibskv0ct;
 import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
 import 'package:golmez_client/src/protocol/plan_piece.dart' as _ik44zdnt;
@@ -571,6 +572,35 @@ class EndpointPlan extends _isc.EndpointRef {
         {'planId': planId},
       );
 
+  /// Opens a Fixer Table around a finished plan: your own, or a public one.
+  _ida.Future<_iydts0rs.TableView> remake(
+    int planId,
+    _i6nzy8l0.Pace pace,
+  ) => caller.callServerEndpoint<_iydts0rs.TableView>(
+    'plan',
+    'remake',
+    {
+      'planId': planId,
+      'pace': pace,
+    },
+  );
+
+  /// One of the authors says yes, or takes it back. It is public only while
+  /// every one of them says yes.
+  _ida.Future<_ijcl09oj.Plan> show(
+    int planId,
+    bool yes,
+    bool hideNames,
+  ) => caller.callServerEndpoint<_ijcl09oj.Plan>(
+    'plan',
+    'show',
+    {
+      'planId': planId,
+      'yes': yes,
+      'hideNames': hideNames,
+    },
+  );
+
   /// The fourth star is given by life, a week later.
   _ida.Future<_ijcl09oj.Plan> worked(
     int planId,
@@ -583,6 +613,24 @@ class EndpointPlan extends _isc.EndpointRef {
       'answer': answer,
     },
   );
+}
+
+/// What anybody may see without signing in.
+/// {@category Endpoint}
+class EndpointPublic extends _isc.EndpointRef {
+  EndpointPublic(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'public';
+
+  /// A plan every author agreed to show. No talk, no points and, unless they
+  /// all wanted it, no names.
+  _ida.Future<_ijcl09oj.Plan> plan(int planId) =>
+      caller.callServerEndpoint<_ijcl09oj.Plan>(
+        'public',
+        'plan',
+        {'planId': planId},
+      );
 }
 
 /// Care. A person reads reports within a day.
@@ -782,6 +830,57 @@ class EndpointSitting extends _isc.EndpointRef {
     'again',
     {'sittingId': sittingId},
   );
+
+  /// Fixer Table: the boxes that look cracked.
+  _ida.Future<void> crack(
+    int sittingId,
+    List<int> pieceIds,
+  ) => caller.callServerEndpoint<void>(
+    'sitting',
+    'crack',
+    {
+      'sittingId': sittingId,
+      'pieceIds': pieceIds,
+    },
+  );
+
+  _ida.Future<void> takeSide(
+    int sittingId,
+    bool first,
+  ) => caller.callServerEndpoint<void>(
+    'sitting',
+    'takeSide',
+    {
+      'sittingId': sittingId,
+      'first': first,
+    },
+  );
+
+  _ida.Future<void> pourSides(
+    int sittingId,
+    int a,
+    int b,
+  ) => caller.callServerEndpoint<void>(
+    'sitting',
+    'pourSides',
+    {
+      'sittingId': sittingId,
+      'a': a,
+      'b': b,
+    },
+  );
+
+  _ida.Future<void> swapSides(int sittingId) => caller.callServerEndpoint<void>(
+    'sitting',
+    'swapSides',
+    {'sittingId': sittingId},
+  );
+
+  _ida.Future<void> makeRound(int sittingId) => caller.callServerEndpoint<void>(
+    'sitting',
+    'makeRound',
+    {'sittingId': sittingId},
+  );
 }
 
 /// Turns, chits and chai.
@@ -913,6 +1012,13 @@ class EndpointTopic extends _isc.EndpointRef {
         'topic',
         'cards',
         {'size': size},
+      );
+
+  _ida.Future<List<_iy2n494p.TopicCard>> debates() =>
+      caller.callServerEndpoint<List<_iy2n494p.TopicCard>>(
+        'topic',
+        'debates',
+        {},
       );
 
   /// Puts a topic up for the vote. Our own words pass the stop list first.
@@ -1058,6 +1164,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointPlan plan = EndpointPlan(this);
 
+  late final EndpointPublic public = EndpointPublic(this);
+
   late final EndpointSafety safety = EndpointSafety(this);
 
   late final EndpointScreen screen = EndpointScreen(this);
@@ -1079,6 +1187,7 @@ class Client extends _isc.ServerpodClientShared {
     'jwtRefresh': jwtRefresh,
     'account': account,
     'plan': plan,
+    'public': public,
     'safety': safety,
     'screen': screen,
     'sitting': sitting,

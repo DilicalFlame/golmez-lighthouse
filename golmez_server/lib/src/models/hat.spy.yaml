@@ -1,0 +1,5 @@
+class: Hat
+fields:
+  ### Who somebody plays at a Hat Table, and what that one secretly wants.
+  who: String
+  wish: String

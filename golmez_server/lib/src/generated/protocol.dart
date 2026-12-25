@@ -21,7 +21,10 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'chit_kind.dart' as _ikut2djy;
 import 'chit_view.dart' as _ijitp6s4;
+import 'debate.dart' as _imp9ie0f;
+import 'fix.dart' as _i209fny4;
 import 'hand.dart' as _io63mlyu;
+import 'hat.dart' as _i5psaetr;
 import 'hold.dart' as _i0moiy08;
 import 'line_entry.dart' as _iniifodp;
 import 'note_item.dart' as _ic7l2zly;
@@ -45,6 +48,7 @@ import 'sitting.dart' as _ib7m7yf8;
 import 'sitting_peek.dart' as _iw1yz5wm;
 import 'table_event.dart' as _ir7zqxi4;
 import 'table_exception.dart' as _itoy2b8q;
+import 'table_kind.dart' as _ivjrsd6a;
 import 'table_state.dart' as _ixq0ncp7;
 import 'table_view.dart' as _isedp8ai;
 import 'talk_step.dart' as _imigrc6b;
@@ -54,7 +58,10 @@ import 'turn.dart' as _i0nsa51h;
 import 'verdict.dart' as _iau63l5f;
 export 'chit_kind.dart';
 export 'chit_view.dart';
+export 'debate.dart';
+export 'fix.dart';
 export 'hand.dart';
+export 'hat.dart';
 export 'hold.dart';
 export 'line_entry.dart';
 export 'note_item.dart';
@@ -78,6 +85,7 @@ export 'sitting.dart';
 export 'sitting_peek.dart';
 export 'table_event.dart';
 export 'table_exception.dart';
+export 'table_kind.dart';
 export 'table_state.dart';
 export 'table_view.dart';
 export 'talk_step.dart';
@@ -101,7 +109,10 @@ class Protocol extends _is.DatabaseSerializationManager
         types: const [
           _is.getType<_ikut2djy.ChitKind>,
           _is.getType<_ijitp6s4.ChitView>,
+          _is.getType<_imp9ie0f.Debate>,
+          _is.getType<_i209fny4.Fix>,
           _is.getType<_io63mlyu.Hand>,
+          _is.getType<_i5psaetr.Hat>,
           _is.getType<_i0moiy08.Hold>,
           _is.getType<_iniifodp.LineEntry>,
           _is.getType<_ic7l2zly.NoteItem>,
@@ -125,6 +136,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iw1yz5wm.SittingPeek>,
           _is.getType<_ir7zqxi4.TableEvent>,
           _is.getType<_itoy2b8q.TableException>,
+          _is.getType<_ivjrsd6a.TableKind>,
           _is.getType<_ixq0ncp7.TableState>,
           _is.getType<_isedp8ai.TableView>,
           _is.getType<_imigrc6b.TalkStep>,
@@ -134,7 +146,10 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iau63l5f.Verdict>,
           _is.getType<_ikut2djy.ChitKind?>,
           _is.getType<_ijitp6s4.ChitView?>,
+          _is.getType<_imp9ie0f.Debate?>,
+          _is.getType<_i209fny4.Fix?>,
           _is.getType<_io63mlyu.Hand?>,
+          _is.getType<_i5psaetr.Hat?>,
           _is.getType<_i0moiy08.Hold?>,
           _is.getType<_iniifodp.LineEntry?>,
           _is.getType<_ic7l2zly.NoteItem?>,
@@ -158,6 +173,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iw1yz5wm.SittingPeek?>,
           _is.getType<_ir7zqxi4.TableEvent?>,
           _is.getType<_itoy2b8q.TableException?>,
+          _is.getType<_ivjrsd6a.TableKind?>,
           _is.getType<_ixq0ncp7.TableState?>,
           _is.getType<_isedp8ai.TableView?>,
           _is.getType<_imigrc6b.TalkStep?>,
@@ -165,16 +181,16 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iktbengr.TopicSize?>,
           _is.getType<_i0nsa51h.Turn?>,
           _is.getType<_iau63l5f.Verdict?>,
+          _is.getType<List<String>>,
           _is.getType<List<_is1x1ljm.PlanPiece>>,
           _is.getType<List<_ijitp6s4.ChitView>>,
           _is.getType<List<_i0nmdhhy.SeatView>>,
           _is.getType<List<_itwnp3r6.PointsView>>,
+          _is.getType<List<int>>,
+          _is.getType<List<int>?>,
           _is.getType<List<double>>,
           _is.getType<List<double>?>,
-          _is.getType<List<int>>,
           _is.getType<List<_ic7l2zly.NoteItem>>,
-          _is.getType<List<int>?>,
-          _is.getType<List<String>>,
           _is.getType<List<String>?>,
           _is.getType<List<_it43ngsy.SeatState>>,
           _is.getType<List<_ix72jbte.TopicCard>>,
@@ -195,7 +211,10 @@ class Protocol extends _is.DatabaseSerializationManager
         classNames: const [
           'ChitKind',
           'ChitView',
+          'Debate',
+          'Fix',
           'Hand',
+          'Hat',
           'Hold',
           'LineEntry',
           'NoteItem',
@@ -219,6 +238,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'SittingPeek',
           'TableEvent',
           'TableException',
+          'TableKind',
           'TableState',
           'TableView',
           'TalkStep',
@@ -340,6 +360,32 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.text,
           isNullable: true,
           dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'remakeOf',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'consents',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<int>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'shown',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'hideNames',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
         ),
         _isp.ColumnDefinition(
           name: 'createdAt',
@@ -703,8 +749,17 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ijitp6s4.ChitView) {
       return _ijitp6s4.ChitView.fromJson(data) as T;
     }
+    if (t == _imp9ie0f.Debate) {
+      return _imp9ie0f.Debate.fromJson(data) as T;
+    }
+    if (t == _i209fny4.Fix) {
+      return _i209fny4.Fix.fromJson(data) as T;
+    }
     if (t == _io63mlyu.Hand) {
       return _io63mlyu.Hand.fromJson(data) as T;
+    }
+    if (t == _i5psaetr.Hat) {
+      return _i5psaetr.Hat.fromJson(data) as T;
     }
     if (t == _i0moiy08.Hold) {
       return _i0moiy08.Hold.fromJson(data) as T;
@@ -775,6 +830,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _itoy2b8q.TableException) {
       return _itoy2b8q.TableException.fromJson(data) as T;
     }
+    if (t == _ivjrsd6a.TableKind) {
+      return _ivjrsd6a.TableKind.fromJson(data) as T;
+    }
     if (t == _ixq0ncp7.TableState) {
       return _ixq0ncp7.TableState.fromJson(data) as T;
     }
@@ -802,8 +860,17 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_ijitp6s4.ChitView?>()) {
       return (data != null ? _ijitp6s4.ChitView.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_imp9ie0f.Debate?>()) {
+      return (data != null ? _imp9ie0f.Debate.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i209fny4.Fix?>()) {
+      return (data != null ? _i209fny4.Fix.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_io63mlyu.Hand?>()) {
       return (data != null ? _io63mlyu.Hand.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i5psaetr.Hat?>()) {
+      return (data != null ? _i5psaetr.Hat.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_i0moiy08.Hold?>()) {
       return (data != null ? _i0moiy08.Hold.fromJson(data) : null) as T;
@@ -875,6 +942,9 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data != null ? _itoy2b8q.TableException.fromJson(data) : null)
           as T;
     }
+    if (t == _is.getType<_ivjrsd6a.TableKind?>()) {
+      return (data != null ? _ivjrsd6a.TableKind.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ixq0ncp7.TableState?>()) {
       return (data != null ? _ixq0ncp7.TableState.fromJson(data) : null) as T;
     }
@@ -895,6 +965,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_iau63l5f.Verdict?>()) {
       return (data != null ? _iau63l5f.Verdict.fromJson(data) : null) as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     if (t == List<_is1x1ljm.PlanPiece>) {
       return (data as List)
@@ -920,6 +993,15 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<int>) {
+      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
+    }
+    if (t == _is.getType<List<int>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<int>(e)).toList()
+              : null)
+          as T;
+    }
     if (t == List<double>) {
       return (data as List).map((e) => deserialize<double>(e)).toList() as T;
     }
@@ -929,23 +1011,11 @@ class Protocol extends _is.DatabaseSerializationManager
               : null)
           as T;
     }
-    if (t == List<int>) {
-      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
-    }
     if (t == List<_ic7l2zly.NoteItem>) {
       return (data as List)
               .map((e) => deserialize<_ic7l2zly.NoteItem>(e))
               .toList()
           as T;
-    }
-    if (t == _is.getType<List<int>?>()) {
-      return (data != null
-              ? (data as List).map((e) => deserialize<int>(e)).toList()
-              : null)
-          as T;
-    }
-    if (t == List<String>) {
-      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     if (t == _is.getType<List<String>?>()) {
       return (data != null
@@ -1020,7 +1090,10 @@ class Protocol extends _is.DatabaseSerializationManager
     return switch (type) {
       _ikut2djy.ChitKind => 'ChitKind',
       _ijitp6s4.ChitView => 'ChitView',
+      _imp9ie0f.Debate => 'Debate',
+      _i209fny4.Fix => 'Fix',
       _io63mlyu.Hand => 'Hand',
+      _i5psaetr.Hat => 'Hat',
       _i0moiy08.Hold => 'Hold',
       _iniifodp.LineEntry => 'LineEntry',
       _ic7l2zly.NoteItem => 'NoteItem',
@@ -1044,6 +1117,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _iw1yz5wm.SittingPeek => 'SittingPeek',
       _ir7zqxi4.TableEvent => 'TableEvent',
       _itoy2b8q.TableException => 'TableException',
+      _ivjrsd6a.TableKind => 'TableKind',
       _ixq0ncp7.TableState => 'TableState',
       _isedp8ai.TableView => 'TableView',
       _imigrc6b.TalkStep => 'TalkStep',
@@ -1069,8 +1143,14 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'ChitKind';
       case _ijitp6s4.ChitView():
         return 'ChitView';
+      case _imp9ie0f.Debate():
+        return 'Debate';
+      case _i209fny4.Fix():
+        return 'Fix';
       case _io63mlyu.Hand():
         return 'Hand';
+      case _i5psaetr.Hat():
+        return 'Hat';
       case _i0moiy08.Hold():
         return 'Hold';
       case _iniifodp.LineEntry():
@@ -1117,6 +1197,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'TableEvent';
       case _itoy2b8q.TableException():
         return 'TableException';
+      case _ivjrsd6a.TableKind():
+        return 'TableKind';
       case _ixq0ncp7.TableState():
         return 'TableState';
       case _isedp8ai.TableView():
@@ -1163,8 +1245,17 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'ChitView') {
       return deserialize<_ijitp6s4.ChitView>(data['data']);
     }
+    if (dataClassName == 'Debate') {
+      return deserialize<_imp9ie0f.Debate>(data['data']);
+    }
+    if (dataClassName == 'Fix') {
+      return deserialize<_i209fny4.Fix>(data['data']);
+    }
     if (dataClassName == 'Hand') {
       return deserialize<_io63mlyu.Hand>(data['data']);
+    }
+    if (dataClassName == 'Hat') {
+      return deserialize<_i5psaetr.Hat>(data['data']);
     }
     if (dataClassName == 'Hold') {
       return deserialize<_i0moiy08.Hold>(data['data']);
@@ -1234,6 +1325,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'TableException') {
       return deserialize<_itoy2b8q.TableException>(data['data']);
+    }
+    if (dataClassName == 'TableKind') {
+      return deserialize<_ivjrsd6a.TableKind>(data['data']);
     }
     if (dataClassName == 'TableState') {
       return deserialize<_ixq0ncp7.TableState>(data['data']);

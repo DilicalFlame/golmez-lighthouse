@@ -130,6 +130,75 @@ class PlanEndpoint extends Endpoint {
         ));
   }
 
+  /// Opens a Fixer Table around a finished plan: your own, or a public one.
+  Future<TableView> remake(Session session, int planId, Pace pace) async {
+    final me = await Tables.player(session);
+    Tables.aiCalls.use(me.id!);
+    final shown = await Plan.db.findById(session, planId);
+    final plan = shown != null && shown.shown
+        ? shown
+        : await get(session, planId);
+    final t = await Tables.open(
+      session,
+      me,
+      Rules(pace: pace, kind: TableKind.fixer),
+    );
+    t.engine.bringPlan(
+      Fix(
+        planId: plan.id,
+        title: plan.title,
+        shape: plan.shape,
+        pieces: plan.pieces,
+        score: plan.score,
+        why: plan.verdict?.weakest?.why,
+      ),
+      plan.topic,
+    );
+    return t.engine.view(me.id);
+  }
+
+  /// One of the authors says yes, or takes it back. It is public only while
+  /// every one of them says yes.
+  Future<Plan> show(
+    Session session,
+    int planId,
+    bool yes,
+    bool hideNames,
+  ) async {
+    final me = (await Tables.player(session)).id!;
+    await get(session, planId); // only its authors get further
+    return session.db.transaction((tx) async {
+      final plan = (await Plan.db.findById(
+        session,
+        planId,
+        transaction: tx,
+        lockMode: LockMode.forUpdate,
+      ))!;
+      if (yes && plan.topic.size == TopicSize.world) {
+        throw TableException(
+          code: 'wrong_phase',
+          message:
+              'World topics are read by a person before everyone sees them. '
+              'That is not open yet.',
+        );
+      }
+      final said = {...?plan.consents}..remove(me);
+      if (yes) said.add(me);
+      return Plan.db.updateRow(
+        session,
+        plan.copyWith(
+          consents: said.toList(),
+          shown: plan.people.every((p) => said.contains(p.playerId)),
+          // One person who wants to stay unnamed is enough.
+          hideNames: yes
+              ? hideNames || (plan.hideNames && said.length > 1)
+              : plan.hideNames,
+        ),
+        transaction: tx,
+      );
+    });
+  }
+
   /// The fourth star is given by life, a week later.
   Future<Plan> worked(Session session, int planId, String answer) async {
     final plan = await get(session, planId);

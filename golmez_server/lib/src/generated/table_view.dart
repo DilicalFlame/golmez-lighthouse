@@ -13,6 +13,9 @@
 import 'package:golmez_server/src/generated/protocol.dart' as _iz5htk8q;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'chit_view.dart' as _ijitp6s4;
+import 'debate.dart' as _imp9ie0f;
+import 'fix.dart' as _i209fny4;
+import 'hat.dart' as _i5psaetr;
 import 'hold.dart' as _i0moiy08;
 import 'note_item.dart' as _ic7l2zly;
 import 'phase.dart' as _i5289tap;
@@ -75,7 +78,13 @@ abstract class TableView
     this.savedPlanId,
     this.notice,
     required this.canSkip,
-  });
+    this.debate,
+    bool? debatePoured,
+    this.fix,
+    required this.cracks,
+    required this.myCracks,
+    this.myHat,
+  }) : debatePoured = debatePoured ?? false;
 
   factory TableView({
     required int sittingId,
@@ -124,6 +133,12 @@ abstract class TableView
     int? savedPlanId,
     String? notice,
     required bool canSkip,
+    _imp9ie0f.Debate? debate,
+    bool? debatePoured,
+    _i209fny4.Fix? fix,
+    required Map<String, int> cracks,
+    required List<int> myCracks,
+    _i5psaetr.Hat? myHat,
   }) = _TableViewImpl;
 
   factory TableView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -224,6 +239,30 @@ abstract class TableView
       savedPlanId: jsonSerialization['savedPlanId'] as int?,
       notice: jsonSerialization['notice'] as String?,
       canSkip: _is.BoolJsonExtension.fromJson(jsonSerialization['canSkip']),
+      debate: jsonSerialization['debate'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<_imp9ie0f.Debate>(
+              jsonSerialization['debate'],
+            ),
+      debatePoured: jsonSerialization['debatePoured'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['debatePoured']),
+      fix: jsonSerialization['fix'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<_i209fny4.Fix>(
+              jsonSerialization['fix'],
+            ),
+      cracks: _iz5htk8q.Protocol().deserialize<Map<String, int>>(
+        jsonSerialization['cracks'],
+      ),
+      myCracks: _iz5htk8q.Protocol().deserialize<List<int>>(
+        jsonSerialization['myCracks'],
+      ),
+      myHat: jsonSerialization['myHat'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<_i5psaetr.Hat>(
+              jsonSerialization['myHat'],
+            ),
     );
   }
 
@@ -320,6 +359,18 @@ abstract class TableView
 
   bool canSkip;
 
+  _imp9ie0f.Debate? debate;
+
+  bool debatePoured;
+
+  _i209fny4.Fix? fix;
+
+  Map<String, int> cracks;
+
+  List<int> myCracks;
+
+  _i5psaetr.Hat? myHat;
+
   /// Returns a shallow copy of this [TableView]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -370,6 +421,12 @@ abstract class TableView
     int? savedPlanId,
     String? notice,
     bool? canSkip,
+    _imp9ie0f.Debate? debate = const _UndefinedTableView$debate(),
+    bool? debatePoured,
+    _i209fny4.Fix? fix = const _UndefinedTableView$fix(),
+    Map<String, int>? cracks,
+    List<int>? myCracks,
+    _i5psaetr.Hat? myHat = const _UndefinedTableView$myHat(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -421,6 +478,12 @@ abstract class TableView
       if (savedPlanId != null) 'savedPlanId': savedPlanId,
       if (notice != null) 'notice': notice,
       'canSkip': canSkip,
+      if (debate != null) 'debate': debate?.toJson(),
+      'debatePoured': debatePoured,
+      if (fix != null) 'fix': fix?.toJson(),
+      'cracks': cracks.toJson(),
+      'myCracks': myCracks.toJson(),
+      if (myHat != null) 'myHat': myHat?.toJson(),
     };
   }
 
@@ -474,6 +537,12 @@ abstract class TableView
       if (savedPlanId != null) 'savedPlanId': savedPlanId,
       if (notice != null) 'notice': notice,
       'canSkip': canSkip,
+      if (debate != null) 'debate': debate?.toJsonForProtocol(),
+      'debatePoured': debatePoured,
+      if (fix != null) 'fix': fix?.toJsonForProtocol(),
+      'cracks': cracks.toJson(),
+      'myCracks': myCracks.toJson(),
+      if (myHat != null) 'myHat': myHat?.toJsonForProtocol(),
     };
   }
 
@@ -498,6 +567,21 @@ class _UndefinedTableView$turn extends _is.UndefinedSentinel
 class _UndefinedTableView$verdict extends _is.UndefinedSentinel
     implements _iau63l5f.Verdict {
   const _UndefinedTableView$verdict();
+}
+
+class _UndefinedTableView$debate extends _is.UndefinedSentinel
+    implements _imp9ie0f.Debate {
+  const _UndefinedTableView$debate();
+}
+
+class _UndefinedTableView$fix extends _is.UndefinedSentinel
+    implements _i209fny4.Fix {
+  const _UndefinedTableView$fix();
+}
+
+class _UndefinedTableView$myHat extends _is.UndefinedSentinel
+    implements _i5psaetr.Hat {
+  const _UndefinedTableView$myHat();
 }
 
 class _TableViewImpl extends TableView {
@@ -548,6 +632,12 @@ class _TableViewImpl extends TableView {
     int? savedPlanId,
     String? notice,
     required bool canSkip,
+    _imp9ie0f.Debate? debate,
+    bool? debatePoured,
+    _i209fny4.Fix? fix,
+    required Map<String, int> cracks,
+    required List<int> myCracks,
+    _i5psaetr.Hat? myHat,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -595,6 +685,12 @@ class _TableViewImpl extends TableView {
          savedPlanId: savedPlanId,
          notice: notice,
          canSkip: canSkip,
+         debate: debate,
+         debatePoured: debatePoured,
+         fix: fix,
+         cracks: cracks,
+         myCracks: myCracks,
+         myHat: myHat,
        );
 
   /// Returns a shallow copy of this [TableView]
@@ -648,6 +744,12 @@ class _TableViewImpl extends TableView {
     Object? savedPlanId = _Undefined,
     Object? notice = _Undefined,
     bool? canSkip,
+    _imp9ie0f.Debate? debate = const _UndefinedTableView$debate(),
+    bool? debatePoured,
+    _i209fny4.Fix? fix = const _UndefinedTableView$fix(),
+    Map<String, int>? cracks,
+    List<int>? myCracks,
+    _i5psaetr.Hat? myHat = const _UndefinedTableView$myHat(),
   }) {
     return TableView(
       sittingId: sittingId ?? this.sittingId,
@@ -711,6 +813,24 @@ class _TableViewImpl extends TableView {
       savedPlanId: savedPlanId is int? ? savedPlanId : this.savedPlanId,
       notice: notice is String? ? notice : this.notice,
       canSkip: canSkip ?? this.canSkip,
+      debate: debate is _is.UndefinedSentinel
+          ? this.debate?.copyWith()
+          : debate,
+      debatePoured: debatePoured ?? this.debatePoured,
+      fix: fix is _is.UndefinedSentinel ? this.fix?.copyWith() : fix,
+      cracks:
+          cracks ??
+          this.cracks.map(
+            (
+              key0,
+              value0,
+            ) => MapEntry(
+              key0,
+              value0,
+            ),
+          ),
+      myCracks: myCracks ?? this.myCracks.map((e0) => e0).toList(),
+      myHat: myHat is _is.UndefinedSentinel ? this.myHat?.copyWith() : myHat,
     );
   }
 }

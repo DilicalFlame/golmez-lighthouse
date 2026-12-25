@@ -13,6 +13,8 @@
 import 'package:golmez_server/src/generated/protocol.dart' as _iz5htk8q;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'chit_view.dart' as _ijitp6s4;
+import 'debate.dart' as _imp9ie0f;
+import 'fix.dart' as _i209fny4;
 import 'hold.dart' as _i0moiy08;
 import 'line_entry.dart' as _iniifodp;
 import 'phase.dart' as _i5289tap;
@@ -73,6 +75,8 @@ abstract class TableState
     this.savedPlanId,
     this.notice,
     required this.blocked,
+    this.debate,
+    this.fix,
   }) : seq = seq ?? 0,
        round = round ?? 1,
        nextId = nextId ?? 1,
@@ -129,6 +133,8 @@ abstract class TableState
     int? savedPlanId,
     String? notice,
     required List<int> blocked,
+    _imp9ie0f.Debate? debate,
+    _i209fny4.Fix? fix,
   }) = _TableStateImpl;
 
   factory TableState.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -224,6 +230,16 @@ abstract class TableState
       blocked: _iz5htk8q.Protocol().deserialize<List<int>>(
         jsonSerialization['blocked'],
       ),
+      debate: jsonSerialization['debate'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<_imp9ie0f.Debate>(
+              jsonSerialization['debate'],
+            ),
+      fix: jsonSerialization['fix'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<_i209fny4.Fix>(
+              jsonSerialization['fix'],
+            ),
     );
   }
 
@@ -314,6 +330,10 @@ abstract class TableState
 
   List<int> blocked;
 
+  _imp9ie0f.Debate? debate;
+
+  _i209fny4.Fix? fix;
+
   /// Returns a shallow copy of this [TableState]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -361,6 +381,8 @@ abstract class TableState
     int? savedPlanId,
     String? notice,
     List<int>? blocked,
+    _imp9ie0f.Debate? debate = const _UndefinedTableState$debate(),
+    _i209fny4.Fix? fix = const _UndefinedTableState$fix(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -409,6 +431,8 @@ abstract class TableState
       if (savedPlanId != null) 'savedPlanId': savedPlanId,
       if (notice != null) 'notice': notice,
       'blocked': blocked.toJson(),
+      if (debate != null) 'debate': debate?.toJson(),
+      if (fix != null) 'fix': fix?.toJson(),
     };
   }
 
@@ -438,6 +462,16 @@ class _UndefinedTableState$turn extends _is.UndefinedSentinel
 class _UndefinedTableState$verdict extends _is.UndefinedSentinel
     implements _iau63l5f.Verdict {
   const _UndefinedTableState$verdict();
+}
+
+class _UndefinedTableState$debate extends _is.UndefinedSentinel
+    implements _imp9ie0f.Debate {
+  const _UndefinedTableState$debate();
+}
+
+class _UndefinedTableState$fix extends _is.UndefinedSentinel
+    implements _i209fny4.Fix {
+  const _UndefinedTableState$fix();
 }
 
 class _TableStateImpl extends TableState {
@@ -485,6 +519,8 @@ class _TableStateImpl extends TableState {
     int? savedPlanId,
     String? notice,
     required List<int> blocked,
+    _imp9ie0f.Debate? debate,
+    _i209fny4.Fix? fix,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -529,6 +565,8 @@ class _TableStateImpl extends TableState {
          savedPlanId: savedPlanId,
          notice: notice,
          blocked: blocked,
+         debate: debate,
+         fix: fix,
        );
 
   /// Returns a shallow copy of this [TableState]
@@ -579,6 +617,8 @@ class _TableStateImpl extends TableState {
     Object? savedPlanId = _Undefined,
     Object? notice = _Undefined,
     List<int>? blocked,
+    _imp9ie0f.Debate? debate = const _UndefinedTableState$debate(),
+    _i209fny4.Fix? fix = const _UndefinedTableState$fix(),
   }) {
     return TableState(
       sittingId: sittingId ?? this.sittingId,
@@ -627,6 +667,10 @@ class _TableStateImpl extends TableState {
       savedPlanId: savedPlanId is int? ? savedPlanId : this.savedPlanId,
       notice: notice is String? ? notice : this.notice,
       blocked: blocked ?? this.blocked.map((e0) => e0).toList(),
+      debate: debate is _is.UndefinedSentinel
+          ? this.debate?.copyWith()
+          : debate,
+      fix: fix is _is.UndefinedSentinel ? this.fix?.copyWith() : fix,
     );
   }
 }

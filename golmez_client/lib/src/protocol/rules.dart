@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'pace.dart' as _i26a4ops;
+import 'table_kind.dart' as _ivjrsd6a;
 
 abstract class Rules
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
@@ -20,16 +21,19 @@ abstract class Rules
     int? turnSeconds,
     bool? allowTyped,
     bool? tota,
+    _ivjrsd6a.TableKind? kind,
   }) : pace = pace ?? _i26a4ops.Pace.quick,
        turnSeconds = turnSeconds ?? 20,
        allowTyped = allowTyped ?? true,
-       tota = tota ?? false;
+       tota = tota ?? false,
+       kind = kind ?? _ivjrsd6a.TableKind.round;
 
   factory Rules({
     _i26a4ops.Pace? pace,
     int? turnSeconds,
     bool? allowTyped,
     bool? tota,
+    _ivjrsd6a.TableKind? kind,
   }) = _RulesImpl;
 
   factory Rules.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -44,6 +48,9 @@ abstract class Rules
       tota: jsonSerialization['tota'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['tota']),
+      kind: jsonSerialization['kind'] == null
+          ? null
+          : _ivjrsd6a.TableKind.fromJson((jsonSerialization['kind'] as String)),
     );
   }
 
@@ -55,6 +62,8 @@ abstract class Rules
 
   bool tota;
 
+  _ivjrsd6a.TableKind kind;
+
   /// Returns a shallow copy of this [Rules]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -63,6 +72,7 @@ abstract class Rules
     int? turnSeconds,
     bool? allowTyped,
     bool? tota,
+    _ivjrsd6a.TableKind? kind,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -72,6 +82,7 @@ abstract class Rules
       'turnSeconds': turnSeconds,
       'allowTyped': allowTyped,
       'tota': tota,
+      'kind': kind.toJson(),
     };
   }
 
@@ -83,6 +94,7 @@ abstract class Rules
       'turnSeconds': turnSeconds,
       'allowTyped': allowTyped,
       'tota': tota,
+      'kind': kind.toJson(),
     };
   }
 
@@ -98,11 +110,13 @@ class _RulesImpl extends Rules {
     int? turnSeconds,
     bool? allowTyped,
     bool? tota,
+    _ivjrsd6a.TableKind? kind,
   }) : super._(
          pace: pace,
          turnSeconds: turnSeconds,
          allowTyped: allowTyped,
          tota: tota,
+         kind: kind,
        );
 
   /// Returns a shallow copy of this [Rules]
@@ -114,12 +128,14 @@ class _RulesImpl extends Rules {
     int? turnSeconds,
     bool? allowTyped,
     bool? tota,
+    _ivjrsd6a.TableKind? kind,
   }) {
     return Rules(
       pace: pace ?? this.pace,
       turnSeconds: turnSeconds ?? this.turnSeconds,
       allowTyped: allowTyped ?? this.allowTyped,
       tota: tota ?? this.tota,
+      kind: kind ?? this.kind,
     );
   }
 }

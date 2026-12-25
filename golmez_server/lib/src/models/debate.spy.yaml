@@ -1,0 +1,13 @@
+class: Debate
+fields:
+  ### A Sprint Debate. A speaks first. The numbers stay empty until the end.
+  aId: int?
+  bId: int?
+  sideA: String
+  sideB: String
+  words: List<String>
+  tableA: int?
+  tableB: int?
+  owlA: int?
+  owlB: int?
+  line: String?

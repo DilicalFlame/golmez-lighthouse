@@ -1,0 +1,7 @@
+enum: TableKind
+values:
+  - round
+  - debate
+  - hat
+  - fixer
+  - silent
