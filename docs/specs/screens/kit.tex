@@ -275,10 +275,10 @@
 \renewcommand{\Foott}[1]{\setY{-91.5}#1}
 % rows become wooden slats
 \renewcommand{\rowbase}[1]{\Pan{4.5}{\Y}{47}{#1}{c050}}
-\renewcommand{\R}[4]{\rowbase{9.2}\fill[j800,rounded corners=1.5mm] (6.3,\Y-1.5) rectangle ++(6.2,-6.2);\ic[\fsm]{9.4}{\Y-4.6}{#1}{h400}\rowtxt{14.8}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Xb}{uAgText}{#4}\gap{12}}
+\renewcommand{\R}[4]{\rowbase{9.2}\ic[\fhd]{9.4}{\Y-4.6}{#1}{j600}\rowtxt{14.8}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Xb}{uAgText}{#4}\gap{12}}
 \renewcommand{\Rt}[4]{\R{#1}{#2}{#3}{}\gap{-12}\tgl{43.6}{\Y-3.1}{#4}\gap{12}}
 \renewcommand{\Rf}[4]{\rowbase{9.2}\face{#1}{9.6}{\Y-4.6}{3.1}\rowtxt{14.8}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Xb}{uAgText}{#4}\gap{12}}
-\renewcommand{\Rsel}[4]{\Pan{4.5}{\Y}{47}{9.2}{h400}\fill[j800,rounded corners=1.5mm] (6.3,\Y-1.5) rectangle ++(6.2,-6.2);\ic[\fsm]{9.4}{\Y-4.6}{#1}{h400}\txl{14.8}{\Y-3.1}{\fbd\Xb}{n800}{#2}\txl{14.8}{\Y-6.4}{\fcap\Bd}{h800}{#3}\txe{49.5}{\Y-4.6}{\fbd\Xb}{n800}{#4}\gap{12}}
+\renewcommand{\Rsel}[4]{\Pan{4.5}{\Y}{47}{9.2}{h400}\ic[\fhd]{9.4}{\Y-4.6}{#1}{n800}\txl{14.8}{\Y-3.1}{\fbd\Xb}{n800}{#2}\txl{14.8}{\Y-6.4}{\fcap\Bd}{h800}{#3}\txe{49.5}{\Y-4.6}{\fbd\Xb}{n800}{#4}\gap{12}}
 \renewcommand{\tgl}[3]{\ifnum#3=1 \fill[n900,rounded corners=1.9mm] (#1-0.4,#2+0.4) rectangle ++(6.8,-3.8);\fill[h400,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[c050] (#1+4.5,#2-1.5) circle (1.15);\else\fill[n900,rounded corners=1.9mm] (#1-0.4,#2+0.4) rectangle ++(6.8,-3.8);\fill[c200,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[c050] (#1+1.5,#2-1.5) circle (1.15);\fi}
 \renewcommand{\Ms}[4]{\mpar{36}{\color{#2}\fsm\Bd #4}\pgfmathsetmacro{\mh}{\Th+4.6}\Pan{4.5}{\Y}{47}{\mh}{#1}\ic[\fbd]{8.6}{\Y-\mh/2}{#3}{#2}\node[anchor=north west,inner sep=0] at (12.6,\Y-2.3) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\mh-3}}
 \renewcommand{\Info}[1]{\Ms{c100}{uText}{scroll}{#1}}
@@ -452,7 +452,7 @@
 % warmth pill: x left, y centre, number
 \newcommand{\Wm}[3]{\fill[n900,rounded corners=2mm] (#1-0.4,#2+2.9) rectangle ++(11.2,-5.8);\fill[h400,rounded corners=1.6mm] (#1,#2+2.5) rectangle ++(10.4,-5);\ic[\fcap]{#1+2.7}{#2}{mug-hot}{n800}\txm{#1+7}{#2-0.1}{\fsm\Al}{n800}{#3}}
 % list chit on a phone: kind icon, text, small line, warmth
-\newcommand{\Rch}[4]{\mpar{26}{\color{uInk}\fsm\Xb #2}\pgfmathsetmacro{\ah}{max(\Th+6.4,9.6)}\Pan{4.5}{\Y}{47}{\ah}{c050}\fill[j800,rounded corners=1.5mm] (6.3,\Y-1.7) rectangle ++(6.2,-6.2);\ic[\fsm]{9.4}{\Y-4.8}{#1}{h400}\node[anchor=north west,inner sep=0] at (14.4,\Y-1.9) {\usebox{\mbx}};\txl{14.4}{\Y-\ah+2.2}{\fcap\Bd}{uSlate}{#3}\if\relax#4\relax\else\pgfmathsetmacro{\wy}{\Y-\ah/2}\Wm{39.8}{\wy}{#4}\fi\pgfmathsetmacro{\Y}{\Y-\ah-2.9}}
+\newcommand{\Rch}[4]{\mpar{26}{\color{uInk}\fsm\Xb #2}\pgfmathsetmacro{\ah}{max(\Th+6.4,9.6)}\Pan{4.5}{\Y}{47}{\ah}{c050}\ic[\fhd]{9.4}{\Y-4.8}{#1}{j600}\node[anchor=north west,inner sep=0] at (14.4,\Y-1.9) {\usebox{\mbx}};\txl{14.4}{\Y-\ah+2.2}{\fcap\Bd}{uSlate}{#3}\if\relax#4\relax\else\pgfmathsetmacro{\wy}{\Y-\ah/2}\Wm{39.8}{\wy}{#4}\fi\pgfmathsetmacro{\Y}{\Y-\ah-2.9}}
 % flowchart node: centre x, y, width, height, kind s start, a action, q question, e end, then text
 \newcommand{\Fn}[6]{\colorlet{fnc}{c050}\if s#5\colorlet{fnc}{h400}\fi\if q#5\colorlet{fnc}{j200}\fi\if e#5\colorlet{fnc}{h200}\fi\if q#5\fill[n900] (#1-#3/2-0.7,#2) -- (#1-#3/2+2.6,#2+#4/2+0.6) -- (#1+#3/2-2.6,#2+#4/2+0.6) -- (#1+#3/2+0.7,#2) -- (#1+#3/2-2.6,#2-#4/2-0.9) -- (#1-#3/2+2.6,#2-#4/2-0.9) -- cycle;\fill[fnc] (#1-#3/2,#2) -- (#1-#3/2+2.8,#2+#4/2) -- (#1+#3/2-2.8,#2+#4/2) -- (#1+#3/2,#2) -- (#1+#3/2-2.8,#2-#4/2) -- (#1-#3/2+2.8,#2-#4/2) -- cycle;\else\fill[n900,rounded corners=1.5mm] (#1-#3/2-0.5,#2+#4/2+0.5) rectangle (#1+#3/2+0.5,#2-#4/2-1.1);\fill[fnc,rounded corners=1.1mm] (#1-#3/2,#2+#4/2) rectangle (#1+#3/2,#2-#4/2);\fi\pgfmathsetmacro{\bw}{#3-2.6}\mpar[\centering]{\bw}{\color{n800}#6}\node[anchor=center,inner sep=0] at (#1,#2) {\usebox{\mbx}};}
 \newcommand{\Ln}[1]{\draw[h400,line width=1.3pt,-{Stealth[length=2mm]}] #1;}

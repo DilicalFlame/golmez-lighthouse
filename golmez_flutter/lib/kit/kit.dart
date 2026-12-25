@@ -894,14 +894,11 @@ class R extends StatelessWidget {
               if (face != null)
                 Face(face!, 3.1)
               else if (icon != null)
-                Container(
+                SizedBox(
                   width: 6.2 * u,
-                  height: 6.2 * u,
-                  decoration: BoxDecoration(
-                    color: c.j800,
-                    borderRadius: BorderRadius.circular(1.5 * u),
+                  child: Center(
+                    child: Ic(icon!, F.hd, color: on ? c.n800 : c.j600),
                   ),
-                  child: Center(child: Ic(icon!, F.sm, color: h400)),
                 ),
               const Gap(2.2),
               Expanded(
