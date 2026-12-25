@@ -16,7 +16,9 @@ Only then does an AI owl judge it.
 
 Built for **LightHouse x Serverpod**, Challenge 01: **Here, Together**
 
-![The Golmez website: friends around a lamp-lit round table](docs/readme/web-landing.png)
+<a href="https://github.com/DilicalFlame/golmez-lighthouse/blob/main/docs/readme/golmez-film.mp4"><img src="docs/readme/film-preview.webp" width="800" alt="Moments from the Golmez film: a monkey adopts a cat, friends sit down at a round table, make a plan and get 83 from the owl"></a>
+
+**[Watch the film with sound](https://github.com/DilicalFlame/golmez-lighthouse/blob/main/docs/readme/golmez-film.mp4)** (2 min 53 s)
 
 </div>
 
@@ -30,6 +32,12 @@ Built for **LightHouse x Serverpod**, Challenge 01: **Here, Together**
 | **Serverpod Cloud project ID** | `golmez` |
 | **Built with** | Flutter, Riverpod, Serverpod 4.2, PostgreSQL, Groq, Gnani |
 | **Players** | 2 to 8 at a table, plus an optional shared big screen |
+
+<div align="center">
+
+![The Golmez website: friends around a lamp-lit round table](docs/readme/web-landing.png)
+
+</div>
 
 ## The problem
 
