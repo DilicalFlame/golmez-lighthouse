@@ -944,7 +944,7 @@ class _EditState extends State<_Edit> {
               ? null
               : () async {
                   await widget.onSave(_text.text);
-                  if (context.mounted) Navigator.of(context).pop();
+                  if (context.mounted) shut(context);
                 },
         ),
       ),
@@ -1022,7 +1022,7 @@ class _AddState extends State<_Add> {
             widget.v.by(c),
             onTap: () async {
               await _put(c.text, c.id);
-              if (context.mounted) Navigator.of(context).pop();
+              if (context.mounted) shut(context);
             },
           ),
       ],
@@ -1059,7 +1059,7 @@ Future<void> pieceSheet(BuildContext context, TableView v, PlanPiece p) {
   return sheet(context, (context) {
     Future<void> then(Future<void> f) async {
       await f;
-      if (context.mounted) Navigator.of(context).pop();
+      if (context.mounted) shut(context);
     }
 
     return [
@@ -1117,7 +1117,7 @@ Future<void> traySheet(BuildContext context, TableView v) => sheet(context, (
         v.by(c),
         onTap: () async {
           await client.plan.fetch(v.sittingId, c.id);
-          if (context.mounted) Navigator.of(context).pop();
+          if (context.mounted) shut(context);
         },
       ),
   ];
@@ -1264,11 +1264,10 @@ class _NotYetState extends State<_NotYet> {
     foot: [
       Builder(
         builder: (context) => Btn('ASK FOR 30 SECONDS', () async {
-          final nav = Navigator.of(context);
           try {
             await client.plan.seal(widget.v.sittingId, false, _why);
           } finally {
-            nav.pop(); // the seal may have closed while this page was open
+            if (context.mounted) shut(context);
           }
         }),
       ),

@@ -21,6 +21,20 @@ class TablePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final link = ref.watch(tableProvider(id));
     final v = link.view;
+    // The table does not wait for an open sheet: when it moves on, or when it
+    // is my turn, whatever lies on top is closed.
+    ref.listen(tableProvider(id), (old, now) {
+      final a = old?.view, b = now.view;
+      if (a == null || b == null) return;
+      final myTurn = b.turn?.playerId == b.meId && a.turn?.id != b.turn?.id;
+      if (a.phase != b.phase ||
+          a.paused != b.paused ||
+          (b.turn != null && myTurn)) {
+        Navigator.of(context).popUntil(
+          (r) => r.isFirst || r.settings.name == tableRoute,
+        );
+      }
+    });
     if (link.gone != null || (v != null && v.me == null)) {
       return Page56(
         sky: Sky.gloomy,
@@ -146,7 +160,7 @@ Future<void> stopSheet(BuildContext context, TableView v) {
   return sheet(context, (context) {
     Future<void> then(Future<void> f) async {
       await f;
-      if (context.mounted) Navigator.of(context).pop();
+      if (context.mounted) shut(context);
     }
 
     return [
@@ -263,7 +277,7 @@ class _ReportPageState extends State<ReportPage> {
           );
           if (!context.mounted) return;
           toast(context, 'Sent. Thank you for looking after the table.');
-          Navigator.of(context).pop();
+          shut(context);
         }),
       ),
     ],
@@ -490,7 +504,7 @@ class _CloserPageState extends State<CloserPage> {
               _done.text,
             );
           }
-          if (context.mounted) Navigator.of(context).pop();
+          if (context.mounted) shut(context);
         }),
       ),
     ],
@@ -548,7 +562,7 @@ Future<void> chairSheet(BuildContext context, TableView v, SeatView s) => sheet(
   (context) {
     Future<void> then(Future<void> f) async {
       await f;
-      if (context.mounted) Navigator.of(context).pop();
+      if (context.mounted) shut(context);
     }
 
     return [
@@ -563,7 +577,7 @@ Future<void> chairSheet(BuildContext context, TableView v, SeatView s) => sheet(
           onTap: () async {
             await go<void>(context, const SeatPage());
             await client.sitting.join(v.code); // the table learns the new face
-            if (context.mounted) Navigator.of(context).pop();
+            if (context.mounted) shut(context);
           },
         )
       else if (v.iHost) ...[
@@ -609,7 +623,7 @@ class TotaPage extends StatelessWidget {
       Builder(
         builder: (context) => Btn('INVITE TOTA', () async {
           await client.sitting.rules(v.sittingId, v.rules.copyWith(tota: true));
-          if (context.mounted) Navigator.of(context).pop();
+          if (context.mounted) shut(context);
         }),
       ),
       Btn.bone('Only humans today', () => Navigator.of(context).pop()),
@@ -675,7 +689,7 @@ class _PairPageState extends State<PairPage> {
                     await client.screen.claim(_code.text, widget.sittingId);
                     if (!context.mounted) return;
                     toast(context, 'Look up. The table is on the big screen.');
-                    Navigator.of(context).pop();
+                    shut(context);
                   },
           ),
         ),

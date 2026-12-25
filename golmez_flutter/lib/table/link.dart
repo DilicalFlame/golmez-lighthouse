@@ -21,7 +21,9 @@ class PlayerNotifier extends AsyncNotifier<Player?> {
 
   /// Sits down as a guest: no password, no email.
   Future<void> sitDown(String name, int person) async {
-    if (!client.auth.isAuthenticated) await client.anonymousIdp.login();
+    if (!client.auth.isAuthenticated) {
+      await client.auth.updateSignedInUser(await client.anonymousIdp.login());
+    }
     state = AsyncData(await client.account.guest(name, person, true));
   }
 

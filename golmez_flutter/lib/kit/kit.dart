@@ -452,6 +452,7 @@ class _TapState extends State<Tap> {
     try {
       await widget.onTap!();
     } catch (e) {
+      debugPrint('Tap failed: $e');
       if (mounted) toast(context, wordsFor(e));
     } finally {
       busy = false;
@@ -1753,6 +1754,13 @@ BuildContext sheetContext(BuildContext context) {
 
   (context as Element).visitChildren(look);
   return found ?? context;
+}
+
+/// Closes this sheet or page, unless the table has closed it already.
+void shut(BuildContext context) {
+  if (context.mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+    Navigator.of(context).pop();
+  }
 }
 
 /// Something that comes up from the bottom.

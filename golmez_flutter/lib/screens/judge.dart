@@ -509,10 +509,12 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
       else
         Btn('${v.nameOf(v.hostId).toUpperCase()} CAN START ANOTHER', null),
       Btn.bone('GOOD NIGHT', () async {
+        // Leaving takes this page away, so everything it needs is held first.
         final nav = Navigator.of(context);
+        final all = ProviderScope.containerOf(context, listen: false);
         await client.sitting.leave(v.sittingId);
-        ref.read(playerProvider.notifier).refresh().ignore(); // new stars
-        ref.invalidate(plansProvider);
+        all.read(playerProvider.notifier).refresh().ignore(); // new stars
+        all.invalidate(plansProvider);
         nav.popUntil((r) => r.isFirst);
       }),
     ],

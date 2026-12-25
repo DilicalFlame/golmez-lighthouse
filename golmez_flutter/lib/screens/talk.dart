@@ -283,14 +283,14 @@ class _BuildPageState extends State<BuildPage> {
       Builder(
         builder: (context) => Btn('JOIN THE LINE', () async {
           await client.talk.askToSpeak(widget.v.sittingId, widget.c.id, null);
-          if (context.mounted) Navigator.of(context).pop();
+          if (context.mounted) shut(context);
         }),
       ),
       if (widget.v.rules.allowTyped)
         Builder(
           builder: (context) => Btn.bone('Type it', () async {
             await typeSheet(context, widget.v, on: widget.c);
-            if (context.mounted) Navigator.of(context).pop();
+            if (context.mounted) shut(context);
           }),
         ),
     ],
@@ -352,7 +352,7 @@ class _TypingState extends State<_Typing> {
                     _text.text,
                     widget.on?.id,
                   );
-                  if (context.mounted) Navigator.of(context).pop();
+                  if (context.mounted) shut(context);
                 },
         ),
       ),
@@ -376,7 +376,7 @@ Future<void> totaSheet(BuildContext context, TableView v) => sheet(
         icon: icon,
         onTap: () async {
           await client.talk.askTota(v.sittingId, key);
-          if (context.mounted) Navigator.of(context).pop();
+          if (context.mounted) shut(context);
         },
       ),
   ],
