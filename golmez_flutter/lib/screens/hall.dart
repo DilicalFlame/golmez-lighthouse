@@ -449,25 +449,11 @@ class _HallGuestState extends State<HallGuest> {
       head: const Bar(''),
       children: [
         Shout('TABLE $n', 18),
-        Scene(
+        Round(
           60,
-          draw: (p) => p.table(28, 32, 14),
-          children: [
-            for (final (i, s) in v.people.indexed)
-              Builder(
-                builder: (context) {
-                  final u = context.u;
-                  final o = Pen.chair(28, 32, 20, i, v.people.length);
-                  return Positioned(
-                    left: (o.dx - 7) * u,
-                    top: (o.dy - 4.2) * u,
-                    width: 14 * u,
-                    child: Center(
-                      child: Face(s.person, 4.2, label: s.nickname),
-                    ),
-                  );
-                },
-              ),
+          seats: [
+            for (final p in v.people)
+              Sitter(p.person, p.nickname, id: p.playerId),
           ],
         ),
         const Mid('Hold your phone up. They will find you.', F.bd, slab: true),
@@ -690,7 +676,13 @@ class HallDesk extends StatelessWidget {
     final about = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CodePlates(v.code),
+        CodePlates(
+          v.code,
+          onTap: () async {
+            await Clipboard.setData(ClipboardData(text: joinLink(v.code)));
+            if (context.mounted) toast(sheetContext(context), 'Link copied.');
+          },
+        ),
         const Gap(1.5),
         const Mid('One code for the whole hall', F.sm, w: 700),
         const Gap(2),

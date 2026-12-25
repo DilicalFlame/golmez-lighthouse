@@ -75,17 +75,14 @@ class _LearnPageState extends State<LearnPage> {
       floor: 32,
       head: _head(''),
       children: [
-        Scene(
-          60,
-          draw: (p) {
-            p
-              ..table(28, 30, 14)
-              ..slip(24, 29, 7, c050, 10);
-            for (final (i, id) in const [3, 5, 7].indexed) {
-              final o = Pen.chair(28, 30, 20, i, 3);
-              p.face(id, o.dx, o.dy, 4.2);
-            }
-          },
+        Round(
+          58,
+          seats: const [
+            Sitter(3, 'Kabir'),
+            Sitter(5, 'Zoya'),
+            Sitter(7, 'Meera'),
+          ],
+          on: [chitOn(-4, -1, 7, c050, -10)],
         ),
         const Mid('Now your own idea, in one line', F.bd, slab: true),
         const Gap(2),

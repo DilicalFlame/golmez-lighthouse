@@ -85,9 +85,9 @@ class _KeepersPageState extends ConsumerState<KeepersPage> {
       child: Builder(
         builder: (context) => ColoredBox(
           color: Color.lerp(c100, const Color(0xFFFFFFFF), 0.45)!,
-          child: SingleChildScrollView(
+          child: Roll(
             key: ValueKey(_at),
-            padding: EdgeInsets.all(5 * u),
+            pad: EdgeInsets.all(5 * u),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -281,10 +281,13 @@ class _Cards extends StatelessWidget {
 }
 
 class _Num extends StatelessWidget {
-  const _Num(this.name, this.n, this.sub);
+  const _Num(this.name, this.n, this.sub, {this.onTap});
+  final VoidCallback? onTap;
   final String name, n, sub;
   @override
   Widget build(BuildContext context) => Pan(
+    onTap: onTap,
+    label: onTap == null ? null : '$name: $n, $sub',
     pad: const EdgeInsets.all(2.6),
     child: Builder(
       builder: (context) => Column(
@@ -351,8 +354,14 @@ class _Tonight extends ConsumerWidget {
               "OWL'S TIME",
               t.owlMillis == null ? '–' : '${(t.owlMillis! / 1000).round()} s',
               'goal: under 20',
+              onTap: () => open(2),
             ),
-            _Num('SPENT TODAY', _paise(t.spent), 'limit: ${_paise(t.limit)}'),
+            _Num(
+              'SPENT TODAY',
+              _paise(t.spent),
+              'limit: ${_paise(t.limit)}',
+              onTap: () => open(5),
+            ),
           ]),
           const Gap(3),
           _Cards([

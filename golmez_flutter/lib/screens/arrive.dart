@@ -54,27 +54,22 @@ class Welcome extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Page56(
     sky: Sky.dawn,
     floor: 44,
-    back: (p) => p.light(28, 12, 5),
-    children: [
-      Scene(
-        72,
-        children: [
-          const At(28, 21, child: Shout('Big problem?', 12.5, color: c050)),
-          const At(28, 28.5, child: Shout('Pull up a chair.', 12.5)),
-          Positioned.fill(
-            child: Loop(
-              const Duration(seconds: 4),
-              (_, t) => Art(56, 72, (p) {
-                p
-                  ..sit(28, 58, 23, const [3, 5, 7, 4], 5, bob: t)
-                  ..slip(22, 57.6, 5, c050, 10)
-                  ..slip(33, 58.6, 5, h100, -12)
-                  ..chai(28, 58, 1.7, 4);
-              }),
-            ),
-          ),
-        ],
-      ),
+    scroll: false,
+    world: Terrace(
+      cy: 60,
+      seats: const [
+        Sitter(5, 'A guest', says: ['We need one more person.']),
+        Sitter(3, 'A guest', says: ['The monkey took our cat.']),
+        null,
+        Sitter(4, 'A guest', says: ['Two bananas for the cat?']),
+        Sitter(7, 'A guest', says: ['Drag to look around.']),
+      ],
+      onEmpty: () => _then(context, ref, (_) => JoinPage(code: code)),
+    ),
+    children: const [
+      Gap(10),
+      Center(child: Shout('Big problem?', 12.5, color: c050)),
+      Center(child: Shout('Pull up a chair.', 12.5)),
     ],
     foot: [
       Btn(
@@ -137,11 +132,13 @@ class _SeatPageState extends ConsumerState<SeatPage> {
       Center(
         child: PopIn(
           key: ValueKey(_person),
-          child: Art(
-            30,
-            32,
+          child: Poke(
+            Art(
+              30,
+              32,
+              (p) => p.guy(_person, 15, 31, 9.4, pose: Pose.cheer),
+            ),
             label: 'Person $_person',
-            (p) => p.guy(_person, 15, 31, 9.4, pose: Pose.cheer),
           ),
         ),
       ),
@@ -296,15 +293,12 @@ class _JoinPageState extends ConsumerState<JoinPage> {
             }),
           ),
           children: [
-            Scene(
+            Round(
               58,
-              draw: (p) {
-                p.table(28, 32, 13);
-                for (var i = 0; i < 8; i++) {
-                  final o = Pen.chair(28, 32, 18.5, i, 8);
-                  p.face(i + 1, o.dx, o.dy, 3.7);
-                }
-              },
+              r: 13,
+              ring: 18.5,
+              face: 3.7,
+              seats: [for (var i = 1; i <= 8; i++) Sitter(i, '')],
             ),
             const Mid('All eight chairs are taken', F.ti, slab: true),
             const Gap(1.5),
@@ -428,7 +422,8 @@ class _JoinPageState extends ConsumerState<JoinPage> {
 
 /// The table code on four pieces of paper.
 class CodePlates extends StatelessWidget {
-  const CodePlates(this.code, {super.key, this.size = 17});
+  const CodePlates(this.code, {super.key, this.size = 17, this.onTap});
+  final VoidCallback? onTap;
   final String code;
   final double size;
   @override
@@ -441,6 +436,7 @@ class CodePlates extends StatelessWidget {
       children: [
         for (var i = 0; i < 4; i++)
           Pan(
+            onTap: onTap,
             child: SizedBox(
               width: 9.6 * context.u,
               height: 12 * context.u,

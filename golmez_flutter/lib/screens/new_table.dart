@@ -262,11 +262,17 @@ class _RulesPageState extends State<RulesPage> {
         ),
         const Gap(3),
       ],
-      const R(
+      R(
         'Who rated what is hidden',
         icon: FontAwesomeIcons.eyeSlash,
         sub: 'Always. Even from the host.',
         right: 'On',
+        onTap: () => tell(
+          context,
+          'Always hidden',
+          'The glass shows one number for everybody. Who poured what is '
+              'forgotten the moment it fills, so nobody has to be polite.',
+        ),
       ),
       if (widget.kind != TableKind.silent)
         Toggle(
@@ -299,10 +305,17 @@ class _RulesPageState extends State<RulesPage> {
           () => setState(() => _hosted = !_hosted),
         ),
       ],
-      const R(
+      R(
         'The judge',
         icon: FontAwesomeIcons.gavel,
         sub: 'Vakil Ullu, the owl',
+        rightWidget: chevron,
+        onTap: () => tell(
+          context,
+          'Vakil Ullu',
+          'He reads the sealed plan twice, without knowing whose it is, gives '
+              'six marks and asks one hard question. He never hears the talk.',
+        ),
       ),
     ],
     foot: [

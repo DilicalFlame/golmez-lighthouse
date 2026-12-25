@@ -636,7 +636,11 @@ class DebateResultPage extends StatelessWidget {
       const Gap(3),
       if (v.debate!.line case final line?) ...[
         Bubble(line, tail: 0.1),
-        Art(47, 14, (p) => p.owl(8, 13, 5.4)),
+        Poke(
+          Art(47, 14, (p) => p.owl(8, 13, 5.4)),
+          says: owlSays,
+          label: 'The owl',
+        ),
       ] else
         const Note('The owl heard nothing, so only the table counts.'),
       const Gap(3),

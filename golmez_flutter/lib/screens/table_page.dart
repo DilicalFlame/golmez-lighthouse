@@ -142,10 +142,12 @@ class _Paused extends StatelessWidget {
     floor: 40,
     head: Bar('PAUSED', left: const SizedBox(), right: StopBtn(v)),
     children: [
-      Scene(
-        60,
-        draw: (p) => p.table(28, 30, 13),
-        children: around(28, 30, 19, v.seats, 4),
+      Round(
+        58,
+        r: 13,
+        ring: 19,
+        seats: sitters(v.seats),
+        onTap: (i) => chairSheet(context, v, v.seats[i]),
       ),
       Mid('${v.nameOf(v.hostId)} stopped the clock', F.md, slab: true),
     ],
@@ -363,21 +365,15 @@ class LobbyPage extends StatelessWidget {
         ),
       ),
       children: [
-        CodePlates(v.code),
+        CodePlates(v.code, onTap: () => callSheet(context, v)),
         if (v.notice != null) ...[const Gap(2), Mid(v.notice!, F.sm)],
-        Scene(
+        Round(
           50,
-          draw: (p) => p
-            ..table(28, 26, 13.5)
-            ..slip(28, 26, 9, c050, 6),
-          children: around(
-            28,
-            26,
-            19.2,
-            v.seats,
-            4.4,
-            onTap: (s) => chairSheet(context, v, s),
-          ),
+          r: 13.5,
+          ring: 19.2,
+          seats: sitters(v.seats),
+          onTap: (i) => chairSheet(context, v, v.seats[i]),
+          on: [chitOn(0, 0, 9, c050, 6)],
         ),
         if (v.proposals.isEmpty)
           Mid(
@@ -693,6 +689,8 @@ Future<void> chairSheet(BuildContext context, TableView v, SeatView s) => sheet(
         ),
       ] else
         Mid(s.host ? 'Hosting tonight' : 'At the table', F.bd),
+      if (s.turns > 0)
+        Mid('${s.turns} turn${s.turns == 1 ? '' : 's'} so far', F.sm, w: 700),
       if (s.playerId != v.meId) ...[
         const Gap(1),
         R(
@@ -935,18 +933,12 @@ class _ThinkPageState extends State<ThinkPage> {
         floor: 32,
         head: head,
         children: [
-          Scene(
-            64,
-            draw: (p) => p.table(28, 32, 14.5),
-            children: [
-              ...around(28, 32, 20.6, v.seats, 4.6),
-              for (final (i, s) in v.seats.indexed)
-                At(
-                  Pen.chair(28, 32, 20.6, i, v.seats.length).dx + 4.4,
-                  Pen.chair(28, 32, 20.6, i, v.seats.length).dy + 4,
-                  child: Plate('${s.notes}', gold: true),
-                ),
-            ],
+          Round(
+            60,
+            r: 14.5,
+            seats: sitters(v.seats),
+            onTap: (i) => chairSheet(context, v, v.seats[i]),
+            badge: (i) => Plate('${v.seats[i].notes}', gold: true),
           ),
           Mid('$notes notes in ${v.seats.length} heads', F.md, slab: true),
           const Gap(1),

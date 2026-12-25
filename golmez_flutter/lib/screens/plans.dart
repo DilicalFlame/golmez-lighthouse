@@ -75,12 +75,14 @@ class PlanSheet extends StatelessWidget {
         Mid(title, F.md, slab: true),
         if (drawn) ...[
           Expanded(
-            child: PlanCanvas(
-              shape: shape,
-              pieces: pieces,
-              size: F.cap,
-              boxW: 19,
-            ),
+            child: whole
+                ? PlanCanvas(
+                    shape: shape,
+                    pieces: pieces,
+                    size: F.cap,
+                    boxW: 19,
+                  )
+                : _Closer(title, shape, pieces),
           ),
           if (shape == PlanShape.invention && list.isNotEmpty)
             ConstrainedBox(
@@ -117,6 +119,77 @@ class PlanSheet extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A drawing on a page: tap it to see it on the whole screen.
+class _Closer extends StatelessWidget {
+  const _Closer(this.title, this.shape, this.pieces);
+  final String title;
+  final PlanShape shape;
+  final List<PlanPiece> pieces;
+  @override
+  Widget build(BuildContext context) {
+    void open() => go(context, ZoomPage(title, shape, pieces));
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // The button says it to a screen reader; the drawing keeps its words.
+        GestureDetector(
+          excludeFromSemantics: true,
+          onTap: open,
+          child: PlanCanvas(
+            shape: shape,
+            pieces: pieces,
+            size: F.cap,
+            boxW: 19,
+          ),
+        ),
+        Positioned(
+          right: 1.4 * context.u,
+          bottom: 2.4 * context.u,
+          child: Tap(
+            onTap: open,
+            label: 'See it larger',
+            builder: (context, _) => Padding(
+              padding: EdgeInsets.all(1.2 * context.u),
+              child: Ic(
+                FontAwesomeIcons.expand,
+                F.md,
+                color: context.c.j600,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The whole plan. Pinch or scroll to come closer, drag to move.
+class ZoomPage extends StatelessWidget {
+  const ZoomPage(this.title, this.shape, this.pieces, {super.key});
+  final String title;
+  final PlanShape shape;
+  final List<PlanPiece> pieces;
+  @override
+  Widget build(BuildContext context) => Page56(
+    sky: Sky.starry,
+    scroll: false,
+    head: const Bar('UP CLOSE'),
+    children: [
+      Mid(title, F.md, slab: true),
+      const Gap(2),
+      Expanded(
+        child: InteractiveViewer(
+          maxScale: 4,
+          child: PlanCanvas(shape: shape, pieces: pieces),
+        ),
+      ),
+      const Gap(2),
+      const Mid('Pinch to come closer', F.cap, w: 700),
+      const Gap(4),
+    ],
+  );
 }
 
 class PlansTab extends ConsumerStatefulWidget {
@@ -310,7 +383,11 @@ class _OwlPage extends StatelessWidget {
       BestWeakest(p.verdict!, p.pieces),
       const Gap(2),
       Bubble(p.verdict!.question),
-      Art(47, 20, (d) => d.owl(22, 19, 7.4)),
+      Poke(
+        Art(47, 20, (d) => d.owl(22, 19, 7.4)),
+        says: owlSays,
+        label: 'The owl',
+      ),
     ],
   );
 }
@@ -324,6 +401,7 @@ class TrailPage extends StatefulWidget {
 
 class _TrailPageState extends State<TrailPage> {
   bool _words = false;
+  final _open = <int>{};
   @override
   Widget build(BuildContext context) {
     final p = widget.p;
@@ -343,8 +421,11 @@ class _TrailPageState extends State<TrailPage> {
               if (c.buildOnId != null)
                 "on ${name(p.chits.where((x) => x.id == c.buildOnId).firstOrNull?.authorId)}'s",
             ].join(', '),
+            onTap: () => c.words == null
+                ? toast(sheetContext(context), 'Only the chit is kept.')
+                : setState(() => _open.remove(c.id) || _open.add(c.id)),
           ),
-          if (_words && c.words != null)
+          if ((_words || _open.contains(c.id)) && c.words != null)
             Builder(
               builder: (context) => Padding(
                 padding: EdgeInsets.only(bottom: 2 * context.u),

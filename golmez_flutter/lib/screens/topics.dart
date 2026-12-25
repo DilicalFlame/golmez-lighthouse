@@ -357,7 +357,13 @@ class StoppedPage extends StatelessWidget {
     floor: 30,
     head: const Bar(''),
     children: [
-      Center(child: Art(20, 24, (p) => p.owl(10, 23, 9))),
+      Center(
+        child: Poke(
+          Art(20, 24, (p) => p.owl(10, 23, 9)),
+          says: owlSays,
+          label: 'The owl',
+        ),
+      ),
       Mid(
         why.code == 'please_call' ? 'Please talk to someone' : 'Not this one',
         F.ti,

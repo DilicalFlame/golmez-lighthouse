@@ -32,6 +32,10 @@ String tableLook = 'mango';
 
 enum Pose { stand, speak, cheer }
 
+/// Wood, dark edge, shine and middle of a table [look].
+(Color, Color, Color, Color) woodsOf(String look) =>
+    _woods[look] ?? _woods['mango']!;
+
 /// Draws with the design book's own millimetres: x to the right, y down.
 class Pen {
   Pen(this.canvas, this.sky) : c = skies[sky]!;
@@ -151,15 +155,30 @@ class Pen {
     double s, {
     Pose pose = Pose.stand,
     bool talk = false,
+    bool sitting = false,
+    bool away = false,
   }) => _at(x, y, s, () {
     final col = _of(id);
-    drawArt(canvas, legsArt, col);
+    // On a chair (x, y) is the seat, and the table hides the legs.
+    sitting ? canvas.translate(0, -0.34) : drawArt(canvas, legsArt, col);
     drawArt(canvas, posesArt[pose.index], col);
     drawArt(canvas, bodyArt, col);
     canvas
       ..save()
       ..translate(0, 1.6);
     _head(id, talk);
+    if (away) {
+      // From behind there is only hair, or whatever is worn over it.
+      final i = (id - 1) % 8;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: const Offset(0, 0.02),
+          width: 1.04,
+          height: 1.16,
+        ),
+        _p(brandColor(const {3: 'h400', 4: 'j400', 5: 'h400'}[i] ?? 'hair')),
+      );
+    }
     canvas.restore();
   });
 
@@ -519,24 +538,60 @@ class Pen {
     box(x + 0.24 * w, y - 1.5, 0.5 * w, 1.1, color, r: 0.55, o: o);
   }
 
-  void weather(double w, double h, double k) {
+  /// How far the skyline moves for [turn], on a window [w] wide. Six rows of
+  /// houses go once around the terrace.
+  static (double pan, double round) _pan(double w, double turn) {
+    final round = 56.0 * 6 * (w > 90 ? 1.62 : 1);
+    return (turn / (2 * pi) * round, round);
+  }
+
+  /// Something in the sky at [x], after a turn.
+  static double skyX(double x, double w, double turn) {
+    final (pan, round) = _pan(w, turn);
+    return (x - pan + 24) % round - 24;
+  }
+
+  static double sunX(double w, double turn) => skyX(w / 2 + 14, w, turn);
+
+  void weather(double w, double h, double k, [double turn = 0]) {
+    // Clouds and stars come back in at the other side.
+    double wrap(double x) =>
+        turn == 0 ? x : (x - _pan(w, turn).$1 * 0.6 + 24) % (w + 48) - 24;
     canvas
       ..save()
       ..clipRect(Rect.fromLTWH(0, 0, w, h));
     final cw = min(w, 90.0); // clouds keep their size on a wide window
     switch (sky) {
       case Sky.dawn:
-        _streak(0.05 * w, 0.42 * h, 0.3 * w, Colors.white, 0.5 * k);
-        _streak(0.62 * w, 0.26 * h, 0.34 * w, Colors.white, 0.42 * k);
-        _streak(0.36 * w, 0.68 * h, 0.3 * w, Colors.white, 0.5 * k);
+        _streak(wrap(0.05 * w), 0.42 * h, 0.3 * w, Colors.white, 0.5 * k);
+        _streak(wrap(0.62 * w), 0.26 * h, 0.34 * w, Colors.white, 0.42 * k);
+        _streak(wrap(0.36 * w), 0.68 * h, 0.3 * w, Colors.white, 0.5 * k);
       case Sky.sunny:
-        _cloud(0.16 * w, 0.34 * h, 0.055 * cw + 0.4, Colors.white, 0.8 * k);
-        _cloud(0.78 * w, 0.6 * h, 0.045 * cw + 0.5, Colors.white, 0.72 * k);
-        _cloud(0.36 * w, 0.84 * h, 0.035 * cw + 0.4, Colors.white, 0.6 * k);
+        _cloud(
+          wrap(0.16 * w),
+          0.34 * h,
+          0.055 * cw + 0.4,
+          Colors.white,
+          0.8 * k,
+        );
+        _cloud(
+          wrap(0.78 * w),
+          0.6 * h,
+          0.045 * cw + 0.5,
+          Colors.white,
+          0.72 * k,
+        );
+        _cloud(
+          wrap(0.36 * w),
+          0.84 * h,
+          0.035 * cw + 0.4,
+          Colors.white,
+          0.6 * k,
+        );
       case Sky.gloomy:
         final dark = Color.lerp(Colors.black, c.skyT, 0.78)!;
-        _cloud(0.2 * w, 0.1 * h, 0.09 * cw + 0.4, dark, 0.6 * k);
-        _cloud(0.74 * w, 0.17 * h, 0.1 * cw + 0.4, dark, 0.6 * k);
+        _cloud(wrap(0.2 * w), 0.1 * h, 0.09 * cw + 0.4, dark, 0.6 * k);
+        _cloud(wrap(0.74 * w), 0.17 * h, 0.1 * cw + 0.4, dark, 0.6 * k);
         for (var i = 0; i < 55; i++) {
           final x = (i * 37 % 101) / 100 * w;
           final y = (0.24 + (i * 53 % 97) / 97 * 0.76) * h;
@@ -547,9 +602,9 @@ class Pen {
           );
         }
       case Sky.sunset:
-        _streak(0, 0.36 * h, 0.36 * w, h400, 0.34 * k);
-        _streak(0.56 * w, 0.52 * h, 0.4 * w, h200, 0.32 * k);
-        _streak(0.2 * w, 0.74 * h, 0.36 * w, h400, 0.36 * k);
+        _streak(wrap(0.0), 0.36 * h, 0.36 * w, h400, 0.34 * k);
+        _streak(wrap(0.56 * w), 0.52 * h, 0.4 * w, h200, 0.32 * k);
+        _streak(wrap(0.2 * w), 0.74 * h, 0.36 * w, h400, 0.36 * k);
       case Sky.night:
         box(0, 0.4 * h, w, 0.07 * h, c050, o: 0.05 * k);
         box(0, 0.66 * h, w, 0.12 * h, c050, o: 0.05 * k);
@@ -564,7 +619,7 @@ class Pen {
           _p(c.j200, 0.07 * k),
         );
         for (final (i, (x, y)) in starSpots.indexed) {
-          circle(x * w, y * h, 0.1 + ((i + 1) % 5) * 0.055, h100, k);
+          circle(wrap(x * w), y * h, 0.1 + ((i + 1) % 5) * 0.055, h100, k);
         }
         for (final (fx, fy) in const [
           (0.14, 0.2),
@@ -572,7 +627,7 @@ class Pen {
           (0.63, 0.12),
           (0.3, 0.6),
         ]) {
-          final x = fx * w, y = fy * h;
+          final x = wrap(fx * w), y = fy * h;
           poly(
             [
               for (final (dx, dy) in const [
@@ -595,7 +650,7 @@ class Pen {
     canvas.restore();
   }
 
-  void roofs(double w, double floor, double s) {
+  void roofs(double w, double floor, double s, [double turn = 0]) {
     const houses = [
       (0.0, 7.0, 9.0),
       (7.4, 5.0, 14.0),
@@ -606,7 +661,7 @@ class Pen {
       (41.8, 8.0, 8.0),
       (50.4, 5.6, 12.0),
     ];
-    for (var x0 = 0.0; x0 < w; x0 += 56 * s) {
+    for (var x0 = -(_pan(w, turn).$1 % (56 * s)); x0 < w; x0 += 56 * s) {
       for (final (x, hw, h) in houses) {
         box(x0 + x * s, floor - h * s, hw * s, h * s, c.skyR);
         for (final q in [1, 2]) {
@@ -631,7 +686,14 @@ class Pen {
   }
 
   /// The whole background. With a [floor] it is the terrace, else plain sky.
-  void background(double w, double h, double? floor) {
+  /// [world] says that the sun stands in the sky and turns with it.
+  void background(
+    double w,
+    double h,
+    double? floor, {
+    double turn = 0,
+    bool world = false,
+  }) {
     if (floor == null) {
       _shade(
         Rect.fromLTWH(0, 0, w, h),
@@ -645,10 +707,13 @@ class Pen {
     final wide = w > 90;
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), _p(c.skyB));
     _shade(Rect.fromLTWH(0, 0, w, floor), c.skyT, c.skyM, c.skyB);
-    if (sky == Sky.sunset) sun(0.24 * w, floor - 10.75, 6.25);
-    if (sky == Sky.night) crescent(0.88 * w, 0.62 * (floor - 9), 2.75);
-    weather(w, floor, 1);
-    roofs(w, floor, wide ? 1.62 : 1);
+    if (sky == Sky.sunset) sun(skyX(0.24 * w, w, turn), floor - 10.75, 6.25);
+    if (sky == Sky.night) {
+      crescent(skyX(0.88 * w, w, turn), 0.62 * (floor - 9), 2.75);
+    }
+    weather(w, floor, 1, turn);
+    if (world && day) sun(sunX(w, turn), 21, 3.4);
+    roofs(w, floor, wide ? 1.62 : 1, turn);
     box(0, floor - 1.6, w, 1.7, Color.lerp(c.n900, c.skyR, 0.7)!);
     final ground = Rect.fromLTWH(0, floor, w, max(0, h - floor));
     canvas.drawRect(
@@ -659,7 +724,7 @@ class Pen {
           c.skyG,
         ]),
     );
-    if (wide) return;
+    if (wide || world) return;
     for (var i = 1; i <= 6; i++) {
       final y = floor + i * i * 1.6;
       canvas.drawLine(Offset(0, y), Offset(w, y), line(c.skyR, 0.14, 0.35));

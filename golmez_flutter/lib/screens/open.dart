@@ -93,10 +93,12 @@ class MannersPage extends StatelessWidget {
     sky: Sky.dawn,
     head: const Bar('HOUSE MANNERS'),
     children: [
-      Scene(
+      Round(
         46,
-        draw: (p) => p.table(28, 23, 11),
-        children: around(28, 23, 16, t.people, 3.6),
+        r: 11,
+        ring: 16,
+        face: 3.6,
+        seats: sitters(t.people),
       ),
       if (t.topic != null) ...[
         Mid(t.topic!, F.bd, slab: true),
@@ -165,7 +167,6 @@ class GuestPage extends StatelessWidget {
             : '${v.verdict!.score} out of 100. ${v.verdict!.line}',
       ),
     };
-    final y = hosted ? 20.0 : 23.0;
     final asks =
         hosted && v.phase.index <= Phase.talk.index && v.phase != Phase.lobby;
     return Page56(
@@ -180,17 +181,13 @@ class GuestPage extends StatelessWidget {
               right: StopBtn(v),
             ),
       children: [
-        Scene(
+        Round(
           hosted ? 40 : 46,
-          draw: (p) => p.table(28, y, 11),
-          children: around(
-            28,
-            y,
-            16,
-            v.seats,
-            3.8,
-            talking: speaking ? v.turn!.playerId : null,
-          ),
+          r: 11,
+          ring: 16,
+          face: 3.8,
+          seats: sitters(v.seats),
+          talking: speaking ? v.turn!.playerId : null,
         ),
         if (hosted) ...[
           Center(

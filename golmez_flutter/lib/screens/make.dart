@@ -622,10 +622,14 @@ class _MakePageState extends State<MakePage> {
       side: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Scene(
-            56,
-            draw: (p) => p.table(23.5, 28, 13),
-            children: around(23.5, 28, 19, v.seats, 4),
+          Round(
+            54,
+            cx: 23.5,
+            r: 13,
+            ring: 18,
+            face: 4,
+            seats: sitters(v.seats),
+            onTap: (i) => chairSheet(context, v, v.seats[i]),
           ),
           if (v.chits.isNotEmpty) const Sc('On the table'),
           for (final c in v.chits.reversed)
@@ -1193,31 +1197,25 @@ class SealPage extends StatelessWidget {
         floor: 32,
         head: head,
         children: [
-          Scene(
-            64,
-            draw: (p) => p
-              ..table(28, 32, 14.5)
-              ..slip(28, 32, 13, c050, 4),
-            children: [
-              ...around(28, 32, 20.6, v.seats, 4.5),
-              for (final (i, s) in v.seats.indexed)
-                if (s.sealed)
-                  At(
-                    Pen.chair(28, 32, 20.6, i, v.seats.length).dx + 4,
-                    Pen.chair(28, 32, 20.6, i, v.seats.length).dy + 3,
-                    child: Builder(
-                      builder: (context) => CircleAvatar(
-                        radius: 2.4 * context.u,
-                        backgroundColor: h400,
-                        child: Ic(
-                          FontAwesomeIcons.solidThumbsUp,
-                          F.cap,
-                          color: context.c.n800,
-                        ),
+          Round(
+            60,
+            r: 14.5,
+            seats: sitters(v.seats),
+            onTap: (i) => chairSheet(context, v, v.seats[i]),
+            on: [chitOn(0, 0, 13, c050, 4)],
+            badge: (i) => !v.seats[i].sealed
+                ? null
+                : Builder(
+                    builder: (context) => CircleAvatar(
+                      radius: 2.4 * context.u,
+                      backgroundColor: h400,
+                      child: Ic(
+                        FontAwesomeIcons.solidThumbsUp,
+                        F.cap,
+                        color: context.c.n800,
                       ),
                     ),
                   ),
-            ],
           ),
           Mid(
             '${v.sealCount} of ${v.seats.length} have sealed',

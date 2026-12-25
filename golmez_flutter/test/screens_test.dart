@@ -24,6 +24,7 @@ import 'package:golmez/screens/new_table.dart';
 import 'package:golmez/screens/plans.dart';
 import 'package:golmez/screens/problems.dart';
 import 'package:golmez/screens/settings.dart';
+import 'package:golmez/screens/stars.dart';
 import 'package:golmez/screens/stage.dart';
 import 'package:golmez/screens/keepers.dart';
 import 'package:golmez/screens/open.dart';
@@ -465,6 +466,8 @@ final phones = <String, Widget Function()>{
   '45-trail': () => TrailPage(plan),
   '46-worked': () => WorkedPage(plan),
   '47-decks': () => DecksTab(NavBar(2, (_) {})),
+  'b2-stars': () => const StarsPage(),
+  'b3-zoom': () => ZoomPage('The Monkey Treaty', PlanShape.flowchart, pieces),
   'a0-settings': () => const SettingsPage(),
   'a1-speak': () => const SpeakSettingsPage(),
   'a2-tongue': () => const OwlTonguePage(),
@@ -1065,6 +1068,18 @@ Future<void> shoot(
   expect(find.text('One moment'), findsNothing);
   await tester.pump(const Duration(seconds: 2));
   expect(tester.takeException(), isNull, reason: name);
+  // A page that is a finger too long only feels broken.
+  for (final e in find.byType(Scrollable).evaluate()) {
+    final p = ((e as StatefulElement).state as ScrollableState).position;
+    if (p.axis == Axis.vertical && p.viewportDimension > 300) {
+      expect(
+        p.maxScrollExtent == 0 ||
+            p.maxScrollExtent > 0.08 * p.viewportDimension,
+        isTrue,
+        reason: '$name scrolls by ${p.maxScrollExtent}',
+      );
+    }
+  }
   final dir = Platform.environment['GOLMEZ_SHOTS'];
   if (dir != null) {
     await tester.runAsync(() async {
@@ -1118,6 +1133,92 @@ void main() {
       await shoot(t, e.key, const Size(360, 760), e.value());
     });
   }
+  for (final (name, turn, tilt) in [
+    ('turned', 2.6, 0.5),
+    ('above', 0.7, 1.1),
+    ('low', -0.8, 0.22),
+  ]) {
+    testWidgets('the terrace, $name', (t) async {
+      view3.look(turn: turn, tilt: tilt);
+      addTearDown(() => view3.look(turn: 0, tilt: View3.home));
+      const size = Size(360, 760);
+      await shoot(t, 'b4-home-$name', size, const HomePage());
+      await shoot(t, 'b5-welcome-$name', size, const Welcome());
+      await shoot(t, 'b6-lobby-$name', size, phones['15-lobby8']!());
+    });
+  }
+  for (final (w, h) in [(918.0, 1328.0), (1280.0, 720.0), (740.0, 360.0)]) {
+    testWidgets('Home in a window of $w by $h', (t) async {
+      await shoot(t, 'w-home-$w', Size(w, h), const HomePage());
+    });
+  }
+  testWidgets('everything on Home answers', (t) async {
+    t.view
+      ..physicalSize = const Size(360, 760)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    addTearDown(() => view3.look(turn: 0, tilt: View3.home, zoom: 1));
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          playerProvider.overrideWith(_Me.new),
+          plansProvider.overrideWith((ref) async => [plan]),
+          newsProvider.overrideWith((ref) => Stream.value(news)),
+          circlesProvider.overrideWith((ref) async => [circle]),
+          keeperProvider.overrideWith((ref) async => false),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: Consumer(
+              builder: (_, ref, _) => ref.watch(playerProvider).hasValue
+                  ? const HomePage()
+                  : const SizedBox(),
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> wait([int n = 6]) async {
+      for (var i = 0; i < n; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    final semantics = t.ensureSemantics();
+    await wait();
+    expect(find.byType(Scrollable), findsNothing);
+    // A drag turns the terrace, and it runs on for a moment.
+    await t.flingFrom(const Offset(40, 420), const Offset(120, 0), 800);
+    final now = view3.turn;
+    expect(now, greaterThan(0));
+    await wait(2);
+    expect(view3.turn, greaterThan(now));
+    view3.look(turn: 0, tilt: View3.home);
+    await wait(30);
+    view3.look(turn: 0);
+    await wait(1);
+    // People and animals talk back.
+    await t.tap(find.bySemanticsLabel('Riya'));
+    await wait(3);
+    expect(find.text('Pull up a chair!'), findsOneWidget);
+    // Stars open the sky, a constellation opens its plan.
+    await t.tap(find.bySemanticsLabel('27 stars. Your sky'));
+    await wait();
+    expect(find.text('YOUR SKY'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('The Monkey Treaty, 2 stars'));
+    await wait();
+    expect(find.text('A PLAN'), findsOneWidget);
+    Navigator.of(t.element(find.text('A PLAN'))).popUntil((r) => r.isFirst);
+    await wait();
+    // The name opens my page.
+    await t.tap(find.bySemanticsLabel('Riya. Your page'));
+    await wait();
+    expect(find.text('Settings'), findsOneWidget);
+    semantics.dispose();
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
+  });
+
   // The biggest words must fit as well, on every page.
   for (final e in phones.entries) {
     testWidgets('${e.key} in big words', (t) async {

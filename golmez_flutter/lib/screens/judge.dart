@@ -9,6 +9,7 @@ import 'card.dart';
 import 'hall.dart';
 import 'make.dart';
 import 'plans.dart';
+import 'table_page.dart';
 import 'talk.dart';
 
 /// Vakil Ullu climbs the stairs, then reads.
@@ -254,7 +255,13 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
         children: [
           BestWeakest(x!, v.pieces),
           const Gap(4),
-          Center(child: Art(20, 20, (p) => p.owl(10, 19, 8))),
+          Center(
+            child: Poke(
+              Art(20, 20, (p) => p.owl(10, 19, 8)),
+              says: owlSays,
+              label: 'The owl',
+            ),
+          ),
         ],
         foot: [Btn('ONE LAST THING', _next())],
       ),
@@ -263,7 +270,13 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
         floor: 30,
         children: [
           const Gap(14),
-          Center(child: Art(30, 30, (p) => p.owl(15, 29, 12.6))),
+          Center(
+            child: Poke(
+              Art(30, 30, (p) => p.owl(15, 29, 12.6)),
+              says: owlSays,
+              label: 'The owl',
+            ),
+          ),
           const Gap(1),
           Bubble(x!.question, tail: 0.45),
         ],
@@ -350,7 +363,11 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
       ],
       const Gap(4),
       Bubble(x.line, tail: 0.1),
-      Art(47, 20, (p) => p.owl(8, 19, 7.4)),
+      Poke(
+        Art(47, 20, (p) => p.owl(8, 19, 7.4)),
+        says: owlSays,
+        label: 'The owl',
+      ),
       if (x.standIn)
         const Note('A stand-in judged this: no key is set for the real owl.'),
     ],
@@ -517,12 +534,12 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
     floor: 32,
     head: Bar('ONE MORE?', onLeft: () => _to(7)),
     children: [
-      Scene(
-        64,
-        draw: (p) => p
-          ..table(28, 32, 14.5)
-          ..chai(28, 36, 4, 4),
-        children: around(28, 32, 20.6, v.seats, 4.6),
+      Round(
+        60,
+        r: 14.5,
+        seats: sitters(v.seats),
+        onTap: (i) => chairSheet(context, v, v.seats[i]),
+        on: [chaiOn(0, 3, 4, 4)],
       ),
       const Mid('The chai is still hot', F.md, slab: true),
     ],

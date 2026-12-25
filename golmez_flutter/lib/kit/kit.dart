@@ -6,11 +6,15 @@ import 'package:golmez_client/golmez_client.dart';
 
 import 'flutter.dart';
 import 'palette.dart';
+import 'fit.dart';
 import 'scene.dart';
+import 'terrace.dart';
 
+export 'fit.dart';
 export 'flutter.dart';
 export 'palette.dart';
 export 'scene.dart';
+export 'terrace.dart';
 
 // ------------------------------------------------------------------ measure
 
@@ -176,29 +180,42 @@ class _ArtPainter extends CustomPainter {
 
 /// The sky is costly, so it is painted again only when something changed.
 class _SkyPainter extends CustomPainter {
-  _SkyPainter(this.sky, this.floor, this.u);
+  _SkyPainter(this.sky, this.floor, this.u, this.world)
+    : super(repaint: floor == null ? null : view3);
   final Sky sky;
+  final bool world;
   final double? floor;
   final double u;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(u);
-    Pen(canvas, sky).background(size.width / u, size.height / u, floor);
+    Pen(canvas, sky).background(
+      size.width / u,
+      size.height / u,
+      // Looking further down lifts the edge of the terrace.
+      floor == null || !world
+          ? floor
+          : floor! + terraceEdge(View3.home) - terraceEdge(view3.tilt),
+      turn: view3.turn,
+      world: world,
+    );
   }
 
   @override
   bool shouldRepaint(_SkyPainter old) =>
-      sky != old.sky || floor != old.floor || u != old.u;
+      sky != old.sky || floor != old.floor || u != old.u || world != old.world;
 }
 
 class SkyBox extends StatelessWidget {
-  const SkyBox(this.sky, this.floor, this.u, {super.key});
+  const SkyBox(this.sky, this.floor, this.u, {super.key, this.world = false});
+  final bool world;
   final Sky sky;
   final double? floor;
   final double u;
   @override
-  Widget build(BuildContext context) =>
-      RepaintBoundary(child: CustomPaint(painter: _SkyPainter(sky, floor, u)));
+  Widget build(BuildContext context) => RepaintBoundary(
+    child: CustomPaint(painter: _SkyPainter(sky, floor, u, world)),
+  );
 }
 
 /// Builds again a few times a second, for clocks.
@@ -294,8 +311,13 @@ class Page56 extends StatelessWidget {
     this.nav,
     this.side,
     this.scroll = true,
+    this.world,
   });
   final Sky sky;
+
+  /// Behind the words and as wide as the window: the [Terrace]. It gets every
+  /// touch that lands beside the words.
+  final Widget? world;
 
   /// Where the terrace begins, in millimetres from the top. Null is plain sky.
   final double? floor;
@@ -331,7 +353,7 @@ class Page56 extends StatelessWidget {
                   duration: Duration(milliseconds: context.calm ? 0 : 1200),
                   child: SizedBox.expand(
                     key: ValueKey((sky, floor)),
-                    child: SkyBox(sky, floor, u),
+                    child: SkyBox(sky, floor, u, world: world != null),
                   ),
                 ),
               ),
@@ -341,15 +363,16 @@ class Page56 extends StatelessWidget {
                   top: 0,
                   child: IgnorePointer(child: Art(56, h, back!)),
                 ),
+              if (world != null) Positioned.fill(child: world!),
               if (split)
                 Positioned(
                   left: (w - _wide(w) - 56) / 2 * u,
                   width: 56 * u,
                   top: max(pad.top, 3.5 * u),
                   bottom: 0,
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(horizontal: 4.5 * u),
-                    child: side,
+                  child: Roll(
+                    pad: EdgeInsets.symmetric(horizontal: 4.5 * u),
+                    child: side!,
                   ),
                 ),
               Align(
@@ -364,25 +387,22 @@ class Page56 extends StatelessWidget {
                       SizedBox(height: max(pad.top, 3.5 * u)),
                       ?head,
                       Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4 * u),
-                          child: scroll
-                              ? SingleChildScrollView(
-                                  padding: EdgeInsets.fromLTRB(
-                                    0.5 * u,
-                                    u,
-                                    0.5 * u,
-                                    3 * u,
-                                  ),
-                                  child: body,
-                                )
-                              : Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 0.5 * u,
-                                  ),
-                                  child: body,
+                        child: scroll
+                            ? Roll(
+                                pad: EdgeInsets.fromLTRB(
+                                  4.5 * u,
+                                  u,
+                                  4.5 * u,
+                                  3 * u,
                                 ),
-                        ),
+                                child: body,
+                              )
+                            : Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 4.5 * u,
+                                ),
+                                child: body,
+                              ),
                       ),
                       if (foot.isNotEmpty)
                         Padding(
@@ -398,11 +418,13 @@ class Page56 extends StatelessWidget {
                             children: foot,
                           ),
                         ),
-                      ?nav,
+                      if (nav != null) SizedBox(height: NavBar.high(context)),
                     ],
                   ),
                 ),
               ),
+              if (nav != null)
+                Positioned(left: 0, right: 0, bottom: 0, child: nav!),
             ],
           ),
         ),
@@ -1751,40 +1773,6 @@ class Plate extends StatelessWidget {
   );
 }
 
-/// The table from above with everyone around it, inside a [Scene].
-List<Widget> around(
-  double x,
-  double y,
-  double ring,
-  List<SeatView> seats,
-  double r, {
-  int? talking,
-  void Function(SeatView)? onTap,
-}) => [
-  for (final (i, s) in seats.indexed)
-    At(
-      Pen.chair(x, y, ring, i, seats.length).dx,
-      Pen.chair(x, y, ring, i, seats.length).dy,
-      child: Builder(
-        builder: (context) {
-          final face = Face(
-            s.person,
-            r,
-            label:
-                '${s.nickname}${s.host ? ', host' : ''}'
-                '${s.online ? '' : ', away'}',
-            ring: talking == s.playerId ? h400 : null,
-            talk: talking == s.playerId,
-            faded: !s.online,
-          );
-          return onTap == null
-              ? face
-              : Tap(onTap: () => onTap(s), builder: (_, _) => face);
-        },
-      ),
-    ),
-];
-
 /// The first context below a page that knows the measure.
 BuildContext sheetContext(BuildContext context) {
   if (context.getInheritedWidgetOfExactType<Mm>() != null) return context;
@@ -1801,6 +1789,18 @@ BuildContext sheetContext(BuildContext context) {
   (context as Element).visitChildren(look);
   return found ?? context;
 }
+
+/// A short answer to "what is this?".
+Future<void> tell(BuildContext context, String title, String text) => sheet(
+  context,
+  (context) => [
+    Mid(title, F.ti, slab: true),
+    const Gap(2),
+    Mid(text, F.bd, w: 700),
+    const Gap(3),
+    Btn('GOOD', () => shut(context)),
+  ],
+);
 
 /// Closes this sheet or page, unless the table has closed it already.
 void shut(BuildContext context) {
@@ -1877,6 +1877,11 @@ class NavBar extends StatelessWidget {
   const NavBar(this.at, this.go, {super.key});
   final int at;
   final void Function(int) go;
+
+  /// It lies over the foot of the page, as wide as the window.
+  static double high(BuildContext context) =>
+      12.2 * context.u +
+      max(2.4 * context.u, MediaQuery.paddingOf(context).bottom);
   static const items = [
     (FontAwesomeIcons.circleDot, 'Table'),
     (FontAwesomeIcons.diagramProject, 'Plans'),
@@ -1899,41 +1904,46 @@ class NavBar extends StatelessWidget {
           top: BorderSide(color: c.n900, width: 0.6 * u),
         ),
       ),
-      child: Row(
-        children: [
-          for (final (i, (icon, name)) in items.indexed)
-            Expanded(
-              child: Tap(
-                onTap: i == at ? () {} : () => go(i),
-                selected: i == at,
-                label: name,
-                builder: (context, _) => Container(
-                  height: 11 * u,
-                  decoration: i != at
-                      ? null
-                      : BoxDecoration(
-                          color: h400,
-                          borderRadius: BorderRadius.circular(2.4 * u),
-                          border: Border.all(color: c.n900, width: 0.5 * u),
+      alignment: Alignment.center,
+      height: high(context),
+      child: SizedBox(
+        width: 52.8 * u,
+        child: Row(
+          children: [
+            for (final (i, (icon, name)) in items.indexed)
+              Expanded(
+                child: Tap(
+                  onTap: i == at ? () {} : () => go(i),
+                  selected: i == at,
+                  label: name,
+                  builder: (context, _) => Container(
+                    height: 11 * u,
+                    decoration: i != at
+                        ? null
+                        : BoxDecoration(
+                            color: h400,
+                            borderRadius: BorderRadius.circular(2.4 * u),
+                            border: Border.all(color: c.n900, width: 0.5 * u),
+                          ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      spacing: u,
+                      children: [
+                        Ic(
+                          icon,
+                          i == at ? F.hd : F.md,
+                          color: i == at ? c.n800 : c.j200,
                         ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    spacing: u,
-                    children: [
-                      Ic(
-                        icon,
-                        i == at ? F.hd : F.md,
-                        color: i == at ? c.n800 : c.j200,
-                      ),
-                      i == at
-                          ? Tx.al(name, F.cap, color: c.n800)
-                          : Tx(name, F.cap, color: c.j100),
-                    ],
+                        i == at
+                            ? Tx.al(name, F.cap, color: c.n800)
+                            : Tx(name, F.cap, color: c.j100),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

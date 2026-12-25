@@ -13,10 +13,11 @@ import 'keepers.dart';
 import 'learn.dart';
 import 'plans.dart';
 import 'settings.dart';
+import 'stars.dart';
 
 class YouTab extends ConsumerWidget {
   const YouTab(this.nav, {super.key});
-  final Widget nav;
+  final NavBar nav;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(playerProvider).value!;
@@ -33,33 +34,49 @@ class YouTab extends ConsumerWidget {
       nav: nav,
       back: (p) => p.light(28, 10, 4),
       children: [
-        const Gap(10),
+        const Gap(8),
         Center(
-          child: Art(
-            30,
-            28,
-            (p) => p.guy(me.person, 15, 27, 8.4, pose: Pose.cheer),
+          child: Poke(
+            Art(
+              26,
+              24,
+              (p) => p.guy(me.person, 13, 23, 7.2, pose: Pose.cheer),
+            ),
+            label: me.nickname,
+            says: const ['Hello!', 'That is me.', 'Again!'],
           ),
         ),
         Center(
-          child: Plate(
-            '${me.nickname}${title == null ? '' : ', the $title'}'
-                .toUpperCase(),
-            gold: true,
+          child: Builder(
+            builder: (context) => Tap(
+              onTap: () => go(context, const SeatPage()),
+              label: 'Change your name and face',
+              builder: (_, _) => Plate(
+                '${me.nickname}${title == null ? '' : ', the $title'}'
+                    .toUpperCase(),
+                gold: true,
+              ),
+            ),
           ),
         ),
-        const Gap(3),
+        const Gap(2),
         Builder(
           builder: (context) => Row(
             spacing: context.u,
             children: [
-              for (final (n, what) in [
-                (me.stars, 'STARS'),
-                (plans.length, 'PLANS'),
-                (plans.where((p) => p.worked == 'worked').length, 'WORKED'),
+              for (final (n, what, open) in [
+                (me.stars, 'STARS', () => go(context, const StarsPage())),
+                (plans.length, 'PLANS', () => nav.go(1)),
+                (
+                  plans.where((p) => p.worked == 'worked').length,
+                  'WORKED',
+                  () => nav.go(1),
+                ),
               ])
                 Expanded(
                   child: Pan(
+                    label: '$n ${what.toLowerCase()}',
+                    onTap: open,
                     pad: const EdgeInsets.symmetric(vertical: 1.6),
                     child: Column(
                       children: [

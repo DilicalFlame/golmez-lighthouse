@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:golmez_client/golmez_client.dart';
 
@@ -10,6 +12,7 @@ import 'decks.dart';
 import 'learn.dart';
 import 'new_table.dart';
 import 'plans.dart';
+import 'stars.dart';
 import 'table_page.dart';
 import 'topics.dart';
 import 'you.dart';
@@ -54,29 +57,92 @@ final _todayProvider = FutureProvider<TopicCard>((ref) async {
   return cards[day % cards.length];
 });
 
-class _TableTab extends ConsumerWidget {
+class _TableTab extends ConsumerStatefulWidget {
   const _TableTab(this.me, this.nav);
   final Player me;
-  final Widget nav;
+  final NavBar nav;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_TableTab> createState() => _TableTabState();
+}
+
+class _TableTabState extends ConsumerState<_TableTab> {
+  /// Tapping the sun or the lamp shows the terrace at another hour.
+  Sky? _hour;
+
+  @override
+  Widget build(BuildContext context) {
+    final me = widget.me;
     final today = ref.watch(_todayProvider).value;
     final first = me.stars == 0;
     final news = ref.watch(newsProvider).value;
     final chair = news?.tables.firstOrNull;
+    final circle = ref.watch(circlesProvider).value?.firstOrNull;
+    final friends = [...?circle?.people];
+    final mine = friends.indexWhere(
+      (p) => p.nickname == me.nickname && p.person == me.person,
+    );
+    if (mine >= 0) friends.removeAt(mine);
+    final sky = _hour ?? skyNow();
+    void start() => go(context, const KindPage());
     return Page56(
-      sky: skyNow(),
-      floor: 46,
-      back: (p) => p.light(28, 20, 4.4),
-      nav: nav,
+      sky: sky,
+      floor: 31,
+      scroll: false,
+      nav: widget.nav,
+      world: Terrace(
+        hint: true,
+        onEmpty: start,
+        onChit: today == null
+            ? null
+            : () => go(context, KindPage(topic: today)),
+        onLight: () {
+          const hours = [Sky.dawn, Sky.sunny, Sky.sunset, Sky.starry];
+          setState(
+            () => _hour = hours[(hours.indexOf(sky) + 1) % hours.length],
+          );
+        },
+        seats: [
+          Sitter(
+            me.person,
+            me.nickname,
+            says: const [
+              'Pull up a chair!',
+              'What shall we solve?',
+              'The chai is getting cold.',
+            ],
+          ),
+          for (final p in friends.take(7))
+            Sitter(
+              p.person,
+              p.nickname,
+              onTap: () => go(context, CirclePage(circle!)),
+            ),
+          // Always one free chair, so there is somebody to call.
+          for (var i = friends.length + 1; i < max(5, friends.length + 2); i++)
+            if (i < 8) null,
+        ],
+      ),
       children: [
+        const Gap(1),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: 1.5 * unitOf(context),
           children: [
-            _Badge(me),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Builder(
+                  builder: (context) => Tap(
+                    onTap: () => widget.nav.go(3),
+                    label: '${me.nickname}. Your page',
+                    builder: (_, _) => _Badge(me),
+                  ),
+                ),
+              ),
+            ),
             Builder(
               builder: (context) => Pan(
-                label: '${me.stars} stars',
+                label: '${me.stars} stars. Your sky',
+                onTap: () => go(context, const StarsPage()),
                 pad: const EdgeInsets.symmetric(horizontal: 2, vertical: 1.2),
                 child: Row(
                   spacing: 1.6 * context.u,
@@ -89,6 +155,7 @@ class _TableTab extends ConsumerWidget {
             ),
           ],
         ),
+        const Gap(1),
         if (me.warning case final warning?)
           R(
             'Please read this',
@@ -114,63 +181,29 @@ class _TableTab extends ConsumerWidget {
             rightWidget: chevron,
             onTap: () => go(context, const InvitesPage()),
           ),
-        Scene(
-          68,
-          children: [
-            Positioned.fill(
-              child: Loop(
-                const Duration(seconds: 4),
-                (_, t) => Art(56, 68, (p) {
-                  p
-                    ..sit(
-                      28,
-                      58,
-                      20,
-                      [me.person],
-                      6,
-                      pose: first ? Pose.stand : Pose.cheer,
-                      bob: t,
-                    )
-                    ..slip(20, 59, 5, c050, 10)
-                    ..chai(38, 57, 1.8, 3);
-                }),
-              ),
-            ),
-            Positioned(
-              left: 5 * unitOf(context),
-              right: 5 * unitOf(context),
-              top: 13 * unitOf(context),
-              child: first || today == null
-                  ? const Bubble(
-                      'An empty chair! Call one friend. Two is enough.',
-                    )
-                  : TopicPan(
-                      today.text,
-                      ribbon: "TODAY'S TOPIC",
-                      onTap: () => go(context, KindPage(topic: today)),
-                    ),
-            ),
-          ],
-        ),
       ],
       foot: [
         if (first)
-          Quiet(
-            'Learn it in forty seconds',
-            () => go(context, const LearnPage()),
+          R(
+            'New here? Forty seconds',
+            icon: FontAwesomeIcons.graduationCap,
+            sub: 'Play one turn with the monkey',
+            rightWidget: chevron,
+            onTap: () => go(context, const LearnPage()),
+          )
+        else if (today != null)
+          R(
+            today.text,
+            icon: FontAwesomeIcons.scroll,
+            sub: "Today's topic",
+            rightWidget: chevron,
+            onTap: () => go(context, KindPage(topic: today)),
           ),
         Builder(
           builder: (context) => Row(
             spacing: 2.5 * context.u,
             children: [
-              Expanded(
-                flex: 7,
-                child: Btn(
-                  'START A TABLE',
-                  () => go(context, const KindPage()),
-                  h: 10,
-                ),
-              ),
+              Expanded(flex: 7, child: Btn('START A TABLE', start, h: 10)),
               Expanded(
                 flex: 3,
                 child: Btn.bone(
@@ -192,12 +225,15 @@ class _Badge extends StatelessWidget {
   final Player me;
   @override
   Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
     spacing: 1.2 * context.u,
     children: [
       Face(me.person, 4.4),
-      Pan(
-        pad: const EdgeInsets.symmetric(horizontal: 2.4, vertical: 1.2),
-        child: Tx(me.nickname, F.sm),
+      Flexible(
+        child: Pan(
+          pad: const EdgeInsets.symmetric(horizontal: 2.4, vertical: 1.2),
+          child: Tx(me.nickname, F.sm, lines: 1),
+        ),
       ),
     ],
   );

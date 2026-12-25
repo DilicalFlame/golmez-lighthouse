@@ -387,7 +387,13 @@ class DecisionPage extends StatelessWidget {
       const Gap(1),
       const Note('An AI score alone never gives out a prize.'),
       const Gap(3),
-      Center(child: Art(24, 20, (p) => p.owl(12, 19, 7.4))),
+      Center(
+        child: Poke(
+          Art(24, 20, (p) => p.owl(12, 19, 7.4)),
+          says: owlSays,
+          label: 'The owl',
+        ),
+      ),
     ],
   );
 }

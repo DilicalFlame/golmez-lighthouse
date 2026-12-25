@@ -85,30 +85,25 @@ class _Listening extends StatelessWidget {
       floor: 32,
       head: talkClock(v),
       children: [
-        Scene(
-          small ? 38 : 50,
-          draw: (p) {
-            final y = small ? 19.0 : 25.0, r = small ? 10.0 : 13.5;
-            p.table(28, y, r);
-            for (final (i, _) in recent.indexed) {
-              final (dx, dy, a) = spots[i];
-              p.slip(
-                28 + dx * r / 14,
-                y + dy * r / 14,
+        Round(
+          small ? 38 : 48,
+          r: small ? 10 : 13.5,
+          ring: small ? 14.4 : 19.4,
+          face: small ? 3.6 : 4.3,
+          seats: sitters(v.seats),
+          talking: speaking ? v.turn!.playerId : null,
+          onTap: (i) => chairSheet(context, v, v.seats[i]),
+          on: [
+            for (final (i, _) in recent.indexed)
+              (p, e) => p.chit3(
+                e,
+                spots[i].$1 * (small ? 0.7 : 1),
+                spots[i].$2 * (small ? 0.7 : 1),
                 7,
                 [h100, c050, h200, p.c.j100][i],
-                a,
-              );
-            }
-          },
-          children: around(
-            28,
-            small ? 19 : 25,
-            small ? 14.4 : 19.4,
-            v.seats,
-            small ? 3.6 : 4.3,
-            talking: speaking ? v.turn!.playerId : null,
-          ),
+                -spots[i].$3,
+              ),
+          ],
         ),
         if (speaking)
           Pan(
@@ -150,6 +145,9 @@ class _Listening extends StatelessWidget {
               p == 0 ? 'Tota' : v.nameOf(p),
               face: p == 0 ? null : v.seat(p)?.person ?? 1,
               icon: p == 0 ? FontAwesomeIcons.feather : null,
+              onTap: v.seat(p) == null
+                  ? null
+                  : () => chairSheet(context, v, v.seat(p)!),
               sub: p == 0 ? 'AI seat' : '${v.seat(p)?.turns ?? 0} turns so far',
               right: const ['Next', '2nd', '3rd'][i],
             ),
@@ -729,16 +727,16 @@ class _Waiting extends StatelessWidget {
       floor: 32,
       head: talkClock(v),
       children: [
-        Scene(
-          66,
-          draw: (p) {
-            p.table(28, 33, 14.5);
-            for (var i = 0; i < others; i++) {
-              final o = Pen.chair(28, 34, 8.6, i, max(others, 1));
-              p.chai(o.dx, o.dy + 2, 2.4, i < v.pourCount ? 4 : 0);
-            }
-          },
-          children: around(28, 33, 20.6, v.seats, 4.5),
+        Round(
+          60,
+          r: 14.5,
+          seats: sitters(v.seats),
+          onTap: (i) => chairSheet(context, v, v.seats[i]),
+          on: [
+            for (var i = 0; i < others; i++)
+              if (Pen.chair(0, 0, 9, i, others) case final o)
+                chaiOn(o.dx, o.dy, 2.4, i < v.pourCount ? 4 : 0),
+          ],
         ),
         Mid('${v.pourCount} of $others have poured', F.ti, slab: true),
         const Gap(1.5),
