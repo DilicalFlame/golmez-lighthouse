@@ -1,12 +1,12 @@
 {
-    "name": "golmez",
-    "short_name": "golmez",
+    "name": "Golmez",
+    "short_name": "Golmez",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#2A1C5A",
+    "theme_color": "#2A1C5A",
+    "description": "Big problem? Pull up a chair.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

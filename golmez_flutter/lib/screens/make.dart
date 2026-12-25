@@ -1,0 +1,1277 @@
+import 'dart:math';
+
+import 'package:golmez_client/golmez_client.dart';
+
+import '../client.dart';
+import '../kit/kit.dart';
+import '../table/link.dart';
+import 'arrive.dart';
+import 'table_page.dart';
+
+const shapes = {
+  PlanShape.flowchart: (
+    FontAwesomeIcons.diagramProject,
+    'Flowchart',
+    'If this then that',
+  ),
+  PlanShape.steps: (FontAwesomeIcons.listOl, 'Steps', 'Do it in order'),
+  PlanShape.speech: (FontAwesomeIcons.bullhorn, 'Speech', 'Say it out loud'),
+  PlanShape.invention: (FontAwesomeIcons.penRuler, 'Invention', 'Draw a thing'),
+  PlanShape.poster: (FontAwesomeIcons.image, 'Poster', 'One big message'),
+  PlanShape.scene: (FontAwesomeIcons.masksTheater, 'Scene', 'Act it out'),
+};
+
+bool isBox(PlanPiece p) => switch (p.kind) {
+  PieceKind.start ||
+  PieceKind.step ||
+  PieceKind.question ||
+  PieceKind.end ||
+  PieceKind.line ||
+  PieceKind.pin => true,
+  _ => false,
+};
+
+/// Boxes from top to bottom, then left to right: the numbers the owl uses.
+List<PlanPiece> numbered(List<PlanPiece> pieces) =>
+    pieces.where((p) => !p.removed && isBox(p)).toList()..sort((a, b) {
+      final y = a.y.compareTo(b.y), x = y != 0 ? y : a.x.compareTo(b.x);
+      return x != 0 ? x : a.id - b.id;
+    });
+
+String titleOf(List<PlanPiece> pieces) =>
+    pieces.where((p) => p.kind == PieceKind.title).firstOrNull?.text ??
+    'Our plan';
+
+double _whole(TableView v) => (v.endsMs! - v.startedMs) / 1000;
+
+// ------------------------------------------------------------------ pick
+
+class PickPage extends StatefulWidget {
+  const PickPage(this.v, {super.key});
+  final TableView v;
+  @override
+  State<PickPage> createState() => _PickPageState();
+}
+
+class _PickPageState extends State<PickPage> {
+  final _keep = <int>{};
+  @override
+  Widget build(BuildContext context) {
+    final v = widget.v;
+    final sent = v.myKeeps != null;
+    final most = min(3, v.chits.length);
+    return Page56(
+      sky: Sky.sunset,
+      head: Clock(
+        'KEEP THREE',
+        v.secondsLeft(v.endsMs),
+        _whole(v),
+        right: StopBtn(v),
+      ),
+      children: [
+        for (final c in v.chits)
+          ChitRow(
+            c,
+            _keep.contains(c.id) ? 'Kept by you' : '${v.by(c)}. Tap to keep',
+            on: _keep.contains(c.id),
+            onTap: sent
+                ? null
+                : () => setState(() {
+                    if (!_keep.remove(c.id) && _keep.length < 3) {
+                      _keep.add(c.id);
+                    }
+                  }),
+          ),
+      ],
+      foot: [
+        sent
+            ? Btn('${v.keptCount} OF ${v.seats.length} HAVE CHOSEN', null)
+            : Btn(
+                'KEEP THESE ${_keep.length}',
+                _keep.length < most
+                    ? null
+                    : () => client.plan.keep(v.sittingId, _keep.toList()),
+              ),
+      ],
+    );
+  }
+}
+
+class ShapePage extends StatelessWidget {
+  const ShapePage(this.v, {super.key});
+  final TableView v;
+  @override
+  Widget build(BuildContext context) {
+    final all = shapes.entries.toList();
+    final top = v.shapeVotes.values.fold(0, max);
+    return Page56(
+      sky: Sky.sunset,
+      head: Clock(
+        'CHOOSE',
+        v.secondsLeft(v.endsMs),
+        _whole(v),
+        right: StopBtn(v),
+      ),
+      children: [
+        const Mid('What shall we make?', F.md, slab: true),
+        const Gap(2),
+        for (var r = 0; r < 3; r++)
+          Builder(
+            builder: (context) => Padding(
+              padding: EdgeInsets.only(bottom: 1.2 * context.u),
+              child: Row(
+                spacing: 2 * context.u,
+                children: [
+                  for (final e in all.sublist(r * 2, r * 2 + 2))
+                    Expanded(
+                      child: Pan(
+                        color: v.myShape == e.key ? h400 : c050,
+                        selected: v.myShape == e.key,
+                        label:
+                            '${e.value.$2}. ${e.value.$3}. ${v.shapeVotes[e.key.name] ?? 0} votes',
+                        onTap: () =>
+                            client.plan.chooseShape(v.sittingId, e.key),
+                        pad: const EdgeInsets.fromLTRB(1, 3, 1, 1.6),
+                        child: Builder(
+                          builder: (context) => Column(
+                            spacing: 1.2 * context.u,
+                            children: [
+                              Ic(e.value.$1, 14, color: context.c.j600),
+                              Tx.al(e.value.$2, F.bd),
+                              Tx(e.value.$3, F.cap, w: 700, color: h800),
+                              SizedBox(
+                                height: 2.4 * context.u,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 0.6 * context.u,
+                                  children: [
+                                    for (
+                                      var i = 0;
+                                      i < (v.shapeVotes[e.key.name] ?? 0);
+                                      i++
+                                    )
+                                      CircleAvatar(
+                                        radius: 0.9 * context.u,
+                                        backgroundColor: context.c.j600,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
+      foot: [
+        Btn(top == 0 ? 'TAP ONE' : '$top OF ${v.seats.length} AGREE', null),
+      ],
+    );
+  }
+}
+
+// ------------------------------------------------------------------ the page
+
+/// The plan on dotted paper. Read only unless callbacks are given. Places are
+/// percentages, so every screen shows the same drawing at its own size.
+class PlanCanvas extends StatelessWidget {
+  const PlanCanvas({
+    super.key,
+    required this.shape,
+    required this.pieces,
+    this.size = F.sm,
+    this.boxW = 21,
+    this.names = const {},
+    this.holds = const [],
+    this.hands = const {},
+    this.me,
+    this.picked,
+    this.live = const [],
+    this.shift,
+    this.onTap,
+    this.onDrag,
+    this.onDrop,
+  });
+  final PlanShape shape;
+  final List<PlanPiece> pieces;
+  final double size, boxW;
+  final Map<int, String> names;
+  final List<Hold> holds;
+  final Map<int, Hand> hands;
+  final int? me, picked;
+  final List<double> live; // the line being drawn now
+  final (int, double, double)? shift; // the box under my finger
+  final void Function(PlanPiece)? onTap;
+  final void Function(PlanPiece, double dx, double dy)? onDrag;
+  final void Function(PlanPiece)? onDrop;
+
+  (double, double) _spot(PlanPiece p) {
+    if (shift case (final id, final x, final y) when id == p.id) return (x, y);
+    for (final h in hands.values) {
+      if (h.pieceId == p.id &&
+          holds.any((o) => o.pieceId == p.id && o.playerId == h.playerId)) {
+        return (h.x, h.y);
+      }
+    }
+    return (p.x, p.y);
+  }
+
+  @override
+  Widget build(BuildContext context) => Pan(
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final u = context.u, w = box.maxWidth, h = box.maxHeight;
+        final boxes = numbered(pieces);
+        final spots = {for (final p in boxes) p.id: _spot(p)};
+        final bw = boxW * u;
+        // Keeps a box whole inside the paper.
+        Offset centre(PlanPiece p) {
+          final (x, y) = spots[p.id]!;
+          final half = p.kind == PieceKind.pin ? 3 * u : bw / 2;
+          return Offset(
+            half + x / 100 * (w - 2 * half),
+            4 * u + y / 100 * (h - 8 * u),
+          );
+        }
+
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(2.5 * u),
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _PagePainter(
+                    u: u,
+                    ink: context.c,
+                    strokes: [
+                      for (final p in pieces)
+                        if (p.kind == PieceKind.stroke && !p.removed)
+                          (p.points!, p.pen),
+                      if (live.length > 3) (live, 0),
+                    ],
+                    arrows: [
+                      for (final a in pieces)
+                        if (a.kind == PieceKind.arrow &&
+                            !a.removed &&
+                            spots.containsKey(a.fromId) &&
+                            spots.containsKey(a.toId))
+                          (
+                            centre(boxes.firstWhere((b) => b.id == a.fromId)),
+                            centre(boxes.firstWhere((b) => b.id == a.toId)),
+                          ),
+                    ],
+                    half: Offset(bw / 2 + 0.6 * u, size * 0.62 * u),
+                  ),
+                ),
+              ),
+              for (final a in pieces)
+                if (a.kind == PieceKind.arrow &&
+                    !a.removed &&
+                    (a.label ?? '').isNotEmpty &&
+                    spots.containsKey(a.fromId) &&
+                    spots.containsKey(a.toId))
+                  _put(
+                    (centre(boxes.firstWhere((b) => b.id == a.fromId)) +
+                                centre(
+                                  boxes.firstWhere((b) => b.id == a.toId),
+                                )) /
+                            2 +
+                        Offset(2.6 * u, 0),
+                    Tx(a.label!, size * 0.87, color: context.c.j600),
+                  ),
+              for (final (i, p) in boxes.indexed)
+                _put(
+                  centre(p),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTap == null ? null : () => onTap!(p),
+                    onPanUpdate: onDrag == null
+                        ? null
+                        : (d) => onDrag!(
+                            p,
+                            d.delta.dx / (w - bw) * 100,
+                            d.delta.dy / (h - 8 * u) * 100,
+                          ),
+                    onPanEnd: onDrop == null ? null : (_) => onDrop!(p),
+                    child: Semantics(
+                      button: onTap != null,
+                      label: 'Box ${i + 1}, ${p.kind.name}: ${p.text ?? ''}',
+                      excludeSemantics: true,
+                      child: p.kind == PieceKind.pin
+                          ? Plate('${i + 1}', gold: true, size: size)
+                          : _Box(
+                              p,
+                              bw,
+                              size,
+                              held: _holder(p),
+                              picked: picked == p.id,
+                            ),
+                    ),
+                  ),
+                ),
+              for (final h2 in hands.values)
+                if (h2.playerId != me && names.containsKey(h2.playerId))
+                  Positioned(
+                    left: h2.x / 100 * w,
+                    top: 4 * u + h2.y / 100 * (h - 8 * u) + 4 * u,
+                    child: IgnorePointer(
+                      child: Plate(
+                        names[h2.playerId]!,
+                        gold: true,
+                        size: F.tiny,
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+
+  String? _holder(PlanPiece p) {
+    final h = holds
+        .where((h) => h.pieceId == p.id && h.playerId != me)
+        .firstOrNull;
+    return h == null ? null : names[h.playerId] ?? 'A friend';
+  }
+
+  Widget _put(Offset at, Widget child) => Positioned(
+    left: at.dx,
+    top: at.dy,
+    child: FractionalTranslation(
+      translation: const Offset(-0.5, -0.5),
+      child: child,
+    ),
+  );
+}
+
+class _Box extends StatelessWidget {
+  const _Box(this.p, this.w, this.size, {this.held, this.picked = false});
+  final PlanPiece p;
+  final double w, size;
+  final String? held;
+  final bool picked;
+  @override
+  Widget build(BuildContext context) {
+    final u = context.u, c = context.c;
+    final color = switch (p.kind) {
+      PieceKind.start => h400,
+      PieceKind.question => c.j200,
+      PieceKind.end => h200,
+      _ => c050,
+    };
+    return CustomPaint(
+      painter: _BoxPainter(
+        color,
+        held != null || picked ? h400 : c.n900,
+        c.n900,
+        p.kind == PieceKind.question,
+        u,
+        held != null || picked,
+      ),
+      child: Container(
+        width: w,
+        constraints: BoxConstraints(minHeight: size * 1.05 * u),
+        padding: EdgeInsets.symmetric(
+          horizontal: (p.kind == PieceKind.question ? 2.6 : 1.3) * u,
+          vertical: 0.9 * u,
+        ),
+        alignment: Alignment.center,
+        child: Tx(
+          p.text ?? '',
+          size,
+          color: c.n800,
+          align: TextAlign.center,
+          height: 1.1,
+        ),
+      ),
+    );
+  }
+}
+
+class _BoxPainter extends CustomPainter {
+  _BoxPainter(this.fill, this.ring, this.edge, this.six, this.u, this.lit);
+  final Color fill, ring, edge;
+  final bool six, lit;
+  final double u;
+  @override
+  void paint(Canvas canvas, Size s) {
+    Path shape(double grow, double drop) {
+      final r = Rect.fromLTRB(
+        -grow,
+        -grow,
+        s.width + grow,
+        s.height + grow + drop,
+      );
+      if (!six) {
+        return Path()..addRRect(
+          RRect.fromRectAndRadius(r, Radius.circular(1.1 * u + grow)),
+        );
+      }
+      final k = 2.8 * u;
+      return Path()..addPolygon([
+        r.centerLeft,
+        Offset(r.left + k, r.top),
+        Offset(r.right - k, r.top),
+        r.centerRight,
+        Offset(r.right - k, r.bottom),
+        Offset(r.left + k, r.bottom),
+      ], true);
+    }
+
+    if (lit) canvas.drawPath(shape(1.1 * u, 0.6 * u), Paint()..color = ring);
+    canvas
+      ..drawPath(shape(0.5 * u, 0.6 * u), Paint()..color = edge)
+      ..drawPath(shape(0, 0), Paint()..color = fill);
+  }
+
+  @override
+  bool shouldRepaint(_BoxPainter old) => true;
+}
+
+class _PagePainter extends CustomPainter {
+  _PagePainter({
+    required this.u,
+    required this.ink,
+    required this.strokes,
+    required this.arrows,
+    required this.half,
+  });
+  final double u;
+  final SkyColors ink;
+  final List<(List<double>, int)> strokes;
+  final List<(Offset, Offset)> arrows;
+  final Offset half;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    final dot = Paint()..color = c200;
+    for (var x = 3 * u; x < s.width; x += 4 * u) {
+      for (var y = 3 * u; y < s.height; y += 4 * u) {
+        canvas.drawCircle(Offset(x, y), 0.18 * u, dot);
+      }
+    }
+    for (final (points, pen) in strokes) {
+      final path = Path();
+      for (var i = 0; i + 1 < points.length; i += 2) {
+        final x = points[i] / 100 * s.width, y = points[i + 1] / 100 * s.height;
+        i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = 0.9 * u
+          ..color = [ink.n800, h600, ink.j400, ink.j600][pen % 4],
+      );
+    }
+    for (final (from, to) in arrows) {
+      final d = to - from;
+      if (d.distance < 1) continue;
+      // Leaves and arrives at the edge of a box, not at its middle.
+      double cut(Offset dir) => min(
+        dir.dx == 0 ? 1e9 : (half.dx / dir.dx).abs(),
+        dir.dy == 0 ? 1e9 : (half.dy / dir.dy).abs(),
+      );
+      final n = d / d.distance, k = cut(n);
+      if (d.distance < 2 * k + 2) continue;
+      final a = from + n * k, b = to - n * (k + 0.4 * u);
+      final side = Offset(-n.dy, n.dx), back = b - n * 2.2 * u;
+      canvas.drawLine(
+        a,
+        back,
+        Paint()
+          ..color = h600
+          ..strokeWidth = 0.5 * u
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawPath(
+        Path()
+          ..addPolygon([b, back + side * 1.1 * u, back - side * 1.1 * u], true),
+        Paint()..color = h600,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PagePainter old) => true;
+}
+
+// ------------------------------------------------------------------ making
+
+class MakePage extends StatefulWidget {
+  const MakePage(this.v, this.hands, {super.key});
+  final TableView v;
+  final Map<int, Hand> hands;
+  @override
+  State<MakePage> createState() => _MakePageState();
+}
+
+enum _Tool { hand, arrow, pen, pin }
+
+class _MakePageState extends State<MakePage> {
+  _Tool _tool = _Tool.hand;
+  int? _from;
+  (int, double, double)? _shift;
+  bool _held = false;
+  int _sent = 0;
+  List<double> _live = [];
+  int _pen = 0;
+
+  TableView get v => widget.v;
+  int get id => v.sittingId;
+  bool get _draws => v.shape == PlanShape.invention;
+  bool get _flows => v.shape == PlanShape.flowchart;
+
+  Future<void> _safely(Future<void> Function() f) async {
+    try {
+      await f();
+    } catch (e) {
+      if (mounted) toast(sheetContext(context), wordsFor(e));
+    }
+  }
+
+  void _drag(PlanPiece p, double dx, double dy) {
+    final (_, x, y) = _shift ?? (p.id, p.x, p.y);
+    if (_shift == null) {
+      _held = false;
+      _safely(() async {
+        try {
+          await client.plan.hold(id, p.id);
+          _held = true;
+        } catch (_) {
+          if (mounted) setState(() => _shift = null);
+          rethrow;
+        }
+      });
+    }
+    setState(
+      () => _shift = (p.id, (x + dx).clamp(0, 100), (y + dy).clamp(0, 100)),
+    );
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (_held && now - _sent > 80) {
+      _sent = now;
+      client.plan.move(id, p.id, _shift!.$2, _shift!.$3).ignore();
+    }
+  }
+
+  Future<void> _drop(PlanPiece p) => _safely(() async {
+    final s = _shift;
+    if (s == null) return;
+    try {
+      // The newest version: someone may have changed its words meanwhile.
+      final now = v.pieces.where((q) => q.id == p.id).firstOrNull ?? p;
+      await client.plan.put(id, now.copyWith(x: s.$2, y: s.$3));
+    } finally {
+      if (mounted) setState(() => _shift = null);
+    }
+  });
+
+  Future<void> _tapBox(PlanPiece p) async {
+    if (_tool != _Tool.arrow) return pieceSheet(context, v, p);
+    if (_from == null || _from == p.id) {
+      setState(() => _from = _from == null ? p.id : null);
+      return;
+    }
+    final from = v.pieces.where((q) => q.id == _from).firstOrNull;
+    setState(() {
+      _from = null;
+      _tool = _Tool.hand;
+    });
+    String? label;
+    if (from?.kind == PieceKind.question) {
+      final out = v.pieces.where((a) => a.fromId == from!.id).length;
+      label = out == 0 ? 'yes' : 'no';
+    }
+    await _safely(
+      () => client.plan.put(
+        id,
+        PlanPiece(
+          kind: PieceKind.arrow,
+          fromId: from?.id,
+          toId: p.id,
+          label: label,
+        ),
+      ),
+    );
+  }
+
+  void _toolTo(_Tool t) => setState(() {
+    _tool = _tool == t ? _Tool.hand : t;
+    _from = null;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = v.seats.where((s) => s.ready).length;
+    final page = _flows || _draws;
+    return Page56(
+      sky: Sky.sunset,
+      scroll: false,
+      head: Clock(
+        'MAKE',
+        v.secondsLeft(v.endsMs),
+        _whole(v),
+        right: StopBtn(v),
+      ),
+      children: [
+        Builder(
+          builder: (context) => Tap(
+            onTap: () => titleSheet(context, v),
+            label: 'Title: ${titleOf(v.pieces)}. Tap to change',
+            builder: (context, _) => Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 1.4 * context.u,
+              children: [
+                Flexible(child: Tx.al(titleOf(v.pieces), F.md, lines: 1)),
+                Ic(FontAwesomeIcons.pen, F.cap, color: context.soft),
+              ],
+            ),
+          ),
+        ),
+        if (v.notYetReason != null) ...[
+          const Gap(1),
+          Note('Someone said: ${v.notYetReason}', icon: FontAwesomeIcons.route),
+        ],
+        const Gap(1),
+        Expanded(child: page ? _canvas() : _Lines(v)),
+        if (_tool == _Tool.arrow)
+          Mid(
+            _from == null
+                ? 'Tap the box it starts from'
+                : 'Now the box it goes to',
+            F.sm,
+          )
+        else if (_tool == _Tool.pin)
+          const Mid('Tap where the pin goes', F.sm),
+        const Gap(1),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            if (_flows) ...[
+              Builder(
+                builder: (context) => RoundBtn(
+                  FontAwesomeIcons.plus,
+                  'Add a box',
+                  () => addSheet(context, v),
+                ),
+              ),
+              RoundBtn(
+                FontAwesomeIcons.arrowRight,
+                'Draw an arrow',
+                () => _toolTo(_Tool.arrow),
+                on: _tool == _Tool.arrow,
+              ),
+            ],
+            if (page)
+              RoundBtn(FontAwesomeIcons.pen, 'Draw', () {
+                if (_tool == _Tool.pen) _pen = (_pen + 1) % 4;
+                setState(() => _tool = _Tool.pen);
+              }, on: _tool == _Tool.pen),
+            if (_draws)
+              RoundBtn(
+                FontAwesomeIcons.mapPin,
+                'Add a pin',
+                () => _toolTo(_Tool.pin),
+                on: _tool == _Tool.pin,
+              ),
+            if (_tool == _Tool.pen)
+              RoundBtn(
+                FontAwesomeIcons.hand,
+                'Stop drawing',
+                () => _toolTo(_Tool.pen),
+              ),
+            if (!page)
+              Builder(
+                builder: (context) => RoundBtn(
+                  FontAwesomeIcons.plus,
+                  'Add a line',
+                  () => addSheet(context, v),
+                ),
+              ),
+            RoundBtn(
+              FontAwesomeIcons.rotateLeft,
+              'Take back my last change',
+              () => client.plan.undo(id),
+            ),
+            Builder(
+              builder: (context) => RoundBtn(
+                FontAwesomeIcons.inbox,
+                'The tray',
+                () => traySheet(context, v),
+              ),
+            ),
+          ],
+        ),
+      ],
+      foot: [
+        v.me!.ready
+            ? Btn('$ready OF ${v.seats.length} READY', null)
+            : Btn('READ IT TOGETHER', () => client.sitting.ready(id, true)),
+      ],
+    );
+  }
+
+  Widget _canvas() {
+    final canvas = PlanCanvas(
+      shape: v.shape!,
+      pieces: v.pieces,
+      names: {for (final s in v.seats) s.playerId: s.nickname},
+      holds: v.holds,
+      hands: widget.hands,
+      me: v.meId,
+      picked: _from,
+      shift: _shift,
+      live: _live,
+      onTap: _tapBox,
+      onDrag: _tool == _Tool.hand ? _drag : null,
+      onDrop: _drop,
+    );
+    final empty =
+        numbered(v.pieces).isEmpty &&
+        !v.pieces.any((p) => p.kind == PieceKind.stroke) &&
+        _live.isEmpty;
+    return LayoutBuilder(
+      builder: (context, box) {
+        List<double> at(Offset o) => [
+          (o.dx / box.maxWidth * 100).clamp(0, 100).toDouble(),
+          (o.dy / box.maxHeight * 100).clamp(0, 100).toDouble(),
+        ];
+        return Stack(
+          children: [
+            Positioned.fill(child: canvas),
+            if (empty)
+              Center(
+                child: IgnorePointer(
+                  child: SizedBox(
+                    width: 36 * context.u,
+                    child: Tx(
+                      _draws
+                          ? 'Pick the pen and draw it. Then add pins.'
+                          : 'Press + and put the first box down.',
+                      F.bd,
+                      align: TextAlign.center,
+                      color: context.slate,
+                    ),
+                  ),
+                ),
+              ),
+            if (_tool == _Tool.pen)
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (d) =>
+                      setState(() => _live = at(d.localPosition)),
+                  onPanUpdate: (d) {
+                    if (_live.length < 598) {
+                      setState(
+                        () => _live = [..._live, ...at(d.localPosition)],
+                      );
+                    }
+                  },
+                  onPanEnd: (_) => _safely(() async {
+                    final points = _live;
+                    try {
+                      if (points.length > 3) {
+                        await client.plan.put(
+                          id,
+                          PlanPiece(
+                            kind: PieceKind.stroke,
+                            points: points,
+                            pen: _pen,
+                          ),
+                        );
+                      }
+                    } finally {
+                      if (mounted) setState(() => _live = []);
+                    }
+                  }),
+                ),
+              ),
+            if (_tool == _Tool.pin)
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (d) {
+                    final p = at(d.localPosition);
+                    setState(() => _tool = _Tool.hand);
+                    pinSheet(context, v, p[0], p[1]);
+                  },
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Steps, speech, poster and scene are all lines in an order.
+class _Lines extends StatelessWidget {
+  const _Lines(this.v);
+  final TableView v;
+  @override
+  Widget build(BuildContext context) {
+    final lines = numbered(v.pieces);
+    return ListView(
+      children: [
+        if (v.shape == PlanShape.poster) ...[
+          PosterArt(lines),
+          const Gap(2),
+        ],
+        if (lines.isEmpty)
+          Note(switch (v.shape) {
+            PlanShape.speech =>
+              'Who are you talking to? Start with one true sentence.',
+            PlanShape.poster =>
+              'Two or three words, very big. Then one small line.',
+            PlanShape.scene =>
+              'Where are we, and who speaks first? “Papa: So who is this friend?”',
+            _ => 'What happens first? Say who does it.',
+          }),
+        for (final (i, p) in lines.indexed)
+          Pan(
+            onTap: () => pieceSheet(context, v, p),
+            label: 'Line ${i + 1}: ${p.text}',
+            pad: const EdgeInsets.fromLTRB(2, 2, 3, 2),
+            child: Row(
+              spacing: 2 * context.u,
+              children: [
+                CircleAvatar(
+                  radius: 3 * context.u,
+                  backgroundColor: context.c.j800,
+                  child: Tx.al('${i + 1}', F.bd, color: context.c.s400),
+                ),
+                Expanded(child: Tx(p.text ?? '', F.sm, color: context.c.n800)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class PosterArt extends StatelessWidget {
+  const PosterArt(this.lines, {super.key});
+  final List<PlanPiece> lines;
+  @override
+  Widget build(BuildContext context) => Pan(
+    color: brand.j600,
+    pad: const EdgeInsets.all(3),
+    child: Column(
+      spacing: 2 * context.u,
+      children: [
+        for (final (i, p) in lines.take(3).indexed) ...[
+          if (i == 1)
+            Art(
+              20,
+              16,
+              (p) => p
+                ..circle(10, 8, 8, h400)
+                ..chai(10, 13.6, 5, 5),
+            ),
+          if (i < 2)
+            Shout((p.text ?? '').toUpperCase(), 12, color: i == 0 ? c050 : h400)
+          else
+            Tx(p.text ?? '', F.sm, color: c050, align: TextAlign.center),
+        ],
+        if (lines.isEmpty) const Gap(24),
+      ],
+    ),
+  );
+}
+
+Future<void> titleSheet(BuildContext context, TableView v) {
+  final p = v.pieces.firstWhere((p) => p.kind == PieceKind.title);
+  return sheet(
+    context,
+    (context) => [
+      const Mid('Name the plan', F.ti, slab: true),
+      const Gap(3),
+      _Edit(
+        start: p.text == 'Our plan' ? '' : p.text!,
+        max: 60,
+        hint: 'The Monkey Treaty',
+        save: 'NAME IT',
+        onSave: (t) => client.plan.put(v.sittingId, p.copyWith(text: t)),
+      ),
+    ],
+  );
+}
+
+class _Edit extends StatefulWidget {
+  const _Edit({
+    required this.start,
+    required this.save,
+    required this.onSave,
+    this.max = 120,
+    this.hint = '',
+  });
+  final String start, save, hint;
+  final int max;
+  final Future<void> Function(String) onSave;
+  @override
+  State<_Edit> createState() => _EditState();
+}
+
+class _EditState extends State<_Edit> {
+  late final _text = TextEditingController(text: widget.start);
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 2 * context.u,
+    children: [
+      Field(_text, max: widget.max, lines: 2, hint: widget.hint, focus: true),
+      ListenableBuilder(
+        listenable: _text,
+        builder: (context, _) => Btn(
+          widget.save,
+          _text.text.trim().isEmpty
+              ? null
+              : () async {
+                  await widget.onSave(_text.text);
+                  if (context.mounted) Navigator.of(context).pop();
+                },
+        ),
+      ),
+    ],
+  );
+}
+
+/// A free place for the next piece: under the lowest one.
+(double, double) _nextSpot(TableView v) {
+  final boxes = numbered(v.pieces);
+  if (boxes.isEmpty) return (50, 4);
+  if (v.shape != PlanShape.flowchart) {
+    return (0, min(99, boxes.last.y + 4.5));
+  }
+  final y = boxes.last.y + 17;
+  return y <= 98 ? (50, y) : (boxes.length.isEven ? 8 : 92, 50);
+}
+
+Future<void> addSheet(BuildContext context, TableView v) =>
+    sheet(context, (context) => [_Add(v)]);
+
+class _Add extends StatefulWidget {
+  const _Add(this.v);
+  final TableView v;
+  @override
+  State<_Add> createState() => _AddState();
+}
+
+class _AddState extends State<_Add> {
+  late PieceKind _kind = widget.v.shape != PlanShape.flowchart
+      ? PieceKind.line
+      : numbered(widget.v.pieces).isEmpty
+      ? PieceKind.start
+      : PieceKind.step;
+
+  Future<void> _put(String text, [int? chit]) {
+    final (x, y) = _nextSpot(widget.v);
+    return client.plan.put(
+      widget.v.sittingId,
+      PlanPiece(kind: _kind, text: text, x: x, y: y, chitId: chit),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final flow = widget.v.shape == PlanShape.flowchart;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Mid(flow ? 'Add a box' : 'Add a line', F.ti, slab: true),
+        const Gap(3),
+        if (flow) ...[
+          Chips(
+            const {
+              PieceKind.start: 'Start',
+              PieceKind.step: 'Step',
+              PieceKind.question: 'Question',
+              PieceKind.end: 'End',
+            },
+            (k) => k == _kind,
+            (k) => setState(() => _kind = k),
+          ),
+          const Gap(2),
+        ],
+        _Edit(
+          start: '',
+          save: 'PLACE IT',
+          hint: 'Bring his favourite: small ones',
+          onSave: _put,
+        ),
+        const Sc('Or from the tray'),
+        for (final c in widget.v.chits.where((c) => c.inTray))
+          ChitRow(
+            c,
+            widget.v.by(c),
+            onTap: () async {
+              await _put(c.text, c.id);
+              if (context.mounted) Navigator.of(context).pop();
+            },
+          ),
+      ],
+    );
+  }
+}
+
+Future<void> pinSheet(BuildContext context, TableView v, double x, double y) =>
+    sheet(
+      context,
+      (context) => [
+        const Mid('What does this part do?', F.ti, slab: true),
+        const Gap(3),
+        _Edit(
+          start: '',
+          save: 'ADD THE PIN',
+          hint: 'Press twice: sends a silent alert',
+          onSave: (t) => client.plan.put(
+            v.sittingId,
+            PlanPiece(kind: PieceKind.pin, text: t, x: x, y: y),
+          ),
+        ),
+      ],
+    );
+
+Future<void> pieceSheet(BuildContext context, TableView v, PlanPiece p) {
+  final held = v.holds
+      .where((h) => h.pieceId == p.id && h.playerId != v.meId)
+      .firstOrNull;
+  final chit = v.chit(p.chitId);
+  final arrows = v.pieces.where(
+    (a) => a.kind == PieceKind.arrow && a.fromId == p.id,
+  );
+  return sheet(context, (context) {
+    Future<void> then(Future<void> f) async {
+      await f;
+      if (context.mounted) Navigator.of(context).pop();
+    }
+
+    return [
+      if (held != null)
+        Note('${v.nameOf(held.playerId)} is moving this box.')
+      else ...[
+        const Mid('Change it', F.ti, slab: true),
+        const Gap(3),
+        _Edit(
+          start: p.text ?? '',
+          save: 'SAVE',
+          onSave: (t) => client.plan.put(v.sittingId, p.copyWith(text: t)),
+        ),
+      ],
+      if (chit != null) ...[
+        const Sc('It came from'),
+        ChitRow(chit, v.by(chit)),
+      ],
+      for (final a in arrows)
+        R(
+          'Remove the arrow to “${v.pieces.where((q) => q.id == a.toId).firstOrNull?.text ?? ''}”',
+          icon: FontAwesomeIcons.arrowRight,
+          onTap: () => then(client.plan.remove(v.sittingId, a.id)),
+        ),
+      const Gap(1),
+      Btn.bone(
+        'Take it out',
+        () => then(client.plan.remove(v.sittingId, p.id)),
+      ),
+    ];
+  });
+}
+
+Future<void> traySheet(BuildContext context, TableView v) => sheet(context, (
+  context,
+) {
+  final tray = v.chits.where((c) => c.inTray),
+      shelf = v.chits.where((c) => !c.inTray);
+  final used = {for (final p in v.pieces) ?p.chitId};
+  return [
+    const Mid('The tray', F.ti, slab: true),
+    const Gap(3),
+    if (v.chits.isEmpty)
+      const Mid('No chits this time. Make it up as you go.', F.bd),
+    for (final c in tray)
+      ChitRow(
+        c,
+        used.contains(c.id) ? '${v.by(c)}, in the plan' : v.by(c),
+        on: used.contains(c.id),
+      ),
+    if (shelf.isNotEmpty) const Sc('On the shelf', right: 'tap to bring back'),
+    for (final c in shelf)
+      ChitRow(
+        c,
+        v.by(c),
+        onTap: () async {
+          await client.plan.fetch(v.sittingId, c.id);
+          if (context.mounted) Navigator.of(context).pop();
+        },
+      ),
+  ];
+});
+
+// ------------------------------------------------------------------ seal
+
+class SealPage extends StatelessWidget {
+  const SealPage(this.v, {super.key});
+  final TableView v;
+  @override
+  Widget build(BuildContext context) {
+    final head = Clock(
+      'READ IT',
+      v.secondsLeft(v.endsMs),
+      _whole(v),
+      right: StopBtn(v),
+    );
+    if (v.mySeal != null) {
+      return Page56(
+        sky: Sky.sunset,
+        floor: 32,
+        head: head,
+        children: [
+          Scene(
+            64,
+            draw: (p) => p
+              ..table(28, 32, 14.5)
+              ..slip(28, 32, 13, c050, 4),
+            children: [
+              ...around(28, 32, 20.6, v.seats, 4.5),
+              for (final (i, s) in v.seats.indexed)
+                if (s.sealed)
+                  At(
+                    Pen.chair(28, 32, 20.6, i, v.seats.length).dx + 4,
+                    Pen.chair(28, 32, 20.6, i, v.seats.length).dy + 3,
+                    child: Builder(
+                      builder: (context) => CircleAvatar(
+                        radius: 2.4 * context.u,
+                        backgroundColor: h400,
+                        child: Ic(
+                          FontAwesomeIcons.solidThumbsUp,
+                          F.cap,
+                          color: context.c.n800,
+                        ),
+                      ),
+                    ),
+                  ),
+            ],
+          ),
+          Mid(
+            '${v.sealCount} of ${v.seats.length} have sealed',
+            F.ti,
+            slab: true,
+          ),
+          const Gap(1),
+          Mid('${v.sealNeed} are needed', F.sm, w: 700),
+          const Gap(3),
+          Builder(
+            builder: (context) => Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8 * context.u),
+              child: Meter(v.sealCount / v.seats.length),
+            ),
+          ),
+        ],
+      );
+    }
+    final boxes = numbered(v.pieces);
+    return Page56(
+      sky: Sky.sunset,
+      floor: 26,
+      head: head,
+      children: [
+        Pan(
+          pad: const EdgeInsets.all(3.4),
+          child: Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 2.4 * context.u,
+              children: [
+                Mid(titleOf(v.pieces), F.md, slab: true),
+                if (boxes.isEmpty)
+                  const Mid('The page is empty. The owl will notice.', F.sm),
+                for (final (i, p) in boxes.indexed)
+                  Row(
+                    spacing: 2 * context.u,
+                    children: [
+                      CircleAvatar(
+                        radius: 2.7 * context.u,
+                        backgroundColor: context.c.j800,
+                        child: Tx.al('${i + 1}', F.sm, color: context.c.s400),
+                      ),
+                      Expanded(child: Tx(p.text ?? '', F.sm)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+      foot: [
+        Btn('SEAL IT', () => client.plan.seal(v.sittingId, true, null)),
+        Btn.bone(
+          'NOT YET',
+          () => v.notYetUsed
+              ? client.plan.seal(v.sittingId, false, null)
+              : go(context, _NotYet(v)),
+        ),
+      ],
+    );
+  }
+}
+
+class _NotYet extends StatefulWidget {
+  const _NotYet(this.v);
+  final TableView v;
+  @override
+  State<_NotYet> createState() => _NotYetState();
+}
+
+class _NotYetState extends State<_NotYet> {
+  String _why = 'We forgot someone';
+  static const _all = {
+    'We forgot someone': FontAwesomeIcons.userGroup,
+    'A step is unclear': FontAwesomeIcons.route,
+    'It could go wrong': FontAwesomeIcons.triangleExclamation,
+    'I do not agree with it': FontAwesomeIcons.heartCrack,
+  };
+  @override
+  Widget build(BuildContext context) => Page56(
+    sky: Sky.gloomy,
+    head: const Bar('WHAT IS MISSING?'),
+    children: [
+      for (final e in _all.entries)
+        R(
+          e.key,
+          icon: e.value,
+          on: _why == e.key,
+          onTap: () => setState(() => _why = e.key),
+        ),
+      const Gap(1),
+      const Note('The table sees the reason, never your name.'),
+    ],
+    foot: [
+      Builder(
+        builder: (context) => Btn('ASK FOR 30 SECONDS', () async {
+          final nav = Navigator.of(context);
+          try {
+            await client.plan.seal(widget.v.sittingId, false, _why);
+          } finally {
+            nav.pop(); // the seal may have closed while this page was open
+          }
+        }),
+      ),
+    ],
+  );
+}

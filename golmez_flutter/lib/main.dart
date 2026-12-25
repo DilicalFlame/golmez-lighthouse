@@ -1,63 +1,93 @@
-// Serverpod's Flutter packages still build on package:flutter/material.dart.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'client.dart';
-import 'screens/greetings_screen.dart';
+import 'kit/kit.dart';
+import 'screens/arrive.dart';
+import 'screens/home.dart';
+import 'screens/stage.dart';
+import 'table/link.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeClient();
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: GolmezApp()));
 }
 
-/// Builds a theme for the given [brightness].
-ThemeData _buildTheme(Brightness brightness) {
-  return ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.blue,
-      brightness: brightness,
-    ),
-  );
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class GolmezApp extends StatelessWidget {
+  const GolmezApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Serverpod Demo',
-      theme: _buildTheme(Brightness.light),
-      darkTheme: _buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
-      home: const MyHomePage(title: 'Serverpod Example'),
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Golmez',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      fontFamily: 'Nunito',
+      colorScheme: ColorScheme.fromSeed(seedColor: h400),
+      scaffoldBackgroundColor: brand.n900,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: brand.j600,
+        selectionColor: h200,
+        selectionHandleColor: h600,
+      ),
+    ),
+    // `/screen` is the television, `/t/4827` sits down at a table.
+    onGenerateInitialRoutes: (name) => [_route(name)],
+    onGenerateRoute: (s) => _route(s.name ?? '/'),
+  );
+
+  Route<void> _route(String name) {
+    final path = Uri.parse(name).pathSegments;
+    final code =
+        path.length == 2 &&
+            path[0] == 't' &&
+            RegExp(r'^\d{4}$').hasMatch(path[1])
+        ? path[1]
+        : null;
+    return MaterialPageRoute(
+      builder: (_) => Scaffold(
+        body: path.firstOrNull == 'screen'
+            ? const StagePage()
+            : Gate(code: code),
+      ),
     );
   }
 }
 
-class MyHomePage extends StatelessWidget {
-  const MyHomePage({super.key, required this.title});
+/// Splash, then welcome or home.
+class Gate extends ConsumerStatefulWidget {
+  const Gate({super.key, this.code});
+  final String? code;
+  @override
+  ConsumerState<Gate> createState() => _GateState();
+}
 
-  final String title;
+class _GateState extends ConsumerState<Gate> {
+  bool _sent = false;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const GreetingsScreen(),
-      // To test authentication in this example app, uncomment the line below
-      // and comment out the line above. This wraps the GreetingsScreen with a
-      // SignInScreen, which automatically shows a sign-in UI when the user is
-      // not authenticated and displays the GreetingsScreen once they sign in.
-      //
-      // body: SignInScreen(
-      //   child: GreetingsScreen(
-      //     onSignOut: () async {
-      //       await client.auth.signOutDevice();
-      //     },
-      //   ),
-      // ),
-    );
+    final me = ref.watch(playerProvider);
+    if (me.hasError && !me.hasValue) {
+      return Page56(
+        sky: Sky.gloomy,
+        floor: 40,
+        children: const [
+          Gap(40),
+          Mid('The sky clouded over', F.ti, slab: true),
+          Gap(2),
+          Mid('We cannot reach the terrace right now.', F.bd, w: 700),
+        ],
+        foot: [Btn('TRY AGAIN', () => ref.invalidate(playerProvider))],
+      );
+    }
+    if (!me.hasValue) return const Splash();
+    if (me.value == null) return Welcome(code: widget.code);
+    if (widget.code != null && !_sent) {
+      _sent = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) go(context, JoinPage(code: widget.code));
+      });
+    }
+    return const HomePage();
   }
 }

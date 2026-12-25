@@ -1,0 +1,585 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:golmez_client/golmez_client.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+import '../client.dart';
+import '../kit/kit.dart';
+import '../table/link.dart';
+import 'judge.dart';
+import 'make.dart';
+import 'table_page.dart';
+
+/// The big screen, 180 by 101.25 millimetres of the design book. It has no
+/// buttons and shows public things only.
+class StagePage extends StatefulWidget {
+  const StagePage({super.key});
+  @override
+  State<StagePage> createState() => _StagePageState();
+}
+
+class _StagePageState extends State<StagePage> {
+  PairCode? _pair;
+  Timer? _retry;
+
+  @override
+  void initState() {
+    super.initState();
+    _ask();
+  }
+
+  @override
+  void dispose() {
+    _retry?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _ask() async {
+    try {
+      final p = await client.screen.pair();
+      if (mounted) setState(() => _pair = p);
+    } catch (_) {
+      if (mounted) _retry = Timer(const Duration(seconds: 3), _ask);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _pair;
+    return p == null
+        ? const Stage180(Sky.dawn, 58, [])
+        : StageLive(p, () {
+            setState(() => _pair = null);
+            _ask();
+          }, key: ValueKey(p.token));
+  }
+}
+
+class StageLive extends ConsumerWidget {
+  const StageLive(this.pair, this.again, {super.key});
+  final PairCode pair;
+  final VoidCallback again;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // A table that ended, or a code nobody used: show a new code.
+    ref.listen(screenProvider(pair.token), (_, l) {
+      if (l.gone != null) again();
+    });
+    final link = ref.watch(screenProvider(pair.token));
+    final v = link.view;
+    if (v == null) return _pairing();
+    return Ticking((context) => _show(v, link));
+  }
+
+  Widget _pairing() => Stage180(Sky.dawn, 58, [
+    Sp(
+      90,
+      50,
+      Art(
+        180,
+        101,
+        (p) => p
+          ..light(90, 14, 9)
+          ..owl(160, 94, 10)
+          ..chai(24, 92, 9, 5),
+      ),
+    ),
+    const Sp(32, 22, Shout('GOLMEZ', 22, color: c050)),
+    Sp(
+      90,
+      47,
+      Pan(
+        pad: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        child: Tx.al(pair.code, 54, color: brand.j800),
+      ),
+    ),
+    const Sp(
+      90,
+      74,
+      Mid('On your phone: Lobby, Big screen, then type this', 9.6),
+    ),
+  ]);
+
+  Widget _show(TableView v, Link link) {
+    final left = v.secondsLeft(
+      v.step != TalkStep.open && v.stepEndsMs != null ? v.stepEndsMs : v.endsMs,
+    );
+    final s = left.ceil();
+    final clock = s >= 100 ? '${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}' : '$s';
+    if (v.paused) {
+      return const Stage180(Sky.gloomy, 58, [
+        Sp(90, 40, Shout('PAUSED', 40, color: c050)),
+      ]);
+    }
+    return switch (v.phase) {
+      Phase.lobby => Stage180(Sky.dawn, 50, [
+        Sp(116, 58, _Ring(v, 24, 33, 7)),
+        Sp(
+          31,
+          38,
+          Pan(
+            pad: const EdgeInsets.all(5),
+            child: Builder(
+              builder: (context) => Column(
+                spacing: 2 * context.u,
+                children: [
+                  SizedBox.square(
+                    dimension: 38 * context.u,
+                    child: QrImageView(
+                      data: joinLink(v.code),
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
+                  Tx.al(v.code.split('').join(' '), 15, color: context.c.j800),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (v.proposals.isNotEmpty)
+          Sp(
+            116,
+            58,
+            Chit(v.proposals.first.text, w: 36, h: 15, size: 8, turn: -3),
+          ),
+        Sp(
+          31,
+          80,
+          Plate('${v.seats.length} AT THE TABLE', gold: true, size: 7),
+        ),
+      ]),
+      Phase.topic || Phase.think => Stage180(Sky.dawn, 64, [
+        Sp(
+          90,
+          50,
+          Art(180, 101, (p) {
+            p.rays(90, 46, 140);
+            if (v.topic!.size == TopicSize.silly) {
+              p
+                ..monkey(62, 98, 14)
+                ..cat(118, 98, 14);
+            }
+          }),
+        ),
+        Sp(
+          90,
+          13,
+          Shout(v.phase == Phase.think ? 'THINK ALONE' : "TODAY'S PROBLEM", 17),
+        ),
+        Sp(
+          90,
+          42,
+          SizedBox2(
+            112,
+            Pan(
+              pad: const EdgeInsets.all(6),
+              child: Mid(v.topic!.text, 18, slab: true),
+            ),
+          ),
+        ),
+        Sp(
+          90,
+          76,
+          Mid(
+            v.phase == Phase.think
+                ? '${v.seats.fold(0, (n, s) => n + s.notes)} notes in ${v.seats.length} heads. $s'
+                : clock,
+            13,
+            slab: true,
+          ),
+        ),
+      ]),
+      Phase.talk =>
+        v.step == TalkStep.answer && v.chit(v.turn?.chitId) != null
+            ? _answer(v, v.chit(v.turn!.chitId)!)
+            : _talk(v, link, clock),
+      Phase.pick ||
+      Phase.shape ||
+      Phase.make ||
+      Phase.seal => _make(v, link, clock),
+      Phase.judging || Phase.ownPour => Stage180(Sky.night, 52, [
+        Sp(
+          90,
+          50,
+          Art(
+            180,
+            101,
+            (p) => p
+              ..light(90, 6, 9)
+              ..owl(90, 92, 30, asleep: v.phase == Phase.ownPour),
+          ),
+        ),
+        Sp(
+          33,
+          32,
+          SizedBox2(
+            50,
+            Bubble(
+              v.phase == Phase.ownPour
+                  ? 'Pour for your own plan. I need a nap.'
+                  : 'And who does this on a rainy day?',
+              size: 10,
+            ),
+          ),
+        ),
+      ]),
+      Phase.result => _result(v),
+      Phase.closed => const Stage180(Sky.starry, 58, [
+        Sp(90, 40, Shout('GOOD NIGHT', 34, color: c050)),
+      ]),
+    };
+  }
+
+  Widget _talk(TableView v, Link link, String clock) {
+    final t = v.turn;
+    final who = t == null ? null : v.seat(t.playerId);
+    final recent = v.chits.length > 3
+        ? v.chits.sublist(v.chits.length - 3)
+        : v.chits;
+    const spots = [(52.0, 52.0, -3.0), (42.0, 66.0, 6.0), (64.0, 65.0, -6.0)];
+    final pouring = v.step == TalkStep.pouring;
+    final words = pouring ? t?.text ?? link.caption ?? t?.words : link.caption;
+    return Stage180(Sky.sunny, 40, [
+      Sp(52, 56, _Ring(v, 25, 34, 7, talking: t?.playerId)),
+      for (final (i, c) in recent.indexed)
+        Sp(
+          spots[i].$1,
+          spots[i].$2,
+          Chit(
+            c.text,
+            w: 26,
+            h: 9,
+            turn: spots[i].$3,
+            size: 5.8,
+            color: [h200, c050, h100][i],
+          ),
+        ),
+      Sp(128, 13, SizedBox2(52, Meter(_part(v), h: 5))),
+      Sp(164, 13, Mid(clock, 17, slab: true)),
+      if (t != null)
+        Sp(
+          138,
+          46,
+          SizedBox2(
+            72,
+            Pan(
+              pad: const EdgeInsets.all(4),
+              child: Builder(
+                builder: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2 * context.u,
+                  children: [
+                    Row(
+                      spacing: 3 * context.u,
+                      children: [
+                        if (who != null) Face(who.person, 4.6, talk: !pouring),
+                        Tx.al(
+                          t.byTota ? 'Tota, AI seat' : who?.nickname ?? '',
+                          11,
+                        ),
+                      ],
+                    ),
+                    Tx(
+                      words == null || words.isEmpty
+                          ? (pouring ? 'How warm is this idea?' : '…')
+                          : words.length > 150
+                          ? '…${words.substring(words.length - 150)}'
+                          : words,
+                      10,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        )
+      else
+        const Sp(138, 46, Mid('Who goes next?', 19, slab: true)),
+      if (pouring)
+        Sp(
+          138,
+          80,
+          Mid('${v.pourCount} of ${v.pourNeed} have poured', 13, slab: true),
+        ),
+      if (!pouring && v.line.isNotEmpty)
+        Sp(
+          128,
+          86,
+          Builder(
+            builder: (context) => Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 3 * context.u,
+              children: [
+                Tx('Next', 9.6, color: context.glow),
+                for (final id in v.line.take(4))
+                  if (v.seat(id) != null) Face(v.seat(id)!.person, 4.6),
+              ],
+            ),
+          ),
+        ),
+    ]);
+  }
+
+  double _part(TableView v) => v.stepEndsMs != null && v.stepStartedMs != null
+      ? v.secondsLeft(v.stepEndsMs) *
+            1000 /
+            max(1, v.stepEndsMs! - v.stepStartedMs!)
+      : v.secondsLeft(v.endsMs) * 1000 / max(1, (v.endsMs ?? 0) - v.startedMs);
+
+  Widget _answer(TableView v, ChitView c) => Stage180(Sky.sunny, 46, [
+    Sp(
+      90,
+      50,
+      Art(
+        180,
+        101,
+        (p) => p
+          ..rays(52, 50, 110)
+          ..chai(44, 88, 34, (c.warmth ?? 50) / 20),
+      ),
+    ),
+    Sp(118, 40, PopIn(child: Shout('${c.warmth ?? 50}', 84))),
+    Sp(124, 72, Chit(c.text, w: 88, h: 18, size: 12)),
+    Sp(
+      124,
+      92,
+      Mid(
+        "${c.byTota ? "Tota's" : "${v.nameOf(c.authorId)}'s"} idea. ${c.pours} poured.",
+        9.6,
+      ),
+    ),
+  ]);
+
+  Widget _make(TableView v, Link link, String clock) {
+    final making = v.phase == Phase.make || v.phase == Phase.seal;
+    final tray = v.chits
+        .where((c) => making ? c.inTray : true)
+        .take(making ? 3 : 12)
+        .toList();
+    if (!making) {
+      return Stage180(Sky.sunset, 40, [
+        Sp(
+          90,
+          13,
+          Shout(
+            v.phase == Phase.pick ? 'KEEP THREE' : 'WHAT SHALL WE MAKE?',
+            17,
+            color: c050,
+          ),
+        ),
+        for (final (i, c) in tray.indexed)
+          Sp(
+            32 + (i % 4) * 39,
+            42 + (i ~/ 4) * 20,
+            Chit(
+              c.text,
+              w: 36,
+              h: 14,
+              size: 6.4,
+              turn: const [-3.0, 2.0, 4.0, -2.0][i % 4],
+              color: [c050, h100, brand.j100][i % 3],
+            ),
+          ),
+        Sp(164, 13, Mid(clock, 17, slab: true)),
+      ]);
+    }
+    final list =
+        v.shape != PlanShape.flowchart && v.shape != PlanShape.invention;
+    return Stage180(Sky.sunset, 30, [
+      Sp(67, 9, Mid(titleOf(v.pieces), 13, slab: true)),
+      Sp(
+        67,
+        54,
+        Builder(
+          builder: (context) => SizedBox(
+            width: 118 * context.u,
+            height: 80 * context.u,
+            child: list
+                ? ListView(
+                    children: [
+                      for (final (i, p) in numbered(v.pieces).indexed)
+                        Pan(
+                          pad: const EdgeInsets.all(3),
+                          child: Tx('${i + 1}. ${p.text}', 9),
+                        ),
+                    ],
+                  )
+                : PlanCanvas(
+                    shape: v.shape ?? PlanShape.flowchart,
+                    pieces: v.pieces,
+                    size: 8,
+                    boxW: 40,
+                    names: {for (final s in v.seats) s.playerId: s.nickname},
+                    holds: v.holds,
+                    hands: link.hands,
+                  ),
+          ),
+        ),
+      ),
+      if (v.phase == Phase.seal) ...[
+        Sp(
+          153,
+          34,
+          Mid(
+            '${v.sealCount} of ${v.seats.length}\nhave sealed',
+            13,
+            slab: true,
+          ),
+        ),
+      ] else ...[
+        if (tray.isNotEmpty)
+          Sp(
+            153,
+            18,
+            Builder(
+              builder: (context) => Tx.al('THE TRAY', 13, color: context.glow),
+            ),
+          ),
+        for (final (i, c) in tray.indexed)
+          Sp(
+            153,
+            32 + i * 17,
+            Chit(
+              c.text,
+              w: 40,
+              h: 12,
+              size: 7,
+              turn: const [3.0, -3.0, 2.0][i],
+            ),
+          ),
+      ],
+      Sp(153, 86, Mid(clock, 22, slab: true)),
+    ]);
+  }
+
+  Widget _result(TableView v) {
+    final x = v.verdict;
+    final best = v.points.where((p) => p.voice).firstOrNull;
+    final marks = x == null ? null : marksOf(x);
+    final top = marks == null ? 0 : marks.indexOf(marks.reduce(max));
+    return Stage180(Sky.starry, 66, [
+      Sp(
+        90,
+        50,
+        Art(180, 101, (p) {
+          p.rays(56, 46, 140);
+          if (x != null) p.three(56, 18, 6.4, x.stars);
+          if (best != null) {
+            p
+              ..guy(
+                v.seat(best.playerId)?.person ?? 1,
+                140,
+                80,
+                12,
+                pose: Pose.cheer,
+              )
+              ..crown(140, 45, 5.6);
+          }
+        }),
+      ),
+      Sp(56, 48, PopIn(child: Shout('${x?.score ?? v.ownWarmth ?? '?'}', 90))),
+      Sp(56, 78, Mid(titleOf(v.pieces), 17, slab: true)),
+      Sp(
+        56,
+        91,
+        SizedBox2(
+          96,
+          Mid(
+            x == null
+                ? 'The owl is asleep. This is your own warmth.'
+                : '${markNames[top]} ${marks![top]}. ${x.line}',
+            8.6,
+          ),
+        ),
+      ),
+      if (best != null) ...[
+        Sp(
+          140,
+          87,
+          Plate(v.nameOf(best.playerId).toUpperCase(), gold: true, size: 8),
+        ),
+        const Sp(140, 95, Mid('Voice of the Table', 9.6)),
+      ],
+    ]);
+  }
+}
+
+class _Ring extends StatelessWidget {
+  const _Ring(this.v, this.r, this.ring, this.face, {this.talking});
+  final TableView v;
+  final double r, ring, face;
+  final int? talking;
+  @override
+  Widget build(BuildContext context) {
+    final d = 2 * (ring + face * 1.5);
+    return Art(d, d, (p) {
+      p.table(d / 2, d / 2, r);
+      for (final (i, s) in v.seats.indexed) {
+        final o = Pen.chair(d / 2, d / 2, ring, i, v.seats.length);
+        if (s.playerId == talking) p.circle(o.dx, o.dy, face * 1.32, h400);
+        p.face(s.person, o.dx, o.dy, face, talk: s.playerId == talking);
+      }
+    });
+  }
+}
+
+/// [child] with its centre at (x, y) of the stage.
+class Sp {
+  const Sp(this.x, this.y, this.child);
+  final double x, y;
+  final Widget child;
+}
+
+class SizedBox2 extends StatelessWidget {
+  const SizedBox2(this.w, this.child, {super.key});
+  final double w;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: w * context.u, child: child);
+}
+
+class Stage180 extends StatelessWidget {
+  const Stage180(this.sky, this.floor, this.parts, {super.key});
+  final Sky sky;
+  final double floor;
+  final List<Sp> parts;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final u = min(box.maxWidth / 180, box.maxHeight / 101.25);
+      final x0 = (box.maxWidth - 180 * u) / 2,
+          y0 = (box.maxHeight - 101.25 * u) / 2;
+      return Mm(
+        u: u,
+        sky: sky,
+        child: Builder(
+          builder: (context) => Stack(
+            children: [
+              Positioned.fill(
+                child: AnimatedSwitcher(
+                  duration: Duration(milliseconds: context.calm ? 0 : 1200),
+                  child: SizedBox.expand(
+                    key: ValueKey((sky, floor)),
+                    child: SkyBox(sky, floor + y0 / u, u),
+                  ),
+                ),
+              ),
+              for (final s in parts)
+                Positioned(
+                  left: x0 + s.x * u,
+                  top: y0 + s.y * u,
+                  child: FractionalTranslation(
+                    translation: const Offset(-0.5, -0.5),
+                    child: s.child,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
