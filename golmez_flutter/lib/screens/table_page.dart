@@ -7,6 +7,7 @@ import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
+import 'circle.dart';
 import 'hall.dart';
 import 'judge.dart';
 import 'kinds.dart';
@@ -604,6 +605,24 @@ Future<void> callSheet(BuildContext context, TableView v) =>
             }
           },
         ),
+        if (v.phase == Phase.lobby && v.hallId == null)
+          Consumer(
+            builder: (context, ref, _) => Column(
+              children: [
+                for (final c
+                    in ref.watch(circlesProvider).value ?? const <CircleView>[])
+                  R(
+                    'Call ${c.name}',
+                    icon: FontAwesomeIcons.users,
+                    sub: 'They see your table on their terrace',
+                    onTap: () async {
+                      await client.circle.call(c.id, v.sittingId);
+                      if (context.mounted) toast(context, 'Called.');
+                    },
+                  ),
+              ],
+            ),
+          ),
         if (v.iHost)
           R(
             'Put it on a big screen',

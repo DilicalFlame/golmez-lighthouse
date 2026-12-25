@@ -5,6 +5,7 @@ import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
+import 'circle.dart';
 import 'decks.dart';
 import 'learn.dart';
 import 'new_table.dart';
@@ -60,6 +61,8 @@ class _TableTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(_todayProvider).value;
     final first = me.stars == 0;
+    final news = ref.watch(newsProvider).value;
+    final chair = news?.tables.firstOrNull;
     return Page56(
       sky: skyNow(),
       floor: 46,
@@ -85,6 +88,19 @@ class _TableTab extends ConsumerWidget {
             ),
           ],
         ),
+        if (chair != null || (news?.remakes.isNotEmpty ?? false))
+          R(
+            chair != null
+                ? '${hostOf(chair)} saved you a chair'
+                : '${news!.remakes.first.who} remade your plan',
+            icon: chair != null
+                ? FontAwesomeIcons.chair
+                : FontAwesomeIcons.arrowRotateRight,
+            sub: chair != null ? chair.topic : news!.remakes.first.title,
+            on: chair != null,
+            rightWidget: chevron,
+            onTap: () => go(context, const InvitesPage()),
+          ),
         Scene(
           68,
           children: [

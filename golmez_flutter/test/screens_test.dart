@@ -11,6 +11,7 @@ import 'package:golmez/kit/kit.dart';
 import 'package:golmez/screens/account.dart';
 import 'package:golmez/screens/arrive.dart';
 import 'package:golmez/screens/card.dart';
+import 'package:golmez/screens/circle.dart';
 import 'package:golmez/screens/decks.dart';
 import 'package:golmez/screens/home.dart';
 import 'package:golmez/screens/hall.dart';
@@ -533,6 +534,9 @@ final phones = <String, Widget Function()>{
       kinds: {'idea': 27, 'problem': 17, 'variable': 12, 'opinion': 8},
     ),
   ),
+  '93-invites': () => const InvitesPage(),
+  '94-circles': () => const CirclesPage(),
+  '95-circle': () => CirclePage(circle),
   '52-report': () => ReportPage(view(Phase.talk)),
 };
 final hat = Hat(who: 'The monkey', wish: hatWish);
@@ -583,6 +587,46 @@ class _Share extends SharePlatform {
     return const ShareResult('', ShareResultStatus.success);
   }
 }
+
+final circle = CircleView(
+  id: 1,
+  name: 'Hostel 5',
+  code: 'K7PMQ2',
+  people: [
+    for (final (i, n) in [
+      'Riya',
+      'Zoya',
+      'Dev',
+      'Kabir',
+      'Meera',
+      'Gurpreet',
+    ].indexed)
+      CircleSeat(nickname: n, person: i + 2),
+  ],
+  topic: cat,
+  sat: 2,
+  shelf: [plan],
+);
+final news = News(
+  tables: [
+    SittingPeek(
+      sittingId: 1,
+      code: '4827',
+      people: view(Phase.lobby).seats,
+      topic: 'The monkey took our cat',
+      full: false,
+      phase: Phase.lobby,
+    ),
+  ],
+  remakes: [
+    Remake(
+      who: 'Zoya',
+      title: 'Phone free dinner',
+      score: 88,
+      at: DateTime.now().subtract(const Duration(hours: 2)),
+    ),
+  ],
+);
 
 HallView hall(HallStage stage, {bool host = false, int tables = 4}) {
   final names = [
@@ -693,6 +737,8 @@ Future<void> shoot(
           plansProvider.overrideWith(
             (ref) async => [plan, plan.copyWith(worked: 'worked', stars: 3)],
           ),
+          newsProvider.overrideWith((ref) => Stream.value(news)),
+          circlesProvider.overrideWith((ref) async => [circle]),
           ...overrides.cast(),
         ],
         child: MaterialApp(

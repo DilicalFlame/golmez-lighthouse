@@ -7,6 +7,7 @@ import '../table/link.dart';
 import '../table/mic.dart';
 import 'account.dart';
 import 'arrive.dart';
+import 'circle.dart';
 import 'learn.dart';
 import 'plans.dart';
 
@@ -86,6 +87,17 @@ class YouTab extends ConsumerWidget {
           icon: FontAwesomeIcons.chartPie,
           rightWidget: chevron,
           onTap: () => go(context, const ThinkStylePage()),
+        ),
+        R(
+          'Circles',
+          icon: FontAwesomeIcons.users,
+          sub: switch (ref.watch(circlesProvider).value) {
+            [final c] => c.name,
+            [_, _, ...] && final all => '${all.length} circles',
+            _ => 'The same friends again',
+          },
+          rightWidget: chevron,
+          onTap: () => go(context, const CirclesPage()),
         ),
         R(
           'Name and face',
