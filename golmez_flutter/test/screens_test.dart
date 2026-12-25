@@ -746,7 +746,17 @@ void main() {
         size,
         MakePage(view(Phase.make), const {}),
       );
+      // The picture helper puts the page away, so it is laid out once more.
+      t.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: MakePage(view(Phase.make), const {})),
+        ),
+      );
       expect(find.byType(ChitRow), findsWidgets);
+      await t.pumpWidget(const SizedBox());
     });
     testWidgets('front page ${size.width}', (t) async {
       await shoot(t, 'w-landing-${size.width}', size, const LandingPage());
