@@ -98,49 +98,51 @@ class YouTab extends ConsumerWidget {
             'Keep your plans',
             icon: FontAwesomeIcons.envelope,
             sub: 'Sign in with your email',
+            rightWidget: const SizedBox(),
             on: true,
-            rightWidget: chevron,
             onTap: () => go(context, const SignInPage()),
           ),
-        R(
-          'How you think',
-          icon: FontAwesomeIcons.chartPie,
-          rightWidget: chevron,
-          onTap: () => go(context, const ThinkStylePage()),
-        ),
-        R(
-          'Circles',
-          icon: FontAwesomeIcons.users,
-          sub: switch (ref.watch(circlesProvider).value) {
-            [final c] => c.name,
-            [_, _, ...] && final all => '${all.length} circles',
-            _ => 'The same friends again',
-          },
-          rightWidget: chevron,
-          onTap: () => go(context, const CirclesPage()),
-        ),
+        Tiles([
+          (
+            icon: FontAwesomeIcons.chartPie,
+            name: 'How you think',
+            sub: null,
+            on: false,
+            onTap: () => go(context, const ThinkStylePage()),
+          ),
+          (
+            icon: FontAwesomeIcons.users,
+            name: 'Circles',
+            sub: switch (ref.watch(circlesProvider).value) {
+              [final c] => c.name,
+              [_, _, ...] && final all => '${all.length} circles',
+              _ => 'Your friends',
+            },
+            on: false,
+            onTap: () => go(context, const CirclesPage()),
+          ),
+          (
+            icon: FontAwesomeIcons.graduationCap,
+            name: 'Learn',
+            sub: null,
+            on: false,
+            onTap: () => go(context, const LearnPage()),
+          ),
+          (
+            icon: FontAwesomeIcons.gear,
+            name: 'Settings',
+            sub: null,
+            on: false,
+            onTap: () => go(context, const SettingsPage()),
+          ),
+        ]),
         if (ref.watch(keeperProvider).value ?? false)
           R(
             "Keepers' console",
             icon: FontAwesomeIcons.key,
             sub: 'Reports, topics, costs',
-            rightWidget: chevron,
             onTap: () => go(context, const KeepersPage()),
           ),
-        R(
-          'Settings',
-          icon: FontAwesomeIcons.gear,
-          sub: 'Voice, bigger words, privacy',
-          rightWidget: chevron,
-          onTap: () => go(context, const SettingsPage()),
-        ),
-        R(
-          'Learn the game',
-          icon: FontAwesomeIcons.graduationCap,
-          sub: 'Forty seconds',
-          rightWidget: chevron,
-          onTap: () => go(context, const LearnPage()),
-        ),
       ],
     );
   }
@@ -333,7 +335,6 @@ class PrivacyPage extends ConsumerWidget {
           'Download my data',
           icon: FontAwesomeIcons.download,
           sub: 'Your plans, chits and settings',
-          rightWidget: chevron,
           onTap: () async {
             final text = await client.account.export();
             if (context.mounted) {

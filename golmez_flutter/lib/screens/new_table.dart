@@ -26,7 +26,7 @@ class _KindPageState extends State<KindPage> {
       TableKind.round,
       FontAwesomeIcons.circleDot,
       'Round Table',
-      'Talk, rate, make a plan',
+      'Talk, pour, plan',
     ),
     (
       TableKind.debate,
@@ -38,19 +38,19 @@ class _KindPageState extends State<KindPage> {
       TableKind.hat,
       FontAwesomeIcons.hatWizard,
       'Hat Table',
-      'Everyone plays someone. Three or more',
+      'Be somebody else',
     ),
     (
       TableKind.fixer,
       FontAwesomeIcons.wrench,
       'Fixer Table',
-      'Repair a broken plan',
+      'Mend a bad plan',
     ),
     (
       TableKind.silent,
       FontAwesomeIcons.microphoneSlash,
       'Silent Table',
-      'Type only',
+      'Nobody speaks',
     ),
   ];
 
@@ -59,22 +59,24 @@ class _KindPageState extends State<KindPage> {
     sky: Sky.dawn,
     head: const Bar('NEW TABLE'),
     children: [
-      for (final (kind, icon, name, what) in _all)
-        R(
-          name,
-          icon: icon,
-          sub: what,
-          on: kind == _kind,
-          onTap: () => setState(() => _kind = kind),
-        ),
       Builder(
-        builder: (context) => R(
-          'Hall of Tables',
-          icon: FontAwesomeIcons.tableCellsLarge,
-          sub: 'For a class or a team, up to 45',
-          rightWidget: chevron,
-          onTap: () => go(context, EventsPage(topic: widget.topic)),
-        ),
+        builder: (context) => Tiles([
+          for (final (kind, icon, name, what) in _all)
+            (
+              icon: icon,
+              name: name,
+              sub: what,
+              on: kind == _kind,
+              onTap: () => setState(() => _kind = kind),
+            ),
+          (
+            icon: FontAwesomeIcons.tableCellsLarge,
+            name: 'Hall of Tables',
+            sub: 'A class, up to 45',
+            on: false,
+            onTap: () => go(context, EventsPage(topic: widget.topic)),
+          ),
+        ]),
       ),
     ],
     foot: [
@@ -309,7 +311,6 @@ class _RulesPageState extends State<RulesPage> {
         'The judge',
         icon: FontAwesomeIcons.gavel,
         sub: 'Vakil Ullu, the owl',
-        rightWidget: chevron,
         onTap: () => tell(
           context,
           'Vakil Ullu',

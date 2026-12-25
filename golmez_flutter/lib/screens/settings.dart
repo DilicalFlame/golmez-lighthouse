@@ -26,16 +26,16 @@ class SettingsPage extends ConsumerWidget {
       head: const Bar('SETTINGS'),
       children: [
         for (final (icon, name, sub, page)
-            in <(FaIconData, String, String, Widget)>[
+            in <(FaIconData?, String, String, Widget)>[
               if (!signedIn)
                 (
-                  FontAwesomeIcons.solidUser,
+                  FontAwesomeIcons.envelope,
                   'Account',
                   'Sign in with your email',
                   const SignInPage(),
                 ),
               (
-                FontAwesomeIcons.user,
+                null,
                 'Name and face',
                 me.nickname,
                 const SeatPage(),
@@ -68,8 +68,8 @@ class SettingsPage extends ConsumerWidget {
           R(
             name,
             icon: icon,
+            face: icon == null ? me.person : null,
             sub: sub,
-            rightWidget: chevron,
             onTap: () => go(context, page),
           ),
       ],
@@ -90,7 +90,6 @@ class SpeakSettingsPage extends ConsumerWidget {
           'Test the microphone',
           icon: FontAwesomeIcons.microphone,
           sub: 'Hindi, English or both',
-          rightWidget: chevron,
           onTap: () => go(context, const VoicePage()),
         ),
         Toggle(

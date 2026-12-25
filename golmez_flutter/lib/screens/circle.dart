@@ -150,7 +150,6 @@ class CirclesPage extends ConsumerWidget {
             sub: c.people.length == 1
                 ? 'Only you'
                 : '${c.people.length} people',
-            rightWidget: chevron,
             onTap: () => go(context, CirclePage(c)),
           ),
         const Gap(1),
@@ -280,7 +279,6 @@ class CirclePage extends ConsumerWidget {
           'Our shelf',
           icon: FontAwesomeIcons.diagramProject,
           sub: c.shelf.length == 1 ? '1 plan' : '${c.shelf.length} plans',
-          rightWidget: chevron,
           onTap: () => go(context, _Shelf(c)),
         ),
         Builder(

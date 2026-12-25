@@ -304,8 +304,11 @@ class Sitter {
     this.host = false,
     this.online = true,
     this.says = const [],
+    this.invite,
     this.onTap,
   });
+
+  /// One of the eight, or 0 for the monkey.
   final int person;
   final String name;
   final int? id;
@@ -313,6 +316,9 @@ class Sitter {
 
   /// What they answer when they are tapped.
   final List<String> says;
+
+  /// Stays in a bubble above them until somebody taps.
+  final String? invite;
   final VoidCallback? onTap;
 }
 
@@ -435,7 +441,9 @@ class _TerraceState extends State<Terrace>
         if (on(21, -pi / 2 + 2 * pi * i / n) case (final x, final z)) ...[
           (
             id: 'seat$i',
-            label: s == null ? 'An empty chair. Call a friend' : s.name,
+            label: s == null
+                ? 'An empty chair. Call a friend'
+                : [s.name, ?s.invite].join('. '),
             x: x,
             h: s == null ? -2.0 : 2.0,
             z: z,
@@ -445,7 +453,10 @@ class _TerraceState extends State<Terrace>
             onTap: s == null ? widget.onEmpty : s.onTap,
             draw: (p, e, t, hop) {
               p.stool3(e, x, z, -4);
-              if (s != null) {
+              if (s?.person == 0) {
+                final o = e.at(x, -3.8 + hop, z);
+                p.monkey(o.dx, o.dy, 4.6 * e.size(x, 0, z));
+              } else if (s != null) {
                 final o = e.at(x, -4 + hop, z);
                 p.guy(
                   s.person,
@@ -520,10 +531,11 @@ class _TerraceState extends State<Terrace>
         'Ask me. I never push in.',
         'I only talk when somebody taps me. Like now.',
       ], (p, o, s, t) => p.tota(o.dx, o.dy, 5 * s)),
-      prop('monkey', 'The monkey', 1.15, 34, 10, const [
-        'Two bananas. Final offer.',
-        'The cat stays until Thursday.',
-      ], (p, o, s, t) => p.monkey(o.dx, o.dy, 5 * s)),
+      if (!widget.seats.any((s) => s?.person == 0))
+        prop('monkey', 'The monkey', 1.15, 34, 10, const [
+          'Two bananas. Final offer.',
+          'The cat stays until Thursday.',
+        ], (p, o, s, t) => p.monkey(o.dx, o.dy, 5 * s)),
       prop('cat', 'The cat', 1.75, 33, 9, const [
         'I live with the monkey now.',
         'Purr.',
@@ -642,11 +654,25 @@ class _TerraceState extends State<Terrace>
                             child: Center(child: Plate('Drag to look around')),
                           ),
                         ),
+                      if (!speaking)
+                        for (final x in seen)
+                          if (x.id.startsWith('seat'))
+                            if (widget.seats[int.parse(x.id.substring(4))]
+                                case Sitter(:final invite?, :final onTap))
+                              _Says(
+                                e.at(x.x, x.h + x.r * 1.25, x.z),
+                                invite,
+                                w,
+                                h,
+                                wide: 22,
+                                onTap: onTap,
+                              ),
                       if (speaking)
                         _Says(
                           e.at(said.x, said.h + said.r * 1.25, said.z),
                           said.says[_turns[said.id]! % said.says.length],
                           w,
+                          h,
                         ),
                     ],
                   );
@@ -678,26 +704,28 @@ class _TerraceState extends State<Terrace>
 
 /// A few words above somebody's head, kept inside the window.
 class _Says extends StatelessWidget {
-  const _Says(this.at, this.text, this.w);
+  const _Says(this.at, this.text, this.w, this.h, {this.wide = 30, this.onTap});
   final Offset at;
   final String text;
-  final double w;
+  final double w, h, wide;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
     final u = context.u;
-    const wide = 30.0;
     final left = (at.dx - wide / 2).clamp(1.0, max(1.0, w - wide - 1));
     return Positioned(
       left: left * u,
-      top: at.dy * u,
+      // Not moved up by a transform: that would leave it deaf to taps.
+      bottom: (h - at.dy) * u,
       width: wide * u,
       child: IgnorePointer(
-        child: FractionalTranslation(
-          translation: const Offset(0, -1),
-          child: PopIn(
-            key: ValueKey(text),
-            child: Semantics(
-              liveRegion: true,
+        ignoring: onTap == null,
+        child: PopIn(
+          key: ValueKey(text),
+          child: Semantics(
+            liveRegion: true,
+            child: GestureDetector(
+              onTap: onTap,
               child: Bubble(
                 text,
                 size: F.sm,

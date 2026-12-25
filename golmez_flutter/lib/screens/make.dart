@@ -137,7 +137,7 @@ class ShapePage extends StatelessWidget {
                           builder: (context) => Column(
                             spacing: 1.2 * context.u,
                             children: [
-                              Ic(e.value.$1, 14, color: context.c.j600),
+                              Pic(e.value.$1, 10),
                               Tx.al(e.value.$2, F.bd),
                               Tx(e.value.$3, F.cap, w: 700, color: h800),
                               SizedBox(

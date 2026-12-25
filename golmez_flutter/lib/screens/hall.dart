@@ -162,7 +162,6 @@ class _NewHallPageState extends State<NewHallPage> {
         _at == null ? 'Now' : dayAndTime(_at!),
         icon: FontAwesomeIcons.calendarWeek,
         sub: _at == null ? 'Or pick a day and time' : 'Tap to change',
-        rightWidget: chevron,
         onTap: _day,
       ),
       if (_at != null) ...[
@@ -549,7 +548,7 @@ class HallCompare extends StatelessWidget {
               rightWidget: scores
                   ? _Two(t)
                   : t.myPour == null
-                  ? chevron
+                  ? null
                   : Art(6, 8, (p) => p.chai(3, 7, 2.2, t.myPour!.toDouble())),
               onTap: () => go(context, HallPlanPage(v.id, t.n)),
             ),
@@ -734,7 +733,6 @@ class HallDesk extends StatelessWidget {
           builder: (context) => R(
             'Put it on a big screen',
             icon: FontAwesomeIcons.tv,
-            rightWidget: chevron,
             onTap: () => go(context, PairPage.hall(v.id)),
           ),
         ),
@@ -744,7 +742,6 @@ class HallDesk extends StatelessWidget {
               'Send a line to every phone',
               icon: FontAwesomeIcons.bullhorn,
               sub: v.message,
-              rightWidget: chevron,
               onTap: () => _tell(context),
             ),
           ),
@@ -778,7 +775,6 @@ class HallDesk extends StatelessWidget {
               'The report',
               icon: FontAwesomeIcons.chartPie,
               sub: 'Who spoke, and how evenly',
-              rightWidget: chevron,
               onTap: () => go(context, HallReportPage(v.id, v.topic.text)),
             ),
           ),
@@ -878,7 +874,7 @@ class HallDesk extends StatelessWidget {
     t.plan!.title,
     face: t.people.firstOrNull,
     sub: 'Table ${t.n}, ${t.pours} poured',
-    rightWidget: v.stage == HallStage.scores ? _Two(t) : chevron,
+    rightWidget: v.stage == HallStage.scores ? _Two(t) : null,
     onTap: () => go(context, HallPlanPage(v.id, t.n)),
   );
 

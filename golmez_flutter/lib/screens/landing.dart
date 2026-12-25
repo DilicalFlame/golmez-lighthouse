@@ -204,7 +204,7 @@ class _LandingPageState extends State<LandingPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   spacing: 2 * u,
                                   children: [
-                                    Ic(icon, 14, color: h600),
+                                    Pic(icon, 11),
                                     Tx.al(name, 9),
                                     Tx(what, 6.6, w: 600),
                                   ],

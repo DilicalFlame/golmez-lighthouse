@@ -182,7 +182,7 @@ class ProblemsPage extends ConsumerWidget {
             sub:
                 '${p.by}. ${p.winner == null ? _until(p.closesAt) : 'Decided'}',
             on: p.closesAt.isAfter(DateTime.now()),
-            rightWidget: chevron,
+            rightWidget: const SizedBox(),
             onTap: () => go(context, ProblemPage(p)),
           ),
       ],
@@ -235,8 +235,8 @@ class ProblemPage extends ConsumerWidget {
             w.title,
             icon: FontAwesomeIcons.trophy,
             sub: 'The plan that was chosen',
+            rightWidget: const SizedBox(),
             on: true,
-            rightWidget: chevron,
             onTap: () => go(
               context,
               CardPage(
@@ -261,7 +261,6 @@ class ProblemPage extends ConsumerWidget {
             'Three people decide',
             icon: FontAwesomeIcons.userTie,
             sub: 'Names and reasons shown. The owl only sorts',
-            rightWidget: chevron,
             onTap: () => go(context, const DecisionPage()),
           ),
           for (final e in p.mine)
@@ -269,7 +268,6 @@ class ProblemPage extends ConsumerWidget {
               e.plan.title,
               icon: FontAwesomeIcons.paperPlane,
               sub: e.sent ? 'Sent' : '${e.agreed} of ${e.need} have agreed',
-              rightWidget: chevron,
               onTap: () => go(context, SendPlanPage(p, e.plan, e)),
             ),
           if (open)
@@ -278,7 +276,6 @@ class ProblemPage extends ConsumerWidget {
                 x.title,
                 icon: FontAwesomeIcons.paperPlane,
                 sub: 'Send this plan of yours',
-                rightWidget: chevron,
                 onTap: () => go(context, SendPlanPage(p, x, null)),
               ),
         ],

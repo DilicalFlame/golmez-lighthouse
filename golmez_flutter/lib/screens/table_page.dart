@@ -415,7 +415,6 @@ class LobbyPage extends StatelessWidget {
                 R(
                   'Put it on a big screen',
                   icon: FontAwesomeIcons.tv,
-                  rightWidget: chevron,
                   onTap: () => go(context, PairPage(v.sittingId)),
                 ),
                 if (v.rules.kind != TableKind.debate)
@@ -646,7 +645,6 @@ Future<void> callSheet(BuildContext context, TableView v) =>
           R(
             'Put it on a big screen',
             icon: FontAwesomeIcons.tv,
-            rightWidget: chevron,
             onTap: () => go(context, PairPage(v.sittingId)),
           ),
       ];
@@ -668,7 +666,6 @@ Future<void> chairSheet(BuildContext context, TableView v, SeatView s) => sheet(
         R(
           'Change how you look',
           icon: FontAwesomeIcons.pen,
-          rightWidget: chevron,
           onTap: () async {
             await go<void>(context, const SeatPage());
             await client.sitting.join(v.code); // the table learns the new face

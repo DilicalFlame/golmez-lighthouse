@@ -99,10 +99,21 @@ class PlanSheet extends StatelessWidget {
                   ...list
                 else
                   for (final (i, p) in boxes.indexed)
-                    Note(
-                      '${i + 1}. ${p.text}',
-                      icon: shapes[shape]!.$1,
-                      color: c050,
+                    Pan(
+                      pad: const EdgeInsets.fromLTRB(1.8, 1.6, 2, 1.6),
+                      child: Row(
+                        spacing: 2 * context.u,
+                        children: [
+                          Tx.al('${i + 1}', F.md, color: h600),
+                          Expanded(
+                            child: Tx(
+                              p.text ?? '',
+                              F.sm,
+                              color: context.c.n800,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
               ],
             ),
@@ -219,20 +230,22 @@ class _PlansTabState extends ConsumerState<PlansTab> {
           (i) => setState(() => _only = i),
         ),
         const Gap(3),
-        R(
-          'Plan of the week',
-          icon: FontAwesomeIcons.award,
-          sub: 'Public plans. Everyone pours',
-          rightWidget: chevron,
-          onTap: () => go(context, const WeekPage()),
-        ),
-        R(
-          'Real problems',
-          icon: FontAwesomeIcons.handshake,
-          sub: 'Somebody is waiting for your plan',
-          rightWidget: chevron,
-          onTap: () => go(context, const ProblemsPage()),
-        ),
+        Tiles([
+          (
+            icon: FontAwesomeIcons.trophy,
+            name: 'Plan of the week',
+            sub: null,
+            on: false,
+            onTap: () => go(context, const WeekPage()),
+          ),
+          (
+            icon: FontAwesomeIcons.handshake,
+            name: 'Real problems',
+            sub: null,
+            on: false,
+            onTap: () => go(context, const ProblemsPage()),
+          ),
+        ]),
         const Gap(2),
         if (plans.hasError)
           R(
@@ -316,7 +329,7 @@ class PlanPage extends ConsumerWidget {
                 ? 'You sealed this a week ago'
                 : 'Tell us when you have tried it',
             on: old,
-            rightWidget: chevron,
+            rightWidget: const SizedBox(),
             onTap: () => go(context, WorkedPage(p)),
           )
         else
@@ -334,21 +347,18 @@ class PlanPage extends ConsumerWidget {
             'What the owl said',
             icon: FontAwesomeIcons.gavel,
             sub: '${p.score} out of 100',
-            rightWidget: chevron,
             onTap: () => go(context, _OwlPage(p)),
           ),
         R(
           'How we got here',
           icon: FontAwesomeIcons.comments,
           sub: '${p.chits.length} chits',
-          rightWidget: chevron,
           onTap: () => go(context, TrailPage(p)),
         ),
         R(
           'Who can see it?',
           icon: p.shown ? FontAwesomeIcons.earthAsia : FontAwesomeIcons.lock,
           sub: p.shown ? 'Everyone with the link' : 'Only our table',
-          rightWidget: chevron,
           onTap: () => go(context, WhoPage(p)),
         ),
         if (p.score != null && p.pieces.length > 1)
@@ -356,7 +366,6 @@ class PlanPage extends ConsumerWidget {
             'Remake it',
             icon: FontAwesomeIcons.wrench,
             sub: 'A new table lifts the score',
-            rightWidget: chevron,
             onTap: () => go(context, RemakePage(p)),
           ),
       ],

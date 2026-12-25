@@ -143,10 +143,10 @@ class _LearnPageState extends State<LearnPage> {
                   child: Column(
                     children: [
                       box('Monkey has the cat', h400),
-                      const Icon2(FontAwesomeIcons.arrowDown),
+                      const Pic(FontAwesomeIcons.arrowDown, 6),
                       const Gap(1),
                       box('Is the cat happy?', brand.j100),
-                      const Icon2(FontAwesomeIcons.arrowDown),
+                      const Pic(FontAwesomeIcons.arrowDown, 6),
                       const Gap(1),
                       DragTarget<int>(
                         onAcceptWithDetails: (_) => setState(() => _in = true),

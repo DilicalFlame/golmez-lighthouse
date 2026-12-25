@@ -171,7 +171,7 @@ class _Listening extends StatelessWidget {
                   '${v.guests.where((g) => g.why != null).length} asking, '
                   '${v.sent.length} chits',
               on: v.sent.isNotEmpty,
-              rightWidget: chevron,
+              rightWidget: const SizedBox(),
               onTap: () => go(context, HostRoomPage(id)),
             ),
           ),

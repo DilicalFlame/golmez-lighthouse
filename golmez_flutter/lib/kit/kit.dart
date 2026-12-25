@@ -7,12 +7,14 @@ import 'package:golmez_client/golmez_client.dart';
 import 'flutter.dart';
 import 'palette.dart';
 import 'fit.dart';
+import 'pics.dart';
 import 'scene.dart';
 import 'terrace.dart';
 
 export 'fit.dart';
 export 'flutter.dart';
 export 'palette.dart';
+export 'pics.dart';
 export 'scene.dart';
 export 'terrace.dart';
 
@@ -929,18 +931,20 @@ class R extends StatelessWidget {
               if (face != null)
                 Face(face!, 3.1)
               else if (icon != null)
-                SizedBox(
-                  width: 6.2 * u,
-                  child: Center(
-                    child: Ic(icon!, F.hd, color: on ? c.n800 : c.j600),
-                  ),
-                ),
+                Pic(icon!, 6.6, color: on ? c.n800 : c.j600),
               const Gap(2.2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Tx(title, F.bd, color: c.n800, w: on ? 800 : 700),
+                    // Names are carved, sentences are written.
+                    title.length <
+                                (right == null && rightWidget == null
+                                    ? 25
+                                    : 15) &&
+                            icon != null
+                        ? Tx.al(title, F.bd, color: c.n800)
+                        : Tx(title, F.bd, color: c.n800),
                     if (sub != null && sub!.isNotEmpty)
                       Tx(
                         sub!,
@@ -961,15 +965,6 @@ class R extends StatelessWidget {
       ),
     );
   }
-}
-
-const chevron = Icon2(FontAwesomeIcons.chevronRight);
-
-class Icon2 extends StatelessWidget {
-  const Icon2(this.icon, {super.key});
-  final FaIconData icon;
-  @override
-  Widget build(BuildContext context) => Ic(icon, F.sm, color: context.c.j600);
 }
 
 class Toggle extends StatelessWidget {
@@ -1235,11 +1230,12 @@ class Field extends StatelessWidget {
   );
 }
 
+/// A short word of advice. The owl says it unless a picture fits better.
 class Note extends StatelessWidget {
   const Note(
     this.text, {
     super.key,
-    this.icon = FontAwesomeIcons.scroll,
+    this.icon = FontAwesomeIcons.gavel,
     this.color = c100,
     this.ink,
   });
@@ -1254,7 +1250,7 @@ class Note extends StatelessWidget {
     child: Row(
       spacing: 2.4 * context.u,
       children: [
-        Ic(icon, F.bd, color: ink ?? context.c.n800),
+        Pic(icon, 6.4, color: ink ?? context.c.n800),
         Expanded(child: Tx(text, F.sm, w: 700, color: ink ?? context.c.n800)),
       ],
     ),
@@ -1271,10 +1267,7 @@ class Line extends StatelessWidget {
     child: Row(
       spacing: 2.4 * context.u,
       children: [
-        SizedBox(
-          width: 5 * context.u,
-          child: Center(child: Ic(icon, F.sm, color: context.glow)),
-        ),
+        Pic(icon, 5.4, color: context.glow),
         Expanded(child: Tx(text, F.bd, w: 600)),
       ],
     ),

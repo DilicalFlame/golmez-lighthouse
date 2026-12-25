@@ -308,7 +308,6 @@ class _DebateTopicsPageState extends State<DebateTopicsPage> {
               R(
                 t.text,
                 icon: FontAwesomeIcons.bolt,
-                rightWidget: chevron,
                 onTap: () => _take(context, t.text, t.size),
               ),
             if (s.hasError)

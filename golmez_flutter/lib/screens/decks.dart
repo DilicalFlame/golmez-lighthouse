@@ -74,7 +74,7 @@ class DecksTab extends ConsumerWidget {
                           builder: (context) => Column(
                             spacing: 0.9 * context.u,
                             children: [
-                              Ic(icon, 14, color: context.c.j600),
+                              Pic(icon, 10, color: context.c.j600),
                               FittedBox(child: Tx.al(name, F.sm)),
                               Tx(price, F.cap, color: h800),
                             ],
@@ -87,22 +87,24 @@ class DecksTab extends ConsumerWidget {
               ),
             ),
           ),
-        R(
-          'Tables',
-          icon: FontAwesomeIcons.circleDot,
-          sub: 'Mango, night, marble, brass',
-          rightWidget: chevron,
-          onTap: () => go(context, const LooksPage()),
-        ),
-        R(
-          'Host pass',
-          icon: FontAwesomeIcons.crown,
-          sub: pass?.owned ?? false
-              ? '${pass!.left ?? 0} clear sittings left'
-              : 'Only the host ever pays',
-          rightWidget: chevron,
-          onTap: () => go(context, const PassPage()),
-        ),
+        Tiles([
+          (
+            icon: FontAwesomeIcons.circleDot,
+            name: 'Tables',
+            sub: 'Wood, marble, brass',
+            on: false,
+            onTap: () => go(context, const LooksPage()),
+          ),
+          (
+            icon: FontAwesomeIcons.crown,
+            name: 'Host pass',
+            sub: pass?.owned ?? false
+                ? '${pass!.left ?? 0} sittings left'
+                : 'Only hosts pay',
+            on: false,
+            onTap: () => go(context, const PassPage()),
+          ),
+        ]),
         const Gap(1),
         const Note('Nothing you can buy will ever change a score.'),
       ],

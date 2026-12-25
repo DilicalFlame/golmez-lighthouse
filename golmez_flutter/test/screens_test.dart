@@ -303,6 +303,11 @@ class _Me extends PlayerNotifier {
   );
 }
 
+class _Newcomer extends _Me {
+  @override
+  Future<Player?> build() async => (await super.build())!.copyWith(stars: 0);
+}
+
 class _Screen extends ScreenLink {
   _Screen(super.token, this.v, this.words);
   final TableView v;
@@ -1014,6 +1019,7 @@ Future<void> shoot(
   Size size,
   Widget child, [
   List overrides = const [],
+  String? reads, // words to find; the caller brings the people and the news
 ]) async {
   tester.view
     ..physicalSize = size
@@ -1025,12 +1031,14 @@ Future<void> shoot(
       key: key,
       child: ProviderScope(
         overrides: [
-          playerProvider.overrideWith(_Me.new),
+          if (reads == null) playerProvider.overrideWith(_Me.new),
           plansProvider.overrideWith(
             (ref) async => [plan, plan.copyWith(worked: 'worked', stars: 3)],
           ),
-          newsProvider.overrideWith((ref) => Stream.value(news)),
-          circlesProvider.overrideWith((ref) async => [circle]),
+          if (reads == null) ...[
+            newsProvider.overrideWith((ref) => Stream.value(news)),
+            circlesProvider.overrideWith((ref) async => [circle]),
+          ],
           eventsProvider.overrideWith((ref) async => events),
           if (overrides.isEmpty)
             keeperProvider.overrideWith((ref) async => false),
@@ -1068,6 +1076,7 @@ Future<void> shoot(
   expect(find.text('One moment'), findsNothing);
   await tester.pump(const Duration(seconds: 2));
   expect(tester.takeException(), isNull, reason: name);
+  if (reads != null) expect(find.text(reads), findsOneWidget);
   // A page that is a finger too long only feels broken.
   for (final e in find.byType(Scrollable).evaluate()) {
     final p = ((e as StatefulElement).state as ScrollableState).position;
@@ -1152,6 +1161,54 @@ void main() {
       await shoot(t, 'w-home-$w', Size(w, h), const HomePage());
     });
   }
+  final quiet = newsProvider.overrideWith(
+    (ref) => Stream.value(news.copyWith(tables: [], remakes: [])),
+  );
+  testWidgets('Home on the first night, and with a topic', (t) async {
+    const size = Size(360, 760);
+    final keeper = keeperProvider.overrideWith((ref) async => false);
+    await shoot(t, 'c1-home-new', size, const HomePage(), [
+      playerProvider.overrideWith(_Newcomer.new),
+      circlesProvider.overrideWith((ref) async => []),
+      quiet,
+      keeper,
+    ], 'Never played?\nSit with me!');
+    await shoot(t, 'c2-home-topic', size, const HomePage(), [
+      playerProvider.overrideWith(_Me.new),
+      circlesProvider.overrideWith((ref) async => [circle]),
+      todayProvider.overrideWith((ref) async => cat),
+      quiet,
+      keeper,
+    ], cat.text);
+  });
+  testWidgets('every drawn picture', (t) async {
+    // The spec shows the same drawings: see pics.py there.
+    if (Platform.environment['GOLMEZ_PICS'] case final dir?) {
+      await t.runAsync(() async {
+        for (final (i, draw) in pics.values.indexed) {
+          final rec = ui.PictureRecorder();
+          final canvas = Canvas(rec)
+            ..scale(30)
+            ..translate(1, 1);
+          draw(Pen(canvas, Sky.sunny));
+          final image = await rec.endRecording().toImage(360, 360);
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('$dir/$i.png').writeAsBytesSync(png!.buffer.asUint8List());
+        }
+      });
+    }
+    await shoot(
+      t,
+      'c3-pics',
+      const Size(900, 900),
+      Page56(
+        sky: Sky.dawn,
+        children: [
+          Pan(child: Wrap(children: [for (final i in pics.keys) Pic(i, 6.4)])),
+        ],
+      ),
+    );
+  });
   testWidgets('everything on Home answers', (t) async {
     t.view
       ..physicalSize = const Size(360, 760)
@@ -1201,6 +1258,13 @@ void main() {
     await t.tap(find.bySemanticsLabel('Riya'));
     await wait(3);
     expect(find.text('Pull up a chair!'), findsOneWidget);
+    await wait(30);
+    // Whoever saved us a chair says so, and the bubble answers too.
+    await t.tap(find.text('I saved you a chair!'));
+    await wait();
+    expect(find.text('INVITES'), findsOneWidget);
+    Navigator.of(t.element(find.text('INVITES'))).pop();
+    await wait();
     // Stars open the sky, a constellation opens its plan.
     await t.tap(find.bySemanticsLabel('27 stars. Your sky'));
     await wait();

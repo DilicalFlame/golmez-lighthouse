@@ -46,7 +46,7 @@ class TopicsPage extends StatelessWidget {
                         builder: (context) => Column(
                           spacing: 1.6 * context.u,
                           children: [
-                            Ic(sizeArt[s]!.$1, 17, color: context.c.j600),
+                            Pic(sizeArt[s]!.$1, 12),
                             Tx.al(sizeNames[s]!, F.md),
                             Tx(
                               sizeArt[s]!.$2,
@@ -67,15 +67,11 @@ class TopicsPage extends StatelessWidget {
       R(
         'Write our own',
         icon: FontAwesomeIcons.pen,
-        sub: 'Anything on your mind',
-        rightWidget: chevron,
         onTap: () => go(context, WritePage(sittingId)),
       ),
       R(
         'Ask for one',
         icon: FontAwesomeIcons.wandMagicSparkles,
-        sub: 'Three topics from one word',
-        rightWidget: chevron,
         onTap: () => go(context, WordPage(sittingId)),
       ),
     ],

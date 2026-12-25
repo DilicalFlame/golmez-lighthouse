@@ -50,7 +50,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 }
 
-final _todayProvider = FutureProvider<TopicCard>((ref) async {
+final todayProvider = FutureProvider<TopicCard>((ref) async {
   // The same card all day: one from the silly deck, by the date.
   final cards = await client.topic.cards(TopicSize.silly);
   final day = DateTime.now().difference(DateTime(2026)).inDays;
@@ -72,7 +72,7 @@ class _TableTabState extends ConsumerState<_TableTab> {
   @override
   Widget build(BuildContext context) {
     final me = widget.me;
-    final today = ref.watch(_todayProvider).value;
+    final today = ref.watch(todayProvider).value;
     final first = me.stars == 0;
     final news = ref.watch(newsProvider).value;
     final chair = news?.tables.firstOrNull;
@@ -82,6 +82,10 @@ class _TableTabState extends ConsumerState<_TableTab> {
       (p) => p.nickname == me.nickname && p.person == me.person,
     );
     if (mine >= 0) friends.removeAt(mine);
+    // Whoever saved a chair sits right beside us.
+    final host = chair?.people.where((p) => p.host).firstOrNull;
+    friends.removeWhere((p) => chair != null && p.nickname == hostOf(chair));
+    final taken = 1 + min(friends.length, 6) + (first || chair != null ? 1 : 0);
     final sky = _hour ?? skyNow();
     void start() => go(context, const KindPage());
     return Page56(
@@ -111,15 +115,28 @@ class _TableTabState extends ConsumerState<_TableTab> {
               'The chai is getting cold.',
             ],
           ),
-          for (final p in friends.take(7))
+          if (first && chair == null)
+            Sitter(
+              0,
+              'The monkey',
+              invite: 'Never played?\nSit with me!',
+              onTap: () => go(context, const LearnPage()),
+            ),
+          if (chair != null)
+            Sitter(
+              host?.person ?? 1,
+              hostOf(chair),
+              invite: 'I saved you a chair!',
+              onTap: () => go(context, const InvitesPage()),
+            ),
+          for (final p in friends.take(6))
             Sitter(
               p.person,
               p.nickname,
               onTap: () => go(context, CirclePage(circle!)),
             ),
           // Always one free chair, so there is somebody to call.
-          for (var i = friends.length + 1; i < max(5, friends.length + 2); i++)
-            if (i < 8) null,
+          for (var i = taken; i < max(5, taken + 1) && i < 8; i++) null,
         ],
       ),
       children: [
@@ -168,37 +185,46 @@ class _TableTabState extends ConsumerState<_TableTab> {
               await ref.read(playerProvider.notifier).refresh();
             },
           ),
-        if (chair != null || (news?.remakes.isNotEmpty ?? false))
-          R(
-            chair != null
-                ? '${hostOf(chair)} saved you a chair'
-                : '${news!.remakes.first.who} remade your plan',
-            icon: chair != null
-                ? FontAwesomeIcons.chair
-                : FontAwesomeIcons.arrowRotateRight,
-            sub: chair != null ? chair.topic : news!.remakes.first.title,
-            on: chair != null,
-            rightWidget: chevron,
-            onTap: () => go(context, const InvitesPage()),
+        if (chair == null && !first && (news?.remakes.isNotEmpty ?? false))
+          Builder(
+            builder: (context) => Tap(
+              onTap: () => go(context, const InvitesPage()),
+              builder: (_, _) => Center(
+                child: Plate(
+                  '${news!.remakes.first.who} remade your plan!',
+                  gold: true,
+                ),
+              ),
+            ),
           ),
       ],
       foot: [
-        if (first)
-          R(
-            'New here? Forty seconds',
-            icon: FontAwesomeIcons.graduationCap,
-            sub: 'Play one turn with the monkey',
-            rightWidget: chevron,
-            onTap: () => go(context, const LearnPage()),
-          )
-        else if (today != null)
-          R(
-            today.text,
-            icon: FontAwesomeIcons.scroll,
-            sub: "Today's topic",
-            rightWidget: chevron,
-            onTap: () => go(context, KindPage(topic: today)),
+        // Today's topic is a chit lying on the terrace, not a card in a menu.
+        if (!first && chair == null && today != null) ...[
+          Builder(
+            builder: (context) => Center(
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  Chit(
+                    today.text,
+                    w: 44,
+                    h: 12,
+                    onTap: () => go(context, KindPage(topic: today)),
+                  ),
+                  Positioned(
+                    top: -3 * context.u,
+                    child: const IgnorePointer(
+                      child: Plate('TODAY', gold: true),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
+          const Gap(2),
+        ],
         Builder(
           builder: (context) => Row(
             spacing: 2.5 * context.u,

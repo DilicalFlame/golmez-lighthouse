@@ -682,7 +682,7 @@ class _Reports extends ConsumerWidget {
                 'Sitting ${r.sittingId}, ${_ago(r.at)}'
                 '${r.closing ? '. A second keeper is needed' : ''}',
             on: r.harm > 2 || r.closing,
-            rightWidget: chevron,
+            rightWidget: const SizedBox(),
             onTap: () => go(context, OneReportPage(r)),
           ),
       ],
