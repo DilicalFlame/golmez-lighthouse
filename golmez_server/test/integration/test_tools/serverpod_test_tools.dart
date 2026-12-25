@@ -4824,6 +4824,37 @@ class _TalkEndpoint {
     });
   }
 
+  _ida.Future<void> more(
+    _ist.TestSessionBuilder sessionBuilder,
+    int sittingId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'talk',
+            method: 'more',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'talk',
+          methodName: 'more',
+          parameters: _ist.testObjectToJson({'sittingId': sittingId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<void> stepOut(
     _ist.TestSessionBuilder sessionBuilder,
     int sittingId,

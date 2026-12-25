@@ -47,6 +47,8 @@ abstract class TableState
     required this.startedMs,
     this.endsMs,
     this.pausedMs,
+    bool? waiting,
+    int? bells,
     this.stepStartedMs,
     this.stepEndsMs,
     int? minutesAdded,
@@ -63,6 +65,8 @@ abstract class TableState
     required this.pours,
     required this.chits,
     this.shape,
+    this.tied,
+    bool? byLot,
     this.planId,
     required this.pieces,
     required this.holds,
@@ -90,10 +94,13 @@ abstract class TableState
   }) : seq = seq ?? 0,
        round = round ?? 1,
        nextId = nextId ?? 1,
+       waiting = waiting ?? false,
+       bells = bells ?? 0,
        minutesAdded = minutesAdded ?? 0,
        turnCount = turnCount ?? 0,
        totaTurns = totaTurns ?? 0,
        lastWasTota = lastWasTota ?? false,
+       byLot = byLot ?? false,
        notYetUsed = notYetUsed ?? false,
        sealed = sealed ?? false,
        agreedByAll = agreedByAll ?? false,
@@ -113,6 +120,8 @@ abstract class TableState
     required int startedMs,
     int? endsMs,
     int? pausedMs,
+    bool? waiting,
+    int? bells,
     int? stepStartedMs,
     int? stepEndsMs,
     int? minutesAdded,
@@ -129,6 +138,8 @@ abstract class TableState
     required List<_i7ryelxy.PourEntry> pours,
     required List<_ijitp6s4.ChitView> chits,
     _isaxhi7j.PlanShape? shape,
+    List<_isaxhi7j.PlanShape>? tied,
+    bool? byLot,
     int? planId,
     required List<_is1x1ljm.PlanPiece> pieces,
     required List<_i0moiy08.Hold> holds,
@@ -174,6 +185,10 @@ abstract class TableState
       startedMs: jsonSerialization['startedMs'] as int,
       endsMs: jsonSerialization['endsMs'] as int?,
       pausedMs: jsonSerialization['pausedMs'] as int?,
+      waiting: jsonSerialization['waiting'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['waiting']),
+      bells: jsonSerialization['bells'] as int?,
       stepStartedMs: jsonSerialization['stepStartedMs'] as int?,
       stepEndsMs: jsonSerialization['stepEndsMs'] as int?,
       minutesAdded: jsonSerialization['minutesAdded'] as int?,
@@ -214,6 +229,14 @@ abstract class TableState
           : _isaxhi7j.PlanShape.fromJson(
               (jsonSerialization['shape'] as String),
             ),
+      tied: jsonSerialization['tied'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<List<_isaxhi7j.PlanShape>>(
+              jsonSerialization['tied'],
+            ),
+      byLot: jsonSerialization['byLot'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['byLot']),
       planId: jsonSerialization['planId'] as int?,
       pieces: _iz5htk8q.Protocol().deserialize<List<_is1x1ljm.PlanPiece>>(
         jsonSerialization['pieces'],
@@ -308,6 +331,12 @@ abstract class TableState
 
   int? pausedMs;
 
+  /// Paused because fewer than two people are connected.
+  bool waiting;
+
+  /// Minutes the table gave itself after the bell.
+  int bells;
+
   int? stepStartedMs;
 
   int? stepEndsMs;
@@ -339,6 +368,11 @@ abstract class TableState
   List<_ijitp6s4.ChitView> chits;
 
   _isaxhi7j.PlanShape? shape;
+
+  /// The shapes of a second vote, and whether a coin had to decide.
+  List<_isaxhi7j.PlanShape>? tied;
+
+  bool byLot;
 
   int? planId;
 
@@ -406,6 +440,8 @@ abstract class TableState
     int? startedMs,
     int? endsMs,
     int? pausedMs,
+    bool? waiting,
+    int? bells,
     int? stepStartedMs,
     int? stepEndsMs,
     int? minutesAdded,
@@ -422,6 +458,9 @@ abstract class TableState
     List<_i7ryelxy.PourEntry>? pours,
     List<_ijitp6s4.ChitView>? chits,
     _isaxhi7j.PlanShape? shape,
+    List<_isaxhi7j.PlanShape>? tied =
+        const _is.$UndefinedList<_isaxhi7j.PlanShape>(),
+    bool? byLot,
     int? planId,
     List<_is1x1ljm.PlanPiece>? pieces,
     List<_i0moiy08.Hold>? holds,
@@ -465,6 +504,8 @@ abstract class TableState
       'startedMs': startedMs,
       if (endsMs != null) 'endsMs': endsMs,
       if (pausedMs != null) 'pausedMs': pausedMs,
+      'waiting': waiting,
+      'bells': bells,
       if (stepStartedMs != null) 'stepStartedMs': stepStartedMs,
       if (stepEndsMs != null) 'stepEndsMs': stepEndsMs,
       'minutesAdded': minutesAdded,
@@ -481,6 +522,8 @@ abstract class TableState
       'pours': pours.toJson(valueToJson: (v) => v.toJson()),
       'chits': chits.toJson(valueToJson: (v) => v.toJson()),
       if (shape != null) 'shape': shape?.toJson(),
+      if (tied != null) 'tied': tied?.toJson(valueToJson: (v) => v.toJson()),
+      'byLot': byLot,
       if (planId != null) 'planId': planId,
       'pieces': pieces.toJson(valueToJson: (v) => v.toJson()),
       'holds': holds.toJson(valueToJson: (v) => v.toJson()),
@@ -562,6 +605,8 @@ class _TableStateImpl extends TableState {
     required int startedMs,
     int? endsMs,
     int? pausedMs,
+    bool? waiting,
+    int? bells,
     int? stepStartedMs,
     int? stepEndsMs,
     int? minutesAdded,
@@ -578,6 +623,8 @@ class _TableStateImpl extends TableState {
     required List<_i7ryelxy.PourEntry> pours,
     required List<_ijitp6s4.ChitView> chits,
     _isaxhi7j.PlanShape? shape,
+    List<_isaxhi7j.PlanShape>? tied,
+    bool? byLot,
     int? planId,
     required List<_is1x1ljm.PlanPiece> pieces,
     required List<_i0moiy08.Hold> holds,
@@ -616,6 +663,8 @@ class _TableStateImpl extends TableState {
          startedMs: startedMs,
          endsMs: endsMs,
          pausedMs: pausedMs,
+         waiting: waiting,
+         bells: bells,
          stepStartedMs: stepStartedMs,
          stepEndsMs: stepEndsMs,
          minutesAdded: minutesAdded,
@@ -632,6 +681,8 @@ class _TableStateImpl extends TableState {
          pours: pours,
          chits: chits,
          shape: shape,
+         tied: tied,
+         byLot: byLot,
          planId: planId,
          pieces: pieces,
          holds: holds,
@@ -676,6 +727,8 @@ class _TableStateImpl extends TableState {
     int? startedMs,
     Object? endsMs = _Undefined,
     Object? pausedMs = _Undefined,
+    bool? waiting,
+    int? bells,
     Object? stepStartedMs = _Undefined,
     Object? stepEndsMs = _Undefined,
     int? minutesAdded,
@@ -692,6 +745,9 @@ class _TableStateImpl extends TableState {
     List<_i7ryelxy.PourEntry>? pours,
     List<_ijitp6s4.ChitView>? chits,
     Object? shape = _Undefined,
+    List<_isaxhi7j.PlanShape>? tied =
+        const _is.$UndefinedList<_isaxhi7j.PlanShape>(),
+    bool? byLot,
     Object? planId = _Undefined,
     List<_is1x1ljm.PlanPiece>? pieces,
     List<_i0moiy08.Hold>? holds,
@@ -732,6 +788,8 @@ class _TableStateImpl extends TableState {
       startedMs: startedMs ?? this.startedMs,
       endsMs: endsMs is int? ? endsMs : this.endsMs,
       pausedMs: pausedMs is int? ? pausedMs : this.pausedMs,
+      waiting: waiting ?? this.waiting,
+      bells: bells ?? this.bells,
       stepStartedMs: stepStartedMs is int? ? stepStartedMs : this.stepStartedMs,
       stepEndsMs: stepEndsMs is int? ? stepEndsMs : this.stepEndsMs,
       minutesAdded: minutesAdded ?? this.minutesAdded,
@@ -749,6 +807,10 @@ class _TableStateImpl extends TableState {
       pours: pours ?? this.pours.map((e0) => e0.copyWith()).toList(),
       chits: chits ?? this.chits.map((e0) => e0.copyWith()).toList(),
       shape: shape is _isaxhi7j.PlanShape? ? shape : this.shape,
+      tied: tied is _is.UndefinedSentinel
+          ? this.tied?.map((e0) => e0).toList()
+          : tied,
+      byLot: byLot ?? this.byLot,
       planId: planId is int? ? planId : this.planId,
       pieces: pieces ?? this.pieces.map((e0) => e0.copyWith()).toList(),
       holds: holds ?? this.holds.map((e0) => e0.copyWith()).toList(),

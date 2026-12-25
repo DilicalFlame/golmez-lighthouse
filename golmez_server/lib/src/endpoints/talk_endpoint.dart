@@ -20,6 +20,12 @@ class TalkEndpoint extends Endpoint {
     t.engine.askToSpeak(me, buildOn: buildOn, noteId: noteId);
   }
 
+  /// The bell has rung and I would like one more minute.
+  Future<void> more(Session session, int sittingId) async {
+    final (t, me) = await Tables.seat(session, sittingId);
+    t.engine.moreTalk(me);
+  }
+
   Future<void> stepOut(Session session, int sittingId) async {
     final (t, me) = await Tables.seat(session, sittingId);
     t.engine.stepOut(me);

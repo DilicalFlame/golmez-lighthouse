@@ -95,10 +95,15 @@ class Robots {
     return c;
   }
 
-  Future<void> toMake() async {
+  Future<void> toShape() async {
     e.start(s.hostId);
     await until(Phase.talk);
     await typed(1, 'Trade bananas');
+    await until(Phase.shape);
+  }
+
+  Future<void> toMake() async {
+    await toShape();
     await until(Phase.make);
   }
 }
@@ -137,6 +142,128 @@ void main() {
       },
     );
   }
+
+  test(
+    'a tie is voted on again, then a coin decides, never by habit',
+    () async {
+      final r = Robots(2);
+      await r.toShape();
+      r.e
+        ..voteShape(1, PlanShape.poster)
+        ..voteShape(2, PlanShape.steps);
+      await r.pass(3.25);
+      expect(r.s.phase, Phase.shape);
+      expect(r.e.view(1).tied, [PlanShape.steps, PlanShape.poster]);
+      expect(r.e.view(1).myShape, isNull);
+      expect(() => r.e.voteShape(1, PlanShape.scene), refuses('wrong_phase'));
+      r.e
+        ..voteShape(1, PlanShape.poster)
+        ..voteShape(2, PlanShape.steps);
+      await r.until(Phase.make);
+      expect(r.s.shape, isIn([PlanShape.poster, PlanShape.steps]));
+      expect(r.e.view(1).byLot, isTrue);
+    },
+  );
+
+  test('every shape that wins is the shape that opens', () async {
+    for (final shape in PlanShape.values) {
+      final r = Robots(3);
+      await r.toShape();
+      r.e
+        ..voteShape(1, shape)
+        ..voteShape(2, PlanShape.values[(shape.index + 1) % 6])
+        ..voteShape(3, PlanShape.values[(shape.index + 1) % 6]);
+      expect(r.s.phase, Phase.shape, reason: 'there is time to think again');
+      r.e.voteShape(3, shape);
+      await r.until(Phase.make);
+      expect((r.s.shape, r.s.byLot), (shape, false));
+    }
+  });
+
+  test('the talk never ends in the middle of the line', () async {
+    final r = Robots(3);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    r.e.askToSpeak(1);
+    // The first speaker talks over the end, and two more are waiting.
+    r.s.endsMs = r.t + 1000;
+    await r.pass(0.5);
+    r.e
+      ..askToSpeak(2)
+      ..typeTurn(3, ChitKind.idea, 'Ask the cat');
+    await r.pass(100);
+    expect([for (final x in r.s.seats) x.turns], [1, 1, 1]);
+  });
+
+  test('the bell: a tie talks on, the most decide, silence plans', () async {
+    final r = Robots(4);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    Future<void> bell() async {
+      for (var i = 0; i < 1000 && r.s.step != TalkStep.bell; i++) {
+        await r.pass(0.25);
+      }
+      expect((r.s.phase, r.s.step), (Phase.talk, TalkStep.bell));
+    }
+
+    await bell();
+    r.e
+      ..moreTalk(1)
+      ..moreTalk(2)
+      ..ready(3)
+      ..ready(4);
+    expect((r.s.step, r.s.endsMs! - r.t), (TalkStep.open, 60000));
+    // Somebody was still writing: their turn is heard, then it rings again.
+    await bell();
+    r.e.typeTurn(2, ChitKind.idea, 'Trade bananas');
+    await r.pass(1);
+    expect(r.s.turn!.playerId, 2);
+    await bell();
+    r.e
+      ..moreTalk(1)
+      ..ready(2)
+      ..ready(3)
+      ..ready(4);
+    expect(r.s.phase, Phase.pick);
+
+    final quiet = Robots(2);
+    quiet.e.start(1);
+    await quiet.until(Phase.pick).catchError((_) {});
+    expect(quiet.s.phase, isNot(Phase.talk));
+  });
+
+  test('when everybody has said enough the talk ends early', () async {
+    final r = Robots(2);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    await r.typed(1, 'one');
+    r.e.ready(1);
+    await r.pass(1);
+    expect(r.s.phase, Phase.talk);
+    r.e.ready(2);
+    await r.pass(0.25);
+    expect(r.s.phase, Phase.pick);
+  });
+
+  test('one person is never everybody: the clock waits', () async {
+    final r = Robots(2);
+    await r.toShape();
+    r.e
+      ..setOnline(2, false)
+      ..voteShape(1, PlanShape.poster);
+    await r.pass(6);
+    expect((r.s.phase, r.e.view(1).waiting), (Phase.shape, true));
+    expect(() => r.e.resume(1), refuses('need_two'));
+    await r.pass(90);
+    final left = r.s.endsMs! - r.s.pausedMs!;
+    r.e.setOnline(2, true);
+    await r.pass(0.25);
+    expect(r.e.view(1).paused, isFalse);
+    expect(r.s.endsMs! - r.t, closeTo(left, 500));
+    r.e.voteShape(2, PlanShape.poster);
+    await r.until(Phase.make);
+    expect(r.s.shape, PlanShape.poster);
+  });
 
   test('one person cannot start', () {
     expect(() => Robots(1).e.start(1), refuses('need_two'));
@@ -312,7 +439,7 @@ void main() {
     r.e.seal(2, false, 'We forgot someone');
     expect(r.s.phase, Phase.make);
     expect(r.e.view(1).notYetReason, 'We forgot someone');
-    await r.pass(30.25);
+    await r.pass(33);
     expect(r.s.phase, Phase.seal);
     r.e.seal(2, false, null);
     expect(r.s.phase, Phase.seal);
@@ -361,16 +488,16 @@ void main() {
   });
 
   test(
-    'host leaves: whoever sat longest takes over; chairs last 60 s',
+    'host leaves: whoever sat longest takes over; the last two wait longer',
     () async {
       final r = Robots(3);
       await r.toMake();
       r.e.leave(1);
       expect(r.s.hostId, 2);
       r.e.setOnline(3, false);
-      await r.pass(59);
+      await r.pass(170);
       expect(r.e.seatOf(3), isNotNull);
-      await r.pass(1.5);
+      await r.pass(11);
       expect(r.e.seatOf(3), isNull);
       expect(r.s.phase, Phase.closed, reason: 'one person is left');
     },

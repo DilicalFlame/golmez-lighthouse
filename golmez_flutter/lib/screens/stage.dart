@@ -12,6 +12,7 @@ import 'hall.dart';
 import 'judge.dart';
 import 'kinds.dart';
 import 'make.dart';
+import 'table_page.dart';
 import 'talk.dart';
 
 /// The big screen, 180 by 101.25 millimetres of the design book. It has no
@@ -253,15 +254,26 @@ class StageLive extends ConsumerWidget {
     ),
   ]);
 
+  static String _time(double left) {
+    final s = left.ceil();
+    return '${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}';
+  }
+
   Widget _show(TableView v, Link link) {
     final left = v.secondsLeft(
       v.step != TalkStep.open && v.stepEndsMs != null ? v.stepEndsMs : v.endsMs,
     );
     final s = left.ceil();
-    final clock = s >= 100 ? '${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}' : '$s';
+    final clock = s >= 100 ? _time(left) : '$s';
     if (v.paused) {
       return const Stage180(Sky.gloomy, 58, [
         Sp(90, 40, Shout('PAUSED', 40, color: c050)),
+      ]);
+    }
+    if (signOf(v) case (final title, final words)) {
+      return Stage180(Sky.sunset, 40, [
+        Sp(90, 40, SizedBox2(160, PopIn(child: Shout(title, 26, color: c050)))),
+        Sp(90, 68, Mid(words, 13, slab: true)),
       ]);
     }
     if (v.debate != null && v.phase.index < Phase.judging.index ||
@@ -460,7 +472,32 @@ class StageLive extends ConsumerWidget {
         ),
       Sp(128, 13, SizedBox2(52, Meter(_part(v), h: 5))),
       Sp(164, 13, Mid(clock, 17, slab: true)),
-      if (t != null)
+      Sp(
+        128,
+        20,
+        Builder(
+          builder: (context) => Tx.al(
+            v.step == TalkStep.bell
+                ? 'THE TIME IS UP'
+                : v.secondsLeft(v.endsMs) > 0
+                ? 'THE TALK: ${_time(v.secondsLeft(v.endsMs))}'
+                : 'THE LAST TURNS',
+            7,
+            color: context.glow,
+          ),
+        ),
+      ),
+      if (v.step == TalkStep.bell) ...[
+        const Sp(138, 46, Mid('Has everyone said enough?', 14, slab: true)),
+        Sp(
+          138,
+          64,
+          Mid(
+            '${v.moreCount} for one more minute\n${v.enoughCount} for the plan',
+            10,
+          ),
+        ),
+      ] else if (t != null)
         Sp(
           138,
           46,
@@ -585,6 +622,8 @@ class StageLive extends ConsumerWidget {
             ),
           ),
         Sp(164, 13, Mid(clock, 17, slab: true)),
+        if (v.phase == Phase.shape)
+          Sp(90, 92, Mid(shapeStand(v), 12, slab: true)),
       ]);
     }
     final list =

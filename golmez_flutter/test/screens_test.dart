@@ -174,6 +174,10 @@ TableView view(
   List<SentChit> sent = const [],
   bool open = false,
   bool hosted = false,
+  Map<String, int> votes = const {'flowchart': 3, 'poster': 1},
+  List<PlanShape>? tied,
+  bool waiting = false,
+  String? notice,
 }) => TableView(
   sittingId: 1,
   code: '4827',
@@ -232,7 +236,12 @@ TableView view(
   myKeeps: keeps,
   keptCount: 3,
   shape: shape,
-  shapeVotes: {'flowchart': 3, 'poster': 1},
+  shapeVotes: votes,
+  tied: tied,
+  waiting: waiting,
+  moreCount: 2,
+  enoughCount: 2,
+  notice: notice,
   myShape: PlanShape.flowchart,
   planId: 1,
   pieces: plan ?? pieces,
@@ -418,6 +427,30 @@ final phones = <String, Widget Function()>{
   '31-build': () => BuildPage(view(Phase.talk), chits.first),
   '32-pick': () => PickPage(view(Phase.pick)),
   '33-shape': () => ShapePage(view(Phase.shape)),
+  '33-tie': () => ShapePage(
+    view(
+      Phase.shape,
+      votes: {'poster': 2, 'steps': 2},
+      tied: [PlanShape.steps, PlanShape.poster],
+    ),
+  ),
+  '31-floor': () => TalkPage(view(Phase.talk), null),
+  '31-bell': () => TalkPage(view(Phase.talk, step: TalkStep.bell), null),
+  '33-sign': () {
+    final v = view(Phase.make, shape: PlanShape.poster, votes: {'poster': 3});
+    return SignPage(v, signFor(v)!);
+  },
+  '33-sign-tie': () {
+    final v = view(Phase.shape, tied: [PlanShape.steps, PlanShape.poster]);
+    return SignPage(v, signFor(v)!);
+  },
+  '33-waiting': () => PausedPage(view(Phase.make, n: 4, waiting: true)),
+  '33-closed': () => ClosedPage(
+    view(
+      Phase.closed,
+      notice: 'Kabir left, and one person cannot be a round table.',
+    ),
+  ),
   '34-make': () => MakePage(view(Phase.make), const {}),
   'b1-make-list': () => MakePage(view(Phase.make), const {}, list: true),
   '35-steps': () => MakePage(
@@ -1035,7 +1068,9 @@ final stages = <String, TableView>{
     step: TalkStep.answer,
     turn: turn(1, chit: 1),
   ),
+  '4-bell': view(Phase.talk, me: 0, step: TalkStep.bell),
   '5-pick': view(Phase.pick, me: 0),
+  '5-shape': view(Phase.shape, me: 0),
   '6-make': view(Phase.make, me: 0),
   '7-judge': view(Phase.judging, me: 0),
   '8-result': view(Phase.result, me: 0, v: verdict),

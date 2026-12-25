@@ -16,7 +16,10 @@ enum TalkStep implements _isc.SerializableModel {
   open,
   speaking,
   pouring,
-  answer;
+  answer,
+
+  /// The time is up: more talk, or the plan?
+  bell;
 
   static TalkStep fromJson(String name) {
     switch (name) {
@@ -28,6 +31,8 @@ enum TalkStep implements _isc.SerializableModel {
         return TalkStep.pouring;
       case 'answer':
         return TalkStep.answer;
+      case 'bell':
+        return TalkStep.bell;
       default:
         throw ArgumentError('Value "$name" cannot be converted to "TalkStep"');
     }

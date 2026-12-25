@@ -35,6 +35,7 @@ abstract class SeatState
     required this.notes,
     this.keeps,
     this.shapeVote,
+    this.more,
     this.seal,
     int? pourChances,
     int? poursMade,
@@ -68,6 +69,7 @@ abstract class SeatState
     required List<_ic7l2zly.NoteItem> notes,
     List<int>? keeps,
     _isaxhi7j.PlanShape? shapeVote,
+    bool? more,
     bool? seal,
     int? pourChances,
     int? poursMade,
@@ -115,6 +117,9 @@ abstract class SeatState
           : _isaxhi7j.PlanShape.fromJson(
               (jsonSerialization['shapeVote'] as String),
             ),
+      more: jsonSerialization['more'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['more']),
       seal: jsonSerialization['seal'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['seal']),
@@ -172,6 +177,9 @@ abstract class SeatState
 
   _isaxhi7j.PlanShape? shapeVote;
 
+  /// When the bell rings: one more minute, or the plan. Null has not said.
+  bool? more;
+
   bool? seal;
 
   int pourChances;
@@ -206,6 +214,7 @@ abstract class SeatState
     List<_ic7l2zly.NoteItem>? notes,
     List<int>? keeps = const _is.$UndefinedList<int>(),
     _isaxhi7j.PlanShape? shapeVote,
+    bool? more,
     bool? seal,
     int? pourChances,
     int? poursMade,
@@ -234,6 +243,7 @@ abstract class SeatState
       'notes': notes.toJson(valueToJson: (v) => v.toJson()),
       if (keeps != null) 'keeps': keeps?.toJson(),
       if (shapeVote != null) 'shapeVote': shapeVote?.toJson(),
+      if (more != null) 'more': more,
       if (seal != null) 'seal': seal,
       'pourChances': pourChances,
       'poursMade': poursMade,
@@ -280,6 +290,7 @@ class _SeatStateImpl extends SeatState {
     required List<_ic7l2zly.NoteItem> notes,
     List<int>? keeps,
     _isaxhi7j.PlanShape? shapeVote,
+    bool? more,
     bool? seal,
     int? pourChances,
     int? poursMade,
@@ -304,6 +315,7 @@ class _SeatStateImpl extends SeatState {
          notes: notes,
          keeps: keeps,
          shapeVote: shapeVote,
+         more: more,
          seal: seal,
          pourChances: pourChances,
          poursMade: poursMade,
@@ -334,6 +346,7 @@ class _SeatStateImpl extends SeatState {
     List<_ic7l2zly.NoteItem>? notes,
     List<int>? keeps = const _is.$UndefinedList<int>(),
     Object? shapeVote = _Undefined,
+    Object? more = _Undefined,
     Object? seal = _Undefined,
     int? pourChances,
     int? poursMade,
@@ -361,6 +374,7 @@ class _SeatStateImpl extends SeatState {
           ? this.keeps?.map((e0) => e0).toList()
           : keeps,
       shapeVote: shapeVote is _isaxhi7j.PlanShape? ? shapeVote : this.shapeVote,
+      more: more is bool? ? more : this.more,
       seal: seal is bool? ? seal : this.seal,
       pourChances: pourChances ?? this.pourChances,
       poursMade: poursMade ?? this.poursMade,

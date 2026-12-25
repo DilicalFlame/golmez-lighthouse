@@ -320,6 +320,8 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<String>?>,
           _isc.getType<List<_ix72jbte.TopicCard>>,
           _isc.getType<List<_ic7l2zly.NoteItem>>,
+          _isc.getType<List<_isaxhi7j.PlanShape>>,
+          _isc.getType<List<_isaxhi7j.PlanShape>?>,
           _isc.getType<List<_i0moiy08.Hold>>,
           _isc.getType<List<_icpogrho.GuestView>>,
           _isc.getType<List<_im2t4ljx.SentChit>>,
@@ -938,6 +940,20 @@ class Protocol extends _isc.SerializationManager
       return (data as List)
               .map((e) => deserialize<_ic7l2zly.NoteItem>(e))
               .toList()
+          as T;
+    }
+    if (t == List<_isaxhi7j.PlanShape>) {
+      return (data as List)
+              .map((e) => deserialize<_isaxhi7j.PlanShape>(e))
+              .toList()
+          as T;
+    }
+    if (t == _isc.getType<List<_isaxhi7j.PlanShape>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_isaxhi7j.PlanShape>(e))
+                    .toList()
+              : null)
           as T;
     }
     if (t == List<_i0moiy08.Hold>) {

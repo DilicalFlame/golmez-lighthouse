@@ -148,6 +148,10 @@ class GuestPage extends StatelessWidget {
     final (title, words) = switch (v.phase) {
       Phase.lobby => ('SOON', 'The host is setting the table.'),
       Phase.topic || Phase.think => ('THINKING', v.topic?.text ?? ''),
+      Phase.talk when v.step == TalkStep.bell => (
+        'THE TIME IS UP',
+        'One more minute, or the plan? The table decides.',
+      ),
       Phase.talk => (
         speaking ? v.nameOf(v.turn!.playerId).toUpperCase() : 'LISTENING',
         speaking

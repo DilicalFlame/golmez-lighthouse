@@ -47,6 +47,10 @@ abstract class TableView
     required this.startedMs,
     this.endsMs,
     required this.paused,
+    bool? waiting,
+    int? moreCount,
+    int? enoughCount,
+    this.myMore,
     this.stepStartedMs,
     this.stepEndsMs,
     this.topic,
@@ -62,6 +66,8 @@ abstract class TableView
     this.myKeeps,
     required this.keptCount,
     this.shape,
+    this.tied,
+    bool? byLot,
     required this.shapeVotes,
     this.myShape,
     this.planId,
@@ -92,7 +98,11 @@ abstract class TableView
     required this.guests,
     required this.sent,
     bool? guest,
-  }) : debatePoured = debatePoured ?? false,
+  }) : waiting = waiting ?? false,
+       moreCount = moreCount ?? 0,
+       enoughCount = enoughCount ?? 0,
+       byLot = byLot ?? false,
+       debatePoured = debatePoured ?? false,
        guest = guest ?? false;
 
   factory TableView({
@@ -109,6 +119,10 @@ abstract class TableView
     required int startedMs,
     int? endsMs,
     required bool paused,
+    bool? waiting,
+    int? moreCount,
+    int? enoughCount,
+    bool? myMore,
     int? stepStartedMs,
     int? stepEndsMs,
     _ix72jbte.TopicCard? topic,
@@ -124,6 +138,8 @@ abstract class TableView
     List<int>? myKeeps,
     required int keptCount,
     _isaxhi7j.PlanShape? shape,
+    List<_isaxhi7j.PlanShape>? tied,
+    bool? byLot,
     required Map<String, int> shapeVotes,
     _isaxhi7j.PlanShape? myShape,
     int? planId,
@@ -175,6 +191,14 @@ abstract class TableView
       startedMs: jsonSerialization['startedMs'] as int,
       endsMs: jsonSerialization['endsMs'] as int?,
       paused: _is.BoolJsonExtension.fromJson(jsonSerialization['paused']),
+      waiting: jsonSerialization['waiting'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['waiting']),
+      moreCount: jsonSerialization['moreCount'] as int?,
+      enoughCount: jsonSerialization['enoughCount'] as int?,
+      myMore: jsonSerialization['myMore'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['myMore']),
       stepStartedMs: jsonSerialization['stepStartedMs'] as int?,
       stepEndsMs: jsonSerialization['stepEndsMs'] as int?,
       topic: jsonSerialization['topic'] == null
@@ -214,6 +238,14 @@ abstract class TableView
           : _isaxhi7j.PlanShape.fromJson(
               (jsonSerialization['shape'] as String),
             ),
+      tied: jsonSerialization['tied'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<List<_isaxhi7j.PlanShape>>(
+              jsonSerialization['tied'],
+            ),
+      byLot: jsonSerialization['byLot'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['byLot']),
       shapeVotes: _iz5htk8q.Protocol().deserialize<Map<String, int>>(
         jsonSerialization['shapeVotes'],
       ),
@@ -320,6 +352,14 @@ abstract class TableView
 
   bool paused;
 
+  bool waiting;
+
+  int moreCount;
+
+  int enoughCount;
+
+  bool? myMore;
+
   int? stepStartedMs;
 
   int? stepEndsMs;
@@ -349,6 +389,10 @@ abstract class TableView
   int keptCount;
 
   _isaxhi7j.PlanShape? shape;
+
+  List<_isaxhi7j.PlanShape>? tied;
+
+  bool byLot;
 
   Map<String, int> shapeVotes;
 
@@ -427,6 +471,10 @@ abstract class TableView
     int? startedMs,
     int? endsMs,
     bool? paused,
+    bool? waiting,
+    int? moreCount,
+    int? enoughCount,
+    bool? myMore,
     int? stepStartedMs,
     int? stepEndsMs,
     _ix72jbte.TopicCard? topic = const _UndefinedTableView$topic(),
@@ -442,6 +490,9 @@ abstract class TableView
     List<int>? myKeeps = const _is.$UndefinedList<int>(),
     int? keptCount,
     _isaxhi7j.PlanShape? shape,
+    List<_isaxhi7j.PlanShape>? tied =
+        const _is.$UndefinedList<_isaxhi7j.PlanShape>(),
+    bool? byLot,
     Map<String, int>? shapeVotes,
     _isaxhi7j.PlanShape? myShape,
     int? planId,
@@ -490,6 +541,10 @@ abstract class TableView
       'startedMs': startedMs,
       if (endsMs != null) 'endsMs': endsMs,
       'paused': paused,
+      'waiting': waiting,
+      'moreCount': moreCount,
+      'enoughCount': enoughCount,
+      if (myMore != null) 'myMore': myMore,
       if (stepStartedMs != null) 'stepStartedMs': stepStartedMs,
       if (stepEndsMs != null) 'stepEndsMs': stepEndsMs,
       if (topic != null) 'topic': topic?.toJson(),
@@ -505,6 +560,8 @@ abstract class TableView
       if (myKeeps != null) 'myKeeps': myKeeps?.toJson(),
       'keptCount': keptCount,
       if (shape != null) 'shape': shape?.toJson(),
+      if (tied != null) 'tied': tied?.toJson(valueToJson: (v) => v.toJson()),
+      'byLot': byLot,
       'shapeVotes': shapeVotes.toJson(),
       if (myShape != null) 'myShape': myShape?.toJson(),
       if (planId != null) 'planId': planId,
@@ -555,6 +612,10 @@ abstract class TableView
       'startedMs': startedMs,
       if (endsMs != null) 'endsMs': endsMs,
       'paused': paused,
+      'waiting': waiting,
+      'moreCount': moreCount,
+      'enoughCount': enoughCount,
+      if (myMore != null) 'myMore': myMore,
       if (stepStartedMs != null) 'stepStartedMs': stepStartedMs,
       if (stepEndsMs != null) 'stepEndsMs': stepEndsMs,
       if (topic != null) 'topic': topic?.toJsonForProtocol(),
@@ -570,6 +631,8 @@ abstract class TableView
       if (myKeeps != null) 'myKeeps': myKeeps?.toJson(),
       'keptCount': keptCount,
       if (shape != null) 'shape': shape?.toJson(),
+      if (tied != null) 'tied': tied?.toJson(valueToJson: (v) => v.toJson()),
+      'byLot': byLot,
       'shapeVotes': shapeVotes.toJson(),
       if (myShape != null) 'myShape': myShape?.toJson(),
       if (planId != null) 'planId': planId,
@@ -656,6 +719,10 @@ class _TableViewImpl extends TableView {
     required int startedMs,
     int? endsMs,
     required bool paused,
+    bool? waiting,
+    int? moreCount,
+    int? enoughCount,
+    bool? myMore,
     int? stepStartedMs,
     int? stepEndsMs,
     _ix72jbte.TopicCard? topic,
@@ -671,6 +738,8 @@ class _TableViewImpl extends TableView {
     List<int>? myKeeps,
     required int keptCount,
     _isaxhi7j.PlanShape? shape,
+    List<_isaxhi7j.PlanShape>? tied,
+    bool? byLot,
     required Map<String, int> shapeVotes,
     _isaxhi7j.PlanShape? myShape,
     int? planId,
@@ -715,6 +784,10 @@ class _TableViewImpl extends TableView {
          startedMs: startedMs,
          endsMs: endsMs,
          paused: paused,
+         waiting: waiting,
+         moreCount: moreCount,
+         enoughCount: enoughCount,
+         myMore: myMore,
          stepStartedMs: stepStartedMs,
          stepEndsMs: stepEndsMs,
          topic: topic,
@@ -730,6 +803,8 @@ class _TableViewImpl extends TableView {
          myKeeps: myKeeps,
          keptCount: keptCount,
          shape: shape,
+         tied: tied,
+         byLot: byLot,
          shapeVotes: shapeVotes,
          myShape: myShape,
          planId: planId,
@@ -780,6 +855,10 @@ class _TableViewImpl extends TableView {
     int? startedMs,
     Object? endsMs = _Undefined,
     bool? paused,
+    bool? waiting,
+    int? moreCount,
+    int? enoughCount,
+    Object? myMore = _Undefined,
     Object? stepStartedMs = _Undefined,
     Object? stepEndsMs = _Undefined,
     _ix72jbte.TopicCard? topic = const _UndefinedTableView$topic(),
@@ -795,6 +874,9 @@ class _TableViewImpl extends TableView {
     List<int>? myKeeps = const _is.$UndefinedList<int>(),
     int? keptCount,
     Object? shape = _Undefined,
+    List<_isaxhi7j.PlanShape>? tied =
+        const _is.$UndefinedList<_isaxhi7j.PlanShape>(),
+    bool? byLot,
     Map<String, int>? shapeVotes,
     Object? myShape = _Undefined,
     Object? planId = _Undefined,
@@ -840,6 +922,10 @@ class _TableViewImpl extends TableView {
       startedMs: startedMs ?? this.startedMs,
       endsMs: endsMs is int? ? endsMs : this.endsMs,
       paused: paused ?? this.paused,
+      waiting: waiting ?? this.waiting,
+      moreCount: moreCount ?? this.moreCount,
+      enoughCount: enoughCount ?? this.enoughCount,
+      myMore: myMore is bool? ? myMore : this.myMore,
       stepStartedMs: stepStartedMs is int? ? stepStartedMs : this.stepStartedMs,
       stepEndsMs: stepEndsMs is int? ? stepEndsMs : this.stepEndsMs,
       topic: topic is _is.UndefinedSentinel ? this.topic?.copyWith() : topic,
@@ -858,6 +944,10 @@ class _TableViewImpl extends TableView {
           : myKeeps,
       keptCount: keptCount ?? this.keptCount,
       shape: shape is _isaxhi7j.PlanShape? ? shape : this.shape,
+      tied: tied is _is.UndefinedSentinel
+          ? this.tied?.map((e0) => e0).toList()
+          : tied,
+      byLot: byLot ?? this.byLot,
       shapeVotes:
           shapeVotes ??
           this.shapeVotes.map(

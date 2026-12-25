@@ -34,6 +34,7 @@ class TablePage extends ConsumerWidget {
       // The lobby and the topic page show the line themselves.
       if (b.notice != null &&
           b.notice != a.notice &&
+          b.phase != Phase.closed &&
           b.phase.index > Phase.topic.index) {
         toast(sheetContext(context), b.notice!);
       }
@@ -66,12 +67,13 @@ class TablePage extends ConsumerWidget {
       onPopInvokedWithResult: (did, _) {
         if (!did) leaveSheet(context, v);
       },
-      child: Ticking((context) => v.paused ? _Paused(v) : _phase(v, link)),
+      child: Ticking((context) => v.paused ? PausedPage(v) : _phase(v, link)),
     );
   }
 
   Widget _phase(TableView v, Link link) => switch (v.phase) {
     _ when v.guest => GuestPage(v, link.caption),
+    _ when signOf(v) != null => SignPage(v, signOf(v)!),
     Phase.lobby => LobbyPage(v),
     Phase.topic when v.debate != null => DebateSidesPage(v),
     Phase.topic when v.fix != null => FixPage(v),
@@ -87,18 +89,98 @@ class TablePage extends ConsumerWidget {
     Phase.ownPour => OwnPourPage(v),
     Phase.result when v.debate != null => DebateResultPage(v),
     Phase.result => ResultPages(v, key: ValueKey(v.round)),
-    Phase.closed => const _Closed(),
+    Phase.closed => ClosedPage(v),
   };
 }
 
-class _Closed extends StatelessWidget {
-  const _Closed();
+/// For its first moments every page says what happens now, and why. The server
+/// starts the clock after it.
+(String, String)? signOf(TableView v) =>
+    v.debate != null || v.paused || v.startedMs + 2500 <= serverNow()
+    ? null
+    : signFor(v);
+
+(String, String)? signFor(TableView v) {
+  final secs = ((v.endsMs ?? 0) - v.startedMs) ~/ 1000 - 2;
+  final time = secs < 120 ? '$secs seconds' : '${secs ~/ 60} minutes';
+  final votes = v.shapeVotes[v.shape?.name] ?? 0;
+  String name(PlanShape? s) => shapes[s]?.$2 ?? '';
+  return switch (v.phase) {
+    Phase.think => ('THINK ALONE', 'Write what you would say. It is private.'),
+
+    Phase.talk => ('LET US TALK', 'One at a time, $time together'),
+    Phase.pick => ('KEEP THREE', 'The talk is over. Which ideas go on?'),
+    Phase.shape when v.tied != null => (
+      'EQUAL!',
+      '${v.tied!.map(name).join(' or ')}? Vote once more',
+    ),
+    Phase.shape => ('WHAT SHALL WE MAKE?', 'Most votes win'),
+    Phase.make when v.notYetUsed => ('NOT YET', 'Thirty more seconds'),
+    Phase.make when v.fix != null => ('MEND IT', 'You have $time'),
+    Phase.make => (
+      name(v.shape).toUpperCase(),
+      v.byLot
+          ? 'Equal again, so a coin chose it'
+          : votes == 0
+          ? 'Nobody voted, so we take the usual one'
+          : '$votes of ${v.seats.length} chose it',
+    ),
+    Phase.seal => ('READ IT', 'Then seal it, or say not yet'),
+    _ => null,
+  };
+}
+
+class SignPage extends StatelessWidget {
+  const SignPage(this.v, this.sign, {super.key});
+  final TableView v;
+  final (String, String) sign;
+  @override
+  Widget build(BuildContext context) => Page56(
+    sky: switch (v.phase) {
+      Phase.think => Sky.dawn,
+      Phase.talk => Sky.sunny,
+      _ => Sky.sunset,
+    },
+    floor: 40,
+    head: Bar('', left: const SizedBox(), right: StopBtn(v)),
+    children: [
+      const Gap(4),
+      if (v.phase == Phase.make && v.shape != null && !v.notYetUsed)
+        Center(child: Pic(shapes[v.shape]!.$1, 22))
+      else
+        const Gap(22),
+      const Gap(3),
+      Semantics(
+        liveRegion: true,
+        child: PopIn(child: Shout(sign.$1, 11, color: c050)),
+      ),
+      const Gap(2),
+      Mid(sign.$2, F.md, slab: true),
+      const Gap(2),
+      Round(
+        50,
+        r: 13,
+        ring: 18.5,
+        seats: sitters(v.seats),
+        onTap: (i) => chairSheet(context, v, v.seats[i]),
+      ),
+    ],
+  );
+}
+
+class ClosedPage extends StatelessWidget {
+  const ClosedPage(this.v, {super.key});
+  final TableView v;
   @override
   Widget build(BuildContext context) => Page56(
     sky: Sky.starry,
     floor: 46,
     back: (p) => p.sideTable(28, 72, 20),
-    children: const [Gap(18), Mid('Good night', F.hu, slab: true)],
+    children: [
+      const Gap(18),
+      const Mid('Good night', F.hu, slab: true),
+      if (v.notice != null) ...[const Gap(3), Mid(v.notice!, F.bd, w: 700)],
+    ],
     foot: [Btn('BACK TO THE TERRACE', () => Navigator.of(context).pop())],
   );
 }
@@ -134,8 +216,8 @@ class _Lost extends StatelessWidget {
   );
 }
 
-class _Paused extends StatelessWidget {
-  const _Paused(this.v);
+class PausedPage extends StatelessWidget {
+  const PausedPage(this.v, {super.key});
   final TableView v;
   @override
   Widget build(BuildContext context) => Page56(
@@ -150,10 +232,28 @@ class _Paused extends StatelessWidget {
         seats: sitters(v.seats),
         onTap: (i) => chairSheet(context, v, v.seats[i]),
       ),
-      Mid('${v.nameOf(v.hostId)} stopped the clock', F.md, slab: true),
+      if (v.waiting) ...[
+        Mid(
+          'Waiting for ${v.seats.where((s) => !s.online && s.playerId != v.meId).map((s) => s.nickname).join(' and ')}',
+          F.md,
+          slab: true,
+        ),
+        const Gap(1.5),
+        const Mid(
+          'Their line fell. The clock stands still for three minutes.',
+          F.sm,
+          w: 700,
+        ),
+      ] else
+        Mid(
+          '${v.nameOf(v.hostId)} stopped the clock',
+          F.md,
+          slab: true,
+        ),
     ],
     foot: [
-      if (v.iHost) Btn('CARRY ON', () => client.sitting.resume(v.sittingId)),
+      if (v.iHost && !v.waiting)
+        Btn('CARRY ON', () => client.sitting.resume(v.sittingId)),
     ],
   );
 }

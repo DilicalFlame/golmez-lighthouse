@@ -56,11 +56,17 @@ class PickPage extends StatefulWidget {
 
 class _PickPageState extends State<PickPage> {
   final _keep = <int>{};
+  bool _sent = false;
   @override
   Widget build(BuildContext context) {
     final v = widget.v;
-    final sent = v.myKeeps != null;
+    final sent = v.myKeeps != null || _sent;
     final most = min(3, v.chits.length);
+    // What is picked counts, also when nobody pressed the button in time.
+    if (!sent && _keep.isNotEmpty && v.secondsLeft(v.endsMs) < 1.5) {
+      _sent = true;
+      client.plan.keep(v.sittingId, _keep.toList()).ignore();
+    }
     return Page56(
       sky: Sky.sunset,
       head: Clock(
@@ -98,79 +104,122 @@ class _PickPageState extends State<PickPage> {
   }
 }
 
+/// One thing to vote for, with a dot for every vote.
+class Ballot extends StatelessWidget {
+  const Ballot(
+    this.icon,
+    this.name,
+    this.what, {
+    super.key,
+    required this.votes,
+    required this.mine,
+    required this.onTap,
+  });
+  final FaIconData icon;
+  final String name, what;
+  final int votes;
+  final bool mine;
+  final Future<void> Function() onTap;
+
+  @override
+  Widget build(BuildContext context) => Pan(
+    color: mine ? h400 : c050,
+    selected: mine,
+    label: '$name. $what. $votes votes',
+    onTap: onTap,
+    pad: const EdgeInsets.fromLTRB(1, 3, 1, 1.6),
+    child: Builder(
+      builder: (context) => Column(
+        spacing: 1.2 * context.u,
+        children: [
+          Pic(icon, 10),
+          Tx.al(name, F.bd),
+          Tx(what, F.cap, w: 700, color: h800),
+          SizedBox(
+            height: 2.4 * context.u,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 0.6 * context.u,
+              children: [
+                for (var i = 0; i < votes; i++)
+                  CircleAvatar(
+                    radius: 0.9 * context.u,
+                    backgroundColor: context.c.j600,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// How the vote stands, in words.
+String shapeStand(TableView v) {
+  final most = v.shapeVotes.values.fold(0, max);
+  if (most == 0) return 'TAP ONE';
+  final top = shapes.entries.where((e) => v.shapeVotes[e.key.name] == most);
+  return top.length > 1
+      ? 'EQUAL SO FAR'
+      : '${top.single.value.$2.toUpperCase()} LEADS, '
+            '$most OF ${v.seats.length}';
+}
+
 class ShapePage extends StatelessWidget {
   const ShapePage(this.v, {super.key});
   final TableView v;
   @override
   Widget build(BuildContext context) {
-    final all = shapes.entries.toList();
-    final top = v.shapeVotes.values.fold(0, max);
+    final tied = v.tied;
+    final all = [
+      for (final e in shapes.entries)
+        if (tied == null || tied.contains(e.key)) e,
+    ];
     return Page56(
       sky: Sky.sunset,
       head: Clock(
-        'CHOOSE',
+        tied == null ? 'CHOOSE' : 'CHOOSE AGAIN',
         v.secondsLeft(v.endsMs),
         _whole(v),
         right: StopBtn(v),
       ),
       children: [
-        const Mid('What shall we make?', F.md, slab: true),
+        Mid(
+          tied == null ? 'What shall we make?' : 'It is equal between these',
+          F.md,
+          slab: true,
+        ),
         const Gap(2),
-        for (var r = 0; r < 3; r++)
+        for (var r = 0; r < all.length; r += 2)
           Builder(
             builder: (context) => Padding(
               padding: EdgeInsets.only(bottom: 1.2 * context.u),
               child: Row(
                 spacing: 2 * context.u,
                 children: [
-                  for (final e in all.sublist(r * 2, r * 2 + 2))
+                  for (final e in all.skip(r).take(2))
                     Expanded(
-                      child: Pan(
-                        color: v.myShape == e.key ? h400 : c050,
-                        selected: v.myShape == e.key,
-                        label:
-                            '${e.value.$2}. ${e.value.$3}. ${v.shapeVotes[e.key.name] ?? 0} votes',
+                      child: Ballot(
+                        e.value.$1,
+                        e.value.$2,
+                        e.value.$3,
+                        votes: v.shapeVotes[e.key.name] ?? 0,
+                        mine: v.myShape == e.key,
                         onTap: () =>
                             client.plan.chooseShape(v.sittingId, e.key),
-                        pad: const EdgeInsets.fromLTRB(1, 3, 1, 1.6),
-                        child: Builder(
-                          builder: (context) => Column(
-                            spacing: 1.2 * context.u,
-                            children: [
-                              Pic(e.value.$1, 10),
-                              Tx.al(e.value.$2, F.bd),
-                              Tx(e.value.$3, F.cap, w: 700, color: h800),
-                              SizedBox(
-                                height: 2.4 * context.u,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  spacing: 0.6 * context.u,
-                                  children: [
-                                    for (
-                                      var i = 0;
-                                      i < (v.shapeVotes[e.key.name] ?? 0);
-                                      i++
-                                    )
-                                      CircleAvatar(
-                                        radius: 0.9 * context.u,
-                                        backgroundColor: context.c.j600,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
                     ),
                 ],
               ),
             ),
           ),
+        if (tied != null) ...[
+          const Gap(2),
+          const Mid('If it is equal again, a coin decides.', F.sm, w: 700),
+        ],
       ],
-      foot: [
-        Btn(top == 0 ? 'TAP ONE' : '$top OF ${v.seats.length} AGREE', null),
-      ],
+      foot: [Btn(shapeStand(v), null)],
     );
   }
 }

@@ -2971,6 +2971,24 @@ class Endpoints extends _is.EndpointDispatch {
                     params['noteId'],
                   ),
         ),
+        'more': _is.MethodConnector(
+          name: 'more',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['talk'] as _ic4y6mmn.TalkEndpoint).more(
+                session,
+                params['sittingId'],
+              ),
+        ),
         'stepOut': _is.MethodConnector(
           name: 'stepOut',
           params: {

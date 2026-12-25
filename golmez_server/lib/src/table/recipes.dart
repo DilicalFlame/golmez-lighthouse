@@ -11,7 +11,7 @@ class Recipe {
     required this.make,
     required this.seal,
     this.pour = 8,
-    this.shape = 12,
+    this.shape = 15,
   });
 
   final int topic, think, talk, turn, pour, pick, shape, make, seal;
@@ -25,19 +25,19 @@ class Recipe {
       talk: 60,
       turn: 12,
       pour: 5,
-      pick: 10,
-      shape: 6,
+      pick: 15,
+      shape: 10,
       make: 40,
-      seal: 5,
+      seal: 10,
     ),
     Pace.quick => const Recipe(
       topic: 15,
       think: 20,
       talk: 120,
       turn: 20,
-      pick: 20,
+      pick: 25,
       make: 90,
-      seal: 10,
+      seal: 20,
     ),
     Pace.full => const Recipe(
       topic: 30,
@@ -46,7 +46,7 @@ class Recipe {
       turn: 45,
       pick: 60,
       make: 300,
-      seal: 15,
+      seal: 30,
     ),
     Pace.deep => const Recipe(
       topic: 60,
@@ -55,7 +55,7 @@ class Recipe {
       turn: 90,
       pick: 120,
       make: 900,
-      seal: 30,
+      seal: 45,
     ),
   };
 }

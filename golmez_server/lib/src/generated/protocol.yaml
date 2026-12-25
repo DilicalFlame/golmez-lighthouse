@@ -147,6 +147,7 @@ sitting:
   - makeRound:
 talk:
   - askToSpeak:
+  - more:
   - stepOut:
   - saveNote:
   - done:

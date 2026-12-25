@@ -15,6 +15,10 @@ fields:
   startedMs: int
   endsMs: int?
   pausedMs: int?
+  ### Paused because fewer than two people are connected.
+  waiting: bool, default=false
+  ### Minutes the table gave itself after the bell.
+  bells: int, default=0
   stepStartedMs: int?
   stepEndsMs: int?
   minutesAdded: int, default=0
@@ -31,6 +35,9 @@ fields:
   pours: List<PourEntry>
   chits: List<ChitView>
   shape: PlanShape?
+  ### The shapes of a second vote, and whether a coin had to decide.
+  tied: List<PlanShape>?
+  byLot: bool, default=false
   planId: int?
   pieces: List<PlanPiece>
   holds: List<Hold>

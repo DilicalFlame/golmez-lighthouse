@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:golmez_client/golmez_client.dart';
 
 import '../client.dart';
@@ -9,6 +10,7 @@ import '../table/link.dart';
 import '../table/mic.dart';
 import 'arrive.dart';
 import 'kinds.dart';
+import 'make.dart';
 import 'open.dart';
 import 'table_page.dart';
 
@@ -35,12 +37,14 @@ class TalkPage extends StatelessWidget {
       TalkStep.pouring when mine || v.myPour != null => _Waiting(v),
       TalkStep.pouring => PourPage(v, caption, key: ValueKey(v.turn!.id)),
       TalkStep.answer => _Answer(v),
+      TalkStep.bell => BellPage(v),
       _ => _Listening(v, caption),
     };
   }
 }
 
-/// The clock of this turn while someone speaks, else of the whole talk.
+/// The clock of this turn while someone speaks, else of the whole talk. What
+/// is left of the whole talk always stands under it.
 Widget talkClock(TableView v) {
   final turn = v.stepEndsMs != null && v.step != TalkStep.open;
   final name = switch (v.step) {
@@ -48,14 +52,122 @@ Widget talkClock(TableView v) {
     TalkStep.speaking => v.nameOf(v.turn!.playerId).toUpperCase(),
     TalkStep.pouring => 'POURING',
     TalkStep.answer => 'POURED',
+    TalkStep.bell => 'THE TIME IS UP',
   };
-  return Clock(
+  final clock = Clock(
     v.turn?.byTota ?? false ? 'TOTA' : name,
     v.secondsLeft(turn ? v.stepEndsMs : v.endsMs),
     ((turn ? v.stepEndsMs! - v.stepStartedMs! : v.endsMs! - v.startedMs)) /
         1000,
     right: StopBtn(v),
     tota: v.turn?.byTota ?? false,
+  );
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [clock, TalkLeft(v)],
+  );
+}
+
+/// The time left in the whole talk, on every page of it.
+class TalkLeft extends StatelessWidget {
+  const TalkLeft(this.v, {super.key});
+  final TableView v;
+  @override
+  Widget build(BuildContext context) {
+    final left = v.secondsLeft(v.endsMs), s = left.ceil();
+    final time = '${s ~/ 60}:${'${s % 60}'.padLeft(2, '0')}';
+    final words = v.step == TalkStep.bell
+        ? 'More talk, or the plan?'
+        : s > 0
+        ? v.step == TalkStep.open
+              ? '${v.enoughCount} of ${v.seats.length} have said enough'
+              : s <= 30
+              ? 'Last $time of the talk'
+              : '$time of the talk left'
+        : v.line.isNotEmpty
+        ? 'Time is up. The line still speaks'
+        : 'Time is up. This is the last turn';
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        12.4 * context.u,
+        0,
+        12.4 * context.u,
+        1.2 * context.u,
+      ),
+      child: Row(
+        spacing: 2 * context.u,
+        children: [
+          if (v.step != TalkStep.open && s > 0)
+            Expanded(
+              child: Meter(
+                (left * 1000 / max(1, v.endsMs! - v.startedMs)).clamp(0, 1),
+                h: 2,
+                color: s <= 30 ? tBad : h400,
+              ),
+            ),
+          Flexible(
+            flex: 3,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Tx.al(words, F.sm, color: context.soft),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The talk is never cut off: the table is asked.
+class BellPage extends StatelessWidget {
+  const BellPage(this.v, {super.key});
+  final TableView v;
+  @override
+  Widget build(BuildContext context) => Page56(
+    sky: Sky.sunset,
+    floor: 32,
+    head: talkClock(v),
+    children: [
+      Round(
+        46,
+        r: 12.5,
+        ring: 18,
+        seats: sitters(v.seats),
+        onTap: (i) => chairSheet(context, v, v.seats[i]),
+        badge: (i) => v.seats[i].ready ? const Plate('ENOUGH') : null,
+      ),
+      const Mid('Has everyone said enough?', F.ti, slab: true),
+      const Gap(3),
+      Builder(
+        builder: (context) => Row(
+          spacing: 2 * context.u,
+          children: [
+            Expanded(
+              child: Ballot(
+                FontAwesomeIcons.clock,
+                'Keep talking',
+                'One more minute',
+                votes: v.moreCount,
+                mine: v.myMore == true,
+                onTap: () => client.talk.more(v.sittingId),
+              ),
+            ),
+            Expanded(
+              child: Ballot(
+                FontAwesomeIcons.diagramProject,
+                'Make the plan',
+                'I have said enough',
+                votes: v.enoughCount,
+                mine: v.myMore == false,
+                onTap: () => client.sitting.ready(v.sittingId, true),
+              ),
+            ),
+          ],
+        ),
+      ),
+      const Gap(2),
+      const Mid('Equal means one more minute.', F.sm, w: 700),
+    ],
   );
 }
 
@@ -215,6 +327,12 @@ class _Listening extends StatelessWidget {
                   Btn.bone('I would rather type', () => typeSheet(context, v)),
             ),
         ],
+        // The talk ends early only when everybody says so.
+        if (!waiting && !offered && v.step == TalkStep.open)
+          Quiet(
+            v.me!.ready ? 'Wait, I have more to say' : 'I have said enough',
+            () => client.sitting.ready(id, !v.me!.ready),
+          ),
       ],
     );
   }
@@ -354,10 +472,16 @@ class _Typing extends StatefulWidget {
 }
 
 class _TypingState extends State<_Typing> {
-  final _text = TextEditingController();
+  /// Words not sent yet outlive the sheet, for when it is closed by mistake or
+  /// by the table moving on.
+  static (int, String) _draft = (0, '');
+  late final _text = TextEditingController(
+    text: _draft.$1 == widget.v.sittingId ? _draft.$2 : '',
+  );
   ChitKind _kind = ChitKind.idea;
   @override
   void dispose() {
+    _draft = (widget.v.sittingId, _text.text);
     _text.dispose();
     super.dispose();
   }
@@ -366,6 +490,18 @@ class _TypingState extends State<_Typing> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      Consumer(
+        builder: (context, ref, _) => Ticking((context) {
+          final v = ref.read(tableProvider(widget.v.sittingId)).view;
+          return v?.step == TalkStep.bell && v?.phase == Phase.talk
+              ? Note(
+                  'The time is up. Send it in '
+                  '${v!.secondsLeft(v.stepEndsMs).ceil()} and it still counts.',
+                  icon: FontAwesomeIcons.clock,
+                )
+              : const SizedBox();
+        }),
+      ),
       Mid(
         widget.on == null ? 'Type your turn' : 'Build on “${widget.on!.text}”',
         F.md,
@@ -396,6 +532,7 @@ class _TypingState extends State<_Typing> {
                     _text.text,
                     widget.on?.id,
                   );
+                  _text.clear();
                   if (context.mounted) shut(context);
                 },
         ),
@@ -677,11 +814,17 @@ class _PourPageState extends State<PourPage> {
     return Page56(
       sky: Sky.sunny,
       floor: 30,
-      head: Clock(
-        'POUR FOR ${who.toUpperCase()}',
-        v.secondsLeft(v.stepEndsMs),
-        (v.stepEndsMs! - v.stepStartedMs!) / 1000,
-        right: StopBtn(v),
+      head: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Clock(
+            'POUR FOR ${who.toUpperCase()}',
+            v.secondsLeft(v.stepEndsMs),
+            (v.stepEndsMs! - v.stepStartedMs!) / 1000,
+            right: StopBtn(v),
+          ),
+          if (v.debate == null) TalkLeft(v),
+        ],
       ),
       children: [
         const Gap(6),

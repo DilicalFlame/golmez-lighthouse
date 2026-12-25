@@ -9,6 +9,20 @@ import 'topics.dart';
 
 const maxSeats = 8;
 const _chairHeldMs = 60000;
+
+/// When the table would be left with one person, it waits longer for the rest.
+const _tableHeldMs = 180000;
+
+/// A line that falls for a moment is not somebody leaving.
+const _blinkMs = 5000;
+const _bellMs = 15000;
+const _minuteMs = 60000;
+
+/// Every page after the topic opens with a sign that says what happens now.
+const _signMs = 2500;
+
+/// After everybody has voted there is a moment to change one's mind.
+const _settleMs = 3000;
 const _chairsMoveMs = 600000;
 const _offerAfterMs = 10000;
 const _answerMs = 4000;
@@ -87,7 +101,9 @@ class TableEngine {
 
   Recipe get recipe => Recipe.of(s.rules.pace);
   Iterable<SeatState> get _here => s.seats.where((x) => !x.left);
-  Iterable<SeatState> get _active => _here.where((x) => x.online);
+  Iterable<SeatState> get _active => _here.where(
+    (x) => x.online || (x.awayMs != null && now() - x.awayMs! < _blinkMs),
+  );
 
   SeatState? seatOf(int? playerId) =>
       _here.where((x) => x.playerId == playerId).firstOrNull;
@@ -453,7 +469,11 @@ class TableEngine {
         ..notice = '${seat.nickname} left. ${next.nickname} is the host now.';
     }
     const between = {Phase.lobby, Phase.result, Phase.closed};
-    if (_here.length == 1 && !between.contains(s.phase)) return _close();
+    if (_here.length == 1 && !between.contains(s.phase)) {
+      s.notice =
+          '${seat.nickname} left, and one person cannot be a round table.';
+      return _close();
+    }
     if (s.debate case final d?) {
       // An empty side in the topic phase can be taken by somebody else.
       if (s.phase == Phase.topic) {
@@ -805,9 +825,20 @@ class TableEngine {
   // --------------------------------------------------------------- clock
 
   void ready(int me) {
-    _seat(me).ready = true;
-    _in({Phase.topic, Phase.think, Phase.make});
+    final seat = _seat(me);
+    _in({Phase.topic, Phase.think, Phase.talk, Phase.make});
     final d = s.debate;
+    if (s.phase == Phase.talk) {
+      // "I have said enough". The clock ends the talk once everybody has.
+      if (d != null) _no('wrong_phase');
+      seat.ready = true;
+      if (s.step == TalkStep.bell) {
+        seat.more = false;
+        _maybeEndBell(now());
+      }
+      return _changed();
+    }
+    seat.ready = true;
     final all = d == null
         ? _active.every((x) => x.ready)
         : [d.aId, d.bId].every((id) => seatOf(id)?.ready ?? false);
@@ -827,7 +858,8 @@ class TableEngine {
     if (s.minutesAdded >= 2) _no('limit_reached', 'Two extra minutes at most.');
     s
       ..minutesAdded += 1
-      ..endsMs = s.endsMs! + 60000;
+      ..endsMs = max(s.endsMs!, now()) + _minuteMs;
+    if (s.step == TalkStep.bell) _openFloor();
     _changed();
   }
 
@@ -840,6 +872,7 @@ class TableEngine {
 
   void resume(int me) {
     _host(me);
+    if (s.waiting) _no('need_two', 'We wait until two people are here.');
     _resume();
   }
 
@@ -864,6 +897,7 @@ class TableEngine {
     int? on(int? t) => t == null ? null : t + d;
     s
       ..pausedMs = null
+      ..waiting = false
       ..startedMs += d
       ..endsMs = on(s.endsMs)
       ..stepStartedMs = on(s.stepStartedMs)
@@ -873,10 +907,16 @@ class TableEngine {
   }
 
   void _enter(Phase phase, int? seconds) {
+    final sign =
+        (phase != s.phase || phase == Phase.shape) &&
+        phase.index >= Phase.think.index &&
+        phase.index <= Phase.seal.index;
     s
       ..phase = phase
       ..startedMs = now()
-      ..endsMs = seconds == null ? null : now() + seconds * 1000
+      ..endsMs = seconds == null
+          ? null
+          : now() + seconds * 1000 + (sign ? _signMs : 0)
       ..stepStartedMs = null
       ..stepEndsMs = null;
     for (final x in s.seats) {
@@ -912,8 +952,9 @@ class TableEngine {
         _fillTray();
         _toPage();
       case Phase.shape:
-        _chooseShape();
-        _enter(Phase.make, recipe.make);
+        _chooseShape()
+            ? _enter(Phase.make, recipe.make)
+            : _enter(Phase.shape, recipe.shape);
       case Phase.make:
         s.holds = [];
         for (final x in s.seats) {
@@ -958,7 +999,9 @@ class TableEngine {
     final t = now();
     var changed = false;
     for (final x in _here.toList()) {
-      if (!x.online && x.awayMs != null && t - x.awayMs! >= _chairHeldMs) {
+      if (!x.online &&
+          x.awayMs != null &&
+          t - x.awayMs! >= (s.waiting ? _tableHeldMs : _chairHeldMs)) {
         _drop(x);
         changed = true;
       }
@@ -968,6 +1011,17 @@ class TableEngine {
       (g) => g.awayMs != null && t - g.awayMs! >= _chairHeldMs,
     );
     changed = changed || near != s.guests?.length;
+    // One person alone is not the table: the clock waits for the others.
+    final live =
+        s.phase.index >= Phase.topic.index && s.phase.index <= Phase.seal.index;
+    if (live && s.pausedMs == null && _active.length < 2) {
+      s
+        ..pausedMs = t
+        ..waiting = true;
+      changed = true;
+    } else if (s.waiting && (_active.length >= 2 || !live)) {
+      _resume();
+    }
     if (s.phase == Phase.closed || s.pausedMs != null) {
       if (changed) _changed();
       return;
@@ -1034,12 +1088,18 @@ class TableEngine {
   bool _tickTalk(int t) {
     switch (s.step) {
       case TalkStep.open:
-        if (t >= s.endsMs!) {
-          _next();
-          return true;
-        }
+        // Whoever stands in the line gets their turn, also after the time.
         if (s.line.isNotEmpty) {
           _startTurn(s.line.removeAt(0));
+          return true;
+        }
+        if (t >= s.endsMs!) {
+          // The tables of a hall wait for each other: one more minute at most.
+          s.hallId != null && s.bells > 0 ? _next() : _ringBell();
+          return true;
+        }
+        if (_active.every((x) => x.ready)) {
+          _next();
           return true;
         }
         if (t - s.idleMs! < _offerAfterMs) return false;
@@ -1064,7 +1124,67 @@ class TableEngine {
         if (t < s.stepEndsMs!) return false;
         _openFloor();
         return true;
+      case TalkStep.bell:
+        return _maybeEndBell(t);
     }
+  }
+
+  void _ringBell() {
+    for (final x in s.seats) {
+      x.more = x.ready ? false : null; // they have said so already
+    }
+    s
+      ..offerTo = null
+      ..step = TalkStep.bell
+      ..stepStartedMs = now()
+      ..stepEndsMs = now() + _bellMs;
+  }
+
+  void moreTalk(int me) {
+    final seat = _seat(me);
+    _in({Phase.talk});
+    if (s.step != TalkStep.bell) _no('wrong_phase');
+    seat
+      ..more = true
+      ..ready = false;
+    _maybeEndBell(now());
+    _changed();
+  }
+
+  /// A tie goes on talking, so nobody is cut off. Silence makes the plan.
+  bool _maybeEndBell(int t) {
+    if (t < s.stepEndsMs! && _active.any((x) => x.more == null)) return false;
+    final more = _active.where((x) => x.more == true).length;
+    final enough = _active.where((x) => x.more == false).length;
+    if (more == 0 || more < enough) {
+      _next();
+      return true;
+    }
+    for (final x in s.seats) {
+      x.ready = false;
+    }
+    s
+      ..bells += 1
+      ..startedMs =
+          t -
+          _signMs // no sign: the same page goes on
+      ..endsMs = t + _minuteMs
+      ..notice = 'One more minute.';
+    _openFloor();
+    return true;
+  }
+
+  /// Asking at the bell is a wish to go on. After the time and before the bell
+  /// nobody new joins the line, or it would never end.
+  void _stillOpen(SeatState seat) {
+    if (s.step == TalkStep.bell) {
+      s.bells += 1;
+      _openFloor();
+    } else if (now() >= s.endsMs! &&
+        !s.line.any((l) => l.playerId == seat.playerId)) {
+      _no('wrong_phase', 'The time is up. Ask for more when the bell rings.');
+    }
+    seat.ready = false;
   }
 
   /// Fewest turns so far goes first; a tie goes to whoever asked first.
@@ -1078,7 +1198,7 @@ class TableEngine {
   }
 
   void askToSpeak(int me, {int? buildOn, int? noteId}) {
-    _seat(me);
+    final seat = _seat(me);
     _in({Phase.talk});
     if (s.debate != null) _no('wrong_phase');
     if (s.rules.kind == TableKind.silent) {
@@ -1086,6 +1206,7 @@ class TableEngine {
     }
     if (s.turn?.playerId == me && s.step != TalkStep.answer) _no('own_turn');
     _checkBuild(buildOn);
+    _stillOpen(seat);
     final old = s.line.where((l) => l.playerId == me).firstOrNull;
     if (old != null) {
       old
@@ -1107,7 +1228,7 @@ class TableEngine {
   }
 
   void typeTurn(int me, ChitKind kind, String text, {int? buildOn}) {
-    _seat(me);
+    final seat = _seat(me);
     _in({Phase.talk});
     if (s.debate != null) {
       // A debater without a microphone writes the speech instead.
@@ -1123,6 +1244,7 @@ class TableEngine {
     if (s.turn?.playerId == me && s.step != TalkStep.answer) _no('own_turn');
     _checkBuild(buildOn);
     final clean = _line(text, 240);
+    _stillOpen(seat);
     s.line.removeWhere((l) => l.playerId == me);
     s.line.add(
       LineEntry(
@@ -1145,6 +1267,7 @@ class TableEngine {
   bool get totaMaySpeak =>
       s.rules.tota &&
       s.phase == Phase.talk &&
+      now() < s.endsMs! &&
       !s.lastWasTota &&
       !s.line.any((l) => l.playerId == null) &&
       (s.totaTurns + 1) * 4 <= s.turnCount + 1;
@@ -1374,21 +1497,43 @@ class TableEngine {
   }
 
   void voteShape(int me, PlanShape shape) {
-    _seat(me).shapeVote = shape;
+    final seat = _seat(me);
     _in({Phase.shape});
-    if (_active.every((x) => x.shapeVote != null)) _next();
+    if (s.tied?.contains(shape) == false) _no('wrong_phase');
+    seat.shapeVote = shape;
+    if (_active.every((x) => x.shapeVote != null)) {
+      s.endsMs = min(s.endsMs!, now() + _settleMs);
+    }
     _changed();
   }
 
-  void _chooseShape() {
+  /// False when it is a tie: then the table votes again between those. A
+  /// second tie is decided by a coin, and everybody is told so.
+  bool _chooseShape() {
     int votes(PlanShape p) => _here.where((x) => x.shapeVote == p).length;
-    final most = PlanShape.values.map(votes).reduce(max);
-    final top = PlanShape.values.where((p) => votes(p) == most).toList();
-    s.shape = top.length == 1 ? top.single : PlanShape.flowchart;
+    final all = s.tied ?? PlanShape.values;
+    final most = all.map(votes).reduce(max);
+    final top = all.where((p) => votes(p) == most).toList();
+    if (most == 0 && s.tied == null) {
+      s.shape = PlanShape.flowchart; // nobody chose anything
+    } else if (top.length == 1) {
+      s.shape = top.single;
+    } else if (s.tied == null) {
+      s.tied = top;
+      for (final x in s.seats) {
+        x.shapeVote = null;
+      }
+      return false;
+    } else {
+      s
+        ..shape = top[_random.nextInt(top.length)]
+        ..byLot = true;
+    }
     s.planId = _id();
     s.pieces = [
       PlanPiece(id: _id(), kind: PieceKind.title, text: 'Our plan', version: 1),
     ];
+    return true;
   }
 
   // ---------------------------------------------------------------- make
@@ -1657,6 +1802,9 @@ class TableEngine {
       ..pours = []
       ..chits = []
       ..shape = null
+      ..tied = null
+      ..byLot = false
+      ..bells = 0
       ..planId = null
       ..pieces = []
       ..holds = []
@@ -1682,6 +1830,7 @@ class TableEngine {
         ..topicVote = null
         ..notes = []
         ..keeps = null
+        ..more = null
         ..shapeVote = null
         ..seal = null
         ..pourChances = 0
@@ -1740,6 +1889,10 @@ class TableEngine {
       startedMs: s.startedMs,
       endsMs: s.endsMs,
       paused: s.pausedMs != null,
+      waiting: s.waiting,
+      moreCount: _active.where((x) => x.more == true).length,
+      enoughCount: _active.where((x) => x.ready).length,
+      myMore: seat?.more,
       stepStartedMs: s.stepStartedMs,
       stepEndsMs: s.stepEndsMs,
       topic: s.topic,
@@ -1762,6 +1915,8 @@ class TableEngine {
       keptCount: _active.where((x) => x.keeps != null).length,
       shape: s.shape,
       shapeVotes: votes,
+      tied: s.tied,
+      byLot: s.byLot,
       myShape: seat?.shapeVote,
       planId: s.planId,
       pieces: [

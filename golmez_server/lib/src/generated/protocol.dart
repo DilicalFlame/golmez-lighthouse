@@ -391,6 +391,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ix72jbte.TopicCard>>,
           _is.getType<List<_iniifodp.LineEntry>>,
           _is.getType<List<_i7ryelxy.PourEntry>>,
+          _is.getType<List<_isaxhi7j.PlanShape>>,
+          _is.getType<List<_isaxhi7j.PlanShape>?>,
           _is.getType<List<_i0moiy08.Hold>>,
           _is.getType<List<_ih9iep0x.Guest>>,
           _is.getType<List<_ih9iep0x.Guest>?>,
@@ -2838,6 +2840,20 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data as List)
               .map((e) => deserialize<_i7ryelxy.PourEntry>(e))
               .toList()
+          as T;
+    }
+    if (t == List<_isaxhi7j.PlanShape>) {
+      return (data as List)
+              .map((e) => deserialize<_isaxhi7j.PlanShape>(e))
+              .toList()
+          as T;
+    }
+    if (t == _is.getType<List<_isaxhi7j.PlanShape>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_isaxhi7j.PlanShape>(e))
+                    .toList()
+              : null)
           as T;
     }
     if (t == List<_i0moiy08.Hold>) {

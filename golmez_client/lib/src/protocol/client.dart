@@ -1694,6 +1694,13 @@ class EndpointTalk extends _isc.EndpointRef {
     },
   );
 
+  /// The bell has rung and I would like one more minute.
+  _ida.Future<void> more(int sittingId) => caller.callServerEndpoint<void>(
+    'talk',
+    'more',
+    {'sittingId': sittingId},
+  );
+
   _ida.Future<void> stepOut(int sittingId) => caller.callServerEndpoint<void>(
     'talk',
     'stepOut',
