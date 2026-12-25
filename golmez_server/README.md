@@ -1,10 +1,3 @@
 # golmez_server
 
-This is the starting point for your Serverpod server.
-
-Start your server by running:
-
-    cd golmez
-    serverpod start
-
-Press `Q` to stop the server and quit.
+The Serverpod backend of Golmez. See the [main README](../README.md).
