@@ -85,6 +85,8 @@ abstract class TableState
     this.sent,
     this.look,
     bool? clear,
+    this.owlLanguage,
+    this.chairMs,
   }) : seq = seq ?? 0,
        round = round ?? 1,
        nextId = nextId ?? 1,
@@ -150,6 +152,8 @@ abstract class TableState
     List<_im2t4ljx.SentChit>? sent,
     String? look,
     bool? clear,
+    String? owlLanguage,
+    int? chairMs,
   }) = _TableStateImpl;
 
   factory TableState.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -275,6 +279,8 @@ abstract class TableState
       clear: jsonSerialization['clear'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['clear']),
+      owlLanguage: jsonSerialization['owlLanguage'] as String?,
+      chairMs: jsonSerialization['chairMs'] as int?,
     );
   }
 
@@ -381,6 +387,11 @@ abstract class TableState
 
   bool clear;
 
+  String? owlLanguage;
+
+  /// When somebody from the audience last got a chair.
+  int? chairMs;
+
   /// Returns a shallow copy of this [TableState]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -437,6 +448,8 @@ abstract class TableState
         const _is.$UndefinedList<_im2t4ljx.SentChit>(),
     String? look,
     bool? clear,
+    String? owlLanguage,
+    int? chairMs,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -494,6 +507,8 @@ abstract class TableState
       if (sent != null) 'sent': sent?.toJson(valueToJson: (v) => v.toJson()),
       if (look != null) 'look': look,
       'clear': clear,
+      if (owlLanguage != null) 'owlLanguage': owlLanguage,
+      if (chairMs != null) 'chairMs': chairMs,
     };
   }
 
@@ -588,6 +603,8 @@ class _TableStateImpl extends TableState {
     List<_im2t4ljx.SentChit>? sent,
     String? look,
     bool? clear,
+    String? owlLanguage,
+    int? chairMs,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -640,6 +657,8 @@ class _TableStateImpl extends TableState {
          sent: sent,
          look: look,
          clear: clear,
+         owlLanguage: owlLanguage,
+         chairMs: chairMs,
        );
 
   /// Returns a shallow copy of this [TableState]
@@ -699,6 +718,8 @@ class _TableStateImpl extends TableState {
         const _is.$UndefinedList<_im2t4ljx.SentChit>(),
     Object? look = _Undefined,
     bool? clear,
+    Object? owlLanguage = _Undefined,
+    Object? chairMs = _Undefined,
   }) {
     return TableState(
       sittingId: sittingId ?? this.sittingId,
@@ -763,6 +784,8 @@ class _TableStateImpl extends TableState {
           : sent,
       look: look is String? ? look : this.look,
       clear: clear ?? this.clear,
+      owlLanguage: owlLanguage is String? ? owlLanguage : this.owlLanguage,
+      chairMs: chairMs is int? ? chairMs : this.chairMs,
     );
   }
 }

@@ -22,12 +22,24 @@ abstract class Player
     required this.adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     this.restUntil,
     this.warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) : stars = stars ?? 0,
        look = look ?? 'mango',
+       textSize = textSize ?? 0,
+       calm = calm ?? false,
+       captions = captions ?? true,
+       alwaysType = alwaysType ?? false,
+       keepWords = keepWords ?? true,
+       owlLanguage = owlLanguage ?? 'english',
        createdAt = createdAt ?? DateTime.now(),
        lastSeenAt = lastSeenAt ?? DateTime.now();
 
@@ -39,6 +51,12 @@ abstract class Player
     required DateTime adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     DateTime? restUntil,
     String? warning,
     DateTime? createdAt,
@@ -58,6 +76,20 @@ abstract class Player
       ),
       stars: jsonSerialization['stars'] as int?,
       look: jsonSerialization['look'] as String?,
+      textSize: jsonSerialization['textSize'] as int?,
+      calm: jsonSerialization['calm'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['calm']),
+      captions: jsonSerialization['captions'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['captions']),
+      alwaysType: jsonSerialization['alwaysType'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['alwaysType']),
+      keepWords: jsonSerialization['keepWords'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['keepWords']),
+      owlLanguage: jsonSerialization['owlLanguage'] as String?,
       restUntil: jsonSerialization['restUntil'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['restUntil']),
@@ -90,6 +122,20 @@ abstract class Player
 
   String look;
 
+  /// 0 is standard, 1 and 2 are bigger.
+  int textSize;
+
+  bool calm;
+
+  bool captions;
+
+  bool alwaysType;
+
+  /// Off: what I said is deleted with the sitting, not after thirty days.
+  bool keepWords;
+
+  String owlLanguage;
+
   DateTime? restUntil;
 
   String? warning;
@@ -109,6 +155,12 @@ abstract class Player
     DateTime? adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     DateTime? restUntil = const _isc.$UndefinedDateTime(),
     String? warning,
     DateTime? createdAt,
@@ -125,6 +177,12 @@ abstract class Player
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
       'look': look,
+      'textSize': textSize,
+      'calm': calm,
+      'captions': captions,
+      'alwaysType': alwaysType,
+      'keepWords': keepWords,
+      'owlLanguage': owlLanguage,
       if (restUntil != null) 'restUntil': restUntil?.toJson(),
       if (warning != null) 'warning': warning,
       'createdAt': createdAt.toJson(),
@@ -143,6 +201,12 @@ abstract class Player
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
       'look': look,
+      'textSize': textSize,
+      'calm': calm,
+      'captions': captions,
+      'alwaysType': alwaysType,
+      'keepWords': keepWords,
+      'owlLanguage': owlLanguage,
       if (restUntil != null) 'restUntil': restUntil?.toJson(),
       if (warning != null) 'warning': warning,
       'createdAt': createdAt.toJson(),
@@ -167,6 +231,12 @@ class _PlayerImpl extends Player {
     required DateTime adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     DateTime? restUntil,
     String? warning,
     DateTime? createdAt,
@@ -179,6 +249,12 @@ class _PlayerImpl extends Player {
          adultDeclaredAt: adultDeclaredAt,
          stars: stars,
          look: look,
+         textSize: textSize,
+         calm: calm,
+         captions: captions,
+         alwaysType: alwaysType,
+         keepWords: keepWords,
+         owlLanguage: owlLanguage,
          restUntil: restUntil,
          warning: warning,
          createdAt: createdAt,
@@ -197,6 +273,12 @@ class _PlayerImpl extends Player {
     DateTime? adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     DateTime? restUntil = const _isc.$UndefinedDateTime(),
     Object? warning = _Undefined,
     DateTime? createdAt,
@@ -210,6 +292,12 @@ class _PlayerImpl extends Player {
       adultDeclaredAt: adultDeclaredAt ?? this.adultDeclaredAt,
       stars: stars ?? this.stars,
       look: look ?? this.look,
+      textSize: textSize ?? this.textSize,
+      calm: calm ?? this.calm,
+      captions: captions ?? this.captions,
+      alwaysType: alwaysType ?? this.alwaysType,
+      keepWords: keepWords ?? this.keepWords,
+      owlLanguage: owlLanguage ?? this.owlLanguage,
       restUntil: restUntil is _isc.UndefinedSentinel
           ? this.restUntil
           : restUntil,

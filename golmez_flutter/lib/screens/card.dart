@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -165,6 +166,22 @@ class _CardPageState extends State<CardPage> {
   );
 }
 
+/// A text file for the share window, or saved where there is none.
+Future<void> sendText(BuildContext context, String text, String name) async {
+  final button = context.findRenderObject() as RenderBox?;
+  await SharePlus.instance.share(
+    ShareParams(
+      files: [
+        XFile.fromData(utf8.encode(text), mimeType: 'application/json'),
+      ],
+      fileNameOverrides: [name],
+      sharePositionOrigin: button == null
+          ? null
+          : button.localToGlobal(Offset.zero) & button.size,
+    ),
+  );
+}
+
 String planLink(int id) => joinLink('').replaceAll('/t/', '/p/$id');
 
 /// Public only while every author says yes.
@@ -246,6 +263,8 @@ class _WhoPageState extends ConsumerState<WhoPage> {
                 context,
                 p.shown
                     ? 'Everyone can see it now.'
+                    : p.waiting
+                    ? 'All agreed. World plans are read by a person first.'
                     : _yes
                     ? 'Your yes is saved. Waiting for the others.'
                     : 'Only your table can see it.',

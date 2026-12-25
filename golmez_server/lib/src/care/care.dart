@@ -115,6 +115,33 @@ class Care {
     return p;
   }
 
+  /// The caller, if they are on the keepers' list.
+  static Future<int> keeper(Session session) async {
+    final id = (await Tables.player(session)).id!;
+    final k = await Keeper.db.findFirstRow(
+      session,
+      where: (t) => t.playerId.equals(id),
+    );
+    return k == null
+        ? throw TableException(
+            code: 'keepers_only',
+            message: 'This page is for keepers.',
+          )
+        : id;
+  }
+
+  /// Everything a keeper does is written down.
+  static Future<void> log(
+    Session session,
+    int me,
+    String action,
+    Object ref, [
+    String? reason,
+  ]) => KeeperLog.db.insertRow(
+    session,
+    KeeperLog(keeperId: me, action: action, ref: '$ref', reason: reason),
+  );
+
   /// Tables with strangers need somebody we can write to.
   static Future<void> needsAccount(Session session) async {
     if (session.serverpod.runMode != ServerpodRunMode.production) return;

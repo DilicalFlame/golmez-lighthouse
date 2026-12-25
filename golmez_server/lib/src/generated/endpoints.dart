@@ -34,6 +34,7 @@ import '../endpoints/hall_endpoint.dart' as _in47ro8x;
 import '../endpoints/keeper_endpoint.dart' as _ifbkq9yz;
 import '../endpoints/open_endpoint.dart' as _iaq7hb9o;
 import '../endpoints/plan_endpoint.dart' as _ix8ykye2;
+import '../endpoints/problem_endpoint.dart' as _ibeie6v7;
 import '../endpoints/public_endpoint.dart' as _i4hkjnk3;
 import '../endpoints/safety_endpoint.dart' as _ipwa84iq;
 import '../endpoints/screen_endpoint.dart' as _i0xrd4ap;
@@ -108,6 +109,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'plan',
+          null,
+        ),
+      'problem': _ibeie6v7.ProblemEndpoint()
+        ..initialize(
+          server,
+          'problem',
           null,
         ),
       'public': _i4hkjnk3.PublicEndpoint()
@@ -514,6 +521,65 @@ class Endpoints extends _is.EndpointDispatch {
                     params['adult'],
                   ),
         ),
+        'settings': _is.MethodConnector(
+          name: 'settings',
+          params: {
+            'textSize': _is.ParameterDescription(
+              name: 'textSize',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'calm': _is.ParameterDescription(
+              name: 'calm',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+            'captions': _is.ParameterDescription(
+              name: 'captions',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+            'alwaysType': _is.ParameterDescription(
+              name: 'alwaysType',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+            'keepWords': _is.ParameterDescription(
+              name: 'keepWords',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+            'owlLanguage': _is.ParameterDescription(
+              name: 'owlLanguage',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['account'] as _iaho7ul5.AccountEndpoint).settings(
+                    session,
+                    textSize: params['textSize'],
+                    calm: params['calm'],
+                    captions: params['captions'],
+                    alwaysType: params['alwaysType'],
+                    keepWords: params['keepWords'],
+                    owlLanguage: params['owlLanguage'],
+                  ),
+        ),
+        'export': _is.MethodConnector(
+          name: 'export',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['account'] as _iaho7ul5.AccountEndpoint)
+                  .export(session),
+        ),
         'heardWarning': _is.MethodConnector(
           name: 'heardWarning',
           params: {},
@@ -876,6 +942,24 @@ class Endpoints extends _is.EndpointDispatch {
                     params['table'],
                   ),
         ),
+        'swap': _is.MethodConnector(
+          name: 'swap',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).swap(
+                session,
+                params['hallId'],
+              ),
+        ),
         'next': _is.MethodConnector(
           name: 'next',
           params: {
@@ -1039,6 +1123,41 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['card'],
                     params['state'],
+                  ),
+        ),
+        'plansWaiting': _is.MethodConnector(
+          name: 'plansWaiting',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint)
+                  .plansWaiting(session),
+        ),
+        'clearPlan': _is.MethodConnector(
+          name: 'clearPlan',
+          params: {
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'yes': _is.ParameterDescription(
+              name: 'yes',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).clearPlan(
+                    session,
+                    params['planId'],
+                    params['yes'],
                   ),
         ),
         'reports': _is.MethodConnector(
@@ -1815,6 +1934,41 @@ class Endpoints extends _is.EndpointDispatch {
                 params['hideNames'],
               ),
         ),
+        'pourPublic': _is.MethodConnector(
+          name: 'pourPublic',
+          params: {
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'value': _is.ParameterDescription(
+              name: 'value',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['plan'] as _ix8ykye2.PlanEndpoint).pourPublic(
+                    session,
+                    params['planId'],
+                    params['value'],
+                  ),
+        ),
+        'week': _is.MethodConnector(
+          name: 'week',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['plan'] as _ix8ykye2.PlanEndpoint).week(session),
+        ),
         'worked': _is.MethodConnector(
           name: 'worked',
           params: {
@@ -1838,6 +1992,140 @@ class Endpoints extends _is.EndpointDispatch {
                 params['planId'],
                 params['answer'],
               ),
+        ),
+      },
+    );
+    connectors['problem'] = _is.EndpointConnector(
+      name: 'problem',
+      endpoint: endpoints['problem']!,
+      methodConnectors: {
+        'list': _is.MethodConnector(
+          name: 'list',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['problem'] as _ibeie6v7.ProblemEndpoint)
+                  .list(session),
+        ),
+        'enter': _is.MethodConnector(
+          name: 'enter',
+          params: {
+            'problemId': _is.ParameterDescription(
+              name: 'problemId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'yes': _is.ParameterDescription(
+              name: 'yes',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['problem'] as _ibeie6v7.ProblemEndpoint).enter(
+                    session,
+                    params['problemId'],
+                    params['planId'],
+                    params['yes'],
+                  ),
+        ),
+        'post': _is.MethodConnector(
+          name: 'post',
+          params: {
+            'title': _is.ParameterDescription(
+              name: 'title',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'by': _is.ParameterDescription(
+              name: 'by',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'prize': _is.ParameterDescription(
+              name: 'prize',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'closesAt': _is.ParameterDescription(
+              name: 'closesAt',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['problem'] as _ibeie6v7.ProblemEndpoint).post(
+                    session,
+                    params['title'],
+                    params['by'],
+                    params['prize'],
+                    params['closesAt'],
+                  ),
+        ),
+        'entries': _is.MethodConnector(
+          name: 'entries',
+          params: {
+            'problemId': _is.ParameterDescription(
+              name: 'problemId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['problem'] as _ibeie6v7.ProblemEndpoint).entries(
+                    session,
+                    params['problemId'],
+                  ),
+        ),
+        'decide': _is.MethodConnector(
+          name: 'decide',
+          params: {
+            'problemId': _is.ParameterDescription(
+              name: 'problemId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'entryId': _is.ParameterDescription(
+              name: 'entryId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'reason': _is.ParameterDescription(
+              name: 'reason',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['problem'] as _ibeie6v7.ProblemEndpoint).decide(
+                    session,
+                    params['problemId'],
+                    params['entryId'],
+                    params['reason'],
+                  ),
         ),
       },
     );

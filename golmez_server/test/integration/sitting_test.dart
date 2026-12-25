@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:golmez_server/src/care/words.dart';
 import 'package:golmez_server/src/generated/protocol.dart';
 import 'package:golmez_server/src/safety/stop_list.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
@@ -119,6 +120,194 @@ void main() {
         await endpoints.sitting.leave(riya, t.sittingId);
       });
 
+      test('when plans go out then the right people decide', () async {
+        final who = [for (var i = 31; i <= 34; i++) as(i)];
+        final people = [
+          for (final (i, s) in who.indexed)
+            await endpoints.account.guest(s, 'P$i', 1, true),
+        ];
+        final [riya, kabir, zoya, meera] = who;
+        final db = sessionBuilder.build();
+
+        // What each person set, and what they can take home.
+        final set = await endpoints.account.settings(
+          riya,
+          textSize: 9,
+          owlLanguage: 'hindi',
+          keepWords: false,
+        );
+        expect((set.textSize, set.owlLanguage, set.calm), (2, 'hindi', false));
+        await expectLater(
+          endpoints.account.settings(riya, owlLanguage: 'klingon'),
+          refuses('empty'),
+        );
+
+        final sitting = await Sitting.db.insertRow(
+          db,
+          Sitting(code: '0000', hostId: people[0].id!, phase: Phase.closed),
+        );
+        Future<Plan> make(String topic, TopicSize size, {int days = 0}) async {
+          final p = await Plan.db.insertRow(
+            db,
+            Plan(
+              sittingId: sitting.id!,
+              title: 'A bridge clock',
+              topic: TopicCard(text: topic, size: size, affected: [], done: ''),
+              shape: PlanShape.steps,
+              pieces: [PlanPiece(id: 2, kind: PieceKind.line, text: 'Share')],
+              chits: [
+                for (final (i, x) in [people[0], people[1]].indexed)
+                  ChitView(
+                    id: i + 1,
+                    authorId: x.id!,
+                    kind: ChitKind.idea,
+                    text: 'Idea $i',
+                    words: 'the words of $i',
+                    pours: 3,
+                    inTray: true,
+                  ),
+              ],
+              people: [
+                for (final x in [people[0], people[1]])
+                  SeatView(
+                    playerId: x.id!,
+                    nickname: x.nickname,
+                    person: 1,
+                    host: false,
+                    online: true,
+                    turns: 1,
+                    notes: 0,
+                    ready: false,
+                    sealed: true,
+                  ),
+              ],
+              points: [],
+              asText: '1. Share',
+              sealed: true,
+              agreedByAll: true,
+              score: 80,
+              createdAt: DateTime.now().subtract(Duration(days: days)),
+            ),
+          );
+          await PlanMember.db.insert(db, [
+            for (final x in [people[0], people[1]])
+              PlanMember(planId: p.id!, playerId: x.id!),
+          ]);
+          return p;
+        }
+
+        final world = await make('Two towns, one bridge', TopicSize.world);
+        final home = await endpoints.account.export(riya);
+        expect(home, contains('the words of 0'));
+        expect(home, isNot(contains('the words of 1')));
+
+        // Everyone agreed, and still a keeper reads it first.
+        await Keeper.db.insert(db, [
+          for (final x in people.skip(1)) Keeper(playerId: x.id!),
+        ]);
+        await endpoints.plan.show(riya, world.id!, true, true);
+        var now = await endpoints.plan.show(kabir, world.id!, true, true);
+        expect((now.shown, now.waiting), (false, true));
+        await expectLater(
+          endpoints.keeper.clearPlan(riya, world.id!, true),
+          refuses('keepers_only'),
+        );
+        final read = (await endpoints.keeper.plansWaiting(
+          zoya,
+        )).firstWhere((p) => p.id == world.id);
+        expect(read.chits, isEmpty);
+        await endpoints.keeper.clearPlan(zoya, world.id!, true);
+
+        // The plan of the week: the others pour, and three glasses show it.
+        Future<WeekPlan> week(TestSessionBuilder s) async =>
+            (await endpoints.plan.week(
+              s,
+            )).firstWhere((w) => w.plan.id == world.id);
+        await expectLater(
+          endpoints.plan.pourPublic(kabir, world.id!, 5),
+          refuses('own_turn'),
+        );
+        await endpoints.plan.pourPublic(zoya, world.id!, 1);
+        await endpoints.plan.pourPublic(zoya, world.id!, 5);
+        await endpoints.plan.pourPublic(meera, world.id!, 5);
+        final w = await week(zoya);
+        expect((w.pours, w.warmth, w.myPour, w.mine), (2, null, 5, false));
+
+        // Taking one yes back closes it at once.
+        now = await endpoints.plan.show(kabir, world.id!, false, true);
+        expect(now.shown, isFalse);
+        await expectLater(
+          endpoints.plan.pourPublic(zoya, world.id!, 5),
+          refuses('wrong_phase'),
+        );
+
+        // A real problem: all authors agree, it closes, three keepers sign.
+        await expectLater(
+          endpoints.problem.post(riya, 'x', 'y', 'z', DateTime.now()),
+          refuses('keepers_only'),
+        );
+        const title = 'Cut canteen waiting to five minutes';
+        await endpoints.problem.post(
+          kabir,
+          title,
+          'Lakeside College',
+          'A certificate',
+          DateTime.now().add(const Duration(days: 7)),
+        );
+        final id = (await endpoints.problem.list(
+          riya,
+        )).firstWhere((p) => p.title == title).id;
+        await expectLater(
+          endpoints.problem.enter(riya, id, world.id!, true),
+          refuses('wrong_phase'),
+        );
+        final plan = await make(title, TopicSize.campus);
+        await expectLater(
+          endpoints.problem.enter(zoya, id, plan.id!, true),
+          refuses('plan_not_found'),
+        );
+        expect(
+          (await endpoints.problem.enter(riya, id, plan.id!, true)).sent,
+          0,
+        );
+        expect(await endpoints.problem.entries(zoya, id), isEmpty);
+        expect(
+          (await endpoints.problem.enter(kabir, id, plan.id!, true)).sent,
+          1,
+        );
+        final entry = (await endpoints.problem.entries(zoya, id)).single;
+        const why = 'It costs little and is fair';
+        Future<bool> vote(TestSessionBuilder s) =>
+            endpoints.problem.decide(s, id, entry.id, why);
+        await expectLater(vote(zoya), refuses('wrong_phase'));
+        final row = (await Problem.db.findById(db, id))!;
+        await Problem.db.updateRow(db, row.copyWith(closesAt: DateTime.now()));
+        await expectLater(vote(kabir), refuses('keepers_only'));
+        expect(await vote(zoya), isFalse);
+        expect(await vote(zoya), isFalse);
+        expect(await vote(meera), isFalse);
+        final fifth = as(35);
+        final judge = await endpoints.account.guest(fifth, 'P5', 1, true);
+        await Keeper.db.insertRow(db, Keeper(playerId: judge.id!));
+        expect(await vote(fifth), isTrue);
+        final won = (await endpoints.problem.list(
+          riya,
+        )).firstWhere((p) => p.id == id);
+        expect(won.winner!.title, 'A bridge clock');
+        expect(won.reasons, hasLength(3));
+
+        // After thirty days the words go and the chits stay.
+        final old = await make('An old one', TopicSize.home, days: 31);
+        await Words.forgetOld(db);
+        final kept = (await Plan.db.findById(db, old.id!))!;
+        expect(kept.chits.map((c) => c.words), [null, null]);
+        expect(kept.chits.first.text, 'Idea 0');
+        expect(
+          (await Plan.db.findById(db, plan.id!))!.chits.first.words,
+          isNotNull,
+        );
+      });
+
       test('when a gift code is used then it opens once per person', () async {
         final riya = as(24), kabir = as(25);
         final me = await endpoints.account.guest(riya, 'Riya', 2, true);
@@ -147,7 +336,7 @@ void main() {
           riya,
         )).firstWhere((i) => i.sku == 'pass');
         expect((pass.owned, pass.left), (true, 12));
-        expect((await endpoints.shop.deck(riya, 'deck:love')).cards.length, 20);
+        expect((await endpoints.shop.deck(riya, 'deck:love')).cards.length, 60);
         final t = await endpoints.sitting.open(riya, deep);
         await endpoints.sitting.leave(riya, t.sittingId);
         await expectLater(

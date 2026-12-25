@@ -13,3 +13,5 @@ fields:
   message: String?
   startsAt: DateTime?
   expected: int?
+  ### Relay: half made plans have moved to the next table.
+  swapped: bool, default=false

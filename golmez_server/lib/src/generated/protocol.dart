@@ -12,15 +12,18 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:golmez_server/src/generated/circle_view.dart' as _i2nxppid;
+import 'package:golmez_server/src/generated/entry_view.dart' as _ixc7zx54;
 import 'package:golmez_server/src/generated/gift_code.dart' as _ia97bvra;
 import 'package:golmez_server/src/generated/hall_event.dart' as _izek7l0x;
 import 'package:golmez_server/src/generated/lab_plan.dart' as _iu4eqju7;
 import 'package:golmez_server/src/generated/plan.dart' as _ilczmhzk;
+import 'package:golmez_server/src/generated/problem_view.dart' as _id9auwp6;
 import 'package:golmez_server/src/generated/report_row.dart' as _i0rf74hd;
 import 'package:golmez_server/src/generated/shop_item.dart' as _ija1xwfm;
 import 'package:golmez_server/src/generated/sitting_peek.dart' as _iyle6tjz;
 import 'package:golmez_server/src/generated/topic_card.dart' as _iaghs2kl;
 import 'package:golmez_server/src/generated/topic_row.dart' as _igvhqp7f;
+import 'package:golmez_server/src/generated/week_plan.dart' as _ikgnaonb;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -37,6 +40,7 @@ import 'cost_view.dart' as _iwz0zkvg;
 import 'debate.dart' as _imp9ie0f;
 import 'deck_view.dart' as _is4r966h;
 import 'entitlement.dart' as _ico1e66l;
+import 'entry_view.dart' as _io0vojh4;
 import 'feature_switch.dart' as _iw42p3cu;
 import 'fix.dart' as _i209fny4;
 import 'gift_code.dart' as _iukpqi8g;
@@ -66,11 +70,16 @@ import 'plan.dart' as _ipaifbkf;
 import 'plan_mark.dart' as _iezku77x;
 import 'plan_member.dart' as _in1itxr2;
 import 'plan_piece.dart' as _is1x1ljm;
+import 'plan_pour.dart' as _isy2wu4j;
 import 'plan_shape.dart' as _isaxhi7j;
 import 'player.dart' as _imuqra0a;
 import 'player_block.dart' as _it5ub75z;
 import 'points_view.dart' as _itwnp3r6;
 import 'pour_entry.dart' as _i7ryelxy;
+import 'problem.dart' as _i8o2jyne;
+import 'problem_entry.dart' as _ikkm2moo;
+import 'problem_view.dart' as _ietd2j6o;
+import 'problem_vote.dart' as _i7qfyedt;
 import 'remake.dart' as _id1gf86w;
 import 'remark.dart' as _in40g5uj;
 import 'report.dart' as _i2t8i3ij;
@@ -96,6 +105,7 @@ import 'topic_state.dart' as _ipm56fv9;
 import 'turn.dart' as _i0nsa51h;
 import 'usage_day.dart' as _i0je6fpj;
 import 'verdict.dart' as _iau63l5f;
+import 'week_plan.dart' as _ijcnuxix;
 export 'chit_kind.dart';
 export 'chit_view.dart';
 export 'circle.dart';
@@ -106,6 +116,7 @@ export 'cost_view.dart';
 export 'debate.dart';
 export 'deck_view.dart';
 export 'entitlement.dart';
+export 'entry_view.dart';
 export 'feature_switch.dart';
 export 'fix.dart';
 export 'gift_code.dart';
@@ -135,11 +146,16 @@ export 'plan.dart';
 export 'plan_mark.dart';
 export 'plan_member.dart';
 export 'plan_piece.dart';
+export 'plan_pour.dart';
 export 'plan_shape.dart';
 export 'player.dart';
 export 'player_block.dart';
 export 'points_view.dart';
 export 'pour_entry.dart';
+export 'problem.dart';
+export 'problem_entry.dart';
+export 'problem_view.dart';
+export 'problem_vote.dart';
 export 'remake.dart';
 export 'remark.dart';
 export 'report.dart';
@@ -165,6 +181,7 @@ export 'topic_state.dart';
 export 'turn.dart';
 export 'usage_day.dart';
 export 'verdict.dart';
+export 'week_plan.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
     implements _is.DatabaseProtocolDeserializationProvider {
@@ -189,6 +206,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_imp9ie0f.Debate>,
           _is.getType<_is4r966h.DeckView>,
           _is.getType<_ico1e66l.Entitlement>,
+          _is.getType<_io0vojh4.EntryView>,
           _is.getType<_iw42p3cu.FeatureSwitch>,
           _is.getType<_i209fny4.Fix>,
           _is.getType<_iukpqi8g.GiftCode>,
@@ -218,11 +236,16 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iezku77x.PlanMark>,
           _is.getType<_in1itxr2.PlanMember>,
           _is.getType<_is1x1ljm.PlanPiece>,
+          _is.getType<_isy2wu4j.PlanPour>,
           _is.getType<_isaxhi7j.PlanShape>,
           _is.getType<_imuqra0a.Player>,
           _is.getType<_it5ub75z.PlayerBlock>,
           _is.getType<_itwnp3r6.PointsView>,
           _is.getType<_i7ryelxy.PourEntry>,
+          _is.getType<_i8o2jyne.Problem>,
+          _is.getType<_ikkm2moo.ProblemEntry>,
+          _is.getType<_ietd2j6o.ProblemView>,
+          _is.getType<_i7qfyedt.ProblemVote>,
           _is.getType<_id1gf86w.Remake>,
           _is.getType<_in40g5uj.Remark>,
           _is.getType<_i2t8i3ij.Report>,
@@ -248,6 +271,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i0nsa51h.Turn>,
           _is.getType<_i0je6fpj.UsageDay>,
           _is.getType<_iau63l5f.Verdict>,
+          _is.getType<_ijcnuxix.WeekPlan>,
           _is.getType<_ikut2djy.ChitKind?>,
           _is.getType<_ijitp6s4.ChitView?>,
           _is.getType<_in9kea01.Circle?>,
@@ -258,6 +282,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_imp9ie0f.Debate?>,
           _is.getType<_is4r966h.DeckView?>,
           _is.getType<_ico1e66l.Entitlement?>,
+          _is.getType<_io0vojh4.EntryView?>,
           _is.getType<_iw42p3cu.FeatureSwitch?>,
           _is.getType<_i209fny4.Fix?>,
           _is.getType<_iukpqi8g.GiftCode?>,
@@ -287,11 +312,16 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iezku77x.PlanMark?>,
           _is.getType<_in1itxr2.PlanMember?>,
           _is.getType<_is1x1ljm.PlanPiece?>,
+          _is.getType<_isy2wu4j.PlanPour?>,
           _is.getType<_isaxhi7j.PlanShape?>,
           _is.getType<_imuqra0a.Player?>,
           _is.getType<_it5ub75z.PlayerBlock?>,
           _is.getType<_itwnp3r6.PointsView?>,
           _is.getType<_i7ryelxy.PourEntry?>,
+          _is.getType<_i8o2jyne.Problem?>,
+          _is.getType<_ikkm2moo.ProblemEntry?>,
+          _is.getType<_ietd2j6o.ProblemView?>,
+          _is.getType<_i7qfyedt.ProblemVote?>,
           _is.getType<_id1gf86w.Remake?>,
           _is.getType<_in40g5uj.Remark?>,
           _is.getType<_i2t8i3ij.Report?>,
@@ -317,6 +347,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i0nsa51h.Turn?>,
           _is.getType<_i0je6fpj.UsageDay?>,
           _is.getType<_iau63l5f.Verdict?>,
+          _is.getType<_ijcnuxix.WeekPlan?>,
           _is.getType<List<_iho08cn5.CircleSeat>>,
           _is.getType<List<_ipaifbkf.Plan>>,
           _is.getType<List<_i0je6fpj.UsageDay>>,
@@ -336,6 +367,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<int>?>,
           _is.getType<List<double>>,
           _is.getType<List<double>?>,
+          _is.getType<List<_io0vojh4.EntryView>>,
           _is.getType<List<_ic7l2zly.NoteItem>>,
           _is.getType<List<String>?>,
           _is.getType<List<_it43ngsy.SeatState>>,
@@ -350,13 +382,16 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_i2nxppid.CircleView>>,
           _is.getType<List<_izek7l0x.HallEvent>>,
           _is.getType<List<_igvhqp7f.TopicRow>>,
+          _is.getType<List<_ilczmhzk.Plan>>,
           _is.getType<List<_i0rf74hd.ReportRow>>,
           _is.getType<Map<String, bool>>,
           _is.getType<List<_ia97bvra.GiftCode>>,
           _is.getType<List<_iu4eqju7.LabPlan>>,
           _is.getType<List<_iyle6tjz.SittingPeek>>,
           _is.getType<List<int>>,
-          _is.getType<List<_ilczmhzk.Plan>>,
+          _is.getType<List<_ikgnaonb.WeekPlan>>,
+          _is.getType<List<_id9auwp6.ProblemView>>,
+          _is.getType<List<_ixc7zx54.EntryView>>,
           _is.getType<Map<int, String>>,
           _is.getType<List<_ija1xwfm.ShopItem>>,
           _is.getType<List<_iaghs2kl.TopicCard>>,
@@ -378,6 +413,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'Debate',
           'DeckView',
           'Entitlement',
+          'EntryView',
           'FeatureSwitch',
           'Fix',
           'GiftCode',
@@ -407,11 +443,16 @@ class Protocol extends _is.DatabaseSerializationManager
           'PlanMark',
           'PlanMember',
           'PlanPiece',
+          'PlanPour',
           'PlanShape',
           'Player',
           'PlayerBlock',
           'PointsView',
           'PourEntry',
+          'Problem',
+          'ProblemEntry',
+          'ProblemView',
+          'ProblemVote',
           'Remake',
           'Remark',
           'Report',
@@ -437,6 +478,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'Turn',
           'UsageDay',
           'Verdict',
+          'WeekPlan',
         ],
       );
 
@@ -846,6 +888,13 @@ class Protocol extends _is.DatabaseSerializationManager
           dartType: 'int?',
         ),
         _isp.ColumnDefinition(
+          name: 'swapped',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
           name: 'createdAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
@@ -1106,6 +1155,33 @@ class Protocol extends _is.DatabaseSerializationManager
           columnDefault: 'true',
         ),
         _isp.ColumnDefinition(
+          name: 'shownAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'waiting',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'cleared',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'wordsGone',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
           name: 'createdAt',
           columnType: _isp.ColumnType.timestampWithoutTimeZone,
           isNullable: false,
@@ -1276,6 +1352,81 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'plan_pour',
+      dartName: 'PlanPour',
+      schema: 'public',
+      module: 'golmez',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'planId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'playerId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'value',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'plan_pour_fk_0',
+          columns: ['planId'],
+          referenceTable: 'plan',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'plan_pour_fk_1',
+          columns: ['playerId'],
+          referenceTable: 'player',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'plan_pour_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'planId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'playerId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'player',
       dartName: 'Player',
       schema: 'public',
@@ -1325,6 +1476,48 @@ class Protocol extends _is.DatabaseSerializationManager
           isNullable: false,
           dartType: 'String',
           columnDefault: '\'mango\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'textSize',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+          columnDefault: '0',
+        ),
+        _isp.ColumnDefinition(
+          name: 'calm',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'captions',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'alwaysType',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+        _isp.ColumnDefinition(
+          name: 'keepWords',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'true',
+        ),
+        _isp.ColumnDefinition(
+          name: 'owlLanguage',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'english\'',
         ),
         _isp.ColumnDefinition(
           name: 'restUntil',
@@ -1431,6 +1624,224 @@ class Protocol extends _is.DatabaseSerializationManager
             _isp.IndexElementDefinition(
               type: _isp.IndexElementDefinitionType.column,
               definition: 'blockedId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'problem',
+      dartName: 'Problem',
+      schema: 'public',
+      module: 'golmez',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'by',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'prize',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'closesAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'winnerId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: true,
+          dartType: 'int?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'problem_entry',
+      dartName: 'ProblemEntry',
+      schema: 'public',
+      module: 'golmez',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'problemId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'planId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'agreed',
+          columnType: _isp.ColumnType.json,
+          isNullable: false,
+          dartType: 'List<int>',
+        ),
+        _isp.ColumnDefinition(
+          name: 'sent',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'problem_entry_fk_0',
+          columns: ['problemId'],
+          referenceTable: 'problem',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'problem_entry_fk_1',
+          columns: ['planId'],
+          referenceTable: 'plan',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'problem_entry_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'problemId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'planId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'problem_vote',
+      dartName: 'ProblemVote',
+      schema: 'public',
+      module: 'golmez',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'problemId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'entryId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'keeperId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'reason',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'problem_vote_fk_0',
+          columns: ['problemId'],
+          referenceTable: 'problem',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'problem_vote_fk_1',
+          columns: ['entryId'],
+          referenceTable: 'problem_entry',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'problem_vote_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'problemId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'keeperId',
             ),
           ],
           type: 'btree',
@@ -1772,6 +2183,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ico1e66l.Entitlement) {
       return _ico1e66l.Entitlement.fromJson(data) as T;
     }
+    if (t == _io0vojh4.EntryView) {
+      return _io0vojh4.EntryView.fromJson(data) as T;
+    }
     if (t == _iw42p3cu.FeatureSwitch) {
       return _iw42p3cu.FeatureSwitch.fromJson(data) as T;
     }
@@ -1859,6 +2273,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is1x1ljm.PlanPiece) {
       return _is1x1ljm.PlanPiece.fromJson(data) as T;
     }
+    if (t == _isy2wu4j.PlanPour) {
+      return _isy2wu4j.PlanPour.fromJson(data) as T;
+    }
     if (t == _isaxhi7j.PlanShape) {
       return _isaxhi7j.PlanShape.fromJson(data) as T;
     }
@@ -1873,6 +2290,18 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _i7ryelxy.PourEntry) {
       return _i7ryelxy.PourEntry.fromJson(data) as T;
+    }
+    if (t == _i8o2jyne.Problem) {
+      return _i8o2jyne.Problem.fromJson(data) as T;
+    }
+    if (t == _ikkm2moo.ProblemEntry) {
+      return _ikkm2moo.ProblemEntry.fromJson(data) as T;
+    }
+    if (t == _ietd2j6o.ProblemView) {
+      return _ietd2j6o.ProblemView.fromJson(data) as T;
+    }
+    if (t == _i7qfyedt.ProblemVote) {
+      return _i7qfyedt.ProblemVote.fromJson(data) as T;
     }
     if (t == _id1gf86w.Remake) {
       return _id1gf86w.Remake.fromJson(data) as T;
@@ -1949,6 +2378,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iau63l5f.Verdict) {
       return _iau63l5f.Verdict.fromJson(data) as T;
     }
+    if (t == _ijcnuxix.WeekPlan) {
+      return _ijcnuxix.WeekPlan.fromJson(data) as T;
+    }
     if (t == _is.getType<_ikut2djy.ChitKind?>()) {
       return (data != null ? _ikut2djy.ChitKind.fromJson(data) : null) as T;
     }
@@ -1978,6 +2410,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_ico1e66l.Entitlement?>()) {
       return (data != null ? _ico1e66l.Entitlement.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_io0vojh4.EntryView?>()) {
+      return (data != null ? _io0vojh4.EntryView.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_iw42p3cu.FeatureSwitch?>()) {
       return (data != null ? _iw42p3cu.FeatureSwitch.fromJson(data) : null)
@@ -2067,6 +2502,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_is1x1ljm.PlanPiece?>()) {
       return (data != null ? _is1x1ljm.PlanPiece.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_isy2wu4j.PlanPour?>()) {
+      return (data != null ? _isy2wu4j.PlanPour.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_isaxhi7j.PlanShape?>()) {
       return (data != null ? _isaxhi7j.PlanShape.fromJson(data) : null) as T;
     }
@@ -2081,6 +2519,18 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_i7ryelxy.PourEntry?>()) {
       return (data != null ? _i7ryelxy.PourEntry.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i8o2jyne.Problem?>()) {
+      return (data != null ? _i8o2jyne.Problem.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ikkm2moo.ProblemEntry?>()) {
+      return (data != null ? _ikkm2moo.ProblemEntry.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ietd2j6o.ProblemView?>()) {
+      return (data != null ? _ietd2j6o.ProblemView.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i7qfyedt.ProblemVote?>()) {
+      return (data != null ? _i7qfyedt.ProblemVote.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_id1gf86w.Remake?>()) {
       return (data != null ? _id1gf86w.Remake.fromJson(data) : null) as T;
@@ -2157,6 +2607,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_iau63l5f.Verdict?>()) {
       return (data != null ? _iau63l5f.Verdict.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ijcnuxix.WeekPlan?>()) {
+      return (data != null ? _ijcnuxix.WeekPlan.fromJson(data) : null) as T;
     }
     if (t == List<_iho08cn5.CircleSeat>) {
       return (data as List)
@@ -2258,6 +2711,12 @@ class Protocol extends _is.DatabaseSerializationManager
               : null)
           as T;
     }
+    if (t == List<_io0vojh4.EntryView>) {
+      return (data as List)
+              .map((e) => deserialize<_io0vojh4.EntryView>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ic7l2zly.NoteItem>) {
       return (data as List)
               .map((e) => deserialize<_ic7l2zly.NoteItem>(e))
@@ -2342,6 +2801,10 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ilczmhzk.Plan>) {
+      return (data as List).map((e) => deserialize<_ilczmhzk.Plan>(e)).toList()
+          as T;
+    }
     if (t == List<_i0rf74hd.ReportRow>) {
       return (data as List)
               .map((e) => deserialize<_i0rf74hd.ReportRow>(e))
@@ -2375,8 +2838,22 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
-    if (t == List<_ilczmhzk.Plan>) {
-      return (data as List).map((e) => deserialize<_ilczmhzk.Plan>(e)).toList()
+    if (t == List<_ikgnaonb.WeekPlan>) {
+      return (data as List)
+              .map((e) => deserialize<_ikgnaonb.WeekPlan>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_id9auwp6.ProblemView>) {
+      return (data as List)
+              .map((e) => deserialize<_id9auwp6.ProblemView>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ixc7zx54.EntryView>) {
+      return (data as List)
+              .map((e) => deserialize<_ixc7zx54.EntryView>(e))
+              .toList()
           as T;
     }
     if (t == Map<int, String>) {
@@ -2430,6 +2907,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _imp9ie0f.Debate => 'Debate',
       _is4r966h.DeckView => 'DeckView',
       _ico1e66l.Entitlement => 'Entitlement',
+      _io0vojh4.EntryView => 'EntryView',
       _iw42p3cu.FeatureSwitch => 'FeatureSwitch',
       _i209fny4.Fix => 'Fix',
       _iukpqi8g.GiftCode => 'GiftCode',
@@ -2459,11 +2937,16 @@ class Protocol extends _is.DatabaseSerializationManager
       _iezku77x.PlanMark => 'PlanMark',
       _in1itxr2.PlanMember => 'PlanMember',
       _is1x1ljm.PlanPiece => 'PlanPiece',
+      _isy2wu4j.PlanPour => 'PlanPour',
       _isaxhi7j.PlanShape => 'PlanShape',
       _imuqra0a.Player => 'Player',
       _it5ub75z.PlayerBlock => 'PlayerBlock',
       _itwnp3r6.PointsView => 'PointsView',
       _i7ryelxy.PourEntry => 'PourEntry',
+      _i8o2jyne.Problem => 'Problem',
+      _ikkm2moo.ProblemEntry => 'ProblemEntry',
+      _ietd2j6o.ProblemView => 'ProblemView',
+      _i7qfyedt.ProblemVote => 'ProblemVote',
       _id1gf86w.Remake => 'Remake',
       _in40g5uj.Remark => 'Remark',
       _i2t8i3ij.Report => 'Report',
@@ -2489,6 +2972,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _i0nsa51h.Turn => 'Turn',
       _i0je6fpj.UsageDay => 'UsageDay',
       _iau63l5f.Verdict => 'Verdict',
+      _ijcnuxix.WeekPlan => 'WeekPlan',
       _ => null,
     };
   }
@@ -2523,6 +3007,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'DeckView';
       case _ico1e66l.Entitlement():
         return 'Entitlement';
+      case _io0vojh4.EntryView():
+        return 'EntryView';
       case _iw42p3cu.FeatureSwitch():
         return 'FeatureSwitch';
       case _i209fny4.Fix():
@@ -2581,6 +3067,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'PlanMember';
       case _is1x1ljm.PlanPiece():
         return 'PlanPiece';
+      case _isy2wu4j.PlanPour():
+        return 'PlanPour';
       case _isaxhi7j.PlanShape():
         return 'PlanShape';
       case _imuqra0a.Player():
@@ -2591,6 +3079,14 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'PointsView';
       case _i7ryelxy.PourEntry():
         return 'PourEntry';
+      case _i8o2jyne.Problem():
+        return 'Problem';
+      case _ikkm2moo.ProblemEntry():
+        return 'ProblemEntry';
+      case _ietd2j6o.ProblemView():
+        return 'ProblemView';
+      case _i7qfyedt.ProblemVote():
+        return 'ProblemVote';
       case _id1gf86w.Remake():
         return 'Remake';
       case _in40g5uj.Remark():
@@ -2641,6 +3137,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'UsageDay';
       case _iau63l5f.Verdict():
         return 'Verdict';
+      case _ijcnuxix.WeekPlan():
+        return 'WeekPlan';
     }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -2696,6 +3194,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'Entitlement') {
       return deserialize<_ico1e66l.Entitlement>(data['data']);
+    }
+    if (dataClassName == 'EntryView') {
+      return deserialize<_io0vojh4.EntryView>(data['data']);
     }
     if (dataClassName == 'FeatureSwitch') {
       return deserialize<_iw42p3cu.FeatureSwitch>(data['data']);
@@ -2784,6 +3285,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'PlanPiece') {
       return deserialize<_is1x1ljm.PlanPiece>(data['data']);
     }
+    if (dataClassName == 'PlanPour') {
+      return deserialize<_isy2wu4j.PlanPour>(data['data']);
+    }
     if (dataClassName == 'PlanShape') {
       return deserialize<_isaxhi7j.PlanShape>(data['data']);
     }
@@ -2798,6 +3302,18 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'PourEntry') {
       return deserialize<_i7ryelxy.PourEntry>(data['data']);
+    }
+    if (dataClassName == 'Problem') {
+      return deserialize<_i8o2jyne.Problem>(data['data']);
+    }
+    if (dataClassName == 'ProblemEntry') {
+      return deserialize<_ikkm2moo.ProblemEntry>(data['data']);
+    }
+    if (dataClassName == 'ProblemView') {
+      return deserialize<_ietd2j6o.ProblemView>(data['data']);
+    }
+    if (dataClassName == 'ProblemVote') {
+      return deserialize<_i7qfyedt.ProblemVote>(data['data']);
     }
     if (dataClassName == 'Remake') {
       return deserialize<_id1gf86w.Remake>(data['data']);
@@ -2874,6 +3390,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'Verdict') {
       return deserialize<_iau63l5f.Verdict>(data['data']);
     }
+    if (dataClassName == 'WeekPlan') {
+      return deserialize<_ijcnuxix.WeekPlan>(data['data']);
+    }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iais.Protocol().deserializeByClassName({
         ...data,
@@ -2943,10 +3462,18 @@ class Protocol extends _is.DatabaseSerializationManager
         return _iezku77x.PlanMark.t;
       case _in1itxr2.PlanMember:
         return _in1itxr2.PlanMember.t;
+      case _isy2wu4j.PlanPour:
+        return _isy2wu4j.PlanPour.t;
       case _imuqra0a.Player:
         return _imuqra0a.Player.t;
       case _it5ub75z.PlayerBlock:
         return _it5ub75z.PlayerBlock.t;
+      case _i8o2jyne.Problem:
+        return _i8o2jyne.Problem.t;
+      case _ikkm2moo.ProblemEntry:
+        return _ikkm2moo.ProblemEntry.t;
+      case _i7qfyedt.ProblemVote:
+        return _i7qfyedt.ProblemVote.t;
       case _i2t8i3ij.Report:
         return _i2t8i3ij.Report.t;
       case _ib7m7yf8.Sitting:

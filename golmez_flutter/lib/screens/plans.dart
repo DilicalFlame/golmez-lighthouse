@@ -8,6 +8,7 @@ import 'card.dart';
 import 'judge.dart';
 import 'make.dart';
 import 'new_table.dart';
+import 'problems.dart';
 
 final plansProvider = FutureProvider<List<Plan>>((ref) => client.plan.mine());
 
@@ -145,6 +146,21 @@ class _PlansTabState extends ConsumerState<PlansTab> {
           (i) => setState(() => _only = i),
         ),
         const Gap(3),
+        R(
+          'Plan of the week',
+          icon: FontAwesomeIcons.award,
+          sub: 'Public plans. Everyone pours',
+          rightWidget: chevron,
+          onTap: () => go(context, const WeekPage()),
+        ),
+        R(
+          'Real problems',
+          icon: FontAwesomeIcons.handshake,
+          sub: 'Somebody is waiting for your plan',
+          rightWidget: chevron,
+          onTap: () => go(context, const ProblemsPage()),
+        ),
+        const Gap(2),
         if (plans.hasError)
           R(
             'The shelf did not open',

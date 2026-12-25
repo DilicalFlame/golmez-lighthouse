@@ -32,9 +32,11 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.message,
     this.startsAt,
     this.expected,
+    bool? swapped,
     DateTime? createdAt,
     this.closedAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : swapped = swapped ?? false,
+       createdAt = createdAt ?? DateTime.now();
 
   factory Hall({
     int? id,
@@ -49,6 +51,7 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? message,
     DateTime? startsAt,
     int? expected,
+    bool? swapped,
     DateTime? createdAt,
     DateTime? closedAt,
   }) = _HallImpl;
@@ -79,6 +82,9 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['startsAt']),
       expected: jsonSerialization['expected'] as int?,
+      swapped: jsonSerialization['swapped'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['swapped']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -120,6 +126,9 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   int? expected;
 
+  /// Relay: half made plans have moved to the next table.
+  bool swapped;
+
   DateTime createdAt;
 
   DateTime? closedAt;
@@ -143,6 +152,7 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? message,
     DateTime? startsAt = const _is.$UndefinedDateTime(),
     int? expected,
+    bool? swapped,
     DateTime? createdAt,
     DateTime? closedAt = const _is.$UndefinedDateTime(),
   });
@@ -162,6 +172,7 @@ abstract class Hall implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (message != null) 'message': message,
       if (startsAt != null) 'startsAt': startsAt?.toJson(),
       if (expected != null) 'expected': expected,
+      'swapped': swapped,
       'createdAt': createdAt.toJson(),
       if (closedAt != null) 'closedAt': closedAt?.toJson(),
     };
@@ -216,6 +227,7 @@ class _HallImpl extends Hall {
     String? message,
     DateTime? startsAt,
     int? expected,
+    bool? swapped,
     DateTime? createdAt,
     DateTime? closedAt,
   }) : super._(
@@ -231,6 +243,7 @@ class _HallImpl extends Hall {
          message: message,
          startsAt: startsAt,
          expected: expected,
+         swapped: swapped,
          createdAt: createdAt,
          closedAt: closedAt,
        );
@@ -252,6 +265,7 @@ class _HallImpl extends Hall {
     Object? message = _Undefined,
     DateTime? startsAt = const _is.$UndefinedDateTime(),
     Object? expected = _Undefined,
+    bool? swapped,
     DateTime? createdAt,
     DateTime? closedAt = const _is.$UndefinedDateTime(),
   }) {
@@ -278,6 +292,7 @@ class _HallImpl extends Hall {
       message: message is String? ? message : this.message,
       startsAt: startsAt is _is.UndefinedSentinel ? this.startsAt : startsAt,
       expected: expected is int? ? expected : this.expected,
+      swapped: swapped ?? this.swapped,
       createdAt: createdAt ?? this.createdAt,
       closedAt: closedAt is _is.UndefinedSentinel ? this.closedAt : closedAt,
     );
@@ -353,6 +368,11 @@ class HallUpdateTable extends _is.UpdateTable<HallTable> {
     value,
   );
 
+  _is.ColumnValue<bool, bool> swapped(bool value) => _is.ColumnValue(
+    table.swapped,
+    value,
+  );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -415,6 +435,11 @@ class HallTable extends _is.Table<int?> {
       'expected',
       this,
     );
+    swapped = _is.ColumnBool(
+      'swapped',
+      this,
+      hasDefault: true,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -453,6 +478,9 @@ class HallTable extends _is.Table<int?> {
 
   late final _is.ColumnInt expected;
 
+  /// Relay: half made plans have moved to the next table.
+  late final _is.ColumnBool swapped;
+
   late final _is.ColumnDateTime createdAt;
 
   late final _is.ColumnDateTime closedAt;
@@ -471,6 +499,7 @@ class HallTable extends _is.Table<int?> {
     message,
     startsAt,
     expected,
+    swapped,
     createdAt,
     closedAt,
   ];

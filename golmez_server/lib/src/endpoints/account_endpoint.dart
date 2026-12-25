@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
 import '../generated/protocol.dart';
+import '../owl/owl_service.dart' show owlLanguages;
 import '../safety/stop_list.dart';
 import '../table/tables.dart';
 
@@ -56,6 +59,88 @@ class AccountEndpoint extends Endpoint {
         adultDeclaredAt: DateTime.now(),
       ),
     );
+  }
+
+  /// How the app looks and listens for this person.
+  Future<Player> settings(
+    Session session, {
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
+  }) async {
+    if (owlLanguage != null && !owlLanguages.containsKey(owlLanguage)) {
+      throw TableException(code: 'empty', message: 'The owl cannot do that.');
+    }
+    final p = await Tables.player(session);
+    return Player.db.updateRow(
+      session,
+      p.copyWith(
+        textSize: textSize?.clamp(0, 2),
+        calm: calm,
+        captions: captions,
+        alwaysType: alwaysType,
+        keepWords: keepWords,
+        owlLanguage: owlLanguage,
+      ),
+    );
+  }
+
+  /// Everything we keep about the caller, as text they can save. Other
+  /// people's words are theirs and stay out.
+  Future<String> export(Session session) async {
+    final me = await Tables.player(session);
+    Tables.aiCalls.use(me.id!);
+    final links = await PlanMember.db.find(
+      session,
+      where: (t) => t.playerId.equals(me.id!),
+    );
+    final plans = await Plan.db.find(
+      session,
+      where: (t) => t.id.inSet({for (final l in links) l.planId}),
+      orderBy: (t) => t.id,
+    );
+    final things = await Entitlement.db.find(
+      session,
+      where: (t) => t.playerId.equals(me.id!),
+    );
+    return const JsonEncoder.withIndent('  ').convert({
+      'nickname': me.nickname,
+      'stars': me.stars,
+      'since': me.createdAt.toIso8601String(),
+      'settings': {
+        'textSize': me.textSize,
+        'calm': me.calm,
+        'captions': me.captions,
+        'alwaysType': me.alwaysType,
+        'keepWords': me.keepWords,
+        'owlLanguage': me.owlLanguage,
+        'table': me.look,
+      },
+      'owned': [
+        for (final e in things)
+          {'what': e.sku, 'until': e.endsAt?.toIso8601String()},
+      ],
+      'plans': [
+        for (final p in plans)
+          {
+            'title': p.title,
+            'topic': p.topic.text,
+            'made': p.createdAt.toIso8601String(),
+            'score': p.score,
+            'worked': p.worked,
+            'public': p.shown,
+            'plan': p.asText,
+            'myChits': [
+              for (final c in p.chits)
+                if (c.authorId == me.id)
+                  {'kind': c.kind.name, 'text': c.text, 'said': c.words},
+            ],
+          },
+      ],
+    });
   }
 
   /// The keepers' warning has been read.
@@ -226,6 +311,22 @@ class AccountEndpoint extends Endpoint {
         await PlanMember.db.updateRow(
           session,
           link.copyWith(playerId: to),
+          transaction: tx,
+        );
+      }
+      for (final e in await ProblemEntry.db.find(
+        session,
+        where: (t) => t.planId.equals(p.id!),
+        transaction: tx,
+      )) {
+        await ProblemEntry.db.updateRow(
+          session,
+          e.copyWith(
+            agreed: {
+              for (final i in e.agreed)
+                if (i != from) i else ?to,
+            }.toList(),
+          ),
           transaction: tx,
         );
       }

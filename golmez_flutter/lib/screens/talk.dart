@@ -116,7 +116,7 @@ class _Listening extends StatelessWidget {
             child: Semantics(
               liveRegion: true,
               child: Tx(
-                caption == null || caption!.isEmpty
+                caption == null || caption!.isEmpty || !Ease.captions
                     ? '${v.nameOf(v.turn!.playerId)} is speaking. Listen for one thing to build on.'
                     : tailOf(caption!, 130),
                 F.bd,
@@ -194,12 +194,23 @@ class _Listening extends StatelessWidget {
           SilentLine(v),
           if (offered) Quiet('Not now', () => client.talk.stepOut(id)),
         ] else ...[
-          Btn(
-            offered ? 'YES, MY TURN' : 'I WANT TO SPEAK',
-            () => client.talk.askToSpeak(id, null, null),
-          ),
+          if (Ease.type && v.rules.allowTyped)
+            Builder(
+              builder: (context) =>
+                  Btn('TYPE MY TURN', () => typeSheet(context, v)),
+            )
+          else
+            Btn(
+              offered ? 'YES, MY TURN' : 'I WANT TO SPEAK',
+              () => client.talk.askToSpeak(id, null, null),
+            ),
           if (offered)
             Btn.bone('Not now', () => client.talk.stepOut(id))
+          else if (Ease.type && v.rules.allowTyped)
+            Btn.bone(
+              'I will speak this time',
+              () => client.talk.askToSpeak(id, null, null),
+            )
           else if (v.rules.allowTyped)
             Builder(
               builder: (context) =>

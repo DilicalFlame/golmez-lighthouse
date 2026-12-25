@@ -12,3 +12,4 @@ fields:
   reports: int
   oldestReport: DateTime?
   topicsWaiting: int
+  plansWaiting: int

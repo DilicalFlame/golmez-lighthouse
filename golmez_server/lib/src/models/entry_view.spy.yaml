@@ -1,0 +1,10 @@
+class: EntryView
+fields:
+  id: int
+  plan: Plan
+  agreed: int
+  need: int
+  iAgreed: bool
+  sent: bool
+  votes: int
+  iVoted: bool

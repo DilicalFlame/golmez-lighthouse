@@ -1,0 +1,8 @@
+class: WeekPlan
+fields:
+  plan: Plan
+  pours: int
+  ### Null until three people have poured.
+  warmth: int?
+  myPour: int?
+  mine: bool

@@ -7,6 +7,14 @@ fields:
   adultDeclaredAt: DateTime
   stars: int, default=0
   look: String, default='mango'
+  ### 0 is standard, 1 and 2 are bigger.
+  textSize: int, default=0
+  calm: bool, default=false
+  captions: bool, default=true
+  alwaysType: bool, default=false
+  ### Off: what I said is deleted with the sitting, not after thirty days.
+  keepWords: bool, default=true
+  owlLanguage: String, default='english'
   restUntil: DateTime?
   warning: String?
   createdAt: DateTime, default=now

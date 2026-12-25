@@ -8,6 +8,7 @@ import '../generated/protocol.dart';
 import '../safety/stop_list.dart';
 import '../shop/shop.dart';
 import '../table/tables.dart';
+import 'public_endpoint.dart' show forEveryone;
 
 /// For the team that runs Golmez. Every call checks the keepers' list here, on
 /// the server; the app only asks.
@@ -18,25 +19,8 @@ class KeeperEndpoint extends Endpoint {
   Never _no(String code, String words) =>
       throw TableException(code: code, message: words);
 
-  Future<int> _me(Session session) async {
-    final id = (await Tables.player(session)).id!;
-    final k = await Keeper.db.findFirstRow(
-      session,
-      where: (t) => t.playerId.equals(id),
-    );
-    return k == null ? _no('keepers_only', 'This page is for keepers.') : id;
-  }
-
-  Future<void> _log(
-    Session session,
-    int me,
-    String action,
-    Object ref, [
-    String? reason,
-  ]) => KeeperLog.db.insertRow(
-    session,
-    KeeperLog(keeperId: me, action: action, ref: '$ref', reason: reason),
-  );
+  static const _me = Care.keeper;
+  static const _log = Care.log;
 
   Future<bool> am(Session session) async {
     final id = (await Tables.player(session)).id!;
@@ -126,6 +110,10 @@ class KeeperEndpoint extends Endpoint {
         session,
         where: (t) => t.state.equals(TopicState.waiting),
       ),
+      plansWaiting: await Plan.db.count(
+        session,
+        where: (t) => t.waiting.equals(true),
+      ),
     );
   }
 
@@ -180,6 +168,46 @@ class KeeperEndpoint extends Endpoint {
     await TopicStore.load(session);
     await _log(session, me, 'topic ${state.name}', row.id!);
     return row;
+  }
+
+  /// World plans all their authors want to show. Somebody reads them first.
+  Future<List<Plan>> plansWaiting(Session session) async {
+    await _me(session);
+    return [
+      for (final p in await Plan.db.find(
+        session,
+        where: (t) => t.waiting.equals(true),
+        orderBy: (t) => t.id,
+        limit: 50,
+      ))
+        forEveryone(p, names: false),
+    ];
+  }
+
+  Future<void> clearPlan(Session session, int planId, bool yes) async {
+    final me = await _me(session);
+    await session.db.transaction((tx) async {
+      final p = await Plan.db.findById(
+        session,
+        planId,
+        transaction: tx,
+        lockMode: LockMode.forUpdate,
+      );
+      if (p == null || !p.waiting) _no('nothing', 'It is not waiting.');
+      await Plan.db.updateRow(
+        session,
+        yes
+            ? p.copyWith(
+                waiting: false,
+                cleared: true,
+                shown: true,
+                shownAt: DateTime.now(),
+              )
+            : p.copyWith(waiting: false, consents: []),
+        transaction: tx,
+      );
+    });
+    await _log(session, me, yes ? 'plan shown' : 'plan refused', planId);
   }
 
   // ------------------------------------------------------------- reports

@@ -12,15 +12,18 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:golmez_client/src/protocol/circle_view.dart' as _izqfsi5q;
+import 'package:golmez_client/src/protocol/entry_view.dart' as _itn1ko08;
 import 'package:golmez_client/src/protocol/gift_code.dart' as _itvbmjbm;
 import 'package:golmez_client/src/protocol/hall_event.dart' as _izuj0zi0;
 import 'package:golmez_client/src/protocol/lab_plan.dart' as _ivn0dh4o;
 import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
+import 'package:golmez_client/src/protocol/problem_view.dart' as _iljl3fgj;
 import 'package:golmez_client/src/protocol/report_row.dart' as _ikrjzdrc;
 import 'package:golmez_client/src/protocol/shop_item.dart' as _isusijdh;
 import 'package:golmez_client/src/protocol/sitting_peek.dart' as _i6uj90z4;
 import 'package:golmez_client/src/protocol/topic_card.dart' as _iy2n494p;
 import 'package:golmez_client/src/protocol/topic_row.dart' as _i6g0ilnm;
+import 'package:golmez_client/src/protocol/week_plan.dart' as _ii60p8rq;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -33,6 +36,7 @@ import 'circle_view.dart' as _i8l120dv;
 import 'cost_view.dart' as _iwz0zkvg;
 import 'debate.dart' as _imp9ie0f;
 import 'deck_view.dart' as _is4r966h;
+import 'entry_view.dart' as _io0vojh4;
 import 'fix.dart' as _i209fny4;
 import 'gift_code.dart' as _iukpqi8g;
 import 'guest_view.dart' as _icpogrho;
@@ -59,6 +63,7 @@ import 'plan_piece.dart' as _is1x1ljm;
 import 'plan_shape.dart' as _isaxhi7j;
 import 'player.dart' as _imuqra0a;
 import 'points_view.dart' as _itwnp3r6;
+import 'problem_view.dart' as _ietd2j6o;
 import 'remake.dart' as _id1gf86w;
 import 'remark.dart' as _in40g5uj;
 import 'report.dart' as _i2t8i3ij;
@@ -82,6 +87,7 @@ import 'topic_state.dart' as _ipm56fv9;
 import 'turn.dart' as _i0nsa51h;
 import 'usage_day.dart' as _i0je6fpj;
 import 'verdict.dart' as _iau63l5f;
+import 'week_plan.dart' as _ijcnuxix;
 export 'chit_kind.dart';
 export 'chit_view.dart';
 export 'circle_seat.dart';
@@ -89,6 +95,7 @@ export 'circle_view.dart';
 export 'cost_view.dart';
 export 'debate.dart';
 export 'deck_view.dart';
+export 'entry_view.dart';
 export 'fix.dart';
 export 'gift_code.dart';
 export 'guest_view.dart';
@@ -115,6 +122,7 @@ export 'plan_piece.dart';
 export 'plan_shape.dart';
 export 'player.dart';
 export 'points_view.dart';
+export 'problem_view.dart';
 export 'remake.dart';
 export 'remark.dart';
 export 'report.dart';
@@ -138,6 +146,7 @@ export 'topic_state.dart';
 export 'turn.dart';
 export 'usage_day.dart';
 export 'verdict.dart';
+export 'week_plan.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -160,6 +169,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iwz0zkvg.CostView>,
           _isc.getType<_imp9ie0f.Debate>,
           _isc.getType<_is4r966h.DeckView>,
+          _isc.getType<_io0vojh4.EntryView>,
           _isc.getType<_i209fny4.Fix>,
           _isc.getType<_iukpqi8g.GiftCode>,
           _isc.getType<_icpogrho.GuestView>,
@@ -186,6 +196,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_isaxhi7j.PlanShape>,
           _isc.getType<_imuqra0a.Player>,
           _isc.getType<_itwnp3r6.PointsView>,
+          _isc.getType<_ietd2j6o.ProblemView>,
           _isc.getType<_id1gf86w.Remake>,
           _isc.getType<_in40g5uj.Remark>,
           _isc.getType<_i2t8i3ij.Report>,
@@ -209,6 +220,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i0nsa51h.Turn>,
           _isc.getType<_i0je6fpj.UsageDay>,
           _isc.getType<_iau63l5f.Verdict>,
+          _isc.getType<_ijcnuxix.WeekPlan>,
           _isc.getType<_ikut2djy.ChitKind?>,
           _isc.getType<_ijitp6s4.ChitView?>,
           _isc.getType<_iho08cn5.CircleSeat?>,
@@ -216,6 +228,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iwz0zkvg.CostView?>,
           _isc.getType<_imp9ie0f.Debate?>,
           _isc.getType<_is4r966h.DeckView?>,
+          _isc.getType<_io0vojh4.EntryView?>,
           _isc.getType<_i209fny4.Fix?>,
           _isc.getType<_iukpqi8g.GiftCode?>,
           _isc.getType<_icpogrho.GuestView?>,
@@ -242,6 +255,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_isaxhi7j.PlanShape?>,
           _isc.getType<_imuqra0a.Player?>,
           _isc.getType<_itwnp3r6.PointsView?>,
+          _isc.getType<_ietd2j6o.ProblemView?>,
           _isc.getType<_id1gf86w.Remake?>,
           _isc.getType<_in40g5uj.Remark?>,
           _isc.getType<_i2t8i3ij.Report?>,
@@ -265,6 +279,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i0nsa51h.Turn?>,
           _isc.getType<_i0je6fpj.UsageDay?>,
           _isc.getType<_iau63l5f.Verdict?>,
+          _isc.getType<_ijcnuxix.WeekPlan?>,
           _isc.getType<List<_iho08cn5.CircleSeat>>,
           _isc.getType<List<_ipaifbkf.Plan>>,
           _isc.getType<List<_i0je6fpj.UsageDay>>,
@@ -284,6 +299,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<int>?>,
           _isc.getType<List<double>>,
           _isc.getType<List<double>?>,
+          _isc.getType<List<_io0vojh4.EntryView>>,
           _isc.getType<List<String>?>,
           _isc.getType<List<_ic7l2zly.NoteItem>>,
           _isc.getType<List<_i0moiy08.Hold>>,
@@ -292,13 +308,16 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<List<_izqfsi5q.CircleView>>,
           _isc.getType<List<_izuj0zi0.HallEvent>>,
           _isc.getType<List<_i6g0ilnm.TopicRow>>,
+          _isc.getType<List<_ijcl09oj.Plan>>,
           _isc.getType<List<_ikrjzdrc.ReportRow>>,
           _isc.getType<Map<String, bool>>,
           _isc.getType<List<_itvbmjbm.GiftCode>>,
           _isc.getType<List<_ivn0dh4o.LabPlan>>,
           _isc.getType<List<_i6uj90z4.SittingPeek>>,
           _isc.getType<List<int>>,
-          _isc.getType<List<_ijcl09oj.Plan>>,
+          _isc.getType<List<_ii60p8rq.WeekPlan>>,
+          _isc.getType<List<_iljl3fgj.ProblemView>>,
+          _isc.getType<List<_itn1ko08.EntryView>>,
           _isc.getType<Map<int, String>>,
           _isc.getType<List<_isusijdh.ShopItem>>,
           _isc.getType<List<_iy2n494p.TopicCard>>,
@@ -316,6 +335,7 @@ class Protocol extends _isc.SerializationManager
           'CostView',
           'Debate',
           'DeckView',
+          'EntryView',
           'Fix',
           'GiftCode',
           'GuestView',
@@ -342,6 +362,7 @@ class Protocol extends _isc.SerializationManager
           'PlanShape',
           'Player',
           'PointsView',
+          'ProblemView',
           'Remake',
           'Remark',
           'Report',
@@ -365,6 +386,7 @@ class Protocol extends _isc.SerializationManager
           'Turn',
           'UsageDay',
           'Verdict',
+          'WeekPlan',
         ],
       );
 
@@ -412,6 +434,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _is4r966h.DeckView) {
       return _is4r966h.DeckView.fromJson(data) as T;
+    }
+    if (t == _io0vojh4.EntryView) {
+      return _io0vojh4.EntryView.fromJson(data) as T;
     }
     if (t == _i209fny4.Fix) {
       return _i209fny4.Fix.fromJson(data) as T;
@@ -491,6 +516,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _itwnp3r6.PointsView) {
       return _itwnp3r6.PointsView.fromJson(data) as T;
     }
+    if (t == _ietd2j6o.ProblemView) {
+      return _ietd2j6o.ProblemView.fromJson(data) as T;
+    }
     if (t == _id1gf86w.Remake) {
       return _id1gf86w.Remake.fromJson(data) as T;
     }
@@ -560,6 +588,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _iau63l5f.Verdict) {
       return _iau63l5f.Verdict.fromJson(data) as T;
     }
+    if (t == _ijcnuxix.WeekPlan) {
+      return _ijcnuxix.WeekPlan.fromJson(data) as T;
+    }
     if (t == _isc.getType<_ikut2djy.ChitKind?>()) {
       return (data != null ? _ikut2djy.ChitKind.fromJson(data) : null) as T;
     }
@@ -580,6 +611,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_is4r966h.DeckView?>()) {
       return (data != null ? _is4r966h.DeckView.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_io0vojh4.EntryView?>()) {
+      return (data != null ? _io0vojh4.EntryView.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_i209fny4.Fix?>()) {
       return (data != null ? _i209fny4.Fix.fromJson(data) : null) as T;
@@ -659,6 +693,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_itwnp3r6.PointsView?>()) {
       return (data != null ? _itwnp3r6.PointsView.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_ietd2j6o.ProblemView?>()) {
+      return (data != null ? _ietd2j6o.ProblemView.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_id1gf86w.Remake?>()) {
       return (data != null ? _id1gf86w.Remake.fromJson(data) : null) as T;
     }
@@ -728,6 +765,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_iau63l5f.Verdict?>()) {
       return (data != null ? _iau63l5f.Verdict.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ijcnuxix.WeekPlan?>()) {
+      return (data != null ? _ijcnuxix.WeekPlan.fromJson(data) : null) as T;
     }
     if (t == List<_iho08cn5.CircleSeat>) {
       return (data as List)
@@ -829,6 +869,12 @@ class Protocol extends _isc.SerializationManager
               : null)
           as T;
     }
+    if (t == List<_io0vojh4.EntryView>) {
+      return (data as List)
+              .map((e) => deserialize<_io0vojh4.EntryView>(e))
+              .toList()
+          as T;
+    }
     if (t == _isc.getType<List<String>?>()) {
       return (data != null
               ? (data as List).map((e) => deserialize<String>(e)).toList()
@@ -875,6 +921,10 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ijcl09oj.Plan>) {
+      return (data as List).map((e) => deserialize<_ijcl09oj.Plan>(e)).toList()
+          as T;
+    }
     if (t == List<_ikrjzdrc.ReportRow>) {
       return (data as List)
               .map((e) => deserialize<_ikrjzdrc.ReportRow>(e))
@@ -908,8 +958,22 @@ class Protocol extends _isc.SerializationManager
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
-    if (t == List<_ijcl09oj.Plan>) {
-      return (data as List).map((e) => deserialize<_ijcl09oj.Plan>(e)).toList()
+    if (t == List<_ii60p8rq.WeekPlan>) {
+      return (data as List)
+              .map((e) => deserialize<_ii60p8rq.WeekPlan>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iljl3fgj.ProblemView>) {
+      return (data as List)
+              .map((e) => deserialize<_iljl3fgj.ProblemView>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_itn1ko08.EntryView>) {
+      return (data as List)
+              .map((e) => deserialize<_itn1ko08.EntryView>(e))
+              .toList()
           as T;
     }
     if (t == Map<int, String>) {
@@ -960,6 +1024,7 @@ class Protocol extends _isc.SerializationManager
       _iwz0zkvg.CostView => 'CostView',
       _imp9ie0f.Debate => 'Debate',
       _is4r966h.DeckView => 'DeckView',
+      _io0vojh4.EntryView => 'EntryView',
       _i209fny4.Fix => 'Fix',
       _iukpqi8g.GiftCode => 'GiftCode',
       _icpogrho.GuestView => 'GuestView',
@@ -986,6 +1051,7 @@ class Protocol extends _isc.SerializationManager
       _isaxhi7j.PlanShape => 'PlanShape',
       _imuqra0a.Player => 'Player',
       _itwnp3r6.PointsView => 'PointsView',
+      _ietd2j6o.ProblemView => 'ProblemView',
       _id1gf86w.Remake => 'Remake',
       _in40g5uj.Remark => 'Remark',
       _i2t8i3ij.Report => 'Report',
@@ -1009,6 +1075,7 @@ class Protocol extends _isc.SerializationManager
       _i0nsa51h.Turn => 'Turn',
       _i0je6fpj.UsageDay => 'UsageDay',
       _iau63l5f.Verdict => 'Verdict',
+      _ijcnuxix.WeekPlan => 'WeekPlan',
       _ => null,
     };
   }
@@ -1037,6 +1104,8 @@ class Protocol extends _isc.SerializationManager
         return 'Debate';
       case _is4r966h.DeckView():
         return 'DeckView';
+      case _io0vojh4.EntryView():
+        return 'EntryView';
       case _i209fny4.Fix():
         return 'Fix';
       case _iukpqi8g.GiftCode():
@@ -1089,6 +1158,8 @@ class Protocol extends _isc.SerializationManager
         return 'Player';
       case _itwnp3r6.PointsView():
         return 'PointsView';
+      case _ietd2j6o.ProblemView():
+        return 'ProblemView';
       case _id1gf86w.Remake():
         return 'Remake';
       case _in40g5uj.Remark():
@@ -1135,6 +1206,8 @@ class Protocol extends _isc.SerializationManager
         return 'UsageDay';
       case _iau63l5f.Verdict():
         return 'Verdict';
+      case _ijcnuxix.WeekPlan():
+        return 'WeekPlan';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -1177,6 +1250,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'DeckView') {
       return deserialize<_is4r966h.DeckView>(data['data']);
+    }
+    if (dataClassName == 'EntryView') {
+      return deserialize<_io0vojh4.EntryView>(data['data']);
     }
     if (dataClassName == 'Fix') {
       return deserialize<_i209fny4.Fix>(data['data']);
@@ -1256,6 +1332,9 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'PointsView') {
       return deserialize<_itwnp3r6.PointsView>(data['data']);
     }
+    if (dataClassName == 'ProblemView') {
+      return deserialize<_ietd2j6o.ProblemView>(data['data']);
+    }
     if (dataClassName == 'Remake') {
       return deserialize<_id1gf86w.Remake>(data['data']);
     }
@@ -1324,6 +1403,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'Verdict') {
       return deserialize<_iau63l5f.Verdict>(data['data']);
+    }
+    if (dataClassName == 'WeekPlan') {
+      return deserialize<_ijcnuxix.WeekPlan>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({

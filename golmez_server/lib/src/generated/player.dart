@@ -22,12 +22,24 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required this.adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     this.restUntil,
     this.warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) : stars = stars ?? 0,
        look = look ?? 'mango',
+       textSize = textSize ?? 0,
+       calm = calm ?? false,
+       captions = captions ?? true,
+       alwaysType = alwaysType ?? false,
+       keepWords = keepWords ?? true,
+       owlLanguage = owlLanguage ?? 'english',
        createdAt = createdAt ?? DateTime.now(),
        lastSeenAt = lastSeenAt ?? DateTime.now();
 
@@ -39,6 +51,12 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required DateTime adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     DateTime? restUntil,
     String? warning,
     DateTime? createdAt,
@@ -58,6 +76,20 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       ),
       stars: jsonSerialization['stars'] as int?,
       look: jsonSerialization['look'] as String?,
+      textSize: jsonSerialization['textSize'] as int?,
+      calm: jsonSerialization['calm'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['calm']),
+      captions: jsonSerialization['captions'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['captions']),
+      alwaysType: jsonSerialization['alwaysType'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['alwaysType']),
+      keepWords: jsonSerialization['keepWords'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['keepWords']),
+      owlLanguage: jsonSerialization['owlLanguage'] as String?,
       restUntil: jsonSerialization['restUntil'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['restUntil']),
@@ -90,6 +122,20 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   String look;
 
+  /// 0 is standard, 1 and 2 are bigger.
+  int textSize;
+
+  bool calm;
+
+  bool captions;
+
+  bool alwaysType;
+
+  /// Off: what I said is deleted with the sitting, not after thirty days.
+  bool keepWords;
+
+  String owlLanguage;
+
   DateTime? restUntil;
 
   String? warning;
@@ -112,6 +158,12 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     DateTime? adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     DateTime? restUntil = const _is.$UndefinedDateTime(),
     String? warning,
     DateTime? createdAt,
@@ -128,6 +180,12 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
       'look': look,
+      'textSize': textSize,
+      'calm': calm,
+      'captions': captions,
+      'alwaysType': alwaysType,
+      'keepWords': keepWords,
+      'owlLanguage': owlLanguage,
       if (restUntil != null) 'restUntil': restUntil?.toJson(),
       if (warning != null) 'warning': warning,
       'createdAt': createdAt.toJson(),
@@ -146,6 +204,12 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
       'look': look,
+      'textSize': textSize,
+      'calm': calm,
+      'captions': captions,
+      'alwaysType': alwaysType,
+      'keepWords': keepWords,
+      'owlLanguage': owlLanguage,
       if (restUntil != null) 'restUntil': restUntil?.toJson(),
       if (warning != null) 'warning': warning,
       'createdAt': createdAt.toJson(),
@@ -192,6 +256,12 @@ class _PlayerImpl extends Player {
     required DateTime adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     DateTime? restUntil,
     String? warning,
     DateTime? createdAt,
@@ -204,6 +274,12 @@ class _PlayerImpl extends Player {
          adultDeclaredAt: adultDeclaredAt,
          stars: stars,
          look: look,
+         textSize: textSize,
+         calm: calm,
+         captions: captions,
+         alwaysType: alwaysType,
+         keepWords: keepWords,
+         owlLanguage: owlLanguage,
          restUntil: restUntil,
          warning: warning,
          createdAt: createdAt,
@@ -222,6 +298,12 @@ class _PlayerImpl extends Player {
     DateTime? adultDeclaredAt,
     int? stars,
     String? look,
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
     DateTime? restUntil = const _is.$UndefinedDateTime(),
     Object? warning = _Undefined,
     DateTime? createdAt,
@@ -235,6 +317,12 @@ class _PlayerImpl extends Player {
       adultDeclaredAt: adultDeclaredAt ?? this.adultDeclaredAt,
       stars: stars ?? this.stars,
       look: look ?? this.look,
+      textSize: textSize ?? this.textSize,
+      calm: calm ?? this.calm,
+      captions: captions ?? this.captions,
+      alwaysType: alwaysType ?? this.alwaysType,
+      keepWords: keepWords ?? this.keepWords,
+      owlLanguage: owlLanguage ?? this.owlLanguage,
       restUntil: restUntil is _is.UndefinedSentinel
           ? this.restUntil
           : restUntil,
@@ -278,6 +366,36 @@ class PlayerUpdateTable extends _is.UpdateTable<PlayerTable> {
 
   _is.ColumnValue<String, String> look(String value) => _is.ColumnValue(
     table.look,
+    value,
+  );
+
+  _is.ColumnValue<int, int> textSize(int value) => _is.ColumnValue(
+    table.textSize,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> calm(bool value) => _is.ColumnValue(
+    table.calm,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> captions(bool value) => _is.ColumnValue(
+    table.captions,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> alwaysType(bool value) => _is.ColumnValue(
+    table.alwaysType,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> keepWords(bool value) => _is.ColumnValue(
+    table.keepWords,
+    value,
+  );
+
+  _is.ColumnValue<String, String> owlLanguage(String value) => _is.ColumnValue(
+    table.owlLanguage,
     value,
   );
 
@@ -334,6 +452,36 @@ class PlayerTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    textSize = _is.ColumnInt(
+      'textSize',
+      this,
+      hasDefault: true,
+    );
+    calm = _is.ColumnBool(
+      'calm',
+      this,
+      hasDefault: true,
+    );
+    captions = _is.ColumnBool(
+      'captions',
+      this,
+      hasDefault: true,
+    );
+    alwaysType = _is.ColumnBool(
+      'alwaysType',
+      this,
+      hasDefault: true,
+    );
+    keepWords = _is.ColumnBool(
+      'keepWords',
+      this,
+      hasDefault: true,
+    );
+    owlLanguage = _is.ColumnString(
+      'owlLanguage',
+      this,
+      hasDefault: true,
+    );
     restUntil = _is.ColumnDateTime(
       'restUntil',
       this,
@@ -368,6 +516,20 @@ class PlayerTable extends _is.Table<int?> {
 
   late final _is.ColumnString look;
 
+  /// 0 is standard, 1 and 2 are bigger.
+  late final _is.ColumnInt textSize;
+
+  late final _is.ColumnBool calm;
+
+  late final _is.ColumnBool captions;
+
+  late final _is.ColumnBool alwaysType;
+
+  /// Off: what I said is deleted with the sitting, not after thirty days.
+  late final _is.ColumnBool keepWords;
+
+  late final _is.ColumnString owlLanguage;
+
   late final _is.ColumnDateTime restUntil;
 
   late final _is.ColumnString warning;
@@ -385,6 +547,12 @@ class PlayerTable extends _is.Table<int?> {
     adultDeclaredAt,
     stars,
     look,
+    textSize,
+    calm,
+    captions,
+    alwaysType,
+    keepWords,
+    owlLanguage,
     restUntil,
     warning,
     createdAt,

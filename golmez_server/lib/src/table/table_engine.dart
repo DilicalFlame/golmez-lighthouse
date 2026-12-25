@@ -9,6 +9,7 @@ import 'topics.dart';
 
 const maxSeats = 8;
 const _chairHeldMs = 60000;
+const _chairsMoveMs = 600000;
 const _offerAfterMs = 10000;
 const _answerMs = 4000;
 const _namingGraceMs = 12000;
@@ -245,6 +246,42 @@ class TableEngine {
     _changed();
   }
 
+  /// With an audience the chairs also move by themselves: every ten minutes
+  /// whoever has waited longest sits down.
+  bool _rotate(int t) {
+    if (!s.rules.hosted || s.phase != Phase.talk || s.step != TalkStep.open) {
+      return false;
+    }
+    final since = s.chairMs ??= t;
+    final next = s.guests?.where((g) => g.why != null && g.online).firstOrNull;
+    if (next == null || t - since < _chairsMoveMs) return false;
+    giveChair(s.hostId, next.playerId);
+    return true;
+  }
+
+  /// Relay: this table's half made plan, for the next one to finish.
+  ({PlanShape? shape, List<PlanPiece> pieces}) handOver() {
+    _in({Phase.make});
+    return (shape: s.shape, pieces: [for (final p in s.pieces) p.copyWith()]);
+  }
+
+  void takeOver(({PlanShape? shape, List<PlanPiece> pieces}) half) {
+    _in({Phase.make});
+    s
+      ..shape = half.shape
+      // Their chits stay with them, so nobody here earns points for those.
+      ..pieces = [for (final p in half.pieces) p.copyWith(chitId: null)]
+      ..planId = half.pieces.fold<int>(s.nextId, (m, p) => max(m, p.id + 1))
+      ..nextId = s.planId! + 1
+      ..holds = []
+      ..notice = "This is another table's plan. Finish it for them.";
+    for (final x in s.seats) {
+      x.ready = false;
+    }
+    _undo.clear();
+    _changed();
+  }
+
   /// Somebody from the audience sits down. At a full table whoever has spoken
   /// most stands up for them.
   void giveChair(int me, int other) {
@@ -271,6 +308,7 @@ class TableEngine {
       );
     }
     _toChair(g);
+    s.chairMs = now();
     s.notice = '${g.nickname} has a chair now.';
     _changed();
   }
@@ -959,6 +997,7 @@ class TableEngine {
       _askOwl();
     }
     changed = _seatListeners() || changed;
+    changed = _rotate(t) || changed;
     if (changed) _changed();
   }
 

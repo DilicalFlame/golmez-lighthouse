@@ -1,0 +1,12 @@
+class: PlanPour
+serverOnly: true
+table: plan_pour
+fields:
+  ### Chai for a public plan, from anyone who did not make it.
+  planId: int, relation(parent=plan, onDelete=Cascade)
+  playerId: int, relation(parent=player, onDelete=Cascade)
+  value: int
+indexes:
+  plan_pour_idx:
+    fields: planId, playerId
+    unique: true

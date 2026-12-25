@@ -157,6 +157,24 @@ class LiveHall {
     return given;
   }
 
+  /// Relay: every plan being made moves to the next table, once.
+  Future<void> swap(Session session) async {
+    if (row.stage != HallStage.working || row.swapped) _no('wrong_phase');
+    final making = [
+      for (final t in _awake)
+        if (t.s.phase == Phase.make && t.s.pausedMs == null) t.engine,
+    ];
+    if (making.length < 2 || making.length < row.sittings.length) {
+      _no('wrong_phase', 'Every table must be making its plan.');
+    }
+    final halves = [for (final e in making) e.handOver()];
+    for (final (i, e) in making.indexed) {
+      e.takeOver(halves[(i + 1) % halves.length]);
+    }
+    row.swapped = true;
+    await _save(session);
+  }
+
   /// Working, then pouring, then the owl's scores, then good night.
   Future<void> next(Session session) async {
     switch (row.stage) {
@@ -242,6 +260,7 @@ class LiveHall {
       message: row.message,
       startsAt: row.startsAt,
       expected: row.expected,
+      swapped: row.swapped,
       tables: [
         for (final (i, id) in row.sittings.indexed)
           _tableView(i + 1, id, me, shown: shown, scores: scores),

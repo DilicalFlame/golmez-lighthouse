@@ -32,7 +32,8 @@ abstract class HallView
     this.message,
     this.startsAt,
     this.expected,
-  });
+    bool? swapped,
+  }) : swapped = swapped ?? false;
 
   factory HallView({
     required int id,
@@ -47,6 +48,7 @@ abstract class HallView
     String? message,
     DateTime? startsAt,
     int? expected,
+    bool? swapped,
   }) = _HallViewImpl;
 
   factory HallView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -73,6 +75,9 @@ abstract class HallView
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['startsAt']),
       expected: jsonSerialization['expected'] as int?,
+      swapped: jsonSerialization['swapped'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['swapped']),
     );
   }
 
@@ -101,6 +106,9 @@ abstract class HallView
 
   int? expected;
 
+  /// Relay: half made plans have moved to the next table.
+  bool swapped;
+
   /// Returns a shallow copy of this [HallView]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -117,6 +125,7 @@ abstract class HallView
     String? message,
     DateTime? startsAt = const _isc.$UndefinedDateTime(),
     int? expected,
+    bool? swapped,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -134,6 +143,7 @@ abstract class HallView
       if (message != null) 'message': message,
       if (startsAt != null) 'startsAt': startsAt?.toJson(),
       if (expected != null) 'expected': expected,
+      'swapped': swapped,
     };
   }
 
@@ -153,6 +163,7 @@ abstract class HallView
       if (message != null) 'message': message,
       if (startsAt != null) 'startsAt': startsAt?.toJson(),
       if (expected != null) 'expected': expected,
+      'swapped': swapped,
     };
   }
 
@@ -178,6 +189,7 @@ class _HallViewImpl extends HallView {
     String? message,
     DateTime? startsAt,
     int? expected,
+    bool? swapped,
   }) : super._(
          id: id,
          code: code,
@@ -191,6 +203,7 @@ class _HallViewImpl extends HallView {
          message: message,
          startsAt: startsAt,
          expected: expected,
+         swapped: swapped,
        );
 
   /// Returns a shallow copy of this [HallView]
@@ -210,6 +223,7 @@ class _HallViewImpl extends HallView {
     Object? message = _Undefined,
     DateTime? startsAt = const _isc.$UndefinedDateTime(),
     Object? expected = _Undefined,
+    bool? swapped,
   }) {
     return HallView(
       id: id ?? this.id,
@@ -224,6 +238,7 @@ class _HallViewImpl extends HallView {
       message: message is String? ? message : this.message,
       startsAt: startsAt is _isc.UndefinedSentinel ? this.startsAt : startsAt,
       expected: expected is int? ? expected : this.expected,
+      swapped: swapped ?? this.swapped,
     );
   }
 }

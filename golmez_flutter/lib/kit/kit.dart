@@ -34,6 +34,19 @@ class Mm extends InheritedWidget {
       u != old.u || sky != old.sky || onPaper != old.onPaper;
 }
 
+/// What this person set under Easier to see. Follows the player.
+abstract final class Ease {
+  static double words = 1;
+  static bool calm = false, captions = true, type = false;
+
+  static void follow(Player? p) {
+    words = const [1.0, 1.12, 1.25][p?.textSize ?? 0];
+    calm = p?.calm ?? false;
+    captions = p?.captions ?? true;
+    type = p?.alwaysType ?? false;
+  }
+}
+
 extension Measure on BuildContext {
   double get u => Mm.of(this).u;
   Sky get sky => Mm.of(this).sky;
@@ -44,7 +57,7 @@ extension Measure on BuildContext {
   Color get soft => Mm.of(this).onPaper ? slate : c.s200;
   Color get glow => Mm.of(this).onPaper ? c.j600 : c.s400;
   Color get slate => Color.lerp(c200, c.j600, 0.82)!;
-  bool get calm => MediaQuery.of(this).disableAnimations;
+  bool get calm => Ease.calm || MediaQuery.of(this).disableAnimations;
 }
 
 /// The measure a [Page56] will use, for widgets that are built above it.
@@ -106,7 +119,7 @@ class Tx extends StatelessWidget {
   ]) => TextStyle(
     fontFamily: w == 0 ? 'AlfaSlabOne' : 'Nunito',
     fontWeight: w == 0 ? FontWeight.w400 : FontWeight(w),
-    fontSize: size * 0.3515 * context.u,
+    fontSize: size * 0.3515 * context.u * Ease.words,
     color: color,
     height: height,
     decoration: TextDecoration.none,

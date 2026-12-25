@@ -27,6 +27,7 @@ abstract class Tonight
     required this.reports,
     this.oldestReport,
     required this.topicsWaiting,
+    required this.plansWaiting,
   });
 
   factory Tonight({
@@ -41,6 +42,7 @@ abstract class Tonight
     required int reports,
     DateTime? oldestReport,
     required int topicsWaiting,
+    required int plansWaiting,
   }) = _TonightImpl;
 
   factory Tonight.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -62,6 +64,7 @@ abstract class Tonight
               jsonSerialization['oldestReport'],
             ),
       topicsWaiting: jsonSerialization['topicsWaiting'] as int,
+      plansWaiting: jsonSerialization['plansWaiting'] as int,
     );
   }
 
@@ -88,6 +91,8 @@ abstract class Tonight
 
   int topicsWaiting;
 
+  int plansWaiting;
+
   /// Returns a shallow copy of this [Tonight]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -103,6 +108,7 @@ abstract class Tonight
     int? reports,
     DateTime? oldestReport = const _is.$UndefinedDateTime(),
     int? topicsWaiting,
+    int? plansWaiting,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -119,6 +125,7 @@ abstract class Tonight
       'reports': reports,
       if (oldestReport != null) 'oldestReport': oldestReport?.toJson(),
       'topicsWaiting': topicsWaiting,
+      'plansWaiting': plansWaiting,
     };
   }
 
@@ -137,6 +144,7 @@ abstract class Tonight
       'reports': reports,
       if (oldestReport != null) 'oldestReport': oldestReport?.toJson(),
       'topicsWaiting': topicsWaiting,
+      'plansWaiting': plansWaiting,
     };
   }
 
@@ -161,6 +169,7 @@ class _TonightImpl extends Tonight {
     required int reports,
     DateTime? oldestReport,
     required int topicsWaiting,
+    required int plansWaiting,
   }) : super._(
          tables: tables,
          people: people,
@@ -173,6 +182,7 @@ class _TonightImpl extends Tonight {
          reports: reports,
          oldestReport: oldestReport,
          topicsWaiting: topicsWaiting,
+         plansWaiting: plansWaiting,
        );
 
   /// Returns a shallow copy of this [Tonight]
@@ -191,6 +201,7 @@ class _TonightImpl extends Tonight {
     int? reports,
     DateTime? oldestReport = const _is.$UndefinedDateTime(),
     int? topicsWaiting,
+    int? plansWaiting,
   }) {
     return Tonight(
       tables: tables ?? this.tables,
@@ -206,6 +217,7 @@ class _TonightImpl extends Tonight {
           ? this.oldestReport
           : oldestReport,
       topicsWaiting: topicsWaiting ?? this.topicsWaiting,
+      plansWaiting: plansWaiting ?? this.plansWaiting,
     );
   }
 }

@@ -509,8 +509,9 @@ class _PagePainter extends CustomPainter {
 // ------------------------------------------------------------------ making
 
 class MakePage extends StatefulWidget {
-  const MakePage(this.v, this.hands, {super.key});
+  const MakePage(this.v, this.hands, {super.key, this.list = false});
   final TableView v;
+  final bool list;
   final Map<int, Hand> hands;
   @override
   State<MakePage> createState() => _MakePageState();
@@ -526,6 +527,7 @@ class _MakePageState extends State<MakePage> {
   int _sent = 0;
   List<double> _live = [];
   int _pen = 0;
+  late bool _list = widget.list; // the flowchart read as a list
 
   TableView get v => widget.v;
   int get id => v.sittingId;
@@ -613,7 +615,7 @@ class _MakePageState extends State<MakePage> {
   @override
   Widget build(BuildContext context) {
     final ready = v.seats.where((s) => s.ready).length;
-    final page = _flows || _draws;
+    final page = (_flows && !_list) || _draws;
     return Page56(
       sky: Sky.sunset,
       scroll: false,
@@ -681,13 +683,26 @@ class _MakePageState extends State<MakePage> {
                   () => addSheet(context, v),
                 ),
               ),
-              RoundBtn(
-                FontAwesomeIcons.arrowRight,
-                'Draw an arrow',
-                () => _toolTo(_Tool.arrow),
-                on: _tool == _Tool.arrow,
-              ),
+              if (!_list)
+                RoundBtn(
+                  FontAwesomeIcons.arrowRight,
+                  'Draw an arrow',
+                  () => _toolTo(_Tool.arrow),
+                  on: _tool == _Tool.arrow,
+                ),
             ],
+            if (_flows && _tool != _Tool.pen)
+              RoundBtn(
+                _list
+                    ? FontAwesomeIcons.diagramProject
+                    : FontAwesomeIcons.listUl,
+                _list ? 'See it as a drawing' : 'See it as a list',
+                () => setState(() {
+                  _list = !_list;
+                  _tool = _Tool.hand;
+                  _from = null;
+                }),
+              ),
             if (page)
               RoundBtn(FontAwesomeIcons.pen, 'Draw', () {
                 if (_tool == _Tool.pen) _pen = (_pen + 1) % 4;
@@ -706,7 +721,7 @@ class _MakePageState extends State<MakePage> {
                 'Stop drawing',
                 () => _toolTo(_Tool.pen),
               ),
-            if (!page)
+            if (!page && !_flows)
               Builder(
                 builder: (context) => RoundBtn(
                   FontAwesomeIcons.plus,
@@ -835,6 +850,15 @@ class _MakePageState extends State<MakePage> {
 class _Lines extends StatelessWidget {
   const _Lines(this.v);
   final TableView v;
+
+  /// Where the arrows of a flowchart lead from [p].
+  String _then(List<PlanPiece> lines, PlanPiece p) => [
+    for (final a in v.pieces)
+      if (a.kind == PieceKind.arrow && !a.removed && a.fromId == p.id)
+        if (lines.indexWhere((q) => q.id == a.toId) case final i when i >= 0)
+          '${a.label == null ? 'then' : '${a.label}:'} ${i + 1}',
+  ].join(', ');
+
   @override
   Widget build(BuildContext context) {
     final lines = numbered(v.pieces);
@@ -857,7 +881,7 @@ class _Lines extends StatelessWidget {
         for (final (i, p) in lines.indexed)
           Pan(
             onTap: () => pieceSheet(context, v, p),
-            label: 'Line ${i + 1}: ${p.text}',
+            label: 'Line ${i + 1}: ${p.text}. ${_then(lines, p)}',
             pad: const EdgeInsets.fromLTRB(2, 2, 3, 2),
             child: Row(
               spacing: 2 * context.u,
@@ -867,7 +891,16 @@ class _Lines extends StatelessWidget {
                   backgroundColor: context.c.j800,
                   child: Tx.al('${i + 1}', F.bd, color: context.c.s400),
                 ),
-                Expanded(child: Tx(p.text ?? '', F.sm, color: context.c.n800)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Tx(p.text ?? '', F.sm, color: context.c.n800),
+                      if (_then(lines, p) case final next when next.isNotEmpty)
+                        Tx(next, F.cap, w: 700, color: context.slate),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

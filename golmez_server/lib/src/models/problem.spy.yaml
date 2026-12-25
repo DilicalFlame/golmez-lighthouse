@@ -1,0 +1,11 @@
+class: Problem
+serverOnly: true
+table: problem
+fields:
+  ### A real problem somebody outside has asked for help with.
+  title: String
+  by: String
+  prize: String
+  closesAt: DateTime
+  winnerId: int?
+  createdAt: DateTime, default=now

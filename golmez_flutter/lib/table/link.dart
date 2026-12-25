@@ -5,6 +5,7 @@ import 'package:golmez_client/golmez_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import '../client.dart';
+import '../kit/kit.dart' show Ease;
 
 /// Who is holding this phone. Null until they have picked a seat.
 final playerProvider = AsyncNotifierProvider<PlayerNotifier, Player?>(
@@ -15,8 +16,9 @@ class PlayerNotifier extends AsyncNotifier<Player?> {
   @override
   Future<Player?> build() async {
     await clientReady;
-    if (!client.auth.isAuthenticated) return null;
-    return client.account.me();
+    final p = client.auth.isAuthenticated ? await client.account.me() : null;
+    Ease.follow(p);
+    return p;
   }
 
   /// Sits down as a guest: no password, no email.
@@ -27,7 +29,15 @@ class PlayerNotifier extends AsyncNotifier<Player?> {
     state = AsyncData(await client.account.guest(name, person, true));
   }
 
-  Future<void> refresh() async => state = AsyncData(await client.account.me());
+  Future<void> refresh() => change(client.account.me());
+
+  /// Shows what a call answered with. [Ease] first, so the pages that build
+  /// again already have the right size.
+  Future<void> change(Future<Player?> call) async {
+    final p = await call;
+    Ease.follow(p);
+    state = AsyncData(p);
+  }
 }
 
 /// How far the server's clock is ahead of this phone's, in milliseconds.

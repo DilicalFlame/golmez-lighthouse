@@ -109,6 +109,11 @@ class HallEndpoint extends Endpoint {
     return h.addMinute(table);
   }
 
+  Future<void> swap(Session session, int hallId) async {
+    final (h, _) = await Halls.host(session, hallId);
+    await h.swap(session);
+  }
+
   Future<void> next(Session session, int hallId) async {
     final (h, _) = await Halls.host(session, hallId);
     await h.next(session);

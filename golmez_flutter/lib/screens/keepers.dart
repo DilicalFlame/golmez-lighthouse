@@ -8,6 +8,7 @@ import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
 import 'hall.dart' show dayAndTime;
+import 'problems.dart' show problemsProvider;
 import 'shop.dart';
 import 'topics.dart';
 
@@ -32,11 +33,16 @@ final giftsProvider = FutureProvider.autoDispose(
   (ref) => client.keeper.gifts(),
 );
 
+final waitingPlansProvider = FutureProvider.autoDispose(
+  (ref) => client.keeper.plansWaiting(),
+);
+
 const _places = [
   (FontAwesomeIcons.house, 'Tonight'),
   (FontAwesomeIcons.scroll, 'Topics'),
   (FontAwesomeIcons.gavel, 'Judge lab'),
   (FontAwesomeIcons.flag, 'Reports'),
+  (FontAwesomeIcons.handshake, 'Problems'),
   (FontAwesomeIcons.coins, 'Costs'),
   (FontAwesomeIcons.gift, 'Gifts'),
   (FontAwesomeIcons.toggleOn, 'Switches'),
@@ -67,8 +73,9 @@ class _KeepersPageState extends ConsumerState<KeepersPage> {
       1 => const _Topics(),
       2 => const _Lab(),
       3 => const _Reports(),
-      4 => const _Costs(),
-      5 => const _Gifts(),
+      4 => const _Problems(),
+      5 => const _Costs(),
+      6 => const _Gifts(),
       _ => const _Switches(),
     };
     final body = Mm(
@@ -397,7 +404,15 @@ class _Tonight extends ConsumerWidget {
                   icon: FontAwesomeIcons.scroll,
                   onTap: () => open(1),
                 ),
-              if (t.reports + t.topicsWaiting == 0)
+              if (t.plansWaiting > 0)
+                Builder(
+                  builder: (context) => R(
+                    '${t.plansWaiting} World plan${t.plansWaiting == 1 ? '' : 's'} to read',
+                    icon: FontAwesomeIcons.earthAsia,
+                    onTap: () => go(context, const WaitingPlansPage()),
+                  ),
+                ),
+              if (t.reports + t.topicsWaiting + t.plansWaiting == 0)
                 const Tx('Nothing. Have a chai.', F.bd),
             ]),
           ]),
@@ -948,4 +963,247 @@ class _Switches extends ConsumerWidget {
       ],
     ),
   );
+}
+
+/// World plans their authors want to show: nobody else sees them before this.
+class WaitingPlansPage extends ConsumerWidget {
+  const WaitingPlansPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Page56(
+    sky: Sky.night,
+    head: const Bar('WORLD PLANS'),
+    children: [
+      const Note('Does it attack a people, a faith or a person? Then no.'),
+      const Gap(2),
+      _when(
+        ref,
+        waitingPlansProvider,
+        (all) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (all.isEmpty) const Mid('Nothing to read.', F.bd),
+            for (final p in all) ...[
+              Mid(p.topic.text, F.bd, slab: true),
+              const Gap(1),
+              Pan(
+                pad: const EdgeInsets.all(3),
+                child: Tx(
+                  [
+                    p.title,
+                    for (final x in p.pieces)
+                      if ((x.text ?? '').isNotEmpty &&
+                          x.kind != PieceKind.title)
+                        '• ${x.text}',
+                  ].join('\n'),
+                  F.sm,
+                  w: 700,
+                ),
+              ),
+              const Gap(1),
+              Row(
+                children: [
+                  for (final (yes, name) in [(false, 'No'), (true, 'Show it')])
+                    Expanded(
+                      child: Builder(
+                        builder: (context) => Btn.bone(name, () async {
+                          await client.keeper.clearPlan(p.id!, yes);
+                          ref
+                            ..invalidate(waitingPlansProvider)
+                            ..invalidate(tonightProvider);
+                        }),
+                      ),
+                    ),
+                ],
+              ),
+              const Gap(3),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+final entriesProvider = FutureProvider.autoDispose.family<List<EntryView>, int>(
+  (ref, id) => client.problem.entries(id),
+);
+
+class _Problems extends ConsumerStatefulWidget {
+  const _Problems();
+  @override
+  ConsumerState<_Problems> createState() => _ProblemsState();
+}
+
+class _ProblemsState extends ConsumerState<_Problems> {
+  final _title = TextEditingController(),
+      _by = TextEditingController(),
+      _prize = TextEditingController();
+  int _days = 30;
+  @override
+  void dispose() {
+    _title.dispose();
+    _by.dispose();
+    _prize.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Card('Post a problem', [
+        Field(
+          _title,
+          max: 140,
+          lines: 2,
+          hint: 'Cut canteen waiting to under five minutes',
+          label: 'The problem',
+        ),
+        Field(_by, max: 60, hint: 'Who is asking', label: 'Who is asking'),
+        Field(_prize, max: 60, hint: 'A certificate', label: 'The prize'),
+        Seg(
+          const {7: '7 days', 30: '30 days', 60: '60 days'},
+          _days,
+          (n) => setState(() => _days = n),
+        ),
+        const Tx(
+          'No money before a lawyer has read the rules.',
+          F.sm,
+          w: 700,
+        ),
+        Btn('POST IT', () async {
+          await client.problem.post(
+            _title.text,
+            _by.text,
+            _prize.text,
+            DateTime.now().add(Duration(days: _days)).toUtc(),
+          );
+          _title.clear();
+          _by.clear();
+          _prize.clear();
+          ref.invalidate(problemsProvider);
+        }),
+      ]),
+      const Gap(3),
+      _when(
+        ref,
+        problemsProvider,
+        (all) => Column(
+          children: [
+            for (final p in all)
+              R(
+                p.title,
+                icon: FontAwesomeIcons.handshake,
+                sub: '${p.by}, ${p.sent} plans sent',
+                right: p.winner != null
+                    ? 'Decided'
+                    : p.closesAt.isAfter(DateTime.now())
+                    ? 'Open'
+                    : 'Decide',
+                onTap: () => go(context, DecidePage(p)),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// The plans that were sent, without names. One vote each, with a reason.
+class DecidePage extends ConsumerStatefulWidget {
+  const DecidePage(this.p, {super.key});
+  final ProblemView p;
+  @override
+  ConsumerState<DecidePage> createState() => _DecidePageState();
+}
+
+class _DecidePageState extends ConsumerState<DecidePage> {
+  final _why = TextEditingController();
+  int? _at;
+  @override
+  void dispose() {
+    _why.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = widget.p;
+    final may = p.winner == null && !p.closesAt.isAfter(DateTime.now());
+    return Page56(
+      sky: Sky.night,
+      head: const Bar('THE DECISION'),
+      children: [
+        Mid(p.title, F.md, slab: true),
+        const Gap(3),
+        _when(
+          ref,
+          entriesProvider(p.id),
+          (all) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (all.isEmpty) const Mid('No plan has been sent.', F.bd),
+              for (final e in all) ...[
+                R(
+                  e.plan.title,
+                  icon: FontAwesomeIcons.scroll,
+                  sub:
+                      'Owl: ${e.plan.score ?? '–'}. ${e.votes} of 3 votes'
+                      '${e.iVoted ? ', one is yours' : ''}',
+                  on: _at == e.id,
+                  onTap: () => setState(() => _at = _at == e.id ? null : e.id),
+                ),
+                if (_at == e.id)
+                  Pan(
+                    pad: const EdgeInsets.all(3),
+                    child: Tx(
+                      [
+                        for (final x in e.plan.pieces)
+                          if ((x.text ?? '').isNotEmpty) '• ${x.text}',
+                      ].join('\n'),
+                      F.sm,
+                      w: 700,
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+        if (may && _at != null) ...[
+          const Sc('Why this one? Everyone will read it'),
+          Field(_why, max: 200, lines: 2, hint: 'It costs little and is fair'),
+        ],
+        if (!may)
+          Mid(
+            p.winner != null
+                ? 'It has been decided.'
+                : 'You can vote when it closes.',
+            F.sm,
+          ),
+      ],
+      foot: [
+        if (may)
+          Builder(
+            builder: (context) => Btn(
+              'VOTE FOR IT',
+              _at == null
+                  ? null
+                  : () async {
+                      final done = await client.problem.decide(
+                        p.id,
+                        _at!,
+                        _why.text,
+                      );
+                      ref
+                        ..invalidate(entriesProvider(p.id))
+                        ..invalidate(problemsProvider);
+                      if (!context.mounted) return;
+                      toast(context, done ? 'It is decided.' : 'Counted.');
+                      if (done) shut(context);
+                    },
+            ),
+          ),
+      ],
+    );
+  }
 }

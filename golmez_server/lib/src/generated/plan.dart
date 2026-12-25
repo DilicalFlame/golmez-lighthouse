@@ -43,10 +43,17 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.consents,
     bool? shown,
     bool? hideNames,
+    this.shownAt,
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   }) : stars = stars ?? 0,
        shown = shown ?? false,
        hideNames = hideNames ?? true,
+       waiting = waiting ?? false,
+       cleared = cleared ?? false,
+       wordsGone = wordsGone ?? false,
        createdAt = createdAt ?? DateTime.now();
 
   factory Plan({
@@ -70,6 +77,10 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
     List<int>? consents,
     bool? shown,
     bool? hideNames,
+    DateTime? shownAt,
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   }) = _PlanImpl;
 
@@ -121,6 +132,18 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
       hideNames: jsonSerialization['hideNames'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['hideNames']),
+      shownAt: jsonSerialization['shownAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['shownAt']),
+      waiting: jsonSerialization['waiting'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['waiting']),
+      cleared: jsonSerialization['cleared'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['cleared']),
+      wordsGone: jsonSerialization['wordsGone'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['wordsGone']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -173,6 +196,17 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   bool hideNames;
 
+  /// When it became public.
+  DateTime? shownAt;
+
+  /// A World plan that everyone agreed to show waits until a keeper has read it.
+  bool waiting;
+
+  bool cleared;
+
+  /// The words were deleted, thirty days on or because nobody wanted them kept.
+  bool wordsGone;
+
   DateTime createdAt;
 
   @override
@@ -202,6 +236,10 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
     List<int>? consents = const _is.$UndefinedList<int>(),
     bool? shown,
     bool? hideNames,
+    DateTime? shownAt = const _is.$UndefinedDateTime(),
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   });
   @override
@@ -228,6 +266,10 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (consents != null) 'consents': consents?.toJson(),
       'shown': shown,
       'hideNames': hideNames,
+      if (shownAt != null) 'shownAt': shownAt?.toJson(),
+      'waiting': waiting,
+      'cleared': cleared,
+      'wordsGone': wordsGone,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -256,6 +298,10 @@ abstract class Plan implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (consents != null) 'consents': consents?.toJson(),
       'shown': shown,
       'hideNames': hideNames,
+      if (shownAt != null) 'shownAt': shownAt?.toJson(),
+      'waiting': waiting,
+      'cleared': cleared,
+      'wordsGone': wordsGone,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -317,6 +363,10 @@ class _PlanImpl extends Plan {
     List<int>? consents,
     bool? shown,
     bool? hideNames,
+    DateTime? shownAt,
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -339,6 +389,10 @@ class _PlanImpl extends Plan {
          consents: consents,
          shown: shown,
          hideNames: hideNames,
+         shownAt: shownAt,
+         waiting: waiting,
+         cleared: cleared,
+         wordsGone: wordsGone,
          createdAt: createdAt,
        );
 
@@ -367,6 +421,10 @@ class _PlanImpl extends Plan {
     List<int>? consents = const _is.$UndefinedList<int>(),
     bool? shown,
     bool? hideNames,
+    DateTime? shownAt = const _is.$UndefinedDateTime(),
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   }) {
     return Plan(
@@ -394,6 +452,10 @@ class _PlanImpl extends Plan {
           : consents,
       shown: shown ?? this.shown,
       hideNames: hideNames ?? this.hideNames,
+      shownAt: shownAt is _is.UndefinedSentinel ? this.shownAt : shownAt,
+      waiting: waiting ?? this.waiting,
+      cleared: cleared ?? this.cleared,
+      wordsGone: wordsGone ?? this.wordsGone,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -511,6 +573,27 @@ class PlanUpdateTable extends _is.UpdateTable<PlanTable> {
     value,
   );
 
+  _is.ColumnValue<DateTime, DateTime> shownAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.shownAt,
+        value,
+      );
+
+  _is.ColumnValue<bool, bool> waiting(bool value) => _is.ColumnValue(
+    table.waiting,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> cleared(bool value) => _is.ColumnValue(
+    table.cleared,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> wordsGone(bool value) => _is.ColumnValue(
+    table.wordsGone,
+    value,
+  );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -601,6 +684,25 @@ class PlanTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    shownAt = _is.ColumnDateTime(
+      'shownAt',
+      this,
+    );
+    waiting = _is.ColumnBool(
+      'waiting',
+      this,
+      hasDefault: true,
+    );
+    cleared = _is.ColumnBool(
+      'cleared',
+      this,
+      hasDefault: true,
+    );
+    wordsGone = _is.ColumnBool(
+      'wordsGone',
+      this,
+      hasDefault: true,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -649,6 +751,17 @@ class PlanTable extends _is.Table<int?> {
 
   late final _is.ColumnBool hideNames;
 
+  /// When it became public.
+  late final _is.ColumnDateTime shownAt;
+
+  /// A World plan that everyone agreed to show waits until a keeper has read it.
+  late final _is.ColumnBool waiting;
+
+  late final _is.ColumnBool cleared;
+
+  /// The words were deleted, thirty days on or because nobody wanted them kept.
+  late final _is.ColumnBool wordsGone;
+
   late final _is.ColumnDateTime createdAt;
 
   @override
@@ -673,6 +786,10 @@ class PlanTable extends _is.Table<int?> {
     consents,
     shown,
     hideNames,
+    shownAt,
+    waiting,
+    cleared,
+    wordsGone,
     createdAt,
   ];
 }

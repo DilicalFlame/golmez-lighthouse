@@ -1,0 +1,13 @@
+class: ProblemEntry
+serverOnly: true
+table: problem_entry
+fields:
+  problemId: int, relation(parent=problem, onDelete=Cascade)
+  planId: int, relation(parent=plan, onDelete=Cascade)
+  ### Authors who agreed. It is sent when all of them have.
+  agreed: List<int>
+  sent: bool, default=false
+indexes:
+  problem_entry_idx:
+    fields: problemId, planId
+    unique: true

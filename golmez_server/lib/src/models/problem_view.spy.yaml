@@ -1,0 +1,13 @@
+class: ProblemView
+fields:
+  id: int
+  title: String
+  by: String
+  prize: String
+  closesAt: DateTime
+  ### Plans that were sent.
+  sent: int
+  mine: List<EntryView>
+  ### Everyone sees these once three people have decided.
+  winner: Plan?
+  reasons: List<String>

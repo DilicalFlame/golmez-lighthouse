@@ -21,4 +21,11 @@ fields:
   consents: List<int>?
   shown: bool, default=false
   hideNames: bool, default=true
+  ### When it became public.
+  shownAt: DateTime?
+  ### A World plan that everyone agreed to show waits until a keeper has read it.
+  waiting: bool, default=false
+  cleared: bool, default=false
+  ### The words were deleted, thirty days on or because nobody wanted them kept.
+  wordsGone: bool, default=false
   createdAt: DateTime, default=now

@@ -17,6 +17,8 @@ jwtRefresh:
   - refreshAccessToken:
 account:
   - guest:
+  - settings:
+  - export:
   - heardWarning:
   - me:
   - carry:
@@ -39,6 +41,7 @@ hall:
   - seatEveryone:
   - message:
   - addMinute:
+  - swap:
   - next:
   - report:
   - events:
@@ -49,6 +52,8 @@ keeper:
   - tonight:
   - topics:
   - saveTopic:
+  - plansWaiting:
+  - clearPlan:
   - reports:
   - who:
   - decide:
@@ -87,7 +92,15 @@ plan:
   - get:
   - remake:
   - show:
+  - pourPublic:
+  - week:
   - worked:
+problem:
+  - list:
+  - enter:
+  - post:
+  - entries:
+  - decide:
 public:
   - plan:
 safety:

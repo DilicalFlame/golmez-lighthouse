@@ -22,6 +22,8 @@ import 'package:golmez/screens/learn.dart';
 import 'package:golmez/screens/make.dart';
 import 'package:golmez/screens/new_table.dart';
 import 'package:golmez/screens/plans.dart';
+import 'package:golmez/screens/problems.dart';
+import 'package:golmez/screens/settings.dart';
 import 'package:golmez/screens/stage.dart';
 import 'package:golmez/screens/keepers.dart';
 import 'package:golmez/screens/open.dart';
@@ -412,6 +414,7 @@ final phones = <String, Widget Function()>{
   '32-pick': () => PickPage(view(Phase.pick)),
   '33-shape': () => ShapePage(view(Phase.shape)),
   '34-make': () => MakePage(view(Phase.make), const {}),
+  'b1-make-list': () => MakePage(view(Phase.make), const {}, list: true),
   '35-steps': () => MakePage(
     view(
       Phase.make,
@@ -462,6 +465,17 @@ final phones = <String, Widget Function()>{
   '45-trail': () => TrailPage(plan),
   '46-worked': () => WorkedPage(plan),
   '47-decks': () => DecksTab(NavBar(2, (_) {})),
+  'a0-settings': () => const SettingsPage(),
+  'a1-speak': () => const SpeakSettingsPage(),
+  'a2-tongue': () => const OwlTonguePage(),
+  'a3-easier': () => const EasierPage(),
+  'a4-week': () => const WeekPage(),
+  'a5-pour-plan': () => PourPlanPage(weekPlans.first),
+  'a6-problems': () => const ProblemsPage(),
+  'a7-problem': () => ProblemPage(problem(1)),
+  'a8-problem-won': () => ProblemPage(problem(2, won: true)),
+  'a9-send': () => SendPlanPage(problem(1), plan, entry),
+  'b0-decision': () => const DecisionPage(),
   '48-you': () => YouTab(NavBar(3, (_) {})),
   '49-style': () => const ThinkStylePage(),
   '50-voice': () => const VoicePage(),
@@ -777,7 +791,37 @@ final labPlans = [
       mine: i == 0 ? 80 : null,
     ),
 ];
+final weekPlans = [
+  for (final (i, w) in [81, 74, null].indexed)
+    WeekPlan(plan: plan, pours: i == 2 ? 1 : 212 - i, warmth: w, mine: i == 1),
+];
+final entry = EntryView(
+  id: 1,
+  plan: plan,
+  agreed: 3,
+  need: 5,
+  iAgreed: false,
+  sent: true,
+  votes: 2,
+  iVoted: true,
+);
+ProblemView problem(int id, {bool closed = false, bool won = false}) =>
+    ProblemView(
+      id: id,
+      title: 'Cut canteen waiting to under five minutes',
+      by: 'Lakeside College',
+      prize: 'A certificate and lunch with the dean',
+      closesAt: DateTime.now().add(Duration(days: closed ? -1 : 9, hours: 1)),
+      sent: 14,
+      mine: [entry],
+      winner: won ? plan : null,
+      reasons: won ? ['Asha: It costs little and names a person.'] : [],
+    );
 final consoleData = [
+  problemsProvider.overrideWith((ref) async => [problem(1)]),
+  entriesProvider.overrideWith((ref, id) async => [entry]),
+  waitingPlansProvider.overrideWith((ref) async => [plan]),
+
   keeperProvider.overrideWith((ref) async => true),
   tonightProvider.overrideWith(
     (ref) async => Tonight(
@@ -817,6 +861,7 @@ final consoleData = [
       reports: 2,
       oldestReport: DateTime.now().subtract(const Duration(hours: 3)),
       topicsWaiting: 1,
+      plansWaiting: 1,
     ),
   ),
   keeperTopicsProvider.overrideWith(
@@ -993,6 +1038,11 @@ Future<void> shoot(
                 DeckView(item: shopItems[2], total: 20, cards: [cat, cat, cat]),
           ),
           blockedProvider.overrideWith((ref) async => {2: 'Kabir'}),
+          weekProvider.overrideWith((ref) async => weekPlans),
+          if (overrides.isEmpty)
+            problemsProvider.overrideWith(
+              (ref) async => [problem(1), problem(2, won: true)],
+            ),
           ...overrides.cast(),
         ],
         child: MaterialApp(
@@ -1068,7 +1118,15 @@ void main() {
       await shoot(t, e.key, const Size(360, 760), e.value());
     });
   }
-  for (var i = 0; i < 7; i++) {
+  // The biggest words must fit as well, on every page.
+  for (final e in phones.entries) {
+    testWidgets('${e.key} in big words', (t) async {
+      Ease.words = 1.25;
+      addTearDown(() => Ease.words = 1);
+      await shoot(t, '${e.key}-big', const Size(360, 760), e.value());
+    });
+  }
+  for (var i = 0; i < 8; i++) {
     testWidgets('the console, page $i', (t) async {
       final data = consoleData;
       await shoot(

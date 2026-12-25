@@ -765,6 +765,21 @@ class HallDesk extends StatelessWidget {
               onTap: () => _minute(context, null),
             ),
           ),
+        if (v.stage == HallStage.working && !v.swapped)
+          Builder(
+            builder: (context) => R(
+              'Relay: swap the plans',
+              icon: FontAwesomeIcons.shuffle,
+              sub: v.tables.every((t) => t.phase == Phase.make)
+                  ? 'Each table finishes the plan of the next. Once'
+                  : 'When every table is making its plan',
+              onTap:
+                  v.tables.length > 1 &&
+                      v.tables.every((t) => t.phase == Phase.make)
+                  ? () => client.hall.swap(v.id)
+                  : null,
+            ),
+          ),
         if (v.stage.index >= HallStage.pouring.index)
           Builder(
             builder: (context) => R(

@@ -1,0 +1,12 @@
+class: ProblemVote
+serverOnly: true
+table: problem_vote
+fields:
+  problemId: int, relation(parent=problem, onDelete=Cascade)
+  entryId: int, relation(parent=problem_entry, onDelete=Cascade)
+  keeperId: int
+  reason: String
+indexes:
+  problem_vote_idx:
+    fields: problemId, keeperId
+    unique: true

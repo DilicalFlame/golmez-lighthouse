@@ -6,6 +6,7 @@ import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
 import '../care/care.dart';
+import '../care/words.dart';
 import '../generated/protocol.dart';
 import '../owl/groq.dart';
 import '../owl/owl_service.dart';
@@ -52,8 +53,8 @@ class LiveTable {
     engine = TableEngine(
       state,
       now: nowMs,
-      judge: judge,
-      judgeDebate: _judgeDebate,
+      judge: (c) => judge(c, language: s.owlLanguage),
+      judgeDebate: (t, d) => _judgeDebate(t, d, s.owlLanguage),
       onChange: _changed,
       onPlan: _savePlan,
     );
@@ -70,18 +71,29 @@ class LiveTable {
 
   TableState get s => engine.s;
 
-  static Future<Verdict> judge(JudgeCase c) async {
+  static Future<Verdict> judge(JudgeCase c, {String? language}) async {
     if (!Groq.available) return OwlService.standIn().judge(c);
-    final v = await OwlService(takesSides: StopList.takesSides).judge(c);
+    final v = await OwlService(
+      takesSides: StopList.takesSides,
+      language: language,
+    ).judge(c);
     Serverpod.instance
         .withSession((s) => Usage.add(s, readings: v.readings))
         .ignore(); // a lost count must not lose the verdict
     return v;
   }
 
-  static Future<(int, int, String)> _judgeDebate(TopicCard t, Debate d) =>
-      Groq.available
-      ? judgeDebate(t, d, takesSides: StopList.takesSides)
+  static Future<(int, int, String)> _judgeDebate(
+    TopicCard t,
+    Debate d,
+    String? language,
+  ) => Groq.available
+      ? judgeDebate(
+          t,
+          d,
+          takesSides: StopList.takesSides,
+          language: language,
+        )
       : Future.error('no key');
 
   void _tick() {
@@ -156,6 +168,18 @@ class LiveTable {
             final old = id == null
                 ? null
                 : await Plan.db.findById(session, id, transaction: tx);
+            // Some people do not want their words kept.
+            final quiet = {
+              for (final p in await Player.db.find(
+                session,
+                where: (t) =>
+                    t.id.inSet({for (final c in plan.chits) ?c.authorId}) &
+                    t.keepWords.equals(false),
+                transaction: tx,
+              ))
+                p.id!,
+            };
+            plan.chits = Words.without(plan, quiet).chits;
             final Plan saved;
             if (old == null) {
               saved = await Plan.db.insertRow(
@@ -177,6 +201,9 @@ class LiveTable {
                   consents: old.consents,
                   shown: old.shown,
                   hideNames: old.hideNames,
+                  shownAt: old.shownAt,
+                  waiting: old.waiting,
+                  cleared: old.cleared,
                 ),
                 transaction: tx,
               );
@@ -336,7 +363,9 @@ class Tables {
       ),
     );
     _open[row.id!] = t;
-    t.s.look = host.look;
+    t.s
+      ..look = host.look
+      ..owlLanguage = host.owlLanguage;
     t.engine.join(host);
     return t;
   }

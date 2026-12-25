@@ -13,8 +13,15 @@ typedef Reader =
 
 /// The model gives six marks and remarks. Ordinary code does the arithmetic.
 class OwlService {
-  OwlService({Reader? read, this.takesSides, this.standIn = false})
-    : _read = read ?? _groqReader;
+  OwlService({
+    Reader? read,
+    this.takesSides,
+    this.standIn = false,
+    String? language,
+  }) : _read =
+           read ??
+           ((c, {required reversed}) =>
+               _groqReader(c, reversed: reversed, language: language));
 
   /// Used when no key is set, so a sitting can still be tried from end to end.
   factory OwlService.standIn() => OwlService(read: _pretend, standIn: true);
@@ -118,13 +125,28 @@ EVERYONE AGREED: ${c.agreedByAll ? 'yes' : 'no'}
 ${planToText(c.shape, c.pieces, reversed: reversed).replaceAll(RegExp('</?plan>', caseSensitive: false), '')}
 </plan>''';
 
+/// What the owl can speak, as the prompt says it.
+const owlLanguages = {
+  'english': 'simple English',
+  'hinglish':
+      'Hinglish: everyday Hindi mixed with English, in Latin letters, the way '
+      'friends in India talk',
+  'hindi': 'simple Hindi, in Devanagari',
+};
+
+String _in(String prompt, String? language) => prompt.replaceAll(
+  'simple English',
+  owlLanguages[language] ?? owlLanguages['english']!,
+);
+
 Future<Map<String, dynamic>> _groqReader(
   JudgeCase c, {
   required bool reversed,
+  String? language,
 }) {
   final remark = Groq.object({'box': Groq.integer, 'why': Groq.string});
   return Groq.json(
-    system: _prompt,
+    system: _in(_prompt, language),
     user: caseText(c, reversed: reversed),
     schema: Groq.object({
       'marks': Groq.object({for (final m in OwlService.marks) m: Groq.integer}),
@@ -203,13 +225,14 @@ Future<(int, int, String)> judgeDebate(
   TopicCard topic,
   Debate d, {
   Future<bool> Function(String remarks)? takesSides,
+  String? language,
 }) async {
   String said(int i) => (d.words.length > i ? d.words[i] : '').replaceAll(
     RegExp('</?words>', caseSensitive: false),
     '',
   );
   final a = await Groq.json(
-    system: _debatePrompt,
+    system: _in(_debatePrompt, language),
     user:
         'TOPIC: ${topic.text}\n<words>\n'
         'A (${d.sideA}) opens: ${said(0)}\nB (${d.sideB}) opens: ${said(1)}\n'

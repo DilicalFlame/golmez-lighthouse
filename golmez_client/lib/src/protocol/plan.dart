@@ -43,10 +43,17 @@ abstract class Plan
     this.consents,
     bool? shown,
     bool? hideNames,
+    this.shownAt,
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   }) : stars = stars ?? 0,
        shown = shown ?? false,
        hideNames = hideNames ?? true,
+       waiting = waiting ?? false,
+       cleared = cleared ?? false,
+       wordsGone = wordsGone ?? false,
        createdAt = createdAt ?? DateTime.now();
 
   factory Plan({
@@ -70,6 +77,10 @@ abstract class Plan
     List<int>? consents,
     bool? shown,
     bool? hideNames,
+    DateTime? shownAt,
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   }) = _PlanImpl;
 
@@ -121,6 +132,18 @@ abstract class Plan
       hideNames: jsonSerialization['hideNames'] == null
           ? null
           : _isc.BoolJsonExtension.fromJson(jsonSerialization['hideNames']),
+      shownAt: jsonSerialization['shownAt'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['shownAt']),
+      waiting: jsonSerialization['waiting'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['waiting']),
+      cleared: jsonSerialization['cleared'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['cleared']),
+      wordsGone: jsonSerialization['wordsGone'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['wordsGone']),
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -171,6 +194,17 @@ abstract class Plan
 
   bool hideNames;
 
+  /// When it became public.
+  DateTime? shownAt;
+
+  /// A World plan that everyone agreed to show waits until a keeper has read it.
+  bool waiting;
+
+  bool cleared;
+
+  /// The words were deleted, thirty days on or because nobody wanted them kept.
+  bool wordsGone;
+
   DateTime createdAt;
 
   /// Returns a shallow copy of this [Plan]
@@ -197,6 +231,10 @@ abstract class Plan
     List<int>? consents = const _isc.$UndefinedList<int>(),
     bool? shown,
     bool? hideNames,
+    DateTime? shownAt = const _isc.$UndefinedDateTime(),
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   });
   @override
@@ -223,6 +261,10 @@ abstract class Plan
       if (consents != null) 'consents': consents?.toJson(),
       'shown': shown,
       'hideNames': hideNames,
+      if (shownAt != null) 'shownAt': shownAt?.toJson(),
+      'waiting': waiting,
+      'cleared': cleared,
+      'wordsGone': wordsGone,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -251,6 +293,10 @@ abstract class Plan
       if (consents != null) 'consents': consents?.toJson(),
       'shown': shown,
       'hideNames': hideNames,
+      if (shownAt != null) 'shownAt': shownAt?.toJson(),
+      'waiting': waiting,
+      'cleared': cleared,
+      'wordsGone': wordsGone,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -290,6 +336,10 @@ class _PlanImpl extends Plan {
     List<int>? consents,
     bool? shown,
     bool? hideNames,
+    DateTime? shownAt,
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -312,6 +362,10 @@ class _PlanImpl extends Plan {
          consents: consents,
          shown: shown,
          hideNames: hideNames,
+         shownAt: shownAt,
+         waiting: waiting,
+         cleared: cleared,
+         wordsGone: wordsGone,
          createdAt: createdAt,
        );
 
@@ -340,6 +394,10 @@ class _PlanImpl extends Plan {
     List<int>? consents = const _isc.$UndefinedList<int>(),
     bool? shown,
     bool? hideNames,
+    DateTime? shownAt = const _isc.$UndefinedDateTime(),
+    bool? waiting,
+    bool? cleared,
+    bool? wordsGone,
     DateTime? createdAt,
   }) {
     return Plan(
@@ -367,6 +425,10 @@ class _PlanImpl extends Plan {
           : consents,
       shown: shown ?? this.shown,
       hideNames: hideNames ?? this.hideNames,
+      shownAt: shownAt is _isc.UndefinedSentinel ? this.shownAt : shownAt,
+      waiting: waiting ?? this.waiting,
+      cleared: cleared ?? this.cleared,
+      wordsGone: wordsGone ?? this.wordsGone,
       createdAt: createdAt ?? this.createdAt,
     );
   }

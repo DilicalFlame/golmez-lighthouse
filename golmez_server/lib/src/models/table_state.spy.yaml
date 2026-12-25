@@ -53,3 +53,6 @@ fields:
   sent: List<SentChit>?
   look: String?
   clear: bool, default=false
+  owlLanguage: String?
+  ### When somebody from the audience last got a chair.
+  chairMs: int?

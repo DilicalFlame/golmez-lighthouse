@@ -1,8 +1,11 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../care/care.dart';
 import '../generated/protocol.dart';
+import '../score/score.dart';
 import '../safety/stop_list.dart';
 import '../table/tables.dart';
+import 'public_endpoint.dart' show forEveryone;
 
 /// Choosing, making and sealing, and the shelf of finished plans.
 class PlanEndpoint extends Endpoint {
@@ -174,21 +177,22 @@ class PlanEndpoint extends Endpoint {
         transaction: tx,
         lockMode: LockMode.forUpdate,
       ))!;
-      if (yes && plan.topic.size == TopicSize.world) {
-        throw TableException(
-          code: 'wrong_phase',
-          message:
-              'World topics are read by a person before everyone sees them. '
-              'That is not open yet.',
-        );
-      }
       final said = {...?plan.consents}..remove(me);
       if (yes) said.add(me);
+      final all = plan.people.every((p) => said.contains(p.playerId));
+      // World plans are read by a keeper before everyone sees them.
+      final free = plan.topic.size != TopicSize.world || plan.cleared;
       return Plan.db.updateRow(
         session,
         plan.copyWith(
           consents: said.toList(),
-          shown: plan.people.every((p) => said.contains(p.playerId)),
+          shown: all && free,
+          waiting: all && !free,
+          shownAt: !(all && free)
+              ? null
+              : plan.shown
+              ? plan.shownAt
+              : DateTime.now(),
           // One person who wants to stay unnamed is enough.
           hideNames: yes
               ? hideNames || (plan.hideNames && said.length > 1)
@@ -196,6 +200,82 @@ class PlanEndpoint extends Endpoint {
         ),
         transaction: tx,
       );
+    });
+  }
+
+  /// Chai for a public plan, 1 to 5. Nobody pours for their own.
+  Future<void> pourPublic(Session session, int planId, int value) async {
+    final me = (await Care.sitter(session)).id!;
+    final p = await Plan.db.findById(session, planId);
+    if (p == null || !p.shown || value < 1 || value > 5) {
+      throw TableException(code: 'wrong_phase', message: 'Not now.');
+    }
+    final own = await PlanMember.db.count(
+      session,
+      where: (t) => t.planId.equals(planId) & t.playerId.equals(me),
+    );
+    if (own > 0) {
+      throw TableException(
+        code: 'own_turn',
+        message: 'Nobody pours for their own plan.',
+      );
+    }
+    await session.db.transaction((tx) async {
+      await PlanPour.db.deleteWhere(
+        session,
+        where: (t) => t.planId.equals(planId) & t.playerId.equals(me),
+        transaction: tx,
+      );
+      await PlanPour.db.insertRow(
+        session,
+        PlanPour(planId: planId, playerId: me, value: value),
+        transaction: tx,
+      );
+    });
+  }
+
+  /// Public plans of the last seven days, the warmest first. The owl only
+  /// opens the gate at 70.
+  Future<List<WeekPlan>> week(Session session) async {
+    final me = (await Tables.player(session)).id!;
+    final plans = await Plan.db.find(
+      session,
+      where: (t) =>
+          t.shown.equals(true) &
+          (t.score >= 70) &
+          (t.shownAt > DateTime.now().subtract(const Duration(days: 7))),
+      orderBy: (t) => t.id.desc(),
+      limit: 100,
+    );
+    final ids = {for (final p in plans) p.id!};
+    final pours = await PlanPour.db.find(
+      session,
+      where: (t) => t.planId.inSet(ids),
+    );
+    final mine = await PlanMember.db.find(
+      session,
+      where: (t) => t.playerId.equals(me) & t.planId.inSet(ids),
+    );
+    return [
+      for (final p in plans)
+        if ([
+              for (final x in pours)
+                if (x.planId == p.id) x,
+            ]
+            case final got)
+          WeekPlan(
+            plan: forEveryone(p, names: !p.hideNames),
+            pours: got.length,
+            // Two people could work out each other's glass.
+            warmth: got.length < 3
+                ? null
+                : warmth([for (final x in got) x.value]),
+            myPour: got.where((x) => x.playerId == me).firstOrNull?.value,
+            mine: mine.any((m) => m.planId == p.id),
+          ),
+    ]..sort((a, b) {
+      final d = (b.warmth ?? -1) - (a.warmth ?? -1);
+      return d != 0 ? d : b.pours - a.pours;
     });
   }
 

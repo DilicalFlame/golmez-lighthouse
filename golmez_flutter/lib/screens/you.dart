@@ -7,10 +7,12 @@ import '../table/link.dart';
 import '../table/mic.dart';
 import 'account.dart';
 import 'arrive.dart';
+import 'card.dart';
 import 'circle.dart';
 import 'keepers.dart';
 import 'learn.dart';
 import 'plans.dart';
+import 'settings.dart';
 
 class YouTab extends ConsumerWidget {
   const YouTab(this.nav, {super.key});
@@ -109,10 +111,11 @@ class YouTab extends ConsumerWidget {
             onTap: () => go(context, const KeepersPage()),
           ),
         R(
-          'Name and face',
-          icon: FontAwesomeIcons.user,
+          'Settings',
+          icon: FontAwesomeIcons.gear,
+          sub: 'Voice, bigger words, privacy',
           rightWidget: chevron,
-          onTap: () => go(context, const SeatPage()),
+          onTap: () => go(context, const SettingsPage()),
         ),
         R(
           'Learn the game',
@@ -120,19 +123,6 @@ class YouTab extends ConsumerWidget {
           sub: 'Forty seconds',
           rightWidget: chevron,
           onTap: () => go(context, const LearnPage()),
-        ),
-        R(
-          'Test the microphone',
-          icon: FontAwesomeIcons.microphone,
-          rightWidget: chevron,
-          onTap: () => go(context, const VoicePage()),
-        ),
-        R(
-          'Privacy',
-          icon: FontAwesomeIcons.lock,
-          sub: 'Audio is never kept',
-          rightWidget: chevron,
-          onTap: () => go(context, const PrivacyPage()),
         ),
       ],
     );
@@ -289,10 +279,10 @@ class _VoicePageState extends State<VoicePage> {
   );
 }
 
-class PrivacyPage extends StatelessWidget {
+class PrivacyPage extends ConsumerWidget {
   const PrivacyPage({super.key});
   @override
-  Widget build(BuildContext context) => Page56(
+  Widget build(BuildContext context, WidgetRef ref) => Page56(
     sky: Sky.night,
     head: const Bar('PRIVACY'),
     foot: [
@@ -307,24 +297,52 @@ class PrivacyPage extends StatelessWidget {
         () => go(context, const LeavingPage()),
       ),
     ],
-    children: const [
-      Line(
+    children: [
+      Toggle(
+        'Keep my words',
+        'For thirty days. Your chits stay with the plan',
+        FontAwesomeIcons.scroll,
+        ref.watch(playerProvider).value?.keepWords ?? true,
+        () => ref
+            .read(playerProvider.notifier)
+            .change(
+              client.account.settings(
+                keepWords: !(ref.read(playerProvider).value?.keepWords ?? true),
+              ),
+            ),
+      ),
+      Builder(
+        builder: (context) => R(
+          'Download my data',
+          icon: FontAwesomeIcons.download,
+          sub: 'Your plans, chits and settings',
+          rightWidget: chevron,
+          onTap: () async {
+            final text = await client.account.export();
+            if (context.mounted) {
+              await sendText(context, text, 'golmez-my-data.json');
+            }
+          },
+        ),
+      ),
+      const Gap(2),
+      const Line(
         FontAwesomeIcons.microphoneSlash,
         'Your voice becomes words and is then gone. Sound is never kept.',
       ),
-      Line(
+      const Line(
         FontAwesomeIcons.mugHot,
         'Who poured what is forgotten the moment the glass fills.',
       ),
-      Line(
+      const Line(
         FontAwesomeIcons.gavel,
         'The owl sees the plan and the topic. Never a name.',
       ),
-      Line(
+      const Line(
         FontAwesomeIcons.user,
         'We know your nickname and your face at the table, and your email if you sign in.',
       ),
-      Line(
+      const Line(
         FontAwesomeIcons.lock,
         'Plans are seen only by the people who made them, until all of them agree to show one.',
       ),

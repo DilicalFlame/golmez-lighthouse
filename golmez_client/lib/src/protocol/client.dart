@@ -16,6 +16,7 @@ import 'package:golmez_client/src/protocol/chit_kind.dart' as _ik7027s6;
 import 'package:golmez_client/src/protocol/circle_view.dart' as _izqfsi5q;
 import 'package:golmez_client/src/protocol/cost_view.dart' as _in8bbiua;
 import 'package:golmez_client/src/protocol/deck_view.dart' as _iorfkryz;
+import 'package:golmez_client/src/protocol/entry_view.dart' as _itn1ko08;
 import 'package:golmez_client/src/protocol/gift_code.dart' as _itvbmjbm;
 import 'package:golmez_client/src/protocol/hall_event.dart' as _izuj0zi0;
 import 'package:golmez_client/src/protocol/hall_report.dart' as _iml6pjw1;
@@ -28,6 +29,7 @@ import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
 import 'package:golmez_client/src/protocol/plan_piece.dart' as _ik44zdnt;
 import 'package:golmez_client/src/protocol/plan_shape.dart' as _igznmu2l;
 import 'package:golmez_client/src/protocol/player.dart' as _iv7a0s3c;
+import 'package:golmez_client/src/protocol/problem_view.dart' as _iljl3fgj;
 import 'package:golmez_client/src/protocol/report_row.dart' as _ikrjzdrc;
 import 'package:golmez_client/src/protocol/rules.dart' as _i14v6ijc;
 import 'package:golmez_client/src/protocol/shop_item.dart' as _isusijdh;
@@ -39,6 +41,7 @@ import 'package:golmez_client/src/protocol/topic_card.dart' as _iy2n494p;
 import 'package:golmez_client/src/protocol/topic_row.dart' as _i6g0ilnm;
 import 'package:golmez_client/src/protocol/topic_size.dart' as _iw9zr0wz;
 import 'package:golmez_client/src/protocol/topic_state.dart' as _ix4kaouu;
+import 'package:golmez_client/src/protocol/week_plan.dart' as _ii60p8rq;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -422,6 +425,35 @@ class EndpointAccount extends _isc.EndpointRef {
     },
   );
 
+  /// How the app looks and listens for this person.
+  _ida.Future<_iv7a0s3c.Player> settings({
+    int? textSize,
+    bool? calm,
+    bool? captions,
+    bool? alwaysType,
+    bool? keepWords,
+    String? owlLanguage,
+  }) => caller.callServerEndpoint<_iv7a0s3c.Player>(
+    'account',
+    'settings',
+    {
+      'textSize': textSize,
+      'calm': calm,
+      'captions': captions,
+      'alwaysType': alwaysType,
+      'keepWords': keepWords,
+      'owlLanguage': owlLanguage,
+    },
+  );
+
+  /// Everything we keep about the caller, as text they can save. Other
+  /// people's words are theirs and stay out.
+  _ida.Future<String> export() => caller.callServerEndpoint<String>(
+    'account',
+    'export',
+    {},
+  );
+
   /// The keepers' warning has been read.
   _ida.Future<_iv7a0s3c.Player> heardWarning() =>
       caller.callServerEndpoint<_iv7a0s3c.Player>(
@@ -624,6 +656,12 @@ class EndpointHall extends _isc.EndpointRef {
     },
   );
 
+  _ida.Future<void> swap(int hallId) => caller.callServerEndpoint<void>(
+    'hall',
+    'swap',
+    {'hallId': hallId},
+  );
+
   _ida.Future<void> next(int hallId) => caller.callServerEndpoint<void>(
     'hall',
     'next',
@@ -701,6 +739,26 @@ class EndpointKeeper extends _isc.EndpointRef {
     {
       'card': card,
       'state': state,
+    },
+  );
+
+  /// World plans all their authors want to show. Somebody reads them first.
+  _ida.Future<List<_ijcl09oj.Plan>> plansWaiting() =>
+      caller.callServerEndpoint<List<_ijcl09oj.Plan>>(
+        'keeper',
+        'plansWaiting',
+        {},
+      );
+
+  _ida.Future<void> clearPlan(
+    int planId,
+    bool yes,
+  ) => caller.callServerEndpoint<void>(
+    'keeper',
+    'clearPlan',
+    {
+      'planId': planId,
+      'yes': yes,
     },
   );
 
@@ -1110,6 +1168,28 @@ class EndpointPlan extends _isc.EndpointRef {
     },
   );
 
+  /// Chai for a public plan, 1 to 5. Nobody pours for their own.
+  _ida.Future<void> pourPublic(
+    int planId,
+    int value,
+  ) => caller.callServerEndpoint<void>(
+    'plan',
+    'pourPublic',
+    {
+      'planId': planId,
+      'value': value,
+    },
+  );
+
+  /// Public plans of the last seven days, the warmest first. The owl only
+  /// opens the gate at 70.
+  _ida.Future<List<_ii60p8rq.WeekPlan>> week() =>
+      caller.callServerEndpoint<List<_ii60p8rq.WeekPlan>>(
+        'plan',
+        'week',
+        {},
+      );
+
   /// The fourth star is given by life, a week later.
   _ida.Future<_ijcl09oj.Plan> worked(
     int planId,
@@ -1120,6 +1200,77 @@ class EndpointPlan extends _isc.EndpointRef {
     {
       'planId': planId,
       'answer': answer,
+    },
+  );
+}
+
+/// Real problems from outside. The owl only sorts; three named people decide.
+/// {@category Endpoint}
+class EndpointProblem extends _isc.EndpointRef {
+  EndpointProblem(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'problem';
+
+  _ida.Future<List<_iljl3fgj.ProblemView>> list() =>
+      caller.callServerEndpoint<List<_iljl3fgj.ProblemView>>(
+        'problem',
+        'list',
+        {},
+      );
+
+  /// One author says yes, or takes it back. It goes when all of them have.
+  _ida.Future<_iljl3fgj.ProblemView> enter(
+    int problemId,
+    int planId,
+    bool yes,
+  ) => caller.callServerEndpoint<_iljl3fgj.ProblemView>(
+    'problem',
+    'enter',
+    {
+      'problemId': problemId,
+      'planId': planId,
+      'yes': yes,
+    },
+  );
+
+  _ida.Future<void> post(
+    String title,
+    String by,
+    String prize,
+    DateTime closesAt,
+  ) => caller.callServerEndpoint<void>(
+    'problem',
+    'post',
+    {
+      'title': title,
+      'by': by,
+      'prize': prize,
+      'closesAt': closesAt,
+    },
+  );
+
+  /// Plans that were sent, the owl's favourites first. Without names.
+  _ida.Future<List<_itn1ko08.EntryView>> entries(int problemId) =>
+      caller.callServerEndpoint<List<_itn1ko08.EntryView>>(
+        'problem',
+        'entries',
+        {'problemId': problemId},
+      );
+
+  /// One vote each, with a reason everyone will read. Three for the same plan
+  /// decide it.
+  _ida.Future<bool> decide(
+    int problemId,
+    int entryId,
+    String reason,
+  ) => caller.callServerEndpoint<bool>(
+    'problem',
+    'decide',
+    {
+      'problemId': problemId,
+      'entryId': entryId,
+      'reason': reason,
     },
   );
 }
@@ -1754,6 +1905,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointPlan plan = EndpointPlan(this);
 
+  late final EndpointProblem problem = EndpointProblem(this);
+
   late final EndpointPublic public = EndpointPublic(this);
 
   late final EndpointSafety safety = EndpointSafety(this);
@@ -1783,6 +1936,7 @@ class Client extends _isc.ServerpodClientShared {
     'keeper': keeper,
     'open': open,
     'plan': plan,
+    'problem': problem,
     'public': public,
     'safety': safety,
     'screen': screen,

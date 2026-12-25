@@ -589,6 +589,47 @@ void main() {
     expect(r.e.isHere(4), isFalse);
   });
 
+  test('chairs move to the audience every ten minutes', () async {
+    final r = Robots(8);
+    r.s.rules.hosted = true;
+    r.sit(9);
+    r.e.start(1);
+    await r.until(Phase.talk);
+    r.e.askChair(9, 'I have a cat');
+    r.s.chairMs = r.e.now() - 599000;
+    await r.pass(0.25);
+    expect(r.e.seatOf(9), isNull);
+    r.s.chairMs = r.e.now() - 600000;
+    await r.pass(0.25);
+    expect(r.e.seatOf(9), isNotNull);
+    expect(r.e.now() - r.s.chairMs!, lessThan(1000));
+  });
+
+  test('a relay hands a half made plan to the next table', () async {
+    final a = Robots(3), b = Robots(3);
+    for (final r in [a, b]) {
+      r.e.start(1);
+      await r.until(Phase.make);
+    }
+    a.e.put(
+      1,
+      PlanPiece(kind: PieceKind.step, text: 'Bananas', x: 10, y: 10),
+    );
+    a.e.ready(2);
+    final (ha, hb) = (a.e.handOver(), b.e.handOver());
+    a.e.takeOver(hb);
+    b.e.takeOver(ha);
+    expect(b.s.pieces.any((p) => p.text == 'Bananas'), isTrue);
+    expect(a.s.pieces.any((p) => p.text == 'Bananas'), isFalse);
+    expect(b.s.pieces.every((p) => p.chitId == null), isTrue);
+    expect(a.s.seats.any((x) => x.ready), isFalse);
+    expect(b.s.shape, ha.shape);
+    // New boxes never take a number that is already used.
+    b.e.put(1, PlanPiece(kind: PieceKind.step, text: 'More', x: 20, y: 20));
+    final ids = [for (final p in b.s.pieces) p.id];
+    expect(ids.toSet(), hasLength(ids.length));
+  });
+
   test(
     'an audience pours, sends chits and gets chairs from the host',
     () async {
