@@ -33,6 +33,7 @@ dependencies:
   qr_flutter: ^4.1.0
   record: ^7.2.0
   serverpod_flutter: 4.2.0
+  serverpod_auth_idp_client: 4.2.0
   serverpod_auth_idp_flutter: 4.2.0
   share_plus: ^13.3.1
   pdf: ^3.14.0

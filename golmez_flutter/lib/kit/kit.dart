@@ -1111,6 +1111,7 @@ class Field extends StatelessWidget {
     this.onChanged,
     this.onDone,
     this.caps = TextCapitalization.sentences,
+    this.keyboard,
     this.counter = false,
   });
   final TextEditingController controller;
@@ -1121,6 +1122,7 @@ class Field extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onDone;
   final TextCapitalization caps;
+  final TextInputType? keyboard;
 
   @override
   Widget build(BuildContext context) => Pan(
@@ -1138,6 +1140,8 @@ class Field extends StatelessWidget {
               minLines: lines,
               maxLines: lines == 1 ? 1 : lines + 2,
               textCapitalization: caps,
+              keyboardType: keyboard,
+              autocorrect: keyboard == null,
               onChanged: onChanged,
               onSubmitted: onDone == null ? null : (_) => onDone!(),
               cursorColor: context.c.j600,

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golmez/kit/kit.dart';
+import 'package:golmez/screens/account.dart';
 import 'package:golmez/screens/arrive.dart';
 import 'package:golmez/screens/card.dart';
 import 'package:golmez/screens/decks.dart';
@@ -15,6 +16,7 @@ import 'package:golmez/screens/home.dart';
 import 'package:golmez/screens/judge.dart';
 import 'package:golmez/screens/kinds.dart';
 import 'package:golmez/screens/landing.dart';
+import 'package:golmez/screens/learn.dart';
 import 'package:golmez/screens/make.dart';
 import 'package:golmez/screens/new_table.dart';
 import 'package:golmez/screens/plans.dart';
@@ -493,6 +495,12 @@ final phones = <String, Widget Function()>{
   '76-who': () => WhoPage(plan),
   '77-remake': () => RemakePage(plan),
   '78-public': () => PublicPlan(plan, () {}),
+  '79-signin': () => const SignInPage(),
+  '80-code': () => CodePage(
+    'riya@example.com',
+    UuidValue.fromString('00000000-0000-4000-8000-000000000000'),
+  ),
+  '81-leaving': () => const LeavingPage(),
   '52-report': () => ReportPage(view(Phase.talk)),
 };
 final hat = Hat(who: 'The monkey', wish: hatWish);
@@ -679,6 +687,34 @@ void main() {
       ),
     );
   }
+  testWidgets('the lesson: pour, drop, build', (t) async {
+    await shoot(t, '82-learn', const Size(360, 760), const LearnPage());
+    t.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    await t.pumpWidget(
+      const MaterialApp(home: Scaffold(body: LearnPage())),
+    );
+    await t.pump(const Duration(milliseconds: 100));
+    await t.ensureVisible(find.text('Hot'));
+    await t.tap(find.text('Hot'));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.tap(find.text('POUR'));
+    await t.pump(const Duration(seconds: 2));
+    await t.tap(find.text('DROP IT'));
+    await t.pump(const Duration(seconds: 2));
+    await t.drag(
+      find.text('Share the cat on weekends'),
+      Offset(
+        0,
+        t.getCenter(find.text('Here')).dy -
+            t.getCenter(find.text('Share the cat on weekends')).dy,
+      ),
+    );
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('THAT IS A PLAN'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
   testWidgets('a plan is sent as a real picture and a real PDF', (t) async {
     final share = _Share(), old = SharePlatform.instance;
     SharePlatform.instance = share;

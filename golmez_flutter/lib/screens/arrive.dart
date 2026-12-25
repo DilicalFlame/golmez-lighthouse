@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
+import 'account.dart';
 import 'home.dart';
 import 'new_table.dart';
 
@@ -81,6 +82,7 @@ class Welcome extends ConsumerWidget {
         'Start a table',
         () => _then(context, ref, (_) => const KindPage()),
       ),
+      Quiet('I have plans here', () => go(context, const SignInPage())),
     ],
   );
 

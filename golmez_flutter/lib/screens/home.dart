@@ -6,6 +6,7 @@ import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
 import 'decks.dart';
+import 'learn.dart';
 import 'new_table.dart';
 import 'plans.dart';
 import 'table_page.dart';
@@ -124,6 +125,11 @@ class _TableTab extends ConsumerWidget {
         ),
       ],
       foot: [
+        if (first)
+          Quiet(
+            'Learn it in forty seconds',
+            () => go(context, const LearnPage()),
+          ),
         Builder(
           builder: (context) => Row(
             spacing: 2.5 * context.u,

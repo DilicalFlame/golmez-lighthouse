@@ -5,7 +5,9 @@ import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import '../table/mic.dart';
+import 'account.dart';
 import 'arrive.dart';
+import 'learn.dart';
 import 'plans.dart';
 
 class YouTab extends ConsumerWidget {
@@ -70,6 +72,15 @@ class YouTab extends ConsumerWidget {
           ),
         ),
         const Gap(2),
+        if (ref.watch(signedInProvider).value == false)
+          R(
+            'Keep your plans',
+            icon: FontAwesomeIcons.envelope,
+            sub: 'Sign in with your email',
+            on: true,
+            rightWidget: chevron,
+            onTap: () => go(context, const SignInPage()),
+          ),
         R(
           'How you think',
           icon: FontAwesomeIcons.chartPie,
@@ -81,6 +92,13 @@ class YouTab extends ConsumerWidget {
           icon: FontAwesomeIcons.user,
           rightWidget: chevron,
           onTap: () => go(context, const SeatPage()),
+        ),
+        R(
+          'Learn the game',
+          icon: FontAwesomeIcons.graduationCap,
+          sub: 'Forty seconds',
+          rightWidget: chevron,
+          onTap: () => go(context, const LearnPage()),
         ),
         R(
           'Test the microphone',
@@ -253,10 +271,16 @@ class _VoicePageState extends State<VoicePage> {
 class PrivacyPage extends StatelessWidget {
   const PrivacyPage({super.key});
   @override
-  Widget build(BuildContext context) => const Page56(
+  Widget build(BuildContext context) => Page56(
     sky: Sky.night,
-    head: Bar('PRIVACY'),
-    children: [
+    head: const Bar('PRIVACY'),
+    foot: [
+      Quiet(
+        'Delete everything of mine',
+        () => go(context, const LeavingPage()),
+      ),
+    ],
+    children: const [
       Line(
         FontAwesomeIcons.microphoneSlash,
         'Your voice becomes words and is then gone. Sound is never kept.',
@@ -271,11 +295,11 @@ class PrivacyPage extends StatelessWidget {
       ),
       Line(
         FontAwesomeIcons.user,
-        'We know your nickname and your face at the table. Nothing else.',
+        'We know your nickname and your face at the table, and your email if you sign in.',
       ),
       Line(
         FontAwesomeIcons.lock,
-        'Plans are seen only by the people who made them.',
+        'Plans are seen only by the people who made them, until all of them agree to show one.',
       ),
     ],
   );
