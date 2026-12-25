@@ -45,30 +45,88 @@ Groups talk a lot and decide little. The loudest person wins, quiet people stay 
 
 ## How a sitting works
 
-| 1. Sit down | 2. Think alone | 3. Talk in turns | 4. Pour |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/readme/lobby.png" width="200" alt="Lobby with a four digit table code and five friends around the table"> | <img src="docs/readme/think.png" width="200" alt="Private notes before the talk"> | <img src="docs/readme/listen.png" width="200" alt="Listening to a speaker with live captions"> | <img src="docs/readme/pour.png" width="200" alt="Rating an idea with a glass of chai, from cold to boiling"> |
-| Join with a code, a QR or the same Wi-Fi | Private notes, so everyone arrives with something | Ask to speak. Whoever has had the fewest turns goes first | Rate each idea from cold to boiling. Nobody sees who poured what |
+<table>
+  <tr>
+    <th width="25%" align="center">1. Sit down</th>
+    <th width="25%" align="center">2. Think alone</th>
+    <th width="25%" align="center">3. Talk in turns</th>
+    <th width="25%" align="center">4. Pour</th>
+  </tr>
+  <tr>
+    <td width="25%" align="center"><img src="docs/readme/lobby.png" width="170" alt="Lobby with a four digit table code and five friends around the table"></td>
+    <td width="25%" align="center"><img src="docs/readme/think.png" width="170" alt="Private notes before the talk"></td>
+    <td width="25%" align="center"><img src="docs/readme/listen.png" width="170" alt="Listening to a speaker with live captions"></td>
+    <td width="25%" align="center"><img src="docs/readme/pour.png" width="170" alt="Rating an idea with a glass of chai, from cold to boiling"></td>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top">Join with a code, a QR or the same Wi-Fi</td>
+    <td width="25%" align="center" valign="top">Private notes, so everyone arrives with something</td>
+    <td width="25%" align="center" valign="top">Ask to speak. Whoever has had the fewest turns goes first</td>
+    <td width="25%" align="center" valign="top">Rate each idea from cold to boiling. Nobody sees who poured what</td>
+  </tr>
+</table>
 
-| 5. Keep the idea | 6. More, or the plan? | 7. Choose a shape | 8. Make it together |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/readme/chit.png" width="200" alt="A spoken turn shortened to one paper chit"> | <img src="docs/readme/bell.png" width="200" alt="The table votes to keep talking or make the plan"> | <img src="docs/readme/shape.png" width="200" alt="Voting for a flowchart, steps, speech, invention, poster or scene"> | <img src="docs/readme/make.png" width="200" alt="A shared flowchart built from chits"> |
-| AI shortens the turn to one chit. The speaker can change it | Time never cuts a talk off. The table votes | Flowchart, steps, speech, invention, poster or scene | Everyone edits one board, live |
+<table>
+  <tr>
+    <th width="25%" align="center">5. Keep the idea</th>
+    <th width="25%" align="center">6. More, or the plan?</th>
+    <th width="25%" align="center">7. Choose a shape</th>
+    <th width="25%" align="center">8. Make it together</th>
+  </tr>
+  <tr>
+    <td width="25%" align="center"><img src="docs/readme/chit.png" width="170" alt="A spoken turn shortened to one paper chit"></td>
+    <td width="25%" align="center"><img src="docs/readme/bell.png" width="170" alt="The table votes to keep talking or make the plan"></td>
+    <td width="25%" align="center"><img src="docs/readme/shape.png" width="170" alt="Voting for a flowchart, steps, speech, invention, poster or scene"></td>
+    <td width="25%" align="center"><img src="docs/readme/make.png" width="170" alt="A shared flowchart built from chits"></td>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top">AI shortens the turn to one chit. The speaker can change it</td>
+    <td width="25%" align="center" valign="top">Time never cuts a talk off. The table votes</td>
+    <td width="25%" align="center" valign="top">Flowchart, steps, speech, invention, poster or scene</td>
+    <td width="25%" align="center" valign="top">Everyone edits one board, live</td>
+  </tr>
+</table>
 
-| 9. Seal it | 10. The owl judges | Your own place |
-| :---: | :---: | :---: |
-| <img src="docs/readme/seal.png" width="200" alt="Reading the finished plan before sealing it"> | <img src="docs/readme/score.png" width="200" alt="The owl gives the plan 83 and two stars"> | <img src="docs/readme/place.png" width="200" alt="The table on a rainy balcony"> |
-| Two thirds of the table must agree | Six marks, one shared score, and reasons | Change the place, the chairs and the cups |
+<table>
+  <tr>
+    <th width="33%" align="center">9. Seal it</th>
+    <th width="33%" align="center">10. The owl judges</th>
+    <th width="33%" align="center">Your own place</th>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/readme/seal.png" width="170" alt="Reading the finished plan before sealing it"></td>
+    <td width="33%" align="center"><img src="docs/readme/score.png" width="170" alt="The owl gives the plan 83 and two stars"></td>
+    <td width="33%" align="center"><img src="docs/readme/place.png" width="170" alt="The table on a rainy balcony"></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center" valign="top">Two thirds of the table must agree</td>
+    <td width="33%" align="center" valign="top">Six marks, one shared score, and reasons</td>
+    <td width="33%" align="center" valign="top">Change the place, the chairs and the cups</td>
+  </tr>
+</table>
 
 ### One screen for the whole room
 
 Open [`/#/screen`](https://golmez.serverpod.space/#/screen) on a TV or laptop, and it follows the table live.
 
-| Gather | Talk |
-| :---: | :---: |
-| <img src="docs/readme/screen-lobby.png" width="420" alt="Big screen with a QR code and the players"> | <img src="docs/readme/screen-talk.png" width="420" alt="Big screen with the speaker's words"> |
-| **Make** | **Result** |
-| <img src="docs/readme/screen-make.png" width="420" alt="Big screen with the shared flowchart"> | <img src="docs/readme/screen-result.png" width="420" alt="Big screen with the final score"> |
+<table>
+  <tr>
+    <th width="50%" align="center">Gather</th>
+    <th width="50%" align="center">Talk</th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/readme/screen-lobby.png" width="390" alt="Big screen with a QR code and the players"></td>
+    <td width="50%" align="center"><img src="docs/readme/screen-talk.png" width="390" alt="Big screen with the speaker's words"></td>
+  </tr>
+  <tr>
+    <th width="50%" align="center">Make</th>
+    <th width="50%" align="center">Result</th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/readme/screen-make.png" width="390" alt="Big screen with the shared flowchart"></td>
+    <td width="50%" align="center"><img src="docs/readme/screen-result.png" width="390" alt="Big screen with the final score"></td>
+  </tr>
+</table>
 
 ## How it answers the challenge
 
