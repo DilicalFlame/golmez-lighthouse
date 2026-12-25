@@ -45,6 +45,13 @@ jobs:
         working-directory: golmez_server
         run: serverpod generate
 
+      # Signing in needs these. Made new for each run, so none are kept here.
+      - name: Make throwaway sign-in secrets
+        run: |
+          for name in emailSecretHashPepper jwtHmacSha512PrivateKey jwtRefreshTokenHashPepper; do
+            echo "SERVERPOD_PASSWORD_$name=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          done
+
       - name: Run tests
         working-directory: golmez_server
         run: dart test
