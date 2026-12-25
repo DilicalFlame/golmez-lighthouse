@@ -8,7 +8,7 @@
 Every table also has \cd{id} and \cd{createdAt}. \textbf{Kept} says how long rows live.
 \begin{longtable}{@{}P{25mm}P{90mm}P{28mm}@{}}\toprule \hd{Table} & \hd{Fields} & \hd{Kept} \\ \midrule\endhead
 player & authUserId?, nickname, person, isGuest, adultDeclaredAt, stars, lastSeenAt & Until deleted; guests 30 days \\
-playerSettings & playerId, appLanguage, owlLanguage, speaks[], alwaysType, textSize, calmMotion, captions, keepWords, buildThinking & With player \\
+playerSettings & playerId, appLanguage, owlLanguage, speaks[], alwaysType, place, chair, cup, hideShop, nearby, textSize, calmMotion, captions, keepWords, buildThinking & With player \\
 circle, circleMember & name, ownerId, inviteCode; circleId, playerId, role & Until deleted \\
 hall & code, hostId, topicId, seed, state & 1 year \\
 sitting & code, hostId, hallId?, circleId?, recipeId, rules(json), topicId, phase, phaseEndsAt, snapshot(json), closedAt? & 1 year; snapshot 24 h \\

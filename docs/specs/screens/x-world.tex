@@ -1,0 +1,9 @@
+% GOLMEZ :: illustration x-world
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\clip (0,1) rectangle (180,-104);\begin{scope}\clip[rounded corners=3mm] (0,0) rectangle (180,-104);\sky{sunset}\uselight\SkyW\SkyH{46}\TerrW{-46}\Pend{90}{-12}{10}\Sit{90}{-72}{40}{3,5,2,7,4}{5}{8}{0}\Chit{80}{-70}{20}{8}{c050}{8}{\fz{5}\Al An idea}\chitm{104}{-74}{9}{h100}{-10}\Chai{92}{-76}{3}{4}\Monkey{26}{-98}{9}\Cat{44}{-98}{9}\fill[n900] (150,-46) rectangle (172,-14);\fill[h200,opacity=0.4] (152,-46) rectangle (170,-16);\Judge{1}{161}{-46}{8}\end{scope}
+\foreach \n/\x/\y in {1/104/-16,2/60/-64,3/70/-62,4/100/-82,5/146/-30,6/14/-88,7/24/-30}{\fill[n900] (\x,\y) circle (3.4);\fill[h400] (\x,\y) circle (2.8);\txm{\x}{\y}{\fbd\Al}{n800}{\n}}
+\end{tikzpicture}
+\end{document}

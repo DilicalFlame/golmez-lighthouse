@@ -36,13 +36,12 @@ Opening a table and running it.
 \Needspace{44mm}\section{topic}
 Finding and agreeing on a problem.
 \begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
-{\footnotesize\cd{spin(\allowbreak{}size)}} & {\small Player} & {\small One card from the free decks} & {\footnotesize\cd{TopicView}} & \mvp \\
+{\footnotesize\cd{spin(\allowbreak{}size)}} & {\small Player} & {\small One card; every topic is free} & {\footnotesize\cd{TopicView}} & \mvp \\
 {\footnotesize\cd{propose(\allowbreak{}sittingId, \allowbreak{}text, \allowbreak{}soThat?, \allowbreak{}size)}} & {\small Seat} & {\small Puts a topic up for the vote} & {\footnotesize\cd{TopicCheck}} & \mvp \\
 {\footnotesize\cd{vote(\allowbreak{}sittingId, \allowbreak{}topicId)}} & {\small Seat} & {\small One vote each} & {\footnotesize\cd{void}} & \mvp \\
 {\footnotesize\cd{describe(\allowbreak{}sittingId, \allowbreak{}affected, \allowbreak{}done)}} & {\small Host} & {\small Who is affected, what done means} & {\footnotesize\cd{void}} & \mvp \\
 {\footnotesize\cd{skip(\allowbreak{}sittingId)}} & {\small Seat} & {\small Changes the topic, nobody is named} & {\footnotesize\cd{void}} & \mvp \\
 {\footnotesize\cd{suggest(\allowbreak{}word)}} & {\small Host} & {\small Three topics written by AI} & {\footnotesize\cd{List\textless{}TopicDraft\textgreater{}}} & \phtwo \\
-{\footnotesize\cd{decks(\allowbreak{}) / deck(\allowbreak{}sku)}} & {\small Player} & {\small Lists decks or shows samples} & {\footnotesize\cd{List\textless{}DeckView\textgreater{}}} & \phtwo \\
 \bottomrule\end{longtable}
 \Needspace{44mm}\section{talk}
 Turns, chits and chai.
@@ -116,13 +115,22 @@ Groups that meet again.
 {\footnotesize\cd{leave(\allowbreak{}circleId)}} & {\small Member} & {\small Leaves} & {\footnotesize\cd{void}} & \phtwo \\
 \bottomrule\end{longtable}
 \Needspace{44mm}\section{shop}
-Decks, looks and the pass.
+Places, chairs, cups and bigger evenings. Error \cd{needs\_house} from the hall means that more than eight people want to sit.
 \begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
-{\footnotesize\cd{list(\allowbreak{})}} & {\small Player} & {\small Items and what you own} & {\footnotesize\cd{List\textless{}ItemView\textgreater{}}} & \phtwo \\
-{\footnotesize\cd{verify(\allowbreak{}sku, \allowbreak{}token)}} & {\small Account} & {\small Checks with Google, then opens it} & {\footnotesize\cd{Entitlement}} & \phtwo \\
-{\footnotesize\cd{restore(\allowbreak{})}} & {\small Account} & {\small Finds past purchases} & {\footnotesize\cd{List\textless{}Entitlement\textgreater{}}} & \phtwo \\
-{\footnotesize\cd{redeem(\allowbreak{}code)}} & {\small Account} & {\small Campus and gift codes} & {\footnotesize\cd{Entitlement}} & \phtwo \\
-{\footnotesize\cd{playWebhook(\allowbreak{}body)}} & {\small Google} & {\small Refunds and renewals} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{list()}} & {\small Player} & {\small Everything there is and what you own} & {\footnotesize\cd{List\textless{}ShopItem\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{practice()}} & {\small Player} & {\small Whether buying moves no money here} & {\footnotesize\cd{bool}} & \phtwo \\
+{\footnotesize\cd{buy(sku)}} & {\small Player} & {\small Practice only, until Google Play is connected} & {\footnotesize\cd{void}} & \phtwo \\
+{\footnotesize\cd{use(sku)}} & {\small Player} & {\small Puts up a place, takes a chair or cups} & {\footnotesize\cd{Player}} & \phtwo \\
+{\footnotesize\cd{wrap(sku, \allowbreak{}note)}} & {\small Player} & {\small A present with a line on it} & {\footnotesize\cd{GiftCode}} & \phtwo \\
+{\footnotesize\cd{redeem(code)}} & {\small Player} & {\small Opens a present or a code from the keepers} & {\footnotesize\cd{Present}} & \phtwo \\
+{\footnotesize\cd{receipts()}} & {\small Player} & {\small The bill} & {\footnotesize\cd{List\textless{}Receipt\textgreater{}}} & \phtwo \\
+{\footnotesize\cd{verify(sku, \allowbreak{}token)}} & {\small Account} & {\small Checks with Google, then opens it} & {\footnotesize\cd{Entitlement}} & \future \\
+\bottomrule\end{longtable}
+\Needspace{44mm}\section{nearby}
+People on the same Wi-Fi. The server compares the public address of each open app; nobody is asked for a location.
+\begin{longtable}{@{}P{46mm}P{15mm}P{40mm}P{28mm}P{12mm}@{}}\toprule \hd{Method} & \hd{Who} & \hd{Does} & \hd{Returns} & \hd{Tier} \\ \midrule\endhead
+{\footnotesize\cd{watch()}} & {\small Player} & {\small People, open tables and calls around me} & {\footnotesize\cd{Stream\textless{}Near\textgreater{}}} & \mvp \\
+{\footnotesize\cd{call(playerId)}} & {\small Player} & {\small Waves, or calls them to my table} & {\footnotesize\cd{void}} & \mvp \\
 \bottomrule\end{longtable}
 \Needspace{44mm}\section{safety}
 Care.

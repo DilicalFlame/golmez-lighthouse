@@ -1,0 +1,8 @@
+% GOLMEZ :: illustration x-part5
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\clip (0,0) rectangle (210,-297);\sky{night}\uselight\fill[skyB] (0,0) rectangle (210,-297);\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (210,-190);\Lights{210}{-174}{15}\Weather{210}{190}{1}\Rays{105}{-190}{260}{h400}\Roofs{0}{-190}{1.9}{1}\fill[skyR!70!n900] (0,-190+2.4) rectangle (210,-190);\shade[top color=skyF,bottom color=skyG] (0,-190) rectangle (210,-297);\renewcommand{\hassun}{1}\foreach \x/\a in {50/-10,105/0,160/10}{\begin{scope}[rotate around={-\a:(\x,-160)}]\fill[n900,rounded corners=6mm] (\x-24,-106) rectangle ++(48,-102);\begin{scope}\clip[rounded corners=4mm] (\x-21.6,-108.4) rectangle ++(43.2,-97.2);\shade[top color=skyT,bottom color=skyB] (\x-22,-108) rectangle ++(44,-98);\RT{\x}{-150}{12}\foreach \f/\dx/\dy in {2/0/-16.6,5/-16.6/0,7/0/16.6,4/16.6/0}{\pgfmathsetmacro{\fx}{\x+\dx}\pgfmathsetmacro{\fy}{-150+\dy}\face{\f}{\fx}{\fy}{4}}\gold{\x-16}{-184}{32}{9}{SIT}\end{scope}\end{scope}}\foreach \i in {1,...,8}{\Guy{\i}{-4+\i*24}{-272}{11}{2}}
+\end{tikzpicture}
+\end{document}

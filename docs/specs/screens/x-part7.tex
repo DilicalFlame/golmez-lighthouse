@@ -1,0 +1,8 @@
+% GOLMEZ :: illustration x-part7
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\clip (0,0) rectangle (210,-297);\sky{sunset}\uselight\fill[skyB] (0,0) rectangle (210,-297);\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (210,-150);\Lights{210}{-134}{15}\Weather{210}{150}{1}\Roofs{0}{-150}{1.9}{1}\fill[skyR!70!n900] (0,-150+2.4) rectangle (210,-150);\shade[top color=skyF,bottom color=skyG] (0,-150) rectangle (210,-297);\renewcommand{\hassun}{1}\draw[h400,line width=3pt,line cap=round,dash pattern=on 0.1pt off 9pt] (105,-206) -- (36,-172) (105,-206) -- (174,-172) (105,-206) -- (36,-250) (105,-206) -- (174,-250);\RT{105}{-206}{28}\Judge{1}{105}{-222}{16}\foreach \f/\x/\y in {2/36/-172,5/174/-172,7/36/-250,4/174/-250}{\fill[n900,rounded corners=3mm] (\x-12,\y+20) rectangle (\x+12,\y-24);\shade[top color=j400,bottom color=j600,rounded corners=2mm] (\x-10,\y+18) rectangle (\x+10,\y-22);\face{\f}{\x}{\y}{8}}
+\end{tikzpicture}
+\end{document}

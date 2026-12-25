@@ -1,0 +1,12 @@
+% GOLMEZ :: The same Wi-Fi
+% Pictures of the app itself: GOLMEZ_SHOTS and GOLMEZ_SCALE=3 with its screens test.
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\newcommand{\App}[1]{\node[anchor=north west,inner sep=0] at (0,0) {\includegraphics[width=56mm]{screens/app/#1}};\def\sbar{}}
+\begin{document}
+\begin{phones}
+\phone[sunset]{Home}{\App{near-home}}
+\phone[dawn]{Joining}{\App{near-join}}
+\phone[dawn]{The host}{\App{near-lobby}}
+\end{phones}
+\end{document}

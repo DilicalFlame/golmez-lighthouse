@@ -1135,7 +1135,11 @@ Future<void> shoot(
       final image =
           await (key.currentContext!.findRenderObject()!
                   as RenderRepaintBoundary)
-              .toImage();
+              .toImage(
+                pixelRatio: double.parse(
+                  Platform.environment['GOLMEZ_SCALE'] ?? '1',
+                ),
+              );
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
       File('$dir/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
     });

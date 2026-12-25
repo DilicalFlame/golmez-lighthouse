@@ -1,0 +1,308 @@
+% ==========================================================================
+%  GOLMEZ :: Payments and perks: research, ideas, screens and a choice to make
+%  Build from anywhere:  bash payments/build.sh
+%  The sums come from payments/money.py, the drawings from payments/art.tex.
+% ==========================================================================
+\documentclass[11pt,oneside,openany]{book}
+\input{preamble}
+\graphicspath{{payments/}}
+\input{payments/numbers}
+\hypersetup{pdftitle={Golmez: Payments and Perks},pdfsubject={What Golmez could sell, and what it never will}}
+\fancyhead[L]{\hfont\small\color{tSlate}\raisebox{-1pt}{\bbmark{4mm}}\hspace{4pt}\textbf{\color{tInk}Golmez}\hspace{6pt}|\hspace{6pt}Payments and Perks}
+\fancyfoot[L]{\hfont\scriptsize\color{tMuted}Draft for choosing \textbullet{} December 2026}
+\newcommand{\src}[1]{\textsuperscript{\hfont\tiny\bfseries\color{j600}[#1]}}
+\newcommand{\sell}{\tgh{Sell}}\newcommand{\try}{\tgq{Try}}\newcommand{\later}{\tg{Later}}\newcommand{\never}{\tgf{Never}}
+\newcommand{\pick}{\tikz[baseline=0.2mm]\draw[tInk,line width=0.8pt,rounded corners=0.6mm] (0,0) rectangle (3.6mm,3.6mm);}
+\begin{document}
+\thispagestyle{empty}\begin{tikzpicture}[remember picture,overlay]\node[inner sep=0] at (current page.center) {\includegraphics[width=\paperwidth,height=\paperheight]{fig/m-cover}};\end{tikzpicture}\clearpage
+
+\chapter{The short answer}
+\begin{decision}[: chosen on 25 December 2026] Ideas A to G are built into the app: free topics, lengths and kinds; places; chairs and presents; cups; open house; groups. Buying is practice until Google Play is connected. H to L wait.\end{decision}
+\textbf{You were right about topics.} Thinking of something to talk about is the free part of an evening. Selling it back to people is odd, and it puts a price on the one thing friends do best. Topics should be free, all of them, always.
+
+What people do pay for, in every game and tool looked at here, falls into four groups:
+
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{33mm}P{49mm}L@{}}\toprule
+\hd{People pay to} & \hd{Who proves it} & \hd{In Golmez} \\ \midrule
+\textbf{Bring more people} & Kahoot sells bigger rooms. Jackbox and Board Game Arena charge only the one who opens the game & An open house for up to 32 friends, or a class of 40 \\
+\textbf{Look like themselves} & Among Us and Discord sell looks that change nothing in play & The place you meet, your own chair, better cups \\
+\textbf{Be kind} & Buying the round is older than any app & Chai for the table, a chair for a birthday \\
+\textbf{Keep something} & Photo prints, yearbooks, certificates & The plan on a wall, posted to your door \\ \bottomrule\end{tabularx}\end{center}
+
+\begin{keyidea}[: sell the evening, not the thinking] The talk, the topics, the owl and the plans are free. Money buys a bigger evening, a nicer evening, or something to keep from it. One person pays and everybody at the table enjoys it.\end{keyidea}
+
+\subsection*{Your idea: paying for seats}
+It can mean three things, and they are very different.
+\begin{center}\begin{tikzpicture}[x=1mm,y=1mm]
+\foreach \x/\t/\d/\v/\c in {0/{Pay to sit down}/{Each friend buys a ticket.\\One friend says no, and\\nobody plays}/{No}/tPaperDark,55/{Pay for more chairs}/{Eight are free. The host\\pays when a crowd comes,\\once, for that night}/{Yes: Open house}/h100,110/{Pay for your own chair}/{A bean bag or an armchair\\that is yours at every\\table you join}/{Yes: Your chair}/h200}{\fill[\c,rounded corners=2mm] (\x,0) rectangle ++(50,-35);\node[font=\hfont\bfseries,text=tInk] at (\x+25,-6) {\t};\node[font=\hfont\small,text=tText,align=center] at (\x+25,-17) {\d};\node[font=\hfont\small\bfseries,text=j600] at (\x+25,-29.5) {\v};}
+\end{tikzpicture}\end{center}
+
+\subsection*{What I would choose}
+Start with three things only: \textbf{looks} (places, chairs and cups, ₹29 to ₹99, bought once), \textbf{open house} (₹49 for one night) and \textbf{groups} (₹499 for a class or club of 40). Try the \textbf{round of chai} and the \textbf{print} next, because they are cheap to try. Leave the monthly \textbf{house} until some circles meet every week without being reminded.
+
+Chapter~\ref{ch:choose} is a form. Tick what you like, and the app and the main specification change to match.
+
+{\hypersetup{linkcolor=tText}\setcounter{tocdepth}{0}\tableofcontents}
+
+\chapter{What the research says}
+Small numbers point to the sources at the end, which say how far each can be trusted.
+
+\section{How others charge}
+\begin{center}\small\begin{tabularx}{\textwidth}{@{}P{27mm}LL@{}}\toprule
+\hd{Who} & \hd{What they sell} & \hd{What to learn} \\ \midrule
+Jackbox & A party pack for \$9.99 to \$29.99. Only one person buys, everybody joins from their phone\src{1} & The host pays. Friends never meet a till \\
+Board Game Arena & \$5 a month or \$42 a year. For a premium game, only the person opening the table needs it\src{2,3} & The same rule works as a subscription, among people who play often \\
+Kahoot & Bigger rooms: plans stop at 50, 100, 200 or 800 people\src{4} & The number of people is a fair thing to charge for. It grows with the value and with the cost \\
+GeoGuessr & Ended free solo play in February 2024. Free players may still join a party run by a member\src{5} & Taking away what was free caused lasting anger. Never do that. The party rule survived \\
+Among Us & Hats at \$1 and \$3 to remove adverts in its early days. Later a shop with stars, beans and cubes\src{6,7} & Small looks sell. Three kinds of money confuse people \\
+Discord & Memberships at \$2.99 and \$9.99 bring in most of its money. Decorations you buy stay yours after you leave\src{8} & What somebody bought must never vanish \\
+Chess.com & Free play for ever, one free game review a day\src{9} & Sell depth, not the game. Our owl is that review, and we should still give it away \\
+Charades apps & Decks of words, weekly plans, adverts between rounds & Reviews are full of anger, even from people who paid\src{10}. \textbf{This is where paid topics would have put us} \\ \bottomrule\end{tabularx}\end{center}
+
+\section{Why anybody buys a look}
+A study with 32 players of a big free game found three kinds of reason: pleasure, being seen by others, and use. Some paid mainly to thank the makers\src{11}. Other studies found that feeling the presence of others makes people more likely to buy\src{12}.
+
+That fits Golmez well. Everybody at a table sees the same place for a quarter of an hour, while a hat in a menu is seen by one person. \textbf{So sell what the whole table sees.}
+
+\section{India, honestly}
+Many people will pay a little, once. Few will pay monthly. Organisers will pay properly.
+\begin{itemize}
+\item About a quarter of Indian gamers pay for anything, and a paying gamer spends about \$18 in a whole \emph{year}\src{13}. That is roughly ₹140 a month across all their games. A plan at ₹199 a month asks for more than everything they spend today.
+\item Across the world, about 2.1 percent of people who download a free app (of any kind) with a subscription have paid by day 35\src{14}.
+\item Ludo King, the best known Indian board game app, has lived mostly on adverts, with purchases at roughly 20 to 40 percent of its income\src{15}. We want no adverts while friends talk, so each person will earn us less.
+\item Groups have budgets. College events charge students ₹200 to ₹449 each to take part\src{16}. One company quotes ₹50,000 and up for a virtual team session\src{17}.
+\end{itemize}
+
+\section{The law, in plain words}
+\textbf{Not legal advice. A lawyer should read this page before the first rupee is taken.}
+
+India's online gaming law of 2025, with rules in force since 1 May 2026, bans games played for money. It protects what it calls an \emph{online social game}: one for fun or skill, which may charge a subscription or a one-time entry fee, as long as the payment is not a stake\src{18,19}.
+
+One line in it matters a great deal to us. ``Other stakes'' includes \emph{credits, coins, tokens or objects, real or virtual, bought with money}\src{18}. A purse of bought coins plus any prize would look like the thing that is banned.
+\begin{safety}[: money and winning never touch] No coins or gems. No prizes paid for by players. No random boxes. Nothing bought can be sold, swapped or turned back into money. Every price is in rupees, on the button.\end{safety}
+\begin{itemize}
+\item The law also expects a real way to complain, answered by a person\src{19}.
+\item India's 2023 rules on dark patterns name 13 tricks, among them false hurry, adding things to the basket, shaming people who say no, and subscriptions that are hard to leave\src{20}. The screens in Chapter~\ref{ch:offers} avoid all of these.
+\item Google Play wants its own billing for digital things inside the app. It must \emph{not} be used for physical goods such as a print\src{21}. Nor may the app send people to a website to buy digital things.
+\end{itemize}
+
+\section{What a table really costs}
+The first specification assumed ₹1.50 for a minute of speech and said speech was 98 percent of the cost. That price is out of date. Sarvam now lists ₹0.49 a minute\src{22}. Whisper on Groq, whose key the app already has, is listed at \$0.04 an \emph{hour}, about \WhisperMin{} a minute\src{23}.
+{\setlength{\topsep}{2pt}\TabCost}
+\begin{keyidea}[: stop selling captions] A Full table costs \FullWhisper{} to \FullSarvam{}, not ₹10.32. Good captions can be free for everybody, which is also fairer to people who hear badly. \textbf{First check} that Whisper hears Hinglish well enough: that is untested. Gnani's price is still unknown.\end{keyidea}
+
+\chapter{The rules for money}
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{8mm}P{52mm}L@{}}\toprule
+ & \hd{Rule} & \hd{Because} \\ \midrule
+1 & \textbf{One pays, all enjoy} & An evening dies when one friend is asked for a ticket \\
+2 & \textbf{Thinking is free} & Topics, kinds of table, time, the owl and captions are the game itself \\
+3 & \textbf{Money never helps anybody win} & A bought star is worth nothing, and then so is every other star \\
+4 & \textbf{Rupees, on the button} & No coins, so nobody has to work out what they spent \\
+5 & \textbf{Bought once, kept for good} & Except an open house, which is for one night and says so \\
+6 & \textbf{Nothing is offered during a talk} & The shop lives in \ui{YOUR PLACE}. Offers appear only when they solve what just happened \\
+7 & \textbf{There is always a free way out} & Beside each paid button at a busy moment is a free one, just as easy to see \\
+8 & \textbf{Free things stay free} & This list may grow. It never shrinks \\ \bottomrule\end{tabularx}\end{center}
+\phonefig{m-trust}{What is free, what is never sold, and a table somebody else paid for}
+\begin{notes}
+\nt{1} \textbf{Always free.} Reached from the shop and from settings. It is a promise in public, which makes it hard for us to break.
+\nt{2} \textbf{Never for sale.} The other half of the promise.
+\nt{3} \textbf{The café table.} An idea for later. A café pays for a sign with a code. Guests scan it and play in the café's own place.
+\end{notes}
+
+\chapter{Every idea, and a verdict}
+Twenty six ideas were weighed with three questions. Would a sensible person be glad they bought it? Does the table get better for the people who did not pay? Can we deliver it without tricks?
+{\small\begin{longtable}{@{}P{42mm}P{14mm}P{96mm}@{}}\toprule
+\hd{Idea} & \hd{Verdict} & \hd{Why} \\ \midrule\endhead \bottomrule\endfoot
+\multicolumn{3}{@{}l}{\hd{A nicer evening}} \\
+Places to meet & \sell & Everybody sees it for the whole evening. The best fit we have \\
+A chair of your own & \sell & Small, funny, personal, and it follows you to other tables \\
+Cups & \sell & The cheapest first purchase. The glass is already how people rate ideas \\
+A round of chai & \try & A real habit, and kind. Watch that it never becomes a duty \\
+Clothes for the characters & \later & People like it, but it needs many drawings. Faces and basic clothes stay free \\
+Other voices for the owl & \later & Fun, but each new voice must read well in Hinglish \\
+Sounds and music & \later & Rain, a train, a busy street. Better given away with its place \\
+\multicolumn{3}{@{}l}{\hd{A bigger evening}} \\
+Open house for one night & \sell & Only wanted when eight chairs are not enough, so it never blocks a normal table \\
+A house for a circle & \later & Good for groups that meet weekly. We do not know yet that they exist \\
+Paying for the sixth to eighth chair & \never & It charges at the most awkward moment, for a number of people that costs us almost nothing \\
+Longer tables & \never & A serious problem should not hit a till halfway. Even a Deep table costs at most \DeepSarvam \\
+\multicolumn{3}{@{}l}{\hd{Something to keep}} \\
+A printed plan & \try & Real paper, a real price, a good present. Easy to test with one printer \\
+A yearly book as a PDF & \later & Needs a year of plans first. Comes with the house \\
+A boxed game with paper chits & \later & A lovely thing, and a business of its own. Ask 100 players first \\
+Keeping old plans & \never & Holding memories hostage is the ugliest trick there is \\
+\multicolumn{3}{@{}l}{\hd{Groups with a budget}} \\
+Classes, clubs and fests & \sell & They need five tables, a big screen and a record. The host desk is already built \\
+Office sessions & \try & The best income for each sale. Needs a person who runs the first ones \\
+Café tables & \later & Fits the world perfectly. Sold by walking in, so start with one café \\
+Sponsored problems & \later & A town or company pays to put a real problem on the table. Needs consent from every author, and care about prizes \\
+\pagebreak\multicolumn{3}{@{}l}{\hd{No}} \\
+Topic decks & \never & Your point, and the charades apps prove it \\
+Adverts, also ``watch to earn'' & \never & Somebody is halfway through a thought \\
+Coins, gems and mystery boxes & \never & Unclear, unkind and close to what the law bans \\
+A pass with daily tasks & \never & It turns an evening with friends into homework \\
+A second opinion from the owl & \never & Paying the judge is not a perk \\
+Seeing who poured what & \never & It breaks the promise that makes people honest \\
+Selling what people said & \never & Not to anyone, for any price \\
+\end{longtable}}
+
+\chapter{The six offers, drawn}\label{ch:offers}
+The \ui{DECKS} tab loses its reason when topics are free. It becomes \ui{YOUR PLACE}: the corner of the city where your friends meet, which you can decorate. That is a thing to do, with a price on some of it, rather than a shop.
+
+\section{Your place, your chair, your cups}
+\textbf{₹99, ₹49 and ₹29. Bought once.} One place, the stool and the glass are free, and nothing about them says ``free version''.
+\artfig[0.94\textwidth]{m-looks}{Six places, six chairs and five cups to begin with}
+All of it is taken from evenings people here know: the wedding chair, the cane mooda, tea on a night train, rain on a balcony. That is the difference between a perk and a glowing skull. Each place brings its own light and its own quiet sound. None of them changes the table, the time or the owl.
+
+\phonefig{m-place}{A place for everybody}
+\begin{notes}
+\nt{1} \textbf{Your place.} Real pictures, real prices, no timers and no ``only today''.
+\nt{2} \textbf{Try it on.} You stand in it before paying, with your friends drawn in. The card says who sees it and for how long you own it.
+\nt{3} \textbf{Yours.} The next step is a table, not another purchase.
+\end{notes}
+
+\phonefig{m-chair}{A chair of your own}
+\begin{notes}
+\nt{1} \textbf{Pick a chair.} Tapping one sits your own figure in it.
+\nt{2} \textbf{At any table.} A place shows only at tables you start, but your chair comes with you. Friends ask about it, and that is all the advertising it needs.
+\nt{3} \textbf{For a friend.} Any look can be a present with a note. The price is hidden, as on a real present.
+\end{notes}
+
+\Needspace{205mm}\section{Open house}
+\textbf{₹49 for one night. Up to four tables and 32 people.} It ends at six in the morning and never renews.
+\phonefig{m-open}{When more than eight people come}
+\begin{notes}
+\nt{1} \textbf{Table is full.} The offer appears because of what just happened. The free way, another separate table, is right below it.
+\nt{2} \textbf{Open house.} What makes it worth ₹49 is being \emph{together}: one topic, one screen and one ending, where the owl compares four plans.
+\nt{3} \textbf{Lit up.} One person paid, sixteen are playing. At ₹49 that is about ₹3 each.
+\end{notes}
+
+\Needspace{205mm}\section{A round of chai}
+\textbf{₹19. Once an evening for each table.}
+\phonefig{m-chai}{Chai is on me}
+\begin{notes}
+\nt{1} \textbf{Before you leave.} Only after the plan is sealed and the stars are out, so it can never look like a bribe.
+\nt{2} \textbf{Everyone sees.} The glasses change for the next topic. There is no list of who treats most, because then it stops being kind.
+\nt{3} \textbf{Your receipts.} Everything bought, this month's total, and one switch that hides every offer. Parents should like this page.
+\end{notes}
+
+\Needspace{205mm}\section{A plan on the wall}
+\textbf{₹299 for A3, posted.} A printer that makes one at a time, Qikink, lists ₹160 for an A3 poster with post and tax\src{24}. That is without a frame.
+\phonefig{m-print}{A real thing in a real tube}
+\begin{notes}
+\nt{1} \textbf{On your wall.} Offered from a plan with stars, or one that worked in real life. The frame shows how it could look, and the page must say that it is not included.
+\nt{2} \textbf{The whole price.} One number from the first screen to the last. Paid by UPI, because Play billing is not for real goods.
+\nt{3} \textbf{On its way.} Honest about the week it takes. Friends agree before their names are printed.
+\end{notes}
+
+\Needspace{205mm}\section{For a class, a club or an office}
+\textbf{₹499 for up to 40 people, ₹1,499 for up to 120, ₹2,999 for an office with help from us.} One payment for one day.
+\phonefig{m-work}{Many tables, one organiser}
+\begin{notes}
+\nt{1} \textbf{How many.} The size is the price. The first try, with one table, is free.
+\nt{2} \textbf{On the day.} The hall controls that exist today, for more people.
+\nt{3} \textbf{What you keep.} Plans, tasks, certificates and a proper bill, which is what an organiser has to show to somebody else. No marks for single people.
+\end{notes}
+The \ui{NEXT} button is for a web page, not for the app. Selling a digital service inside the Android app would have to go through Play.
+
+\Needspace{205mm}\section{A house, later}
+\textbf{₹149 a month or ₹999 a year for a circle of up to 12.} One person pays.
+\phonefig{m-house}{A house for people who meet every week}
+\begin{notes}
+\nt{1} \textbf{The house.} A place with your name over the door and a standing evening.
+\nt{2} \textbf{What it is.} Any look while you keep it, open house on any night, reminders and a yearly book.
+\nt{3} \textbf{Leaving.} As easy as joining, on one page, with what stays written down. A reminder comes a week before each renewal.
+\end{notes}
+
+\chapter{The numbers}
+\section{What each sale leaves}
+Google Play takes 15 percent of the first million dollars a year in India\src{25}. Razorpay lists 2 percent plus tax\src{26}. The cost column uses the \emph{dearer} speech price, so these are careful figures. The last column takes away 18 percent GST, in case we have to charge it. Ask an accountant when that begins.
+\TabLeft
+\begin{plain} One office session leaves as much as about 34 places. Looks make the game loved. Groups pay the bills.\end{plain}
+
+\section{A month, with invented sales}
+Nobody knows these numbers yet. They show how the parts compare and what would sink us.
+\TabMonth
+\begin{risk}[: this is small money] In the middle case, 10,000 regular players leave about ₹18,000 before tax and servers. That keeps the lights on and pays nobody a salary. A real income needs many more players, or a steady line of colleges and offices.\end{risk}
+\begin{risk}[: one switch can sink it] With the dearer captions on every free table, the careful month loses money and the middle one barely breaks even. Test Whisper with real Hinglish before promising free captions.\end{risk}
+
+\chapter{Trying it before building it}
+Taking money in the app needs a Play Store listing, a merchant account and tax papers. None of that is needed to learn whether people want these things. \textbf{The app already accepts gift codes}, so a first sale can be a UPI payment to you and a code sent by hand.
+
+\begin{center}\small\begin{tabularx}{\textwidth}{@{}P{8mm}P{62mm}P{37mm}L@{}}\toprule
+ & \hd{Try this} & \hd{Good sign} & \hd{If not} \\ \midrule
+1 & Show ten hosts the place cards with prices. Ask which one they would put up, then give it to them & Six pick one without being pushed & Draw better places, or drop looks \\
+2 & Run three evenings with more than eight friends. Offer the open house at ₹49 & Two of three hosts pay & Give it away and sell only to groups \\
+3 & Offer one student club a session for ₹499, with you in the room & They pay, and ask for a second date & Ask what they would show their professor \\
+4 & Print five good plans yourself and give them to their tables & Somebody asks for another copy & Keep the free PDF, forget paper \\
+5 & Play ten Hinglish recordings, made with permission, to Whisper and to Gnani & People understand nine of ten lines from Whisper & Captions by the phone stay the free ones \\ \bottomrule\end{tabularx}\end{center}
+The signs are my guesses at a sensible bar, not standards from research.
+
+\section{What would change in the app}
+\begin{itemize}
+\item \textbf{Goes away:} paid decks, the Host pass, and the pass check on Deep tables. The topics in the paid decks become free.
+\item \textbf{Changes:} the Decks tab becomes Your place, the table looks become places, chairs and cups, and the Campus kit becomes the two group sizes.
+\item \textbf{New:} drawing the places in the 3D terrace, chairs that follow a person, presents with a note, the open house, receipts and the switch that hides the shop.
+\item \textbf{Stays:} the list of what people own, and gift codes. Both fit this plan as they are.
+\item \textbf{Owners today} keep all they have. A code already used is never taken back.
+\end{itemize}
+
+\chapter{Choose}\label{ch:choose}
+Tick, cross out, or write another price. The last column is what I would do.
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{7mm}LP{33mm}P{30mm}@{}}\toprule
+ & \hd{Offer} & \hd{Price} & \hd{My pick} \\ \midrule
+\pick & \textbf{A.} All topics free, for ever & Free & \textbf{Yes, now} \\
+\pick & \textbf{B.} All lengths and kinds free, no Host pass & Free & \textbf{Yes, now} \\
+\pick & \textbf{C.} Places & ₹99 once & \textbf{Yes, first} \\
+\pick & \textbf{D.} A chair of your own, also as a present & ₹49 once & \textbf{Yes, first} \\
+\pick & \textbf{E.} Cups & ₹29 once & \textbf{Yes, first} \\
+\pick & \textbf{F.} Open house & ₹49 a night & \textbf{Yes, first} \\
+\pick & \textbf{G.} Classes and clubs & ₹499 or ₹1,499 a day & \textbf{Yes, first} \\
+\pick & \textbf{H.} A round of chai & ₹19 & Try it \\
+\pick & \textbf{I.} A printed plan & ₹299 posted & Try it by hand \\
+\pick & \textbf{J.} Office sessions & ₹2,999 & Try it by hand \\
+\pick & \textbf{K.} A house for a circle & ₹149 or ₹999 a year & Later \\
+\pick & \textbf{L.} Café tables & ₹499 a month & Later \\ \bottomrule\end{tabularx}\end{center}
+
+\subsection*{Four questions only you can answer}
+\begin{enumerate}
+\item Is Golmez meant to earn a salary, or to pay for itself? If it is a salary, groups come first and looks second.
+\item Are you willing to stand in a room and run the first few group sessions?
+\item Which places would \emph{your} friends want? The six here are my guesses.
+\item Should somebody under 18 see any prices at all? I would hide the shop for them.
+\end{enumerate}
+
+\appendix
+\chapter{Sources, and how far to trust them}
+Looked up on 25 December 2026. \textbf{A}: the page itself was opened and read. \textbf{B}: read through a search summary, so check it before relying on it. \textbf{C}: weak, old or from a seller. Prices change.
+{\footnotesize\begin{longtable}{@{}P{6mm}P{6mm}P{58mm}P{78mm}@{}}\toprule
+ & & \hd{What it supports} & \hd{Where} \\ \midrule\endhead \bottomrule\endfoot
+1 & A & Only one person buys; price range & \url{https://www.jackboxgames.com/jackbox-for-events/} \\
+2 & B & Only the table's creator needs premium & \url{https://boardgamearena.com/faq} \\
+3 & A & \$5 a month, \$42 a year since July 2025 & \url{https://forum.boardgamearena.com/viewtopic.php?p=215419} \\
+4 & A & Limits of 50, 100, 200 and 800 on paid plans & \url{https://kahoot.com/schools/plans} \\
+5 & B & Free play ended; parties with a member still free & \url{https://geoguessr.com/go-pro-to-continue-playing-geoguessr} \\
+6 & A & Early prices: \$1 hats, \$3 without adverts (an old post) & \url{https://innersloth.com/among-us-out-of-beta-and-pricing} \\
+7 & B & Stars, beans and cubes & \url{https://pcgamer.com/big-among-us-update-adds-four-new-roles-an-xp-system-and-multiple-currencies} \\
+8 & B & Membership prices, most of the income; bought items stay & \url{https://www.nbcsandiego.com/news/business/money-report/discord-expands-online-marketplace-as-it-tries-to-justify-15-billion-valuation/3332021/} and Discord's Shop FAQ, \url{https://support.discord.com/hc/articles/17162747936663} \\
+9 & B & One free review a day & \url{https://support.chess.com/en/articles/8562418} \\
+10 & C & Complaints about adverts after paying (review collections) & \url{https://gamebrain.co/game/charades-headbands-guess-up} \\
+11 & B & Why players buy looks: 32 interviews, 2019 & \url{https://research.cbs.dk/en/publications/the-avatars-new-clothes-understanding-why-players-purchase-nonfun/} \\
+12 & B & Presence of others and buying & \url{https://scholars.cityu.edu.hk/en/publications/why-users-purchase-virtual-products-in-mmorpg-an-integrative-pers/} \\
+13 & B & A quarter pay; about \$18 a year each. The second figure's own source is not named & \url{https://respawn.outlookindia.com/gaming/gaming-news/lumikai-india-gaming-market-1-5-billion-rmg-ban-2025} \\
+14 & A & 2.1 percent by day 35 & \url{https://www.revenuecat.com/state-of-subscription-apps} \\
+15 & C & Split of adverts and purchases; sources disagree, some from 2020 & \url{https://naavik.co/digest/ludo-king-takes-over-the-indian-mobile-games-market/} \\
+16 & B & ₹200 and ₹449 for each participant & \url{https://unstop.com/hackathons/samartha-2025-national-hackathon-mohan-babu-university-tirupati-andhra-pradesh-1552305/amp} and \url{https://www.startupgrantsindia.com/competitions/techfusion-hackathon} \\
+17 & B & ₹50,000 and up for a session & \url{https://focusu.com/pricing} \\
+18 & A & The Act: social games, stakes & \url{https://taxguru.in/corporate-law/promotion-and-regulation-of-online-gaming-act-2025.html} \\
+19 & A & The 2026 rules, by the government & \url{https://www.pib.gov.in/PressReleasePage.aspx?PRID=2254606} \\
+20 & B & Rules on dark patterns & \url{https://iapp.org/news/a/india-s-ccpa-guidelines-on-dark-patterns-welcome-signal-but-law-is-still-soft} \\
+21 & A & What Play billing is for & \url{https://support.google.com/googleplay/android-developer/answer/9858738} \\
+22 & A & ₹0.49 a minute & \url{https://docs.sarvam.ai/api-reference-docs/pricing.md} \\
+23 & B & \$0.04 an hour, at least 10 seconds each time. Rupees at 92.3 to the dollar & \url{https://groq.com/pricing} \\
+24 & A & A3 at ₹160, which includes ₹34 for cash on delivery & \url{https://qikink.com/product/posters-dropshipping} \\
+25 & A & 15 percent where the new fees have not started. India is not named as a new fee market & \url{https://support.google.com/googleplay/android-developer/answer/112622} \\
+26 & A & 2 percent plus tax & \url{https://razorpay.com/pricing} \\
+\end{longtable}}
+\textbf{Looked for and not found:} how many Indian players pay for looks in a party game, what college clubs spend on software, Gnani's price, and whether the 2026 rules say anything about bought looks.
+\end{document}

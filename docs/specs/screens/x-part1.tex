@@ -1,0 +1,8 @@
+% GOLMEZ :: illustration x-part1
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\clip (0,0) rectangle (210,-297);\sky{dawn}\uselight\fill[skyB] (0,0) rectangle (210,-297);\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (210,-190);\Lights{210}{-174}{15}\Weather{210}{190}{1}\Roofs{0}{-190}{1.9}{1}\fill[skyR!70!n900] (0,-190+2.4) rectangle (210,-190);\shade[top color=skyF,bottom color=skyG] (0,-190) rectangle (210,-297);\renewcommand{\hassun}{1}\Pend{105}{-110}{15}\Sit{105}{-224}{50}{5,2,4}{3}{12}{0}\chitm{90}{-222}{12}{c050}{10}\chitm{124}{-226}{12}{h100}{-12}\Monkey{36}{-276}{13}\Cat{172}{-276}{13}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,8 @@
+% GOLMEZ :: illustration x-part2
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\clip (0,0) rectangle (210,-297);\sky{sunny}\uselight\fill[skyB] (0,0) rectangle (210,-297);\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (210,-150);\Lights{210}{-134}{15}\Weather{210}{150}{1}\Roofs{0}{-150}{1.9}{1}\fill[skyR!70!n900] (0,-150+2.4) rectangle (210,-150);\shade[top color=skyF,bottom color=skyG] (0,-150) rectangle (210,-297);\renewcommand{\hassun}{1}\Pend{105}{-92}{10}\RT{105}{-206}{44}\Around{105}{-206}{61}{2,3,5,7,4,8}{6}{12}\Chit{94}{-194}{34}{13}{c050}{8}{\fz{6.6}\Al Trade bananas}\Chit{118}{-208}{34}{13}{h200}{-7}{\fz{6.6}\Al Two hours a week}\Chit{98}{-222}{34}{13}{j100}{4}{\fz{6.6}\Al Is he lonely?}
+\end{tikzpicture}
+\end{document}

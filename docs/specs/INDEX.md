@@ -31,6 +31,8 @@ Search the `.tex` files for text; open the PDFs to see a design. `screens-book.p
 | Drawn pictures instead of icons, tiles, who speaks | `chapters/22-components.tex`; `pics.py` |
 | The 3D terrace: gestures, who answers what | `chapters/40-start.tex` (Home); figures drawn by `terrace.py` |
 | Rules: everything answers, no accidental scrolling | `chapters/22-components.tex` |
+| Your place, shop, presents, bigger evenings | `chapters/42-around.tex`, `19-money.tex`; why: `payments/golmez-payments.pdf` |
+| Friends on the same Wi-Fi | `chapters/40-start.tex`, `17-endpoints.tex` (`nearby`) |
 | Logo | `logo/`, `brand.tex` |
 
 Tiers: `\mvp` = hackathon build, `\phtwo` = phase two, `\future` = later.

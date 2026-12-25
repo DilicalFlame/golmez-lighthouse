@@ -2,21 +2,19 @@
 \section{What a sitting costs}
 Assumption: speech to text at ₹1.50 a minute. That is the public price of Sarvam, a comparable Indian service. Gnani's price was not found and must be asked for. The owl reads a plan twice at about ₹0.09 each, the lower cost seen in a 2026 study of AI judges.
 \begin{center}\begin{tabular}{@{}lrrrrr@{}}\toprule \hd{Pace} & \hd{Turns} & \hd{Speech} & \hd{Speech cost} & \hd{Owl and safety} & \hd{Total} \\ \midrule Quick & 4 & 1.33 min & ₹2.00 & ₹0.19 & ₹2.19 \\ Full & 9 & 6.75 min & ₹10.13 & ₹0.19 & ₹10.32 \\ Deep & 15 & 22.50 min & ₹33.75 & ₹0.19 & ₹33.94 \\ Any, heard by the phone & & & ₹0 & ₹0.19 & ₹0.19 \\ \bottomrule\end{tabular}\end{center}
-\begin{keyidea} Speech is about 98 percent of the cost of a Full sitting. Free tables therefore use the phone's own recogniser after launch, and paid ones get clear Hinglish captions. The game itself is identical.\end{keyidea}
-\section{Four ways to earn, and a fifth for later}
-\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=1mm]
-\foreach \x/\t/\p/\d/\c in {0/{Host pass}/{₹199 a month}/{12 sittings with clear\\captions, Deep pace,\\halls of 4, every deck}/h200,37/{Topic decks}/{₹49 each}/{60 topics written with\\people who know\\the subject}/h100,74/{Table looks}/{₹79 each}/{Wood, brass, marble.\\Never changes\\a score}/j100,111/{Campus kit}/{₹2,499 an event}/{Host desk, 6 rounds\\of 4 tables,\\a report}/j200}{\fill[\c,rounded corners=1.4mm] (\x,0) rectangle ++(35,-42);\node[font=\hfont\bfseries,text=tInk] at (\x+17.5,-6) {\t};\node[font=\hfont\small\bfseries,text=j600] at (\x+17.5,-13) {\p};\node[font=\hfont\scriptsize,text=tInk,align=center] at (\x+17.5,-27) {\d};}
-\end{tikzpicture}\caption{What is sold. Joining a table is always free.}\label{fig:offers}\end{figure}
-\begin{decision}[ \drm{13}: only the host pays] A game for friends dies when one friend is asked to buy a ticket. The person who gathers people gets the pass, and everybody benefits.\end{decision}
+\begin{keyidea} Speech is about 98 percent of the cost of a Full sitting. Captions are the same for everybody. A keeper sets how many rupees they may cost in a day; after that people type, and nobody is asked to pay.\end{keyidea}
+\section{What is sold, and what never is}
+The research, 26 ideas with a verdict on each, and every source are in \cdp{payments/golmez-payments.pdf}. These were chosen from it.
+\begin{center}\begin{tabularx}{\textwidth}{@{}P{34mm}P{30mm}L@{}}\toprule \hd{Item} & \hd{Price} & \hd{What it is} \\ \midrule A place & ₹99, once & Chai stall, night train, monsoon balcony, old library, courtyard \\ A chair & ₹49, once & Wedding chair, cane mooda, school chair, bean bag, armchair \\ A cup & ₹29, once & Kulhad, steel tumbler, enamel mug, coconut \\ Open house & ₹49, one night & Up to 32 people at four tables, until six in the morning \\ A class or club & ₹499, one hall & Up to 40 people \\ A fest & ₹1,499, one hall & Up to 120 people at 15 tables \\ \bottomrule\end{tabularx}\end{center}
+The city roof, the stool, the glass, every topic, every length, every kind of table and eight chairs are free. Places, chairs and cups can be given to a friend.
+\begin{decision}[ \drm{13}: only the host pays, and never for topics] A game for friends dies when one friend is asked to buy a ticket. And people can think of their own topics, so selling them back is odd. Money buys how the room looks and how many fit into it.\end{decision}
+\begin{keyidea} Not for sale: scores, topics, more time, a word with the owl. There are no advertisements. The rules hang on the wall of the bill page.\end{keyidea}
 \section{What a sale leaves}
-Google Play's fee is taken as 15 percent on the first \$1 million a year. A campus kit is billed directly. Taxes are extra.
-\begin{center}\begin{tabular}{@{}lrrrr@{}}\toprule \hd{Item} & \hd{Price} & \hd{After fee} & \hd{Cost to run} & \hd{Left} \\ \midrule Host pass, all 12 sittings used & ₹199 & ₹169.15 & ₹123.84 & ₹45.31 \\ Host pass, 8 used & ₹199 & ₹169.15 & ₹82.56 & ₹86.59 \\ Deck & ₹49 & ₹41.65 & ₹0 & ₹41.65 \\ Table look & ₹79 & ₹67.15 & ₹0 & ₹67.15 \\ Campus kit, 24 sittings & ₹2,499 & ₹2,499 & ₹247.68 & ₹2,251.32 \\ \bottomrule\end{tabular}\end{center}
-\section{A month, worked through}
-\begin{figure}[H]\centering\begin{tikzpicture}[x=1mm,y=0.0022mm]
-\draw[tRule] (0,0) -- (146,0);
-\foreach \x/\a/\b/\c/\v/\t in {4/0/17318/h400/{₹17,318}/{200 passes,\\8 sittings each},28/17318/23566/h400/{₹6,248}/{150 decks},52/23566/27595/h400/{₹4,029}/{60 looks},76/27595/32098/h400/{₹4,503}/{2 campus\\kits},100/30578/32098/j400/{less ₹1,520}/{8,000 free\\sittings},124/0/30578/tInk/{₹30,578}/{Left before tax\\and servers}}{\fill[\c] (\x,\a) rectangle (\x+18,\b);\node[tlabel,above] at (\x+9,\b) {\v};\node[tlabel,below] at (\x+9,-300) {\t};}
-\end{tikzpicture}\caption{An example month with invented sales.}\label{fig:month}\end{figure}
-With paid speech on free tables, the same 8,000 sittings would cost ₹82,560 and turn the month into a loss. That one switch decides whether the business works.
+Google Play's fee is taken as 15 percent. Groups pay on the website, where the fee is about 2 percent. Tax is extra. Sums come from \cdp{payments/money.py}, with speech at ₹0.49 a minute.
+\begin{center}\begin{tabular}{@{}lrrr@{}}\toprule \hd{Item} & \hd{Price} & \hd{Cost to run} & \hd{Left} \\ \midrule Cup & ₹29 & ₹0 & ₹24.65 \\ Chair & ₹49 & ₹0 & ₹41.65 \\ Place & ₹99 & ₹0 & ₹84.15 \\ Open house, 4 tables & ₹49 & ₹13.99 & ₹27.66 \\ Group of 40, 2 rounds & ₹499 & ₹34.98 & ₹452.25 \\ Group of 120, 2 rounds & ₹1,499 & ₹104.92 & ₹1,358.70 \\ \bottomrule\end{tabular}\end{center}
+\section{Until Google Play is connected}
+While the app is being built the shop is practice: things open at once, no money moves, and the page says so. Online nothing can be bought yet; codes from the keepers and presents open things. The limit of eight people is a switch, \ui{Prices}, and it is off online until a keeper turns it on.
+\begin{note}[: left for later] Rounds of chai, printed plans, a monthly house and cafés were liked too and are not built. Offices are tried by hand first.\end{note}
 \section{Sponsored problems and prizes, later}
 A college, city office or company posts a real problem, pays a fee and funds the prize. Tables send plans, the owl sorts them, and three named people decide and write why.
 \begin{risk}[: prizes] An AI score that pays money will be gamed within days, so it never decides alone. Prize contests also have legal and tax rules. Start with badges and certificates, then take advice before the first rupee is offered. Sponsors get plans only with every author's consent.\end{risk}

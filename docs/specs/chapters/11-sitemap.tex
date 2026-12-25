@@ -8,7 +8,7 @@
 Phone app & Anyone with a table code. An account to save plans & Everything a person at a table does & \mvp \\
 Big screen & Any browser with a pairing code & Shows the shared table. Has no buttons & \mvp \\
 Public site & Everyone & Explains the game, joins a table, shows public plans & \mvp \\
-Host desk & Accounts with a campus kit or Host pass & Runs a hall and compares plans & \phtwo \\
+Host desk & Any host; more than eight people need an open house or a group day & Runs a hall and compares plans & \phtwo \\
 Keepers' console & The team & Topics, judge quality, reports, costs & \phtwo \\ \bottomrule\end{tabularx}\end{center}
 \section{Moving between them}
 A code always starts on a phone. The host opens a table and gets four digits for people and, if wanted, types four letters to claim a big screen. A browser at \cdp{golmez.app} accepts the same four digits and becomes a full chair. A teacher starts a hall from the desk; its single code seats everyone at a random table.
@@ -26,7 +26,7 @@ A code always starts on a phone. The host opens a table and gets four digits for
 \foreach \k in {a,b,c,d,e}{\draw[tLine] (root.south) -- (65,-5) -| (h\k.north);}\foreach \p/\q in {a/b,b/c,c/d,d/e}{\draw[tarrow] (h\p) -- (h\q);}
 \node[tnode,minimum width=60mm] (tabs) at (65,-112) {Reached from the tab bar, or from any screen};
 \mapcol{f}{0.0}{-128}{Plans tab}\foreach \t in {{My plans},{A plan},{How we got here},{Remake},{Who can see it},{Plan of the week},{Did it work?}}{\mapit{\t}}
-\mapcol{g}{32.5}{-128}{Decks tab}\foreach \t in {{Decks},{A deck},{Tables},{Host pass},{Paying},{Done}}{\mapit{\t}}
+\mapcol{g}{32.5}{-128}{Place tab}\foreach \t in {{Places},{Chairs},{Cups},{A present},{The bill},{A bigger evening}}{\mapit{\t}}
 \mapcol{h}{65.0}{-128}{You tab}\foreach \t in {{You},{How you think},{Circle},{Settings},{Voice, language},{Privacy, viewing},{Leaving}}{\mapit{\t}}
 \mapcol{i}{97.5}{-128}{Other tables}\foreach \t in {{Hall: three views},{Hosted: three views},{Sprint Debate},{Hat, Fixer, Silent},{Open tables},{Real problems}}{\mapit{\t}}
 \mapcol{j}{130.0}{-128}{From anywhere}\foreach \t in {{Pause},{Report},{Serious topic},{Sky clouded over},{No microphone},{Owl asleep},{Stopped topic},{Bigger words, list}}{\mapit{\t}}
@@ -62,8 +62,9 @@ Phone routes are also deep links: \cdp{https://golmez.app/t/4827} opens the app 
 \cdp{/plans}, \cdp{/plans/:id}, \cdp{/plans/:id/trail} & The shelf & \ref{fig:p-plans} \\
 \cdp{/plans/:id/remake}, \cdp{/plans/:id/share} & Remake, sharing & \ref{fig:p-plans2} \\
 \cdp{/plans/:id/worked} & Did it work? & \ref{fig:p-after} \\
-\cdp{/decks}, \cdp{/decks/:sku}, \cdp{/tables} & Decks and looks & \ref{fig:p-decks} \\
-\cdp{/pass} & Host pass & \ref{fig:p-pass} \\
+\cdp{/place}, \cdp{/place/bill} & Your place, chair and cups & \ref{fig:p-place} \\
+\cdp{/place/present} & Giving and opening & \ref{fig:p-present} \\
+\cdp{/hall/:id/house} & A bigger evening & \ref{fig:p-evening} \\
 \cdp{/me}, \cdp{/me/thinking}, \cdp{/circle/:id} & You, your circle & \ref{fig:p-you} \\
 \cdp{/problems}, \cdp{/problems/:id} & Real problems & \ref{fig:p-challenge} \\
 \cdp{/open} & Open tables & \ref{fig:p-open-table} \\

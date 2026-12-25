@@ -1,0 +1,8 @@
+% GOLMEZ :: illustration x-part3
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\clip (0,0) rectangle (210,-297);\sky{gloomy}\uselight\fill[skyB] (0,0) rectangle (210,-297);\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (210,-170);\Lights{210}{-154}{15}\Weather{210}{170}{1}\Roofs{0}{-170}{1.9}{1}\fill[skyR!70!n900] (0,-170+2.4) rectangle (210,-170);\shade[top color=skyF,bottom color=skyG] (0,-170) rectangle (210,-297);\renewcommand{\hassun}{1}\draw[h400,line width=3pt,line cap=round,dash pattern=on 0.1pt off 9pt] (105,-150) -- (45,-190) (105,-150) -- (105,-196) (105,-150) -- (165,-190) (45,-190) -- (45,-240) (105,-196) -- (105,-246) (165,-190) -- (165,-240);\RT{105}{-150}{20}\foreach \x/\y in {45/-190,105/-198,165/-190,45/-242,105/-250,165/-242}{\RT{\x}{\y}{12}}\face{2}{105}{-150}{9}\foreach \f/\x/\y in {3/45/-190,5/105/-198,7/165/-190,4/45/-242,8/105/-250,6/165/-242}{\face{\f}{\x}{\y}{6}}
+\end{tikzpicture}
+\end{document}

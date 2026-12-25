@@ -1,0 +1,12 @@
+% GOLMEZ :: illustration x-logo
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\fill[white] (0,0) rectangle (180,-62);
+\foreach \x/\s in {4/30,38/18,60/11,75/6}{\begin{scope}[shift={(\x,-36)}]\fill[j800,rounded corners=0.23*\s*1mm] (0,0) rectangle (\s,\s);\begin{scope}[scale=\s]\bbtile\end{scope}\end{scope}}
+\foreach \n/\f [count=\i from 0] in {dawn/n800,sunny/n800,gloomy/h400,sunset/h400,night/h400,starry/h400}{\begin{scope}\sky{\n}\shade[top color=skyT,middle color=skyM,bottom color=skyB] (92+\i*14.6,-6) rectangle ++(13,-20);\begin{scope}[shift={(93.5+\i*14.6,-21)},scale=10]\ifnum\i<2\sunone{n800}\else\sunfull\fi\end{scope}\end{scope}}
+\fill[n800,rounded corners=2mm] (92,-30) rectangle (178,-54);\begin{scope}[shift={(96,-51)},scale=18]\sunfull\end{scope}\txl{117}{-42}{\fz{30}\Al}{c050}{GOLMEZ}
+\foreach \x/\t in {19/30 mm,47/18,65.5/11,78/6}{\txm{\x}{-41}{\fsm\Bd}{tSlate}{\t}}
+\end{tikzpicture}
+\end{document}

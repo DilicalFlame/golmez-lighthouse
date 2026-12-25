@@ -1,0 +1,17 @@
+% GOLMEZ :: illustration x-round
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\newcommand{\cel}[5]{\begin{scope}[shift={(#1,#2)}]\fill[n900,rounded corners=2.6mm] (-0.6,0.6) rectangle (42.6,-32.6);\begin{scope}\clip[rounded corners=2mm] (0,0) rectangle (42,-32);\sky{#5}\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (42,-32);\Weather{42}{32}{0.8}#4\end{scope}#3\end{scope}}
+\newcommand{\lb}[3]{\fill[h400] (3,-37) circle (2.3);\txm{3}{-37}{\fsm\Al}{n800}{#1}\txl{7}{-37}{\fmd\Xb}{tInk}{#2}\txe{42}{-37}{\fbd\Bd}{j600}{#3}}
+\cel{0}{0}{\lb{1}{Topic}{30 s}}{\Chit{21}{-9}{32}{11}{c050}{-2}{\fsm\Al Get our cat back}\Monkey{13}{-30}{5}\Cat{30}{-30}{5}}{dawn}
+\cel{46}{0}{\lb{2}{Think alone}{60 s}}{\Guy{2}{21}{-29}{6}{0}\chitm{8}{-9}{8}{c050}{10}\chitm{33}{-8}{8}{h100}{-8}\chitm{35}{-20}{7}{c050}{6}}{dawn}
+\cel{92}{0}{\lb{3}{Talk}{8 min}}{\RT{21}{-16}{7}\Around{21}{-16}{11.4}{2,3,5,7,4}{5}{2.8}\ring{14.3}{-6.8}{3.6}{h400}}{sunny}
+\cel{138}{0}{\lb{4}{Pour}{after each turn}}{\foreach \x/\l in {7/1,14/2,21/3,28/4,35/5}{\Chai{\x}{-22}{4}{\l}}\txm{21}{-28}{\fsm\Al}{s050}{How warm?}}{sunny}
+\cel{0}{-46}{\lb{5}{Pick}{60 s}}{\foreach \x/\y/\a/\c in {10/-9/8/h200,22/-8/-6/c050,33/-10/5/c050,14/-22/-5/h100,28/-22/7/j100}{\chitm{\x}{\y}{9}{\c}{\a}}}{sunset}
+\cel{46}{-46}{\lb{6}{Make}{5 min}}{\Fn{21}{-6}{20}{5}{s}{\fcap\Xb Cat is gone}\Ln{(21,-9) -- (21,-11.4)}\Fn{21}{-15}{20}{5.4}{q}{\fcap\Xb Happy?}\Ln{(14,-18) -- (11,-21)}\Ln{(28,-18) -- (31,-21)}\Fn{11}{-25}{16}{5.4}{a}{\fcap\Xb Visit}\Fn{31}{-25}{16}{5.4}{a}{\fcap\Xb Trade}}{sunset}
+\cel{92}{-46}{\lb{7}{The owl reads}{20 s}}{\Judge{1}{21}{-31}{12}}{night}
+\cel{138}{-46}{\lb{8}{Stars}{45 s}}{\Rays{21}{-16}{40}{h400}\Three{21}{-8}{2.8}{2}\Shout{21}{-21}{26}{h400}{83}}{starry}
+\end{tikzpicture}
+\end{document}

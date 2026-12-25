@@ -1,0 +1,9 @@
+% GOLMEZ :: illustration x-cast
+\documentclass[tikz,border=0]{standalone}
+\input{screens/kit}
+\begin{document}
+\begin{tikzpicture}[x=1mm,y=1mm]\uselight
+\sky{sunny}\uselight\clip (0,0) rectangle (180,-76);\shade[top color=skyT,middle color=skyM,bottom color=skyB] (0,0) rectangle (180,-40);\Weather{180}{40}{1}\shade[top color=skyF,bottom color=skyG] (0,-26) rectangle (180,-76);\foreach \i/\n in {1/Aman,2/Riya,3/Kabir,4/Gurpreet,5/Zoya,6/Dev,7/Meera,8/Ishaan}{\Guy{\i}{-10+\i*22}{-29}{6.4}{0}\Plate{-10+\i*22}{-31}{\n}}
+\Judge{1}{22}{-66}{10}\Platg{22}{-68}{VAKIL ULLU, JUDGE}\Judge{2}{72}{-66}{9.4}\Plate{72}{-68}{TOTA, AI SEAT}\Monkey{116}{-66}{10}\Plate{116}{-68}{THE MONKEY}\Cat{156}{-66}{10}\Plate{156}{-68}{THE CAT}
+\end{tikzpicture}
+\end{document}
