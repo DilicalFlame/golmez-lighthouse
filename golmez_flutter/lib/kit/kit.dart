@@ -279,6 +279,7 @@ class Page56 extends StatelessWidget {
     this.children = const [],
     this.foot = const [],
     this.nav,
+    this.side,
     this.scroll = true,
   });
   final Sky sky;
@@ -289,6 +290,9 @@ class Page56 extends StatelessWidget {
   /// Drawn behind the words, 56 mm wide.
   final void Function(Pen p)? back;
   final Widget? head, nav;
+
+  /// Shown to the left when the window is wide enough for both.
+  final Widget? side;
   final List<Widget> children, foot;
   final bool scroll;
 
@@ -298,6 +302,7 @@ class Page56 extends StatelessWidget {
       final u = unitOf(context);
       final w = box.maxWidth / u, h = box.maxHeight / u;
       final pad = MediaQuery.paddingOf(context);
+      final split = side != null && w >= 56 + 72;
       final body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
@@ -323,9 +328,23 @@ class Page56 extends StatelessWidget {
                   top: 0,
                   child: IgnorePointer(child: Art(56, h, back!)),
                 ),
-              Center(
-                child: SizedBox(
+              if (split)
+                Positioned(
+                  left: (w - _wide(w) - 56) / 2 * u,
                   width: 56 * u,
+                  top: max(pad.top, 3.5 * u),
+                  bottom: 0,
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(horizontal: 4.5 * u),
+                    child: side,
+                  ),
+                ),
+              Align(
+                alignment: split
+                    ? Alignment(56 / (w - _wide(w)), 0)
+                    : Alignment.center,
+                child: SizedBox(
+                  width: (split ? _wide(w) : 56) * u,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -378,6 +397,9 @@ class Page56 extends StatelessWidget {
     },
   );
 }
+
+/// How wide the main part is beside a [Page56.side], in a window [w] wide.
+double _wide(double w) => min(w - 56, 100);
 
 /// A block of fixed height where things are placed by millimetres.
 class Scene extends StatelessWidget {

@@ -7,6 +7,7 @@ import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
 import 'table_page.dart';
+import 'talk.dart';
 
 const shapes = {
   PlanShape.flowchart: (
@@ -616,6 +617,22 @@ class _MakePageState extends State<MakePage> {
     return Page56(
       sky: Sky.sunset,
       scroll: false,
+      side: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Scene(
+            56,
+            draw: (p) => p.table(23.5, 28, 13),
+            children: around(23.5, 28, 19, v.seats, 4),
+          ),
+          if (v.chits.isNotEmpty) const Sc('On the table'),
+          for (final c in v.chits.reversed)
+            Builder(
+              builder: (context) =>
+                  ChitRow(c, v.by(c), onTap: () => chitSheet(context, v, c)),
+            ),
+        ],
+      ),
       head: Clock(
         'MAKE',
         v.secondsLeft(v.endsMs),

@@ -739,6 +739,15 @@ void main() {
     }
   });
   for (final size in const [Size(1280, 720), Size(1000, 760)]) {
+    testWidgets('making beside the table ${size.width}', (t) async {
+      await shoot(
+        t,
+        'w-make-${size.width}',
+        size,
+        MakePage(view(Phase.make), const {}),
+      );
+      expect(find.byType(ChitRow), findsWidgets);
+    });
     testWidgets('front page ${size.width}', (t) async {
       await shoot(t, 'w-landing-${size.width}', size, const LandingPage());
     });
