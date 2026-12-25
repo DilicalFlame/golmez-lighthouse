@@ -3,7 +3,7 @@
 \input{screens/kit}
 \begin{document}
 \begin{phones}
-\phone[sunny]{You}{\Terr{-40}\Pend{28}{-10}{4}\rbt{49.4}{-12}{cog}\Guy{2}{28}{-52}{8}{2}\Platg{28}{-54}{RIYA, THE TRADER}\setY{-63}\St{27/STARS,9/PLANS,3/WORKED}\Rc{chart-pie}{How you think}{}\Rc{users}{Hostel 5}{Your circle}\Nav{4}}
+\phone[sunny]{You}{\Terr{-40}\Pend{28}{-10}{4}\Guy{2}{28}{-52}{8}{2}\Platg{28}{-54}{RIYA, THE TRADER}\setY{-61}\St{27/STARS,9/PLANS,3/WORKED}\begin{scope}[shift={(0,-75)}]\foreach \n/\t [count=\i from 0] in {chart-pie/How you think,users/Circles,graduation-cap/Learn,gear/Settings}{\pgfmathtruncatemacro{\r}{int(\i/2)}\pgfmathtruncatemacro{\cc}{mod(\i,2)}\pgfmathsetmacro{\bxx}{4.5+\cc*24.5}\pgfmathsetmacro{\byy}{-\r*13.4}\Pan{\bxx}{\byy}{22.5}{10.6}{c050}\Pict{\bxx+4.3}{\byy-5.2}{\n}{6.6}{j600}\txl{\bxx+8.6}{\byy-5.2}{\ftiny\Al}{n800}{\t}}\end{scope}\Nav{4}}
 \phone[sunny]{How you think}{\abarp{arrow-left}{HOW YOU THINK}\Sc{Your last 30 chits}\K{54}{c050}{\Sr{Ideas}{14}{0.93}{h400}\gap{2}\Sr{Problems}{5}{0.33}{h400}\gap{2}\Sr{Variables}{4}{0.27}{j400}\gap{2}\Sr{Opinions}{7}{0.47}{j400}}\Info{Your warmest chits build on somebody else's. Try spotting one problem per table.}\Foot{\Bs{SEE MY WARMEST CHITS}}}
 \phone[sunset]{Circle}{\Terr{-28}\abar{arrow-left}{HOSTEL 5}{plus}\Sit{28}{-50}{22}{4,2,5,3,7}{5}{4.4}{0}\setY{-72}\Rsel{calendar-week}{This week: water}{2 of 9 have sat}{SIT}\Rc{project-diagram}{Our shelf}{14 plans}\gap{0}\Foot{\Bs{INVITE SOMEONE}}}
 \end{phones}

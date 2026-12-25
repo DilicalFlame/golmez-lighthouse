@@ -197,7 +197,9 @@ class _SkyPainter extends CustomPainter {
       // Looking further down lifts the edge of the terrace.
       floor == null || !world
           ? floor
-          : floor! + terraceEdge(View3.home) - terraceEdge(view3.tilt),
+          : floor! * min(1, size.height / u / 118) +
+                terraceEdge(View3.home) -
+                terraceEdge(view3.tilt),
       turn: view3.turn,
       world: world,
     );

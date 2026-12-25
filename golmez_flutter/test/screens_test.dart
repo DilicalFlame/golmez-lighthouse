@@ -1159,6 +1159,7 @@ void main() {
   for (final (w, h) in [(918.0, 1328.0), (1280.0, 720.0), (740.0, 360.0)]) {
     testWidgets('Home in a window of $w by $h', (t) async {
       await shoot(t, 'w-home-$w', Size(w, h), const HomePage());
+      await shoot(t, 'w-welcome-$w', Size(w, h), const Welcome());
     });
   }
   final quiet = newsProvider.overrideWith(

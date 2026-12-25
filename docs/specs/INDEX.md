@@ -28,6 +28,7 @@ Search the `.tex` files for text; open the PDFs to see a design. `screens-book.p
 | Big screen / web | `chapters/45-stage.tex` / `46-web.tex` |
 | Which file holds which screen, and its tier | `chapters/a2-screens.tex` |
 | Exact layout and copy of a screen | `screens/p-*` phone, `s-*` big screen, `d-*` web; shapes in `screens/kit.tex` |
+| Drawn pictures instead of icons, tiles, who speaks | `chapters/22-components.tex`; `pics.py` |
 | The 3D terrace: gestures, who answers what | `chapters/40-start.tex` (Home); figures drawn by `terrace.py` |
 | Rules: everything answers, no accidental scrolling | `chapters/22-components.tex` |
 | Logo | `logo/`, `brand.tex` |

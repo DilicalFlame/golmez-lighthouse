@@ -21,6 +21,7 @@ Needs pdfLaTeX (TeX Live 2023 or newer, or MiKTeX) with: XCharter, FiraSans, inc
 | Path | Holds |
 | --- | --- |
 | `tokens.tex` | Every colour, with one block for each of the six skies |
+| `pics.py` | Brings the app's small pictures into `screens/pics` |
 | `terrace.py` | Draws the 3D terrace for the screens with the app's own camera (writes `screens/terrace.tex`) |
 | `contrast.py` | Checks that words are readable on every sky |
 | `logos.tex`, `logos.py` | Logo options and the script that draws them. Marks 1 to 7 are also in `fig/` as SVG |

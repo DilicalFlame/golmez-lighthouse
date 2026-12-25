@@ -76,6 +76,10 @@ def scene(name, turn, tilt, seats, cy=55, floor=31, back='', chai=3):
             fill('n900', f'({ox:.2f},{oy:.2f}) circle (2.3)'); fill('h400', f'({ox:.2f},{oy:.2f}) circle (1.9)')
             fill('n800', f'({ox-1:.2f},{oy-.25:.2f}) rectangle ++(2,0.5) ({ox-.25:.2f},{oy-1:.2f}) rectangle ++(0.5,2)')
             return
+        if who == 0:  # the monkey
+            ox, oy = e.at(x, -3.8, z)
+            out.append(f'\\Monkey{{{ox:.2f}}}{{{oy:.2f}}}{{{4.6 * e.size(x, 0, z):.2f}}}')
+            return
         pid, pose = who if isinstance(who, tuple) else (who, 0)
         ox, oy = e.at(x, -4, z); s = 5.6 * e.size(x, 0, z); y = oy - 0.34 * s
         out.append(f'\\begin{{scope}}\\clip ({ox-9:.2f},{oy-.3:.2f}) rectangle ++(18,20);\\Guy{{{pid}}}{{{ox:.2f}}}{{{y:.2f}}}{{{s:.2f}}}{{{pose}}}\\end{{scope}}')
@@ -103,7 +107,7 @@ def scene(name, turn, tilt, seats, cy=55, floor=31, back='', chai=3):
 
     prop(-2.3, 36, owl)
     prop(-0.75, 35, lambda x, y, s: out.append(f'\\Judge{{2}}{{{x:.2f}}}{{{y:.2f}}}{{{5*s:.2f}}}'))
-    prop(1.15, 34, lambda x, y, s: out.append(f'\\Monkey{{{x:.2f}}}{{{y:.2f}}}{{{5*s:.2f}}}'))
+    if 0 not in seats: prop(1.15, 34, lambda x, y, s: out.append(f'\\Monkey{{{x:.2f}}}{{{y:.2f}}}{{{5*s:.2f}}}'))
     prop(1.75, 33, lambda x, y, s: out.append(f'\\Cat{{{x:.2f}}}{{{y:.2f}}}{{{4.6*s:.2f}}}'))
     for a in (-1.5, 0.2, 2.45, 3.4): prop(a, 41, plant)
 
@@ -150,7 +154,7 @@ open('screens/terrace.tex', 'w', encoding='utf8', newline='\n').write(
     '\\begin{scope}\\clip (0,0) rectangle (56,-118);\\Roofs{#2}{#1}{1}{1}\\end{scope}'
     '\\fill[skyR!70!n900] (0,#1+1.6) rectangle (56,#1);\\shade[top color=skyF,bottom color=skyG] (0,#1) rectangle (56,-118);}\n'
     + scene('TerraceHome', 0, .5, friends)
-    + scene('TerraceNight', 0, .5, [3] + [None] * 4)
+    + scene('TerraceNight', 0, .5, [3, 0, None, None, None])
     + scene('TerraceTurned', 2.6, .5, friends)
     + scene('TerraceAbove', .7, 1.1, friends, chai=4)
     + scene('TerraceTalk', 0, .3, [(2, 2), 3, 4, 6, 5, 7, None])

@@ -193,7 +193,7 @@
 \newcommand{\Rsel}[4]{\draw[uCta,fill=uSurf,line width=0.9pt,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-9.2);\fill[uCta,rounded corners=1.4mm] (6.5,\Y-1.7) rectangle ++(5.8,-5.8);\ic[\fsm]{9.4}{\Y-4.6}{#1}{uOnCta}\rowtxt{14.4}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Bd}{uInk}{#4}\gap{10.6}}
 \newcommand{\tgl}[3]{\ifnum#3=1 \fill[uCta,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[uOnCta] (#1+4.5,#2-1.5) circle (1.1);\else\fill[uLine,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[white] (#1+1.5,#2-1.5) circle (1.1);\fi}
 % plain list line (no card)
-\newcommand{\li}[2]{\ic[\fsm]{7}{\Y-2.2}{#1}{s400}\mpar{39}{\color{s050}\fbd\Sb #2}\node[anchor=north west,inner sep=0] at (11.5,\Y-0.9) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-max(\Th,3)-2.4}}
+\newcommand{\li}[2]{\Pict{7}{\Y-2.4}{#1}{5}{s400}\mpar{39}{\color{s050}\fbd\Sb #2}\node[anchor=north west,inner sep=0] at (11.5,\Y-0.9) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-max(\Th,3)-2.4}}
 % input field: label, value; \Fi placeholder
 \newcommand{\Fv}[2]{\T{\fcap\Bd}{uSlate}{#1}\gap{0.8}\draw[uLine,fill=uSurf,line width=0.5pt,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-8);\txl{7.5}{\Y-4}{\fbd\Sb}{uInk}{#2}\gap{10}}
 \newcommand{\Fh}[2]{\T{\fcap\Bd}{uSlate}{#1}\gap{0.8}\draw[uLine,fill=uSurf,line width=0.5pt,rounded corners=2mm] (4.5,\Y) rectangle ++(47,-8);\txl{7.5}{\Y-4}{\fbd\Rg}{uMuted}{#2}\gap{10}}
@@ -275,13 +275,19 @@
 \renewcommand{\Foott}[1]{\setY{-91.5}#1}
 % rows become wooden slats
 \renewcommand{\rowbase}[1]{\Pan{4.5}{\Y}{47}{#1}{c050}}
-\renewcommand{\R}[4]{\rowbase{9.2}\ic[\fhd]{9.4}{\Y-4.6}{#1}{j600}\rowtxt{14.8}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Xb}{uAgText}{#4}\gap{12}}
+% a picture from the app, or the icon when there is none: x, y, name, size, icon colour
+\newcommand{\Pict}[5]{\IfFileExists{screens/pics/#3.png}{\node[inner sep=0] at (#1,#2) {\includegraphics[width=#4mm]{screens/pics/#3.png}};}{\ic[\fhd]{#1}{#2}{#3}{#5}}}
+\renewcommand{\rowtxt}[3]{\if\relax#3\relax\txl{#1}{\Y-4.6}{\fsm\Al}{uInk}{#2}\else\txl{#1}{\Y-3.2}{\fsm\Al}{uInk}{#2}\txl{#1}{\Y-6.6}{\fcap\Bd}{uSlate}{#3}\fi}
+% things to choose from: x, y, colour, picture, name, words
+\newcommand{\Ptile}[6]{\Pan{#1}{#2}{22.5}{20.6}{#3}\pgfmathsetmacro{\pty}{#2-7.4}\Pict{#1+11.2}{\pty}{#4}{11}{j600}\if\relax#6\relax\txm{#1+11.2}{#2-16.4}{\fsm\Al}{n800}{#5}\else\txm{#1+11.2}{#2-15}{\fsm\Al}{n800}{#5}\txm{#1+11.2}{#2-18.4}{\fcap\Bd}{h800}{#6}\fi}
+\renewcommand{\Rc}[3]{\R{#1}{#2}{#3}{}}
+\renewcommand{\R}[4]{\rowbase{9.2}\Pict{9.4}{\Y-4.6}{#1}{7}{j600}\rowtxt{14.8}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Xb}{uAgText}{#4}\gap{12}}
 \renewcommand{\Rt}[4]{\R{#1}{#2}{#3}{}\gap{-12}\tgl{43.6}{\Y-3.1}{#4}\gap{12}}
 \renewcommand{\Rf}[4]{\rowbase{9.2}\face{#1}{9.6}{\Y-4.6}{3.1}\rowtxt{14.8}{#2}{#3}\txe{49.5}{\Y-4.6}{\fsm\Xb}{uAgText}{#4}\gap{12}}
-\renewcommand{\Rsel}[4]{\Pan{4.5}{\Y}{47}{9.2}{h400}\ic[\fhd]{9.4}{\Y-4.6}{#1}{n800}\txl{14.8}{\Y-3.1}{\fbd\Xb}{n800}{#2}\txl{14.8}{\Y-6.4}{\fcap\Bd}{h800}{#3}\txe{49.5}{\Y-4.6}{\fbd\Xb}{n800}{#4}\gap{12}}
+\renewcommand{\Rsel}[4]{\Pan{4.5}{\Y}{47}{9.2}{h400}\Pict{9.4}{\Y-4.6}{#1}{7}{n800}\if\relax#3\relax\txl{14.8}{\Y-4.6}{\fsm\Al}{n800}{#2}\else\txl{14.8}{\Y-3.2}{\fsm\Al}{n800}{#2}\txl{14.8}{\Y-6.6}{\fcap\Bd}{h800}{#3}\fi\txe{49.5}{\Y-4.6}{\fbd\Xb}{n800}{#4}\gap{12}}
 \renewcommand{\tgl}[3]{\ifnum#3=1 \fill[n900,rounded corners=1.9mm] (#1-0.4,#2+0.4) rectangle ++(6.8,-3.8);\fill[h400,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[c050] (#1+4.5,#2-1.5) circle (1.15);\else\fill[n900,rounded corners=1.9mm] (#1-0.4,#2+0.4) rectangle ++(6.8,-3.8);\fill[c200,rounded corners=1.5mm] (#1,#2) rectangle ++(6,-3);\fill[c050] (#1+1.5,#2-1.5) circle (1.15);\fi}
-\renewcommand{\Ms}[4]{\mpar{36}{\color{#2}\fsm\Bd #4}\pgfmathsetmacro{\mh}{\Th+4.6}\Pan{4.5}{\Y}{47}{\mh}{#1}\ic[\fbd]{8.6}{\Y-\mh/2}{#3}{#2}\node[anchor=north west,inner sep=0] at (12.6,\Y-2.3) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\mh-3}}
-\renewcommand{\Info}[1]{\Ms{c100}{uText}{scroll}{#1}}
+\renewcommand{\Ms}[4]{\mpar{36}{\color{#2}\fsm\Bd #4}\pgfmathsetmacro{\mh}{\Th+4.6}\Pan{4.5}{\Y}{47}{\mh}{#1}\Pict{8.4}{\Y-\mh/2}{#3}{6}{#2}\node[anchor=north west,inner sep=0] at (12.6,\Y-2.3) {\usebox{\mbx}};\pgfmathsetmacro{\Y}{\Y-\mh-3}}
+\renewcommand{\Info}[1]{\Ms{c100}{uText}{gavel}{#1}}
 \renewcommand{\Jam}[1]{\Ms{uAgSoft}{uAgInk}{bolt}{#1}}
 \renewcommand{\Fv}[2]{\T{\fsm\Xb}{fSlate}{#1}\gap{1.2}\Pan{4.5}{\Y}{47}{8}{c050}\txl{7.5}{\Y-4}{\fbd\Xb}{uInk}{#2}\gap{11.6}}
 \renewcommand{\Fh}[2]{\T{\fsm\Xb}{fSlate}{#1}\gap{1.2}\Pan{4.5}{\Y}{47}{8}{c050}\txl{7.5}{\Y-4}{\fbd\Sb}{uMuted}{#2}\gap{11.6}}
@@ -452,7 +458,7 @@
 % warmth pill: x left, y centre, number
 \newcommand{\Wm}[3]{\fill[n900,rounded corners=2mm] (#1-0.4,#2+2.9) rectangle ++(11.2,-5.8);\fill[h400,rounded corners=1.6mm] (#1,#2+2.5) rectangle ++(10.4,-5);\ic[\fcap]{#1+2.7}{#2}{mug-hot}{n800}\txm{#1+7}{#2-0.1}{\fsm\Al}{n800}{#3}}
 % list chit on a phone: kind icon, text, small line, warmth
-\newcommand{\Rch}[4]{\mpar{26}{\color{uInk}\fsm\Xb #2}\pgfmathsetmacro{\ah}{max(\Th+6.4,9.6)}\Pan{4.5}{\Y}{47}{\ah}{c050}\ic[\fhd]{9.4}{\Y-4.8}{#1}{j600}\node[anchor=north west,inner sep=0] at (14.4,\Y-1.9) {\usebox{\mbx}};\txl{14.4}{\Y-\ah+2.2}{\fcap\Bd}{uSlate}{#3}\if\relax#4\relax\else\pgfmathsetmacro{\wy}{\Y-\ah/2}\Wm{39.8}{\wy}{#4}\fi\pgfmathsetmacro{\Y}{\Y-\ah-2.9}}
+\newcommand{\Rch}[4]{\mpar{26}{\color{uInk}\fsm\Xb #2}\pgfmathsetmacro{\ah}{max(\Th+6.4,9.6)}\Pan{4.5}{\Y}{47}{\ah}{c050}\Pict{9.2}{\Y-\ah/2}{#1}{6.6}{j600}\node[anchor=north west,inner sep=0] at (14.4,\Y-1.9) {\usebox{\mbx}};\txl{14.4}{\Y-\ah+2.2}{\fcap\Bd}{uSlate}{#3}\if\relax#4\relax\else\pgfmathsetmacro{\wy}{\Y-\ah/2}\Wm{39.8}{\wy}{#4}\fi\pgfmathsetmacro{\Y}{\Y-\ah-2.9}}
 % flowchart node: centre x, y, width, height, kind s start, a action, q question, e end, then text
 \newcommand{\Fn}[6]{\colorlet{fnc}{c050}\if s#5\colorlet{fnc}{h400}\fi\if q#5\colorlet{fnc}{j200}\fi\if e#5\colorlet{fnc}{h200}\fi\if q#5\fill[n900] (#1-#3/2-0.7,#2) -- (#1-#3/2+2.6,#2+#4/2+0.6) -- (#1+#3/2-2.6,#2+#4/2+0.6) -- (#1+#3/2+0.7,#2) -- (#1+#3/2-2.6,#2-#4/2-0.9) -- (#1-#3/2+2.6,#2-#4/2-0.9) -- cycle;\fill[fnc] (#1-#3/2,#2) -- (#1-#3/2+2.8,#2+#4/2) -- (#1+#3/2-2.8,#2+#4/2) -- (#1+#3/2,#2) -- (#1+#3/2-2.8,#2-#4/2) -- (#1-#3/2+2.8,#2-#4/2) -- cycle;\else\fill[n900,rounded corners=1.5mm] (#1-#3/2-0.5,#2+#4/2+0.5) rectangle (#1+#3/2+0.5,#2-#4/2-1.1);\fill[fnc,rounded corners=1.1mm] (#1-#3/2,#2+#4/2) rectangle (#1+#3/2,#2-#4/2);\fi\pgfmathsetmacro{\bw}{#3-2.6}\mpar[\centering]{\bw}{\color{n800}#6}\node[anchor=center,inner sep=0] at (#1,#2) {\usebox{\mbx}};}
 \newcommand{\Ln}[1]{\draw[h400,line width=1.3pt,-{Stealth[length=2mm]}] #1;}

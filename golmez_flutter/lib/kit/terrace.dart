@@ -560,7 +560,11 @@ class _TerraceState extends State<Terrace>
       final u = context.u, w = box.maxWidth / u, h = box.maxHeight / u;
       final day = context.sky == Sky.dawn || context.sky == Sky.sunny;
       final things = _things(context.c, day);
-      Eye eye() => Eye(w / 2, widget.cy, view3.turn, view3.tilt, view3.zoom);
+      // In a short window the table steps back, to stay above the buttons.
+      final under = 118 - widget.cy - 27;
+      final fit = min(1.0, max(0.35, (h - under - 20) / 49));
+      final cy = min(widget.cy, h - under - 27 * fit);
+      Eye eye() => Eye(w / 2, cy, view3.turn, view3.tilt, view3.zoom * fit);
       double order(Eye e, _Thing t) =>
           t.top ? 0.01 + e.near(t.x, t.z) * 1e-4 : e.near(t.x, t.z);
       return CallbackShortcuts(
@@ -645,7 +649,7 @@ class _TerraceState extends State<Terrace>
                           () => _tap(x),
                           x.id,
                         ),
-                      if (widget.hint && !Orbit.turned)
+                      if (widget.hint && fit == 1 && !Orbit.turned)
                         Positioned(
                           top: 18.5 * u,
                           left: 0,
