@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'client.dart';
 import 'kit/kit.dart';
 import 'screens/arrive.dart';
+import 'screens/card.dart';
 import 'screens/home.dart';
 import 'screens/landing.dart';
 import 'screens/stage.dart';
@@ -32,7 +33,8 @@ class GolmezApp extends StatelessWidget {
         selectionHandleColor: h600,
       ),
     ),
-    // `/screen` is the television, `/t/4827` sits down at a table.
+    // `/screen` is the television, `/t/4827` sits down at a table,
+    // `/p/12` is a plan its authors made public.
     onGenerateInitialRoutes: (name) => [_route(name)],
     onGenerateRoute: (s) => _route(s.name ?? '/'),
   );
@@ -45,10 +47,15 @@ class GolmezApp extends StatelessWidget {
             RegExp(r'^\d{4}$').hasMatch(path[1])
         ? path[1]
         : null;
+    final planId = path.length == 2 && path[0] == 'p'
+        ? int.tryParse(path[1])
+        : null;
     return MaterialPageRoute(
       builder: (_) => Scaffold(
         body: path.firstOrNull == 'screen'
             ? const StagePage()
+            : planId != null
+            ? PublicPlanPage(planId)
             : Gate(code: code),
       ),
     );

@@ -1,10 +1,10 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:golmez_client/golmez_client.dart';
 
 import '../client.dart';
 import '../kit/kit.dart';
 import 'arrive.dart';
+import 'card.dart';
 import 'judge.dart';
 import 'make.dart';
 import 'new_table.dart';
@@ -19,11 +19,41 @@ class PlanSheet extends StatelessWidget {
     required this.shape,
     required this.pieces,
     this.stars = 0,
+    this.whole = false,
   });
   final String title;
   final PlanShape shape;
   final List<PlanPiece> pieces;
   final int stars;
+
+  /// For a picture: nothing may be scrolled out of sight, so long plans are
+  /// drawn smaller instead.
+  final bool whole;
+
+  Widget _scroll(List<Widget> children, {bool shrink = false}) => whole
+      ? LayoutBuilder(
+          builder: (_, box) => FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              // A long list gets wider lines first, then smaller ones.
+              width:
+                  box.maxWidth *
+                  (children.length > 12
+                      ? 2
+                      : children.length > 6
+                      ? 1.4
+                      : 1),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
+          ),
+        )
+      : ListView(shrinkWrap: shrink, children: children);
+
   @override
   Widget build(BuildContext context) {
     final drawn = shape == PlanShape.flowchart || shape == PlanShape.invention;
@@ -52,14 +82,16 @@ class PlanSheet extends StatelessWidget {
           if (shape == PlanShape.invention && list.isNotEmpty)
             ConstrainedBox(
               constraints: BoxConstraints(maxHeight: 24 * context.u),
-              child: ListView(shrinkWrap: true, children: list),
+              child: _scroll(list, shrink: true),
             ),
         ] else
           Expanded(
-            child: ListView(
-              children: [
+            child: _scroll(
+              [
                 if (shape == PlanShape.poster)
                   PosterArt(boxes)
+                else if (whole && boxes.length > 6)
+                  ...list
                 else
                   for (final (i, p) in boxes.indexed)
                     Note(
@@ -81,27 +113,6 @@ class PlanSheet extends StatelessWidget {
       ],
     );
   }
-}
-
-// ponytail: copies words to the clipboard. A share sheet with a picture of the
-// plan needs share_plus; add it with the public plan pages.
-Future<void> sharePlan(
-  BuildContext context,
-  String title,
-  String topic,
-  List<PlanPiece> pieces,
-  int? score,
-) async {
-  final lines = [
-    for (final (i, p) in numbered(pieces).indexed) '${i + 1}. ${p.text}',
-  ].join('\n');
-  await Clipboard.setData(
-    ClipboardData(
-      text:
-          '$title\n$topic\n\n$lines\n${score == null ? '' : '\nThe owl gave it $score.'}\nMade at a Golmez table.',
-    ),
-  );
-  if (context.mounted) toast(context, 'Copied. Paste it anywhere.');
 }
 
 class PlansTab extends ConsumerStatefulWidget {
@@ -176,8 +187,18 @@ class PlanPage extends ConsumerWidget {
         right: Builder(
           builder: (context) => RoundBtn(
             FontAwesomeIcons.shareNodes,
-            'Copy this plan',
-            () => sharePlan(context, p.title, p.topic.text, p.pieces, p.score),
+            'Send this plan',
+            () => go(
+              context,
+              CardPage(
+                p.title,
+                p.topic.text,
+                p.shape,
+                p.pieces,
+                p.stars,
+                p.score,
+              ),
+            ),
           ),
         ),
       ),
@@ -231,6 +252,21 @@ class PlanPage extends ConsumerWidget {
           rightWidget: chevron,
           onTap: () => go(context, TrailPage(p)),
         ),
+        R(
+          'Who can see it?',
+          icon: p.shown ? FontAwesomeIcons.earthAsia : FontAwesomeIcons.lock,
+          sub: p.shown ? 'Everyone with the link' : 'Only our table',
+          rightWidget: chevron,
+          onTap: () => go(context, WhoPage(p)),
+        ),
+        if (p.score != null && p.pieces.length > 1)
+          R(
+            'Remake it',
+            icon: FontAwesomeIcons.wrench,
+            sub: 'A new table lifts the score',
+            rightWidget: chevron,
+            onTap: () => go(context, RemakePage(p)),
+          ),
       ],
       foot: [
         Btn(

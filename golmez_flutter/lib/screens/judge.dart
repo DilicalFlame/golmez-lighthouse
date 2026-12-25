@@ -4,6 +4,8 @@ import 'package:golmez_client/golmez_client.dart';
 import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
+import 'arrive.dart';
+import 'card.dart';
 import 'make.dart';
 import 'plans.dart';
 import 'talk.dart';
@@ -287,12 +289,16 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
           Builder(
             builder: (context) => Btn(
               'SEND IT',
-              () => sharePlan(
+              () => go(
                 context,
-                titleOf(v.pieces),
-                v.topic!.text,
-                v.pieces,
-                x?.score,
+                CardPage(
+                  titleOf(v.pieces),
+                  v.topic!.text,
+                  v.shape ?? PlanShape.flowchart,
+                  v.pieces,
+                  x?.stars ?? 0,
+                  x?.score,
+                ),
               ),
             ),
           ),

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:golmez/kit/kit.dart';
 import 'package:golmez/screens/arrive.dart';
+import 'package:golmez/screens/card.dart';
 import 'package:golmez/screens/decks.dart';
 import 'package:golmez/screens/home.dart';
 import 'package:golmez/screens/judge.dart';
@@ -24,6 +25,8 @@ import 'package:golmez/screens/topics.dart';
 import 'package:golmez/screens/you.dart';
 import 'package:golmez/table/link.dart';
 import 'package:golmez_client/golmez_client.dart';
+// ignore: depend_on_referenced_packages
+import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
 
 final now = DateTime.now().millisecondsSinceEpoch;
 const names = ['Riya', 'Kabir', 'Zoya', 'Meera', 'Gurpreet'];
@@ -484,6 +487,12 @@ final phones = <String, Widget Function()>{
   '72-debate-end': () => DebateResultPage(
     view(Phase.result, debate: debate(over: true)),
   ),
+  '73-card': () => card(PlanShape.flowchart, pieces),
+  '74-card-long': () => card(PlanShape.steps, long),
+  '75-card-poster': () => card(PlanShape.poster, long.take(4).toList()),
+  '76-who': () => WhoPage(plan),
+  '77-remake': () => RemakePage(plan),
+  '78-public': () => PublicPlan(plan, () {}),
   '52-report': () => ReportPage(view(Phase.talk)),
 };
 final hat = Hat(who: 'The monkey', wish: hatWish);
@@ -513,6 +522,28 @@ Debate debate({
   owlB: over ? 70 : null,
   line: over ? 'A cool head, but whose wedding is it?' : null,
 );
+Widget card(PlanShape shape, List<PlanPiece> pieces) =>
+    CardPage('The Monkey Treaty', cat.text, shape, pieces, 2, 83);
+final long = [
+  for (var i = 0; i < 20; i++)
+    PlanPiece(
+      id: i + 1,
+      kind: PieceKind.line,
+      y: i * 5,
+      text: 'Step ${i + 1} is long enough to need a second line on the paper',
+    ),
+];
+
+/// Catches what would be handed to the phone's share window.
+class _Share extends SharePlatform {
+  final sent = <ShareParams>[];
+  @override
+  Future<ShareResult> share(ShareParams params) async {
+    sent.add(params);
+    return const ShareResult('', ShareResultStatus.success);
+  }
+}
+
 final stages = <String, TableView>{
   '9-sides': view(Phase.topic, me: 0, debate: debate()),
   '10-debate': view(
@@ -648,6 +679,29 @@ void main() {
       ),
     );
   }
+  testWidgets('a plan is sent as a real picture and a real PDF', (t) async {
+    final share = _Share(), old = SharePlatform.instance;
+    SharePlatform.instance = share;
+    addTearDown(() => SharePlatform.instance = old);
+    await t.pumpWidget(
+      MaterialApp(home: Scaffold(body: card(PlanShape.steps, long))),
+    );
+    for (final (button, start) in [
+      ('SEND IT', '\x89PNG'),
+      ('SAVE AS PDF', '%PDF'),
+    ]) {
+      await t.runAsync(() async {
+        await t.tap(find.text(button));
+        for (var i = 0; i < 100 && share.sent.isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      });
+      final bytes = await share.sent.single.files!.single.readAsBytes();
+      expect(String.fromCharCodes(bytes.take(4)), start);
+      expect(bytes.length, greaterThan(5000));
+      share.sent.clear();
+    }
+  });
   for (final size in const [Size(1280, 720), Size(1000, 760)]) {
     testWidgets('front page ${size.width}', (t) async {
       await shoot(t, 'w-landing-${size.width}', size, const LandingPage());
