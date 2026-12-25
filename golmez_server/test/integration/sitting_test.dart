@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:golmez_server/src/care/words.dart';
 import 'package:golmez_server/src/generated/protocol.dart';
 import 'package:golmez_server/src/safety/stop_list.dart';
+import 'package:golmez_server/src/shop/shop.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 import 'package:test/test.dart';
 
@@ -351,43 +352,82 @@ void main() {
         }
       });
 
-      test('when a gift code is used then it opens once per person', () async {
-        final riya = as(24), kabir = as(25);
-        final me = await endpoints.account.guest(riya, 'Riya', 2, true);
-        await endpoints.account.guest(kabir, 'Kabir', 3, true);
-        final db = sessionBuilder.build();
-        await Keeper.db.insert(db, [Keeper(playerId: me.id!)]);
-        final gift = await endpoints.keeper.makeGift(riya, 'pass', 1);
+      test(
+        'when somebody buys or gets a look then it goes with them',
+        () async {
+          final riya = as(24), kabir = as(25);
+          final me = await endpoints.account.guest(riya, 'Riya', 2, true);
+          final him = await endpoints.account.guest(kabir, 'Kabir', 3, true);
+          final db = sessionBuilder.build();
+          await Keeper.db.insert(db, [Keeper(playerId: me.id!)]);
+          final shop = endpoints.shop;
 
-        await endpoints.keeper.setSwitch(riya, 'passes', true);
-        final deep = Rules(pace: Pace.deep);
-        await expectLater(
-          endpoints.sitting.open(riya, deep),
-          refuses('needs_pass'),
-        );
-        expect((await endpoints.shop.deck(riya, 'deck:love')).cards.length, 3);
-        await endpoints.shop.redeem(riya, gift.code.toLowerCase());
-        await expectLater(
-          endpoints.shop.redeem(riya, gift.code),
-          refuses('code_not_found'),
-        );
-        await expectLater(
-          endpoints.shop.redeem(kabir, gift.code),
-          refuses('code_not_found'),
-        );
-        final pass = (await endpoints.shop.list(
-          riya,
-        )).firstWhere((i) => i.sku == 'pass');
-        expect((pass.owned, pass.left), (true, 12));
-        expect((await endpoints.shop.deck(riya, 'deck:love')).cards.length, 60);
-        final t = await endpoints.sitting.open(riya, deep);
-        await endpoints.sitting.leave(riya, t.sittingId);
-        await expectLater(
-          endpoints.shop.use(riya, 'marble'),
-          refuses('needs_pass'),
-        );
-        await endpoints.keeper.setSwitch(riya, 'passes', false);
-      });
+          await expectLater(shop.use(riya, 'place:rain'), refuses('not_yours'));
+          await expectLater(shop.buy(riya, 'place:moon'), refuses('empty'));
+          await shop.buy(riya, 'place:rain');
+          await expectLater(
+            shop.buy(riya, 'place:rain'),
+            refuses('wrong_phase'),
+          );
+          await shop.use(riya, 'place:rain');
+          expect((await shop.receipts(riya)).single.price, 99);
+
+          // A present: one person opens it, with the note.
+          final gift = await shop.wrap(
+            riya,
+            'chair:bean',
+            '  Happy   birthday ',
+          );
+          await expectLater(
+            shop.wrap(riya, 'fest', ''),
+            refuses('limit_reached'),
+          );
+          final got = await shop.redeem(kabir, gift.code.toLowerCase());
+          expect((got.item.owned, got.note), (true, 'Happy birthday'));
+          expect(got.fromName, 'Riya');
+          await expectLater(
+            shop.redeem(kabir, gift.code),
+            refuses('code_not_found'),
+          );
+          await expectLater(
+            shop.redeem(riya, gift.code),
+            refuses('code_not_found'),
+          );
+          expect((await shop.receipts(kabir)).single.price, isNull);
+          await shop.use(kabir, 'chair:bean');
+
+          // Everyone sees the host's place and Kabir's chair. Deep is free.
+          final t = await endpoints.sitting.open(riya, Rules(pace: Pace.deep));
+          final v = await endpoints.sitting.join(kabir, t.code);
+          expect((v.look, v.cup), ('rain', 'glass'));
+          expect(v.seats.firstWhere((s) => s.playerId == him.id).chair, 'bean');
+          await endpoints.sitting.leave(kabir, t.sittingId);
+          await endpoints.sitting.leave(riya, t.sittingId);
+
+          // Eight are free, more take a house, and a class day is used once.
+          await Shop.maySeat(db, me.id!, 8);
+          await expectLater(
+            Shop.maySeat(db, me.id!, 9),
+            refuses('needs_house'),
+          );
+          await shop.buy(riya, 'class');
+          await Shop.maySeat(db, me.id!, 40);
+          await expectLater(
+            Shop.maySeat(db, me.id!, 40),
+            refuses('needs_house'),
+          );
+          await shop.buy(riya, 'house');
+          await Shop.maySeat(db, me.id!, 32);
+          await Shop.maySeat(db, me.id!, 32);
+          await expectLater(
+            Shop.maySeat(db, me.id!, 33),
+            refuses('needs_house'),
+          );
+          await endpoints.keeper.setSwitch(riya, 'prices', false);
+          await Shop.maySeat(db, me.id!, 120);
+          await endpoints.keeper.setSwitch(riya, 'prices', true);
+        },
+      );
 
       test(
         'when they sit down then everyone sees it, and the plan is kept',

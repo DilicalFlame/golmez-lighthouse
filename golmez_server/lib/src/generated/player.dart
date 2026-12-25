@@ -22,6 +22,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required this.adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -34,7 +37,10 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) : stars = stars ?? 0,
-       look = look ?? 'mango',
+       look = look ?? 'roof',
+       chair = chair ?? 'stool',
+       cup = cup ?? 'glass',
+       hideShop = hideShop ?? false,
        textSize = textSize ?? 0,
        calm = calm ?? false,
        captions = captions ?? true,
@@ -53,6 +59,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required DateTime adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -79,6 +88,11 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       ),
       stars: jsonSerialization['stars'] as int?,
       look: jsonSerialization['look'] as String?,
+      chair: jsonSerialization['chair'] as String?,
+      cup: jsonSerialization['cup'] as String?,
+      hideShop: jsonSerialization['hideShop'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['hideShop']),
       textSize: jsonSerialization['textSize'] as int?,
       calm: jsonSerialization['calm'] == null
           ? null
@@ -126,7 +140,15 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   int stars;
 
+  /// The place of every table I start. My chair comes along to other tables.
   String look;
+
+  String chair;
+
+  String cup;
+
+  /// Shows only what I own already.
+  bool hideShop;
 
   /// 0 is standard, 1 and 2 are bigger.
   int textSize;
@@ -167,6 +189,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     DateTime? adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -190,6 +215,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
       'look': look,
+      'chair': chair,
+      'cup': cup,
+      'hideShop': hideShop,
       'textSize': textSize,
       'calm': calm,
       'captions': captions,
@@ -215,6 +243,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
       'look': look,
+      'chair': chair,
+      'cup': cup,
+      'hideShop': hideShop,
       'textSize': textSize,
       'calm': calm,
       'captions': captions,
@@ -268,6 +299,9 @@ class _PlayerImpl extends Player {
     required DateTime adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -287,6 +321,9 @@ class _PlayerImpl extends Player {
          adultDeclaredAt: adultDeclaredAt,
          stars: stars,
          look: look,
+         chair: chair,
+         cup: cup,
+         hideShop: hideShop,
          textSize: textSize,
          calm: calm,
          captions: captions,
@@ -312,6 +349,9 @@ class _PlayerImpl extends Player {
     DateTime? adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -332,6 +372,9 @@ class _PlayerImpl extends Player {
       adultDeclaredAt: adultDeclaredAt ?? this.adultDeclaredAt,
       stars: stars ?? this.stars,
       look: look ?? this.look,
+      chair: chair ?? this.chair,
+      cup: cup ?? this.cup,
+      hideShop: hideShop ?? this.hideShop,
       textSize: textSize ?? this.textSize,
       calm: calm ?? this.calm,
       captions: captions ?? this.captions,
@@ -382,6 +425,21 @@ class PlayerUpdateTable extends _is.UpdateTable<PlayerTable> {
 
   _is.ColumnValue<String, String> look(String value) => _is.ColumnValue(
     table.look,
+    value,
+  );
+
+  _is.ColumnValue<String, String> chair(String value) => _is.ColumnValue(
+    table.chair,
+    value,
+  );
+
+  _is.ColumnValue<String, String> cup(String value) => _is.ColumnValue(
+    table.cup,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> hideShop(bool value) => _is.ColumnValue(
+    table.hideShop,
     value,
   );
 
@@ -473,6 +531,21 @@ class PlayerTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    chair = _is.ColumnString(
+      'chair',
+      this,
+      hasDefault: true,
+    );
+    cup = _is.ColumnString(
+      'cup',
+      this,
+      hasDefault: true,
+    );
+    hideShop = _is.ColumnBool(
+      'hideShop',
+      this,
+      hasDefault: true,
+    );
     textSize = _is.ColumnInt(
       'textSize',
       this,
@@ -540,7 +613,15 @@ class PlayerTable extends _is.Table<int?> {
 
   late final _is.ColumnInt stars;
 
+  /// The place of every table I start. My chair comes along to other tables.
   late final _is.ColumnString look;
+
+  late final _is.ColumnString chair;
+
+  late final _is.ColumnString cup;
+
+  /// Shows only what I own already.
+  late final _is.ColumnBool hideShop;
 
   /// 0 is standard, 1 and 2 are bigger.
   late final _is.ColumnInt textSize;
@@ -576,6 +657,9 @@ class PlayerTable extends _is.Table<int?> {
     adultDeclaredAt,
     stars,
     look,
+    chair,
+    cup,
+    hideShop,
     textSize,
     calm,
     captions,

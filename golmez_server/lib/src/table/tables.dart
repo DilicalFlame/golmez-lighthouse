@@ -365,6 +365,7 @@ class Tables {
     _open[row.id!] = t;
     t.s
       ..look = host.look
+      ..cup = host.cup
       ..owlLanguage = host.owlLanguage;
     t.engine.join(host);
     return t;

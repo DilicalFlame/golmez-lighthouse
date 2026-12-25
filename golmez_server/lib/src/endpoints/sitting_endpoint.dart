@@ -3,7 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../care/care.dart';
 import '../care/topic_store.dart';
 import '../generated/protocol.dart';
-import '../shop/shop.dart';
+
 import '../table/kinds.dart';
 import '../table/table_engine.dart';
 import '../table/halls.dart';
@@ -43,7 +43,7 @@ class SittingEndpoint extends Endpoint {
         }
       }
     }
-    await Shop.mayOpen(session, me.id!, rules);
+
     final t = await Tables.open(session, me, rules);
     if (rules.kind == TableKind.fixer) {
       final b = brokenPlan();
@@ -104,14 +104,14 @@ class SittingEndpoint extends Endpoint {
 
   Future<void> rules(Session session, int sittingId, Rules rules) async {
     final (t, me) = await Tables.seat(session, sittingId);
-    await Shop.mayOpen(session, me, rules);
+
     t.engine.setRules(me, rules);
   }
 
   Future<void> start(Session session, int sittingId) async {
     final (t, me) = await Tables.seat(session, sittingId);
     t.engine.start(me);
-    await Shop.started(session, t);
+
     await TopicStore.count(session, t.s.topic!.text);
   }
 

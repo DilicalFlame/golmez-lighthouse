@@ -15,7 +15,6 @@ import 'dart:typed_data' as _idt;
 import 'package:golmez_client/src/protocol/chit_kind.dart' as _ik7027s6;
 import 'package:golmez_client/src/protocol/circle_view.dart' as _izqfsi5q;
 import 'package:golmez_client/src/protocol/cost_view.dart' as _in8bbiua;
-import 'package:golmez_client/src/protocol/deck_view.dart' as _iorfkryz;
 import 'package:golmez_client/src/protocol/entry_view.dart' as _itn1ko08;
 import 'package:golmez_client/src/protocol/gift_code.dart' as _itvbmjbm;
 import 'package:golmez_client/src/protocol/hall_event.dart' as _izuj0zi0;
@@ -30,7 +29,9 @@ import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
 import 'package:golmez_client/src/protocol/plan_piece.dart' as _ik44zdnt;
 import 'package:golmez_client/src/protocol/plan_shape.dart' as _igznmu2l;
 import 'package:golmez_client/src/protocol/player.dart' as _iv7a0s3c;
+import 'package:golmez_client/src/protocol/present.dart' as _i8v51m2e;
 import 'package:golmez_client/src/protocol/problem_view.dart' as _iljl3fgj;
+import 'package:golmez_client/src/protocol/receipt.dart' as _iksqzib0;
 import 'package:golmez_client/src/protocol/report_row.dart' as _ikrjzdrc;
 import 'package:golmez_client/src/protocol/rules.dart' as _i14v6ijc;
 import 'package:golmez_client/src/protocol/shop_item.dart' as _isusijdh;
@@ -434,6 +435,7 @@ class EndpointAccount extends _isc.EndpointRef {
     bool? alwaysType,
     bool? keepWords,
     bool? nearby,
+    bool? hideShop,
     String? owlLanguage,
   }) => caller.callServerEndpoint<_iv7a0s3c.Player>(
     'account',
@@ -445,6 +447,7 @@ class EndpointAccount extends _isc.EndpointRef {
       'alwaysType': alwaysType,
       'keepWords': keepWords,
       'nearby': nearby,
+      'hideShop': hideShop,
       'owlLanguage': owlLanguage,
     },
   );
@@ -556,8 +559,8 @@ class EndpointCircle extends _isc.EndpointRef {
 }
 
 /// Several tables with one topic, for a class, a college or a team.
-/// Anyone may plan a hall. Seating it takes a pass or a campus kit while the
-/// keepers have passes switched on.
+/// Anyone may plan a hall. Seating more than eight people takes an open house
+/// or a group day while the keepers have prices switched on.
 /// {@category Endpoint}
 class EndpointHall extends _isc.EndpointRef {
   EndpointHall(_isc.EndpointCaller caller) : super(caller);
@@ -1419,7 +1422,7 @@ class EndpointScreen extends _isc.EndpointRef {
       );
 }
 
-/// Decks, looks and the pass. Joining a table is always free.
+/// Places, chairs, cups and bigger evenings. Joining a table is always free.
 /// {@category Endpoint}
 class EndpointShop extends _isc.EndpointRef {
   EndpointShop(_isc.EndpointCaller caller) : super(caller);
@@ -1434,27 +1437,54 @@ class EndpointShop extends _isc.EndpointRef {
         {},
       );
 
-  /// A gift or campus code.
-  _ida.Future<List<_isusijdh.ShopItem>> redeem(String code) =>
-      caller.callServerEndpoint<List<_isusijdh.ShopItem>>(
+  /// Whether buying is only practice here, without money.
+  _ida.Future<bool> practice() => caller.callServerEndpoint<bool>(
+    'shop',
+    'practice',
+    {},
+  );
+
+  _ida.Future<void> buy(String sku) => caller.callServerEndpoint<void>(
+    'shop',
+    'buy',
+    {'sku': sku},
+  );
+
+  _ida.Future<List<_iksqzib0.Receipt>> receipts() =>
+      caller.callServerEndpoint<List<_iksqzib0.Receipt>>(
+        'shop',
+        'receipts',
+        {},
+      );
+
+  /// A look for a friend, as a code with a line from me.
+  _ida.Future<_itvbmjbm.GiftCode> wrap(
+    String sku,
+    String note,
+  ) => caller.callServerEndpoint<_itvbmjbm.GiftCode>(
+    'shop',
+    'wrap',
+    {
+      'sku': sku,
+      'note': note,
+    },
+  );
+
+  /// A present, or a code from the keepers.
+  _ida.Future<_i8v51m2e.Present> redeem(String code) =>
+      caller.callServerEndpoint<_i8v51m2e.Present>(
         'shop',
         'redeem',
         {'code': code},
       );
 
-  _ida.Future<_iorfkryz.DeckView> deck(String sku) =>
-      caller.callServerEndpoint<_iorfkryz.DeckView>(
-        'shop',
-        'deck',
-        {'sku': sku},
-      );
-
-  /// How my tables look from now on.
-  _ida.Future<_iv7a0s3c.Player> use(String look) =>
+  /// 'place:rain' for my tables from now on, 'chair:bean' for me at any table,
+  /// 'cup:kulhad' for my tables.
+  _ida.Future<_iv7a0s3c.Player> use(String sku) =>
       caller.callServerEndpoint<_iv7a0s3c.Player>(
         'shop',
         'use',
-        {'look': look},
+        {'sku': sku},
       );
 }
 

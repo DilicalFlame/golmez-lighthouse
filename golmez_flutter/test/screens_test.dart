@@ -12,7 +12,6 @@ import 'package:golmez/screens/account.dart';
 import 'package:golmez/screens/arrive.dart';
 import 'package:golmez/screens/card.dart';
 import 'package:golmez/screens/circle.dart';
-import 'package:golmez/screens/decks.dart';
 import 'package:golmez/screens/home.dart';
 import 'package:golmez/screens/hall.dart';
 import 'package:golmez/screens/judge.dart';
@@ -470,7 +469,6 @@ final phones = <String, Widget Function()>{
   '44-plan': () => PlanPage(plan),
   '45-trail': () => TrailPage(plan),
   '46-worked': () => WorkedPage(plan),
-  '47-decks': () => DecksTab(NavBar(2, (_) {})),
   'b2-stars': () => const StarsPage(),
   'b3-zoom': () => ZoomPage('The Monkey Treaty', PlanShape.flowchart, pieces),
   'a0-settings': () => const SettingsPage(),
@@ -620,12 +618,29 @@ final phones = <String, Widget Function()>{
       ],
     ),
   ),
-  '27-paid-deck': () => const PaidDeckPage('deck:love'),
-  '28-looks': () => const LooksPage(),
-  '29-pass': () => const PassPage(),
-  '30-pass-done': () => PassDonePage(shopItems.first),
+  for (final id in places.keys)
+    '27-place-$id': () => PlaceTab(NavBar(2, (_) {}), tried: id),
+  for (final id in chairs.keys)
+    '28-chair-$id': () =>
+        PlaceTab(NavBar(2, (_) {}), shelf: 'chair', tried: id),
+  for (final id in cups.keys)
+    '29-cup-$id': () => PlaceTab(NavBar(2, (_) {}), shelf: 'cup', tried: id),
+  '30-wrap': () => GiftPage(shopItems[7]),
+  '30-wrapped': () => GiftPage(
+    shopItems[7],
+    wrapped: GiftCode(code: 'K7PMQ2RX4A', sku: 'chair:school', left: 1),
+  ),
+  '30-present': () => PresentPage(
+    Present(
+      item: shopItems[8],
+      note: 'For the longest talker I know',
+      fromName: 'Kabir',
+    ),
+  ),
   '31-gift': () => const RedeemPage(),
-  '32-decks': () => DecksTab(NavBar(2, (_) {})),
+  '32-bill': () => const BillPage(),
+  '32-crowd': () => const CrowdPage(21),
+  '32-crowd-fest': () => const CrowdPage(86),
   '33-blocked': () => const BlockedPage(),
   '34-one-report': () => OneReportPage(reportRows.first),
   '35-mark': () => MarkPage(labPlans.first),
@@ -768,22 +783,18 @@ final near = Near(
 );
 final shopItems = [
   for (final (sku, name, price) in [
-    ('pass', 'Host pass', 199),
-    ('campus', 'Campus kit', 2499),
-    ('deck:love', 'Love and family', 49),
-    ('deck:work', 'Interviews', 49),
-    ('look:night', 'Night jamun', 79),
-    ('look:marble', 'Marble', 79),
-    ('look:brass', 'Brass', 79),
+    for (final id in places.keys.skip(1)) ('place:$id', places[id]!.name, 99),
+    for (final id in chairs.keys.skip(1)) ('chair:$id', chairs[id]!.$1, 49),
+    for (final id in cups.keys.skip(1)) ('cup:$id', cups[id]!.$1, 29),
+    ('house', 'Open house', 49),
+    ('class', 'A class or club', 499),
+    ('fest', 'A fest', 1499),
   ])
     ShopItem(
       sku: sku,
       name: name,
       price: price,
-      what: [],
-      owned: false,
-      left: sku == 'pass' ? 12 : null,
-      endsAt: sku == 'pass' ? DateTime(2027, 1, 24) : null,
+      owned: sku == 'chair:mooda' || sku == 'place:rain',
     ),
 ];
 final reportRows = [
@@ -912,10 +923,10 @@ final consoleData = [
     ),
   ),
   switchesProvider.overrideWith(
-    (ref) async => {'voice': true, 'openTables': true, 'passes': false},
+    (ref) async => {'voice': true, 'openTables': true, 'prices': false},
   ),
   giftsProvider.overrideWith(
-    (ref) async => [GiftCode(code: 'K7PMQ2RX4A', sku: 'pass', left: 9)],
+    (ref) async => [GiftCode(code: 'K7PMQ2RX4A', sku: 'class', left: 9)],
   ),
 ];
 
@@ -995,6 +1006,8 @@ final halls = {
   'h4-pouring': hall(HallStage.pouring),
   'h5-scores': hall(HallStage.scores),
   'h6-six-scores': hall(HallStage.scores, tables: 6),
+  'h7-fifteen': hall(HallStage.working, tables: 15),
+  'h8-fifteen-scores': hall(HallStage.scores, tables: 15),
 };
 
 final stages = <String, TableView>{
@@ -1040,6 +1053,8 @@ Future<void> shoot(
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  // To look at any page in another place.
+  tableLook = Platform.environment['GOLMEZ_LOOK'] ?? 'roof';
   final key = GlobalKey();
   await tester.pumpWidget(
     RepaintBoundary(
@@ -1066,9 +1081,12 @@ Future<void> shoot(
           ),
           openTablesProvider.overrideWith((ref) async => openTables),
           shopProvider.overrideWith((ref) async => shopItems),
-          paidDeckProvider.overrideWith(
-            (ref, sku) async =>
-                DeckView(item: shopItems[2], total: 20, cards: [cat, cat, cat]),
+          practiceProvider.overrideWith((ref) async => true),
+          receiptsProvider.overrideWith(
+            (ref) async => [
+              Receipt(name: 'Monsoon balcony', price: 99, at: DateTime(2026)),
+              Receipt(name: 'Cane mooda', at: DateTime(2026)),
+            ],
           ),
           blockedProvider.overrideWith((ref) async => {2: 'Kabir'}),
           weekProvider.overrideWith((ref) async => weekPlans),
@@ -1252,6 +1270,65 @@ void main() {
         ],
       ),
     );
+  });
+  testWidgets('the shelf is tried by touching', (t) async {
+    t.view
+      ..physicalSize = const Size(360, 760)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    addTearDown(() => tableLook = 'roof');
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          playerProvider.overrideWith(_Me.new),
+          circlesProvider.overrideWith((ref) async => [circle]),
+          shopProvider.overrideWith((ref) async => shopItems),
+          practiceProvider.overrideWith((ref) async => true),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: Consumer(
+              builder: (_, ref, _) => ref.watch(playerProvider).hasValue
+                  ? PlaceTab(NavBar(2, (_) {}))
+                  : const SizedBox(),
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> wait() async {
+      for (var i = 0; i < 15; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    final semantics = t.ensureSemantics();
+    await wait();
+    expect(find.text('START A TABLE HERE'), findsOneWidget);
+    // Trying costs nothing: the table stands there at once.
+    await t.tap(find.bySemanticsLabel('Night train, ₹99'));
+    await wait();
+    expect(tableLook, 'train');
+    expect(find.text('PUT IT UP  ₹99'), findsOneWidget);
+    // What is mine only needs a tap.
+    await t.tap(find.bySemanticsLabel('Monsoon balcony, Yours'));
+    await wait();
+    expect(find.text('USE IT'), findsOneWidget);
+    await t.tap(find.text('Chair'));
+    await wait();
+    await t.tap(find.bySemanticsLabel('Bean bag, ₹49'));
+    await wait();
+    expect(find.text('Is that a bean bag?'), findsOneWidget);
+    // Buying asks first and says that no money moves.
+    await t.tap(find.text('SIT IN IT  ₹49'));
+    await wait();
+    expect(
+      find.text('This is a practice shop. No money moves.'),
+      findsOneWidget,
+    );
+    semantics.dispose();
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 5));
   });
   testWidgets('everything on Home answers', (t) async {
     t.view

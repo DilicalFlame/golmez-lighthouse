@@ -313,6 +313,10 @@ class _JoinPageState extends ConsumerState<JoinPage> {
           foot: [
             Btn('OPEN TABLE 2', () => go(context, const KindPage())),
             Btn.bone(
+              'Bring everyone to one hall',
+              () => go(context, const EventsPage()),
+            ),
+            Quiet(
               'Another code',
               () => setState(() {
                 _full = false;

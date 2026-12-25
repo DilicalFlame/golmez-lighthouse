@@ -6,7 +6,7 @@ import '../care/topic_store.dart';
 import '../generated/protocol.dart';
 import '../owl/groq.dart';
 import '../safety/stop_list.dart';
-import '../shop/paid_decks.dart';
+
 import '../table/kinds.dart' as kinds;
 import '../table/tables.dart';
 import '../table/topics.dart';
@@ -37,7 +37,6 @@ class TopicEndpoint extends Endpoint {
     final (t, me) = await Tables.seat(session, sittingId);
     final known = [
       ...liveDeck,
-      for (final d in paidDecks.values) ...d.cards,
       ...kinds.debates,
     ].where((c) => c.text == text).firstOrNull;
     if (known != null) return t.engine.propose(me, known);

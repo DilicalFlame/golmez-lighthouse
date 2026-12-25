@@ -5,6 +5,7 @@ fields:
   playerId: int
   nickname: String
   person: int
+  chair: String?
   joinedMs: int
   late: bool, default=false
   online: bool, default=true

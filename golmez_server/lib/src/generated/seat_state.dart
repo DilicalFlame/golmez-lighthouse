@@ -22,6 +22,7 @@ abstract class SeatState
     required this.playerId,
     required this.nickname,
     required this.person,
+    this.chair,
     required this.joinedMs,
     bool? late,
     bool? online,
@@ -54,6 +55,7 @@ abstract class SeatState
     required int playerId,
     required String nickname,
     required int person,
+    String? chair,
     required int joinedMs,
     bool? late,
     bool? online,
@@ -80,6 +82,7 @@ abstract class SeatState
       playerId: jsonSerialization['playerId'] as int,
       nickname: jsonSerialization['nickname'] as String,
       person: jsonSerialization['person'] as int,
+      chair: jsonSerialization['chair'] as String?,
       joinedMs: jsonSerialization['joinedMs'] as int,
       late: jsonSerialization['late'] == null
           ? null
@@ -143,6 +146,8 @@ abstract class SeatState
 
   int person;
 
+  String? chair;
+
   int joinedMs;
 
   bool late;
@@ -188,6 +193,7 @@ abstract class SeatState
     int? playerId,
     String? nickname,
     int? person,
+    String? chair,
     int? joinedMs,
     bool? late,
     bool? online,
@@ -215,6 +221,7 @@ abstract class SeatState
       'playerId': playerId,
       'nickname': nickname,
       'person': person,
+      if (chair != null) 'chair': chair,
       'joinedMs': joinedMs,
       'late': late,
       'online': online,
@@ -260,6 +267,7 @@ class _SeatStateImpl extends SeatState {
     required int playerId,
     required String nickname,
     required int person,
+    String? chair,
     required int joinedMs,
     bool? late,
     bool? online,
@@ -283,6 +291,7 @@ class _SeatStateImpl extends SeatState {
          playerId: playerId,
          nickname: nickname,
          person: person,
+         chair: chair,
          joinedMs: joinedMs,
          late: late,
          online: online,
@@ -312,6 +321,7 @@ class _SeatStateImpl extends SeatState {
     int? playerId,
     String? nickname,
     int? person,
+    Object? chair = _Undefined,
     int? joinedMs,
     bool? late,
     bool? online,
@@ -336,6 +346,7 @@ class _SeatStateImpl extends SeatState {
       playerId: playerId ?? this.playerId,
       nickname: nickname ?? this.nickname,
       person: person ?? this.person,
+      chair: chair is String? ? chair : this.chair,
       joinedMs: joinedMs ?? this.joinedMs,
       late: late ?? this.late,
       online: online ?? this.online,

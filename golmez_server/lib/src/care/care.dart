@@ -7,7 +7,7 @@ import '../table/tables.dart';
 
 /// Things keepers turn on and off without a new version.
 class Switches {
-  static const voice = 'voice', passes = 'passes', openTables = 'openTables';
+  static const voice = 'voice', prices = 'prices', openTables = 'openTables';
   static const _limit = 'limitPaise';
 
   static Map<String, String>? _values;
@@ -23,7 +23,8 @@ class Switches {
         // Strangers meet only when somebody has decided to look after them.
         null => switch (key) {
           voice => true,
-          openTables =>
+          // While building, the practice shop is open too.
+          openTables || prices =>
             session.serverpod.runMode == ServerpodRunMode.development ||
                 session.serverpod.runMode == ServerpodRunMode.test,
           _ => false,
@@ -92,9 +93,9 @@ class Usage {
   }
 
   /// May this table's voices be turned into words now?
-  static Future<bool> mayHear(Session session, bool clear) async =>
+  static Future<bool> mayHear(Session session) async =>
       await Switches.isOn(session, Switches.voice) &&
-      (clear || await spentToday(session) < await Switches.limit(session));
+      await spentToday(session) < await Switches.limit(session);
 }
 
 /// Who may sit, and with whom.

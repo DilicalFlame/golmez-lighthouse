@@ -1,10 +1,12 @@
 class: ShopItem
 fields:
+  ### 'place:rain', 'chair:bean', 'cup:kulhad', 'house', 'class' or 'fest'.
   sku: String
   name: String
   ### In rupees.
   price: int
-  what: List<String>
   owned: bool
+  ### An open house ends in the morning.
   endsAt: DateTime?
+  ### Group days that are left.
   left: int?

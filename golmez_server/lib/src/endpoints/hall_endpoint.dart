@@ -9,8 +9,8 @@ import '../table/tables.dart';
 import '../table/topics.dart';
 
 /// Several tables with one topic, for a class, a college or a team.
-/// Anyone may plan a hall. Seating it takes a pass or a campus kit while the
-/// keepers have passes switched on.
+/// Anyone may plan a hall. Seating more than eight people takes an open house
+/// or a group day while the keepers have prices switched on.
 class HallEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
@@ -90,7 +90,7 @@ class HallEndpoint extends Endpoint {
   Future<void> seatEveryone(Session session, int hallId) async {
     final (h, me) = await Halls.host(session, hallId);
     if (h.row.stage == HallStage.seating && h.row.people.length > 1) {
-      await Shop.maySeat(session, me, h.tablesNow);
+      await Shop.maySeat(session, me, h.row.people.length);
     }
     await h.seatEveryone(session);
   }

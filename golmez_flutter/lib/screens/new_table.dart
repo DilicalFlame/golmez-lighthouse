@@ -72,7 +72,7 @@ class _KindPageState extends State<KindPage> {
           (
             icon: FontAwesomeIcons.tableCellsLarge,
             name: 'Hall of Tables',
-            sub: 'A class, up to 45',
+            sub: 'A class, up to 120',
             on: false,
             onTap: () => go(context, EventsPage(topic: widget.topic)),
           ),

@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:serverpod/serverpod.dart';
 
 import '../care/care.dart';
@@ -353,7 +351,7 @@ class KeeperEndpoint extends Endpoint {
     await _log(session, me, 'limit', rupees);
   }
 
-  static const _keys = [Switches.voice, Switches.openTables, Switches.passes];
+  static const _keys = [Switches.voice, Switches.openTables, Switches.prices];
 
   Future<Map<String, bool>> switches(Session session) async {
     await _me(session);
@@ -380,18 +378,7 @@ class KeeperEndpoint extends Endpoint {
     if (!catalog.any((i) => i.sku == sku) || people < 1 || people > 1000) {
       _no('limit_reached', 'For 1 to 1000 people.');
     }
-    const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-    final r = Random.secure();
-    final g = await GiftCode.db.insertRow(
-      session,
-      GiftCode(
-        code: [
-          for (var i = 0; i < 10; i++) letters[r.nextInt(letters.length)],
-        ].join(),
-        sku: sku,
-        left: people,
-      ),
-    );
+    final g = await Shop.code(session, sku, people);
     await _log(session, me, 'gift $sku', g.id!);
     return g;
   }

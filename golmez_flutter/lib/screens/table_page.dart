@@ -58,7 +58,8 @@ class TablePage extends ConsumerWidget {
         foot: [Btn('BACK TO THE TERRACE', () => Navigator.of(context).pop())],
       );
     }
-    tableLook = v?.look ?? 'mango';
+    tableLook = v?.look ?? 'roof';
+    tableCup = v?.cup ?? 'glass';
     if (v == null || link.lost) return _Lost(v?.me?.person ?? 2, v != null);
     return PopScope(
       canPop: v.phase == Phase.closed,
@@ -411,13 +412,8 @@ class LobbyPage extends StatelessWidget {
               children: [
                 Prop(
                   'Big screen',
-                  14,
-                  (p) {
-                    p.canvas
-                      ..translate(1.5, 0.3)
-                      ..scale(1.1);
-                    pics[FontAwesomeIcons.tv]!(p);
-                  },
+                  11,
+                  stood(FontAwesomeIcons.tv),
                   label: 'Put it on a big screen',
                   onTap: () => go(context, PairPage(v.sittingId)),
                 ),

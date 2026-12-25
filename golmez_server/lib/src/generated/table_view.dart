@@ -88,6 +88,7 @@ abstract class TableView
     this.myHat,
     this.hallId,
     this.look,
+    this.cup,
     required this.guests,
     required this.sent,
     bool? guest,
@@ -149,6 +150,7 @@ abstract class TableView
     _i5psaetr.Hat? myHat,
     int? hallId,
     String? look,
+    String? cup,
     required List<_icpogrho.GuestView> guests,
     required List<_im2t4ljx.SentChit> sent,
     bool? guest,
@@ -278,6 +280,7 @@ abstract class TableView
             ),
       hallId: jsonSerialization['hallId'] as int?,
       look: jsonSerialization['look'] as String?,
+      cup: jsonSerialization['cup'] as String?,
       guests: _iz5htk8q.Protocol().deserialize<List<_icpogrho.GuestView>>(
         jsonSerialization['guests'],
       ),
@@ -399,6 +402,8 @@ abstract class TableView
 
   String? look;
 
+  String? cup;
+
   List<_icpogrho.GuestView> guests;
 
   List<_im2t4ljx.SentChit> sent;
@@ -463,6 +468,7 @@ abstract class TableView
     _i5psaetr.Hat? myHat = const _UndefinedTableView$myHat(),
     int? hallId,
     String? look,
+    String? cup,
     List<_icpogrho.GuestView>? guests,
     List<_im2t4ljx.SentChit>? sent,
     bool? guest,
@@ -525,6 +531,7 @@ abstract class TableView
       if (myHat != null) 'myHat': myHat?.toJson(),
       if (hallId != null) 'hallId': hallId,
       if (look != null) 'look': look,
+      if (cup != null) 'cup': cup,
       'guests': guests.toJson(valueToJson: (v) => v.toJson()),
       'sent': sent.toJson(valueToJson: (v) => v.toJson()),
       'guest': guest,
@@ -589,6 +596,7 @@ abstract class TableView
       if (myHat != null) 'myHat': myHat?.toJsonForProtocol(),
       if (hallId != null) 'hallId': hallId,
       if (look != null) 'look': look,
+      if (cup != null) 'cup': cup,
       'guests': guests.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'sent': sent.toJson(valueToJson: (v) => v.toJsonForProtocol()),
       'guest': guest,
@@ -689,6 +697,7 @@ class _TableViewImpl extends TableView {
     _i5psaetr.Hat? myHat,
     int? hallId,
     String? look,
+    String? cup,
     required List<_icpogrho.GuestView> guests,
     required List<_im2t4ljx.SentChit> sent,
     bool? guest,
@@ -747,6 +756,7 @@ class _TableViewImpl extends TableView {
          myHat: myHat,
          hallId: hallId,
          look: look,
+         cup: cup,
          guests: guests,
          sent: sent,
          guest: guest,
@@ -811,6 +821,7 @@ class _TableViewImpl extends TableView {
     _i5psaetr.Hat? myHat = const _UndefinedTableView$myHat(),
     Object? hallId = _Undefined,
     Object? look = _Undefined,
+    Object? cup = _Undefined,
     List<_icpogrho.GuestView>? guests,
     List<_im2t4ljx.SentChit>? sent,
     bool? guest,
@@ -897,6 +908,7 @@ class _TableViewImpl extends TableView {
       myHat: myHat is _is.UndefinedSentinel ? this.myHat?.copyWith() : myHat,
       hallId: hallId is int? ? hallId : this.hallId,
       look: look is String? ? look : this.look,
+      cup: cup is String? ? cup : this.cup,
       guests: guests ?? this.guests.map((e0) => e0.copyWith()).toList(),
       sent: sent ?? this.sent.map((e0) => e0.copyWith()).toList(),
       guest: guest ?? this.guest,

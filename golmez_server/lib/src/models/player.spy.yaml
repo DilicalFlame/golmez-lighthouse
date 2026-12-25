@@ -6,7 +6,12 @@ fields:
   person: int
   adultDeclaredAt: DateTime
   stars: int, default=0
-  look: String, default='mango'
+  ### The place of every table I start. My chair comes along to other tables.
+  look: String, default='roof'
+  chair: String, default='stool'
+  cup: String, default='glass'
+  ### Shows only what I own already.
+  hideShop: bool, default=false
   ### 0 is standard, 1 and 2 are bigger.
   textSize: int, default=0
   calm: bool, default=false

@@ -19,6 +19,8 @@ abstract class GiftCode
     required this.code,
     required this.sku,
     required this.left,
+    this.note,
+    this.fromName,
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
@@ -27,6 +29,8 @@ abstract class GiftCode
     required String code,
     required String sku,
     required int left,
+    String? note,
+    String? fromName,
     DateTime? createdAt,
   }) = _GiftCodeImpl;
 
@@ -36,6 +40,8 @@ abstract class GiftCode
       code: jsonSerialization['code'] as String,
       sku: jsonSerialization['sku'] as String,
       left: jsonSerialization['left'] as int,
+      note: jsonSerialization['note'] as String?,
+      fromName: jsonSerialization['fromName'] as String?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -53,6 +59,11 @@ abstract class GiftCode
 
   int left;
 
+  /// A present carries a line from whoever sent it.
+  String? note;
+
+  String? fromName;
+
   DateTime createdAt;
 
   /// Returns a shallow copy of this [GiftCode]
@@ -63,6 +74,8 @@ abstract class GiftCode
     String? code,
     String? sku,
     int? left,
+    String? note,
+    String? fromName,
     DateTime? createdAt,
   });
   @override
@@ -73,6 +86,8 @@ abstract class GiftCode
       'code': code,
       'sku': sku,
       'left': left,
+      if (note != null) 'note': note,
+      if (fromName != null) 'fromName': fromName,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -85,6 +100,8 @@ abstract class GiftCode
       'code': code,
       'sku': sku,
       'left': left,
+      if (note != null) 'note': note,
+      if (fromName != null) 'fromName': fromName,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -103,12 +120,16 @@ class _GiftCodeImpl extends GiftCode {
     required String code,
     required String sku,
     required int left,
+    String? note,
+    String? fromName,
     DateTime? createdAt,
   }) : super._(
          id: id,
          code: code,
          sku: sku,
          left: left,
+         note: note,
+         fromName: fromName,
          createdAt: createdAt,
        );
 
@@ -121,6 +142,8 @@ class _GiftCodeImpl extends GiftCode {
     String? code,
     String? sku,
     int? left,
+    Object? note = _Undefined,
+    Object? fromName = _Undefined,
     DateTime? createdAt,
   }) {
     return GiftCode(
@@ -128,6 +151,8 @@ class _GiftCodeImpl extends GiftCode {
       code: code ?? this.code,
       sku: sku ?? this.sku,
       left: left ?? this.left,
+      note: note is String? ? note : this.note,
+      fromName: fromName is String? ? fromName : this.fromName,
       createdAt: createdAt ?? this.createdAt,
     );
   }

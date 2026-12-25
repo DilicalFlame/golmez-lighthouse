@@ -118,8 +118,11 @@ screen:
   - watch:
 shop:
   - list:
+  - practice:
+  - buy:
+  - receipts:
+  - wrap:
   - redeem:
-  - deck:
   - use:
 sitting:
   - open:

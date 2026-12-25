@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'art.dart';
 import 'flutter.dart';
 import 'palette.dart';
+import 'places.dart';
 import 'tikz.dart';
 
 /// Background, skin and shirt of each of the eight people.
@@ -26,15 +27,15 @@ final _woods = {
   'brass': (h800, const Color(0xFF4A3205), h200, h100),
 };
 
-/// The top of the table we sit at, set by the page that shows one.
+/// The place and the cups of the table we sit at, set by the page that shows one.
 // ponytail: one for the whole app, since one table is on screen at a time.
-String tableLook = 'mango';
+String tableLook = 'roof', tableCup = 'glass';
 
 enum Pose { stand, speak, cheer }
 
-/// Wood, dark edge, shine and middle of a table [look].
+/// Wood, dark edge, shine and middle of the table in place [look].
 (Color, Color, Color, Color) woodsOf(String look) =>
-    _woods[look] ?? _woods['mango']!;
+    _woods[placeOf(look).wood]!;
 
 /// Draws with the design book's own millimetres: x to the right, y down.
 class Pen {
@@ -369,8 +370,7 @@ class Pen {
 
   /// The round table from above.
   void table(double x, double y, double r, {String? look}) {
-    final (wood, edge, shine, mid) =
-        _woods[look ?? tableLook] ?? _woods['mango']!;
+    final (wood, edge, shine, mid) = woodsOf(look ?? tableLook);
     circle(x, y, r * 1.5, h200, 0.10);
     circle(x, y + 0.05 * r, r * 1.05, c.n900);
     circle(x, y + 0.045 * r, r, edge);
@@ -387,8 +387,8 @@ class Pen {
   }
 
   /// The table from the side; y is its top.
-  void sideTable(double x, double y, double w) {
-    final (wood, edge, shine, _) = _woods[tableLook] ?? _woods['mango']!;
+  void sideTable(double x, double y, double w, {String? look}) {
+    final (wood, edge, shine, _) = woodsOf(look ?? tableLook);
     oval(x, y + 0.95 * w, 0.62 * w, 0.1 * w, c.n900, 0.4);
     box(x - 0.09 * w, y, 0.18 * w, 0.9 * w, edge);
     canvas.drawPath(
@@ -686,13 +686,16 @@ class Pen {
   }
 
   /// The whole background. With a [floor] it is the terrace, else plain sky.
-  /// [world] says that the sun stands in the sky and turns with it.
+  /// [world] says that the sun stands in the sky and turns with it. A [place]
+  /// other than the roof has its own wall, as high as [base].
   void background(
     double w,
     double h,
     double? floor, {
     double turn = 0,
     bool world = false,
+    Place? place,
+    double? base,
   }) {
     if (floor == null) {
       _shade(
@@ -712,17 +715,25 @@ class Pen {
       crescent(skyX(0.88 * w, w, turn), 0.62 * (floor - 9), 2.75);
     }
     weather(w, floor, 1, turn);
-    if (world && day) sun(sunX(w, turn), 21, 3.4);
+    final wall = place?.wall;
+    if (world && day && wall == null) sun(sunX(w, turn), 21, 3.4);
     roofs(w, floor, wide ? 1.62 : 1, turn);
-    box(0, floor - 1.6, w, 1.7, Color.lerp(c.n900, c.skyR, 0.7)!);
+    if (wall == null) {
+      box(0, floor - 1.6, w, 1.7, Color.lerp(c.n900, c.skyR, 0.7)!);
+    } else {
+      walls(place!, w, floor, base ?? floor, _pan(w, turn).$1);
+    }
     final ground = Rect.fromLTWH(0, floor, w, max(0, h - floor));
     canvas.drawRect(
       ground,
       Paint()
-        ..shader = ui.Gradient.linear(ground.topCenter, ground.bottomCenter, [
-          c.skyF,
-          c.skyG,
-        ]),
+        ..shader = ui.Gradient.linear(
+          ground.topCenter,
+          ground.bottomCenter,
+          place?.low == null
+              ? [c.skyF, c.skyG]
+              : [place!.low!, Color.lerp(place.low, c.skyG, 0.35)!],
+        ),
     );
     if (wide || world) return;
     for (var i = 1; i <= 6; i++) {

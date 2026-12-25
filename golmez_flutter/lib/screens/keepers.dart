@@ -889,7 +889,7 @@ class _Gifts extends ConsumerStatefulWidget {
 }
 
 class _GiftsState extends ConsumerState<_Gifts> {
-  String _sku = 'pass';
+  String _sku = 'place:stall';
   int _people = 1;
   @override
   Widget build(BuildContext context) {
@@ -946,9 +946,9 @@ class _Switches extends ConsumerWidget {
       'Only while a keeper is awake to read reports',
       FontAwesomeIcons.doorOpen,
     ),
-    'passes': (
-      'Passes',
-      'Deep tables and halls need a Host pass or Campus kit',
+    'prices': (
+      'Prices',
+      'More than eight people need an open house or a group day',
       FontAwesomeIcons.crown,
     ),
   };

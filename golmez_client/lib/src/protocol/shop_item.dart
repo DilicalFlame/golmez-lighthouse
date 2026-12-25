@@ -10,7 +10,6 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:golmez_client/src/protocol/protocol.dart' as _i3xxop22;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 
 abstract class ShopItem
@@ -19,7 +18,6 @@ abstract class ShopItem
     required this.sku,
     required this.name,
     required this.price,
-    required this.what,
     required this.owned,
     this.endsAt,
     this.left,
@@ -29,7 +27,6 @@ abstract class ShopItem
     required String sku,
     required String name,
     required int price,
-    required List<String> what,
     required bool owned,
     DateTime? endsAt,
     int? left,
@@ -40,9 +37,6 @@ abstract class ShopItem
       sku: jsonSerialization['sku'] as String,
       name: jsonSerialization['name'] as String,
       price: jsonSerialization['price'] as int,
-      what: _i3xxop22.Protocol().deserialize<List<String>>(
-        jsonSerialization['what'],
-      ),
       owned: _isc.BoolJsonExtension.fromJson(jsonSerialization['owned']),
       endsAt: jsonSerialization['endsAt'] == null
           ? null
@@ -51,6 +45,7 @@ abstract class ShopItem
     );
   }
 
+  /// 'place:rain', 'chair:bean', 'cup:kulhad', 'house', 'class' or 'fest'.
   String sku;
 
   String name;
@@ -58,12 +53,12 @@ abstract class ShopItem
   /// In rupees.
   int price;
 
-  List<String> what;
-
   bool owned;
 
+  /// An open house ends in the morning.
   DateTime? endsAt;
 
+  /// Group days that are left.
   int? left;
 
   /// Returns a shallow copy of this [ShopItem]
@@ -73,7 +68,6 @@ abstract class ShopItem
     String? sku,
     String? name,
     int? price,
-    List<String>? what,
     bool? owned,
     DateTime? endsAt = const _isc.$UndefinedDateTime(),
     int? left,
@@ -85,7 +79,6 @@ abstract class ShopItem
       'sku': sku,
       'name': name,
       'price': price,
-      'what': what.toJson(),
       'owned': owned,
       if (endsAt != null) 'endsAt': endsAt?.toJson(),
       if (left != null) 'left': left,
@@ -99,7 +92,6 @@ abstract class ShopItem
       'sku': sku,
       'name': name,
       'price': price,
-      'what': what.toJson(),
       'owned': owned,
       if (endsAt != null) 'endsAt': endsAt?.toJson(),
       if (left != null) 'left': left,
@@ -119,7 +111,6 @@ class _ShopItemImpl extends ShopItem {
     required String sku,
     required String name,
     required int price,
-    required List<String> what,
     required bool owned,
     DateTime? endsAt,
     int? left,
@@ -127,7 +118,6 @@ class _ShopItemImpl extends ShopItem {
          sku: sku,
          name: name,
          price: price,
-         what: what,
          owned: owned,
          endsAt: endsAt,
          left: left,
@@ -141,7 +131,6 @@ class _ShopItemImpl extends ShopItem {
     String? sku,
     String? name,
     int? price,
-    List<String>? what,
     bool? owned,
     DateTime? endsAt = const _isc.$UndefinedDateTime(),
     Object? left = _Undefined,
@@ -150,7 +139,6 @@ class _ShopItemImpl extends ShopItem {
       sku: sku ?? this.sku,
       name: name ?? this.name,
       price: price ?? this.price,
-      what: what ?? this.what.map((e0) => e0).toList(),
       owned: owned ?? this.owned,
       endsAt: endsAt is _isc.UndefinedSentinel ? this.endsAt : endsAt,
       left: left is int? ? left : this.left,

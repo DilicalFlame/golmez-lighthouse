@@ -22,6 +22,9 @@ abstract class Player
     required this.adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -34,7 +37,10 @@ abstract class Player
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) : stars = stars ?? 0,
-       look = look ?? 'mango',
+       look = look ?? 'roof',
+       chair = chair ?? 'stool',
+       cup = cup ?? 'glass',
+       hideShop = hideShop ?? false,
        textSize = textSize ?? 0,
        calm = calm ?? false,
        captions = captions ?? true,
@@ -53,6 +59,9 @@ abstract class Player
     required DateTime adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -79,6 +88,11 @@ abstract class Player
       ),
       stars: jsonSerialization['stars'] as int?,
       look: jsonSerialization['look'] as String?,
+      chair: jsonSerialization['chair'] as String?,
+      cup: jsonSerialization['cup'] as String?,
+      hideShop: jsonSerialization['hideShop'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['hideShop']),
       textSize: jsonSerialization['textSize'] as int?,
       calm: jsonSerialization['calm'] == null
           ? null
@@ -126,7 +140,15 @@ abstract class Player
 
   int stars;
 
+  /// The place of every table I start. My chair comes along to other tables.
   String look;
+
+  String chair;
+
+  String cup;
+
+  /// Shows only what I own already.
+  bool hideShop;
 
   /// 0 is standard, 1 and 2 are bigger.
   int textSize;
@@ -164,6 +186,9 @@ abstract class Player
     DateTime? adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -187,6 +212,9 @@ abstract class Player
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
       'look': look,
+      'chair': chair,
+      'cup': cup,
+      'hideShop': hideShop,
       'textSize': textSize,
       'calm': calm,
       'captions': captions,
@@ -212,6 +240,9 @@ abstract class Player
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
       'look': look,
+      'chair': chair,
+      'cup': cup,
+      'hideShop': hideShop,
       'textSize': textSize,
       'calm': calm,
       'captions': captions,
@@ -243,6 +274,9 @@ class _PlayerImpl extends Player {
     required DateTime adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -262,6 +296,9 @@ class _PlayerImpl extends Player {
          adultDeclaredAt: adultDeclaredAt,
          stars: stars,
          look: look,
+         chair: chair,
+         cup: cup,
+         hideShop: hideShop,
          textSize: textSize,
          calm: calm,
          captions: captions,
@@ -287,6 +324,9 @@ class _PlayerImpl extends Player {
     DateTime? adultDeclaredAt,
     int? stars,
     String? look,
+    String? chair,
+    String? cup,
+    bool? hideShop,
     int? textSize,
     bool? calm,
     bool? captions,
@@ -307,6 +347,9 @@ class _PlayerImpl extends Player {
       adultDeclaredAt: adultDeclaredAt ?? this.adultDeclaredAt,
       stars: stars ?? this.stars,
       look: look ?? this.look,
+      chair: chair ?? this.chair,
+      cup: cup ?? this.cup,
+      hideShop: hideShop ?? this.hideShop,
       textSize: textSize ?? this.textSize,
       calm: calm ?? this.calm,
       captions: captions ?? this.captions,

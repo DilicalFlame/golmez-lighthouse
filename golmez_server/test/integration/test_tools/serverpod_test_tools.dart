@@ -18,7 +18,6 @@ import 'dart:typed_data' as _idt;
 import 'package:golmez_server/src/generated/chit_kind.dart' as _izar3a5t;
 import 'package:golmez_server/src/generated/circle_view.dart' as _i2nxppid;
 import 'package:golmez_server/src/generated/cost_view.dart' as _ioa5j5w1;
-import 'package:golmez_server/src/generated/deck_view.dart' as _ig9g2t7x;
 import 'package:golmez_server/src/generated/entry_view.dart' as _ixc7zx54;
 import 'package:golmez_server/src/generated/gift_code.dart' as _ia97bvra;
 import 'package:golmez_server/src/generated/hall_event.dart' as _izek7l0x;
@@ -33,8 +32,10 @@ import 'package:golmez_server/src/generated/plan.dart' as _ilczmhzk;
 import 'package:golmez_server/src/generated/plan_piece.dart' as _iyopk86z;
 import 'package:golmez_server/src/generated/plan_shape.dart' as _idz99aif;
 import 'package:golmez_server/src/generated/player.dart' as _ii5na7o0;
+import 'package:golmez_server/src/generated/present.dart' as _i3wrlyoi;
 import 'package:golmez_server/src/generated/problem_view.dart' as _id9auwp6;
 import 'package:golmez_server/src/generated/protocol.dart' as _iz5htk8q;
+import 'package:golmez_server/src/generated/receipt.dart' as _ixvvb6zz;
 import 'package:golmez_server/src/generated/report_row.dart' as _i0rf74hd;
 import 'package:golmez_server/src/generated/rules.dart' as _ia9o4bnp;
 import 'package:golmez_server/src/generated/shop_item.dart' as _ija1xwfm;
@@ -858,6 +859,7 @@ class _AccountEndpoint {
     bool? alwaysType,
     bool? keepWords,
     bool? nearby,
+    bool? hideShop,
     String? owlLanguage,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
@@ -878,6 +880,7 @@ class _AccountEndpoint {
             'alwaysType': alwaysType,
             'keepWords': keepWords,
             'nearby': nearby,
+            'hideShop': hideShop,
             'owlLanguage': owlLanguage,
           }),
           serializationManager: _serializationManager,
@@ -3927,7 +3930,131 @@ class _ShopEndpoint {
     });
   }
 
-  _ida.Future<List<_ija1xwfm.ShopItem>> redeem(
+  _ida.Future<bool> practice(_ist.TestSessionBuilder sessionBuilder) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'shop',
+            method: 'practice',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'shop',
+          methodName: 'practice',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<void> buy(
+    _ist.TestSessionBuilder sessionBuilder,
+    String sku,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'shop',
+            method: 'buy',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'shop',
+          methodName: 'buy',
+          parameters: _ist.testObjectToJson({'sku': sku}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<void>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_ixvvb6zz.Receipt>> receipts(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'shop',
+            method: 'receipts',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'shop',
+          methodName: 'receipts',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_ixvvb6zz.Receipt>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_ia97bvra.GiftCode> wrap(
+    _ist.TestSessionBuilder sessionBuilder,
+    String sku,
+    String note,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'shop',
+            method: 'wrap',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'shop',
+          methodName: 'wrap',
+          parameters: _ist.testObjectToJson({
+            'sku': sku,
+            'note': note,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ia97bvra.GiftCode>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i3wrlyoi.Present> redeem(
     _ist.TestSessionBuilder sessionBuilder,
     String code,
   ) async {
@@ -3950,38 +4077,7 @@ class _ShopEndpoint {
                   _localUniqueSession,
                   _localCallContext.arguments,
                 )
-                as _ida.Future<List<_ija1xwfm.ShopItem>>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
-
-  _ida.Future<_ig9g2t7x.DeckView> deck(
-    _ist.TestSessionBuilder sessionBuilder,
-    String sku,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'shop',
-            method: 'deck',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'shop',
-          methodName: 'deck',
-          parameters: _ist.testObjectToJson({'sku': sku}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<_ig9g2t7x.DeckView>);
+                as _ida.Future<_i3wrlyoi.Present>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -3991,7 +4087,7 @@ class _ShopEndpoint {
 
   _ida.Future<_ii5na7o0.Player> use(
     _ist.TestSessionBuilder sessionBuilder,
-    String look,
+    String sku,
   ) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -4004,7 +4100,7 @@ class _ShopEndpoint {
           createSessionCallback: (_) => _localUniqueSession,
           endpointPath: 'shop',
           methodName: 'use',
-          parameters: _ist.testObjectToJson({'look': look}),
+          parameters: _ist.testObjectToJson({'sku': sku}),
           serializationManager: _serializationManager,
         );
         var _localReturnValue =

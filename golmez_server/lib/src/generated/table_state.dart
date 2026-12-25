@@ -84,7 +84,7 @@ abstract class TableState
     this.guests,
     this.sent,
     this.look,
-    bool? clear,
+    this.cup,
     this.owlLanguage,
     this.chairMs,
   }) : seq = seq ?? 0,
@@ -97,8 +97,7 @@ abstract class TableState
        notYetUsed = notYetUsed ?? false,
        sealed = sealed ?? false,
        agreedByAll = agreedByAll ?? false,
-       owlAsleep = owlAsleep ?? false,
-       clear = clear ?? false;
+       owlAsleep = owlAsleep ?? false;
 
   factory TableState({
     required int sittingId,
@@ -151,7 +150,7 @@ abstract class TableState
     List<_ih9iep0x.Guest>? guests,
     List<_im2t4ljx.SentChit>? sent,
     String? look,
-    bool? clear,
+    String? cup,
     String? owlLanguage,
     int? chairMs,
   }) = _TableStateImpl;
@@ -276,9 +275,7 @@ abstract class TableState
               jsonSerialization['sent'],
             ),
       look: jsonSerialization['look'] as String?,
-      clear: jsonSerialization['clear'] == null
-          ? null
-          : _is.BoolJsonExtension.fromJson(jsonSerialization['clear']),
+      cup: jsonSerialization['cup'] as String?,
       owlLanguage: jsonSerialization['owlLanguage'] as String?,
       chairMs: jsonSerialization['chairMs'] as int?,
     );
@@ -385,7 +382,7 @@ abstract class TableState
 
   String? look;
 
-  bool clear;
+  String? cup;
 
   String? owlLanguage;
 
@@ -447,7 +444,7 @@ abstract class TableState
     List<_im2t4ljx.SentChit>? sent =
         const _is.$UndefinedList<_im2t4ljx.SentChit>(),
     String? look,
-    bool? clear,
+    String? cup,
     String? owlLanguage,
     int? chairMs,
   });
@@ -506,7 +503,7 @@ abstract class TableState
         'guests': guests?.toJson(valueToJson: (v) => v.toJson()),
       if (sent != null) 'sent': sent?.toJson(valueToJson: (v) => v.toJson()),
       if (look != null) 'look': look,
-      'clear': clear,
+      if (cup != null) 'cup': cup,
       if (owlLanguage != null) 'owlLanguage': owlLanguage,
       if (chairMs != null) 'chairMs': chairMs,
     };
@@ -602,7 +599,7 @@ class _TableStateImpl extends TableState {
     List<_ih9iep0x.Guest>? guests,
     List<_im2t4ljx.SentChit>? sent,
     String? look,
-    bool? clear,
+    String? cup,
     String? owlLanguage,
     int? chairMs,
   }) : super._(
@@ -656,7 +653,7 @@ class _TableStateImpl extends TableState {
          guests: guests,
          sent: sent,
          look: look,
-         clear: clear,
+         cup: cup,
          owlLanguage: owlLanguage,
          chairMs: chairMs,
        );
@@ -717,7 +714,7 @@ class _TableStateImpl extends TableState {
     List<_im2t4ljx.SentChit>? sent =
         const _is.$UndefinedList<_im2t4ljx.SentChit>(),
     Object? look = _Undefined,
-    bool? clear,
+    Object? cup = _Undefined,
     Object? owlLanguage = _Undefined,
     Object? chairMs = _Undefined,
   }) {
@@ -783,7 +780,7 @@ class _TableStateImpl extends TableState {
           ? this.sent?.map((e0) => e0.copyWith()).toList()
           : sent,
       look: look is String? ? look : this.look,
-      clear: clear ?? this.clear,
+      cup: cup is String? ? cup : this.cup,
       owlLanguage: owlLanguage is String? ? owlLanguage : this.owlLanguage,
       chairMs: chairMs is int? ? chairMs : this.chairMs,
     );

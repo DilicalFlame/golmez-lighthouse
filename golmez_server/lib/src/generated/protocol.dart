@@ -18,6 +18,7 @@ import 'package:golmez_server/src/generated/hall_event.dart' as _izek7l0x;
 import 'package:golmez_server/src/generated/lab_plan.dart' as _iu4eqju7;
 import 'package:golmez_server/src/generated/plan.dart' as _ilczmhzk;
 import 'package:golmez_server/src/generated/problem_view.dart' as _id9auwp6;
+import 'package:golmez_server/src/generated/receipt.dart' as _ixvvb6zz;
 import 'package:golmez_server/src/generated/report_row.dart' as _i0rf74hd;
 import 'package:golmez_server/src/generated/shop_item.dart' as _ija1xwfm;
 import 'package:golmez_server/src/generated/sitting_peek.dart' as _iyle6tjz;
@@ -38,7 +39,6 @@ import 'circle_seat.dart' as _iho08cn5;
 import 'circle_view.dart' as _i8l120dv;
 import 'cost_view.dart' as _iwz0zkvg;
 import 'debate.dart' as _imp9ie0f;
-import 'deck_view.dart' as _is4r966h;
 import 'entitlement.dart' as _ico1e66l;
 import 'entry_view.dart' as _io0vojh4;
 import 'feature_switch.dart' as _iw42p3cu;
@@ -79,10 +79,12 @@ import 'player.dart' as _imuqra0a;
 import 'player_block.dart' as _it5ub75z;
 import 'points_view.dart' as _itwnp3r6;
 import 'pour_entry.dart' as _i7ryelxy;
+import 'present.dart' as _id9g339h;
 import 'problem.dart' as _i8o2jyne;
 import 'problem_entry.dart' as _ikkm2moo;
 import 'problem_view.dart' as _ietd2j6o;
 import 'problem_vote.dart' as _i7qfyedt;
+import 'receipt.dart' as _iycfxok2;
 import 'remake.dart' as _id1gf86w;
 import 'remark.dart' as _in40g5uj;
 import 'report.dart' as _i2t8i3ij;
@@ -117,7 +119,6 @@ export 'circle_seat.dart';
 export 'circle_view.dart';
 export 'cost_view.dart';
 export 'debate.dart';
-export 'deck_view.dart';
 export 'entitlement.dart';
 export 'entry_view.dart';
 export 'feature_switch.dart';
@@ -158,10 +159,12 @@ export 'player.dart';
 export 'player_block.dart';
 export 'points_view.dart';
 export 'pour_entry.dart';
+export 'present.dart';
 export 'problem.dart';
 export 'problem_entry.dart';
 export 'problem_view.dart';
 export 'problem_vote.dart';
+export 'receipt.dart';
 export 'remake.dart';
 export 'remark.dart';
 export 'report.dart';
@@ -210,7 +213,6 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i8l120dv.CircleView>,
           _is.getType<_iwz0zkvg.CostView>,
           _is.getType<_imp9ie0f.Debate>,
-          _is.getType<_is4r966h.DeckView>,
           _is.getType<_ico1e66l.Entitlement>,
           _is.getType<_io0vojh4.EntryView>,
           _is.getType<_iw42p3cu.FeatureSwitch>,
@@ -251,10 +253,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_it5ub75z.PlayerBlock>,
           _is.getType<_itwnp3r6.PointsView>,
           _is.getType<_i7ryelxy.PourEntry>,
+          _is.getType<_id9g339h.Present>,
           _is.getType<_i8o2jyne.Problem>,
           _is.getType<_ikkm2moo.ProblemEntry>,
           _is.getType<_ietd2j6o.ProblemView>,
           _is.getType<_i7qfyedt.ProblemVote>,
+          _is.getType<_iycfxok2.Receipt>,
           _is.getType<_id1gf86w.Remake>,
           _is.getType<_in40g5uj.Remark>,
           _is.getType<_i2t8i3ij.Report>,
@@ -289,7 +293,6 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i8l120dv.CircleView?>,
           _is.getType<_iwz0zkvg.CostView?>,
           _is.getType<_imp9ie0f.Debate?>,
-          _is.getType<_is4r966h.DeckView?>,
           _is.getType<_ico1e66l.Entitlement?>,
           _is.getType<_io0vojh4.EntryView?>,
           _is.getType<_iw42p3cu.FeatureSwitch?>,
@@ -330,10 +333,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_it5ub75z.PlayerBlock?>,
           _is.getType<_itwnp3r6.PointsView?>,
           _is.getType<_i7ryelxy.PourEntry?>,
+          _is.getType<_id9g339h.Present?>,
           _is.getType<_i8o2jyne.Problem?>,
           _is.getType<_ikkm2moo.ProblemEntry?>,
           _is.getType<_ietd2j6o.ProblemView?>,
           _is.getType<_i7qfyedt.ProblemVote?>,
+          _is.getType<_iycfxok2.Receipt?>,
           _is.getType<_id1gf86w.Remake?>,
           _is.getType<_in40g5uj.Remark?>,
           _is.getType<_i2t8i3ij.Report?>,
@@ -364,7 +369,6 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ipaifbkf.Plan>>,
           _is.getType<List<_i0je6fpj.UsageDay>>,
           _is.getType<List<String>>,
-          _is.getType<List<_ix72jbte.TopicCard>>,
           _is.getType<List<_is1x1ljm.PlanPiece>>,
           _is.getType<List<_ima82y7p.HallSeat>>,
           _is.getType<List<int>>,
@@ -384,6 +388,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ic7l2zly.NoteItem>>,
           _is.getType<List<String>?>,
           _is.getType<List<_it43ngsy.SeatState>>,
+          _is.getType<List<_ix72jbte.TopicCard>>,
           _is.getType<List<_iniifodp.LineEntry>>,
           _is.getType<List<_i7ryelxy.PourEntry>>,
           _is.getType<List<_i0moiy08.Hold>>,
@@ -407,6 +412,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_ixc7zx54.EntryView>>,
           _is.getType<Map<int, String>>,
           _is.getType<List<_ija1xwfm.ShopItem>>,
+          _is.getType<List<_ixvvb6zz.Receipt>>,
           _is.getType<List<_iaghs2kl.TopicCard>>,
           _is.getType<List<String>>,
         ],
@@ -424,7 +430,6 @@ class Protocol extends _is.DatabaseSerializationManager
           'CircleView',
           'CostView',
           'Debate',
-          'DeckView',
           'Entitlement',
           'EntryView',
           'FeatureSwitch',
@@ -465,10 +470,12 @@ class Protocol extends _is.DatabaseSerializationManager
           'PlayerBlock',
           'PointsView',
           'PourEntry',
+          'Present',
           'Problem',
           'ProblemEntry',
           'ProblemView',
           'ProblemVote',
+          'Receipt',
           'Remake',
           'Remark',
           'Report',
@@ -797,6 +804,18 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.bigint,
           isNullable: false,
           dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'note',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'fromName',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
         ),
         _isp.ColumnDefinition(
           name: 'createdAt',
@@ -1491,7 +1510,28 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.text,
           isNullable: false,
           dartType: 'String',
-          columnDefault: '\'mango\'',
+          columnDefault: '\'roof\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'chair',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'stool\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'cup',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+          columnDefault: '\'glass\'',
+        ),
+        _isp.ColumnDefinition(
+          name: 'hideShop',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+          columnDefault: 'false',
         ),
         _isp.ColumnDefinition(
           name: 'textSize',
@@ -2200,9 +2240,6 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _imp9ie0f.Debate) {
       return _imp9ie0f.Debate.fromJson(data) as T;
     }
-    if (t == _is4r966h.DeckView) {
-      return _is4r966h.DeckView.fromJson(data) as T;
-    }
     if (t == _ico1e66l.Entitlement) {
       return _ico1e66l.Entitlement.fromJson(data) as T;
     }
@@ -2323,6 +2360,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i7ryelxy.PourEntry) {
       return _i7ryelxy.PourEntry.fromJson(data) as T;
     }
+    if (t == _id9g339h.Present) {
+      return _id9g339h.Present.fromJson(data) as T;
+    }
     if (t == _i8o2jyne.Problem) {
       return _i8o2jyne.Problem.fromJson(data) as T;
     }
@@ -2334,6 +2374,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _i7qfyedt.ProblemVote) {
       return _i7qfyedt.ProblemVote.fromJson(data) as T;
+    }
+    if (t == _iycfxok2.Receipt) {
+      return _iycfxok2.Receipt.fromJson(data) as T;
     }
     if (t == _id1gf86w.Remake) {
       return _id1gf86w.Remake.fromJson(data) as T;
@@ -2436,9 +2479,6 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_imp9ie0f.Debate?>()) {
       return (data != null ? _imp9ie0f.Debate.fromJson(data) : null) as T;
-    }
-    if (t == _is.getType<_is4r966h.DeckView?>()) {
-      return (data != null ? _is4r966h.DeckView.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_ico1e66l.Entitlement?>()) {
       return (data != null ? _ico1e66l.Entitlement.fromJson(data) : null) as T;
@@ -2561,6 +2601,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_i7ryelxy.PourEntry?>()) {
       return (data != null ? _i7ryelxy.PourEntry.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_id9g339h.Present?>()) {
+      return (data != null ? _id9g339h.Present.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_i8o2jyne.Problem?>()) {
       return (data != null ? _i8o2jyne.Problem.fromJson(data) : null) as T;
     }
@@ -2572,6 +2615,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_i7qfyedt.ProblemVote?>()) {
       return (data != null ? _i7qfyedt.ProblemVote.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iycfxok2.Receipt?>()) {
+      return (data != null ? _iycfxok2.Receipt.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_id1gf86w.Remake?>()) {
       return (data != null ? _id1gf86w.Remake.fromJson(data) : null) as T;
@@ -2670,12 +2716,6 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
-    }
-    if (t == List<_ix72jbte.TopicCard>) {
-      return (data as List)
-              .map((e) => deserialize<_ix72jbte.TopicCard>(e))
-              .toList()
-          as T;
     }
     if (t == List<_is1x1ljm.PlanPiece>) {
       return (data as List)
@@ -2779,6 +2819,12 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_it43ngsy.SeatState>) {
       return (data as List)
               .map((e) => deserialize<_it43ngsy.SeatState>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ix72jbte.TopicCard>) {
+      return (data as List)
+              .map((e) => deserialize<_ix72jbte.TopicCard>(e))
               .toList()
           as T;
     }
@@ -2920,6 +2966,12 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ixvvb6zz.Receipt>) {
+      return (data as List)
+              .map((e) => deserialize<_ixvvb6zz.Receipt>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_iaghs2kl.TopicCard>) {
       return (data as List)
               .map((e) => deserialize<_iaghs2kl.TopicCard>(e))
@@ -2952,7 +3004,6 @@ class Protocol extends _is.DatabaseSerializationManager
       _i8l120dv.CircleView => 'CircleView',
       _iwz0zkvg.CostView => 'CostView',
       _imp9ie0f.Debate => 'Debate',
-      _is4r966h.DeckView => 'DeckView',
       _ico1e66l.Entitlement => 'Entitlement',
       _io0vojh4.EntryView => 'EntryView',
       _iw42p3cu.FeatureSwitch => 'FeatureSwitch',
@@ -2993,10 +3044,12 @@ class Protocol extends _is.DatabaseSerializationManager
       _it5ub75z.PlayerBlock => 'PlayerBlock',
       _itwnp3r6.PointsView => 'PointsView',
       _i7ryelxy.PourEntry => 'PourEntry',
+      _id9g339h.Present => 'Present',
       _i8o2jyne.Problem => 'Problem',
       _ikkm2moo.ProblemEntry => 'ProblemEntry',
       _ietd2j6o.ProblemView => 'ProblemView',
       _i7qfyedt.ProblemVote => 'ProblemVote',
+      _iycfxok2.Receipt => 'Receipt',
       _id1gf86w.Remake => 'Remake',
       _in40g5uj.Remark => 'Remark',
       _i2t8i3ij.Report => 'Report',
@@ -3053,8 +3106,6 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'CostView';
       case _imp9ie0f.Debate():
         return 'Debate';
-      case _is4r966h.DeckView():
-        return 'DeckView';
       case _ico1e66l.Entitlement():
         return 'Entitlement';
       case _io0vojh4.EntryView():
@@ -3135,6 +3186,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'PointsView';
       case _i7ryelxy.PourEntry():
         return 'PourEntry';
+      case _id9g339h.Present():
+        return 'Present';
       case _i8o2jyne.Problem():
         return 'Problem';
       case _ikkm2moo.ProblemEntry():
@@ -3143,6 +3196,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'ProblemView';
       case _i7qfyedt.ProblemVote():
         return 'ProblemVote';
+      case _iycfxok2.Receipt():
+        return 'Receipt';
       case _id1gf86w.Remake():
         return 'Remake';
       case _in40g5uj.Remark():
@@ -3244,9 +3299,6 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'Debate') {
       return deserialize<_imp9ie0f.Debate>(data['data']);
-    }
-    if (dataClassName == 'DeckView') {
-      return deserialize<_is4r966h.DeckView>(data['data']);
     }
     if (dataClassName == 'Entitlement') {
       return deserialize<_ico1e66l.Entitlement>(data['data']);
@@ -3368,6 +3420,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'PourEntry') {
       return deserialize<_i7ryelxy.PourEntry>(data['data']);
     }
+    if (dataClassName == 'Present') {
+      return deserialize<_id9g339h.Present>(data['data']);
+    }
     if (dataClassName == 'Problem') {
       return deserialize<_i8o2jyne.Problem>(data['data']);
     }
@@ -3379,6 +3434,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'ProblemVote') {
       return deserialize<_i7qfyedt.ProblemVote>(data['data']);
+    }
+    if (dataClassName == 'Receipt') {
+      return deserialize<_iycfxok2.Receipt>(data['data']);
     }
     if (dataClassName == 'Remake') {
       return deserialize<_id1gf86w.Remake>(data['data']);

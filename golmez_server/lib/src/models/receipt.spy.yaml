@@ -1,0 +1,6 @@
+class: Receipt
+fields:
+  name: String
+  ### Null was a present.
+  price: int?
+  at: DateTime

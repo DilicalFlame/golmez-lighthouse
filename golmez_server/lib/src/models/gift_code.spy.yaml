@@ -4,4 +4,7 @@ fields:
   code: String, unique
   sku: String
   left: int
+  ### A present carries a line from whoever sent it.
+  note: String?
+  fromName: String?
   createdAt: DateTime, default=now

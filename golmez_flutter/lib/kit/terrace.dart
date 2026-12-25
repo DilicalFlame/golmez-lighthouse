@@ -128,6 +128,15 @@ extension Table3 on Pen {
     _disc(e, 3.1, h + 0.4, c.j400, x: x, z: z);
   }
 
+  /// Somebody's own chair. All but the stool are flat pictures that face us.
+  void seat3(Eye e, double x, double z, String? id) {
+    if (id == null || id == 'stool' || !chairs.containsKey(id)) {
+      return stool3(e, x, z, -4);
+    }
+    final o = e.at(x, -_legs, z);
+    seat(id, o.dx, o.dy, 3.5 * e.size(x, -_legs, z));
+  }
+
   /// A chit lying on the table.
   void chit3(Eye e, double x, double z, double w, Color color, double deg) {
     final a = deg * pi / 180;
@@ -302,6 +311,7 @@ class Sitter {
     this.person,
     this.name, {
     this.id,
+    this.chair,
     this.host = false,
     this.online = true,
     this.says = const [],
@@ -314,6 +324,7 @@ class Sitter {
   final int person;
   final String name;
   final int? id;
+  final String? chair;
   final bool host, online;
 
   /// Is on the same Wi-Fi right now, and wears their name to show it.
@@ -333,6 +344,7 @@ List<Sitter> sitters(List<SeatView> seats) => [
       s.person,
       s.nickname,
       id: s.playerId,
+      chair: s.chair,
       host: s.host,
       online: s.online,
     ),
@@ -362,7 +374,11 @@ class Terrace extends StatefulWidget {
     this.onChit,
     this.onLight,
     this.hint = false,
+    this.free,
   });
+
+  /// The chair that nobody sits on yet.
+  final String? free;
 
   /// Says once that the terrace can be turned.
   final bool hint;
@@ -457,7 +473,10 @@ class _TerraceState extends State<Terrace>
             says: s?.says ?? const [],
             onTap: s == null ? widget.onEmpty : s.onTap,
             draw: (p, e, t, hop) {
-              p.stool3(e, x, z, -4);
+              // A high back hides whoever sits with their back to us.
+              final behind =
+                  s != null && tallChair(s.chair) && e.near(x, z) > 7;
+              if (!behind) p.seat3(e, x, z, s == null ? widget.free : s.chair);
               if (s?.person == 0) {
                 final o = e.at(x, -3.8 + hop, z);
                 p.monkey(o.dx, o.dy, 4.6 * e.size(x, 0, z));
@@ -472,6 +491,7 @@ class _TerraceState extends State<Terrace>
                   sitting: true,
                   away: e.near(x, z) > 7,
                 );
+                if (behind) p.seat3(e, x, z, s.chair);
               } else if (widget.onEmpty != null) {
                 final o = e.at(x, 0.6 + 0.4 * sin(t * 2.4 + i), z);
                 p
@@ -499,7 +519,8 @@ class _TerraceState extends State<Terrace>
                 onTap: () => _chai['chai$i'] = ((_chai['chai$i'] ?? 3) + 1) % 6,
                 draw: (p, e, t, hop) {
                   final o = e.at(gx, hop * 0.4, gz);
-                  p.chai(
+                  p.cup(
+                    tableCup,
                     o.dx,
                     o.dy,
                     1.6 * e.size(gx, 0, gz),
@@ -621,9 +642,8 @@ class _TerraceState extends State<Terrace>
                     children: [
                       Positioned.fill(
                         child: Art(w, h, (p) {
-                          p
-                            ..floor3(e)
-                            ..strings3(e, t);
+                          p.floor3(e);
+                          if (!placeOf(tableLook).inside) p.strings3(e, t);
                           var table = false;
                           for (final x in seen) {
                             if (!table && order(e, x) > 0) {
@@ -813,7 +833,7 @@ On chitOn(double x, double z, double w, Color color, double deg) =>
     (p, e) => p.chit3(e, x, z, w, color, deg);
 On chaiOn(double x, double z, double s, double level) => (p, e) {
   final o = e.at(x, 0, z);
-  p.chai(o.dx, o.dy, s * e.size(x, 0, z), level);
+  p.cup(tableCup, o.dx, o.dy, s * e.size(x, 0, z), level);
 };
 
 /// The table during a sitting: the same table from higher up, with everybody's
@@ -869,8 +889,8 @@ class _RoundState extends State<Round>
                 e.disc(widget.ring * 1.12, -_legs),
                 Paint()..color = h200.withValues(alpha: 0.16),
               );
-              for (final (_, x, z) in all) {
-                p.stool3(e, x * 0.95, z * 0.95, -4);
+              for (final (i, x, z) in all) {
+                p.seat3(e, x * 0.95, z * 0.95, widget.seats[i].chair);
               }
               p.table3(e, widget.r);
               for (final o in widget.on) {
@@ -927,6 +947,14 @@ class _RoundState extends State<Round>
         : Tap(onTap: () => widget.onTap!(i), builder: (_, _) => whole);
   }
 }
+
+/// A picture as a [Prop], 11 wide.
+void Function(Pen p) stood(FaIconData icon) => (p) {
+  p.canvas
+    ..translate(0, 0.4)
+    ..scale(1.1);
+  pics[icon]!(p);
+};
 
 /// A drawn thing or person standing beside the table, with its name on a plate.
 class Prop extends StatelessWidget {

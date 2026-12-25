@@ -1,5 +1,6 @@
 // The 100 topics of Appendix C. The first six of each size have hand written details.
 import '../generated/protocol.dart';
+import 'more_topics.dart';
 
 TopicCard _t(
   TopicSize size,
@@ -19,6 +20,7 @@ TopicCard _t(
 List<TopicCard> liveDeck = deck;
 
 final deck = <TopicCard>[
+  ...moreTopics,
   _t(
     TopicSize.silly,
     'How do we get our cat back from a monkey who adopted it?',

@@ -367,7 +367,8 @@ class TableEngine {
         ..online = true
         ..awayMs = null
         ..nickname = p.nickname
-        ..person = p.person;
+        ..person = p.person
+        ..chair = p.chair;
       return _changed();
     }
     if (_here.length >= maxSeats)
@@ -377,6 +378,7 @@ class TableEngine {
         playerId: id,
         nickname: p.nickname,
         person: p.person,
+        chair: p.chair,
         joinedMs: now(),
         late: s.phase != Phase.lobby,
         notes: [],
@@ -1699,6 +1701,7 @@ class TableEngine {
         playerId: x.playerId,
         nickname: x.nickname,
         person: x.person,
+        chair: x.chair,
         host: x.playerId == s.hostId,
         online: x.online,
         turns: x.turns,
@@ -1795,6 +1798,7 @@ class TableEngine {
       myHat: seat?.hat,
       hallId: s.hallId,
       look: s.look,
+      cup: s.cup,
       guest: _guest(me) != null,
       guests: [
         for (final g in s.guests ?? const <Guest>[])

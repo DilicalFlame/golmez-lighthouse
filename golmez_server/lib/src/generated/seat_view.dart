@@ -20,6 +20,7 @@ abstract class SeatView
     required this.playerId,
     required this.nickname,
     required this.person,
+    this.chair,
     required this.host,
     required this.online,
     required this.turns,
@@ -34,6 +35,7 @@ abstract class SeatView
     required int playerId,
     required String nickname,
     required int person,
+    String? chair,
     required bool host,
     required bool online,
     required int turns,
@@ -49,6 +51,7 @@ abstract class SeatView
       playerId: jsonSerialization['playerId'] as int,
       nickname: jsonSerialization['nickname'] as String,
       person: jsonSerialization['person'] as int,
+      chair: jsonSerialization['chair'] as String?,
       host: _is.BoolJsonExtension.fromJson(jsonSerialization['host']),
       online: _is.BoolJsonExtension.fromJson(jsonSerialization['online']),
       turns: jsonSerialization['turns'] as int,
@@ -69,6 +72,8 @@ abstract class SeatView
   String nickname;
 
   int person;
+
+  String? chair;
 
   bool host;
 
@@ -94,6 +99,7 @@ abstract class SeatView
     int? playerId,
     String? nickname,
     int? person,
+    String? chair,
     bool? host,
     bool? online,
     int? turns,
@@ -110,6 +116,7 @@ abstract class SeatView
       'playerId': playerId,
       'nickname': nickname,
       'person': person,
+      if (chair != null) 'chair': chair,
       'host': host,
       'online': online,
       'turns': turns,
@@ -128,6 +135,7 @@ abstract class SeatView
       'playerId': playerId,
       'nickname': nickname,
       'person': person,
+      if (chair != null) 'chair': chair,
       'host': host,
       'online': online,
       'turns': turns,
@@ -157,6 +165,7 @@ class _SeatViewImpl extends SeatView {
     required int playerId,
     required String nickname,
     required int person,
+    String? chair,
     required bool host,
     required bool online,
     required int turns,
@@ -169,6 +178,7 @@ class _SeatViewImpl extends SeatView {
          playerId: playerId,
          nickname: nickname,
          person: person,
+         chair: chair,
          host: host,
          online: online,
          turns: turns,
@@ -187,6 +197,7 @@ class _SeatViewImpl extends SeatView {
     int? playerId,
     String? nickname,
     int? person,
+    Object? chair = _Undefined,
     bool? host,
     bool? online,
     int? turns,
@@ -200,6 +211,7 @@ class _SeatViewImpl extends SeatView {
       playerId: playerId ?? this.playerId,
       nickname: nickname ?? this.nickname,
       person: person ?? this.person,
+      chair: chair is String? ? chair : this.chair,
       host: host ?? this.host,
       online: online ?? this.online,
       turns: turns ?? this.turns,

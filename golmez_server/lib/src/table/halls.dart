@@ -8,7 +8,7 @@ import '../generated/protocol.dart';
 import '../score/score.dart';
 import 'tables.dart';
 
-const hallMost = 45;
+const hallMost = 120;
 
 /// 100 when everyone took as many turns, less when a few took them all.
 int? evenness(List<int> turns) {

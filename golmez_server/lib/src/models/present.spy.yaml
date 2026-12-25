@@ -1,0 +1,6 @@
+class: Present
+fields:
+  ### What a code opened, and what came with it.
+  item: ShopItem
+  note: String?
+  fromName: String?

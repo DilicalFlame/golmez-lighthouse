@@ -561,6 +561,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<bool?>(),
               nullable: true,
             ),
+            'hideShop': _is.ParameterDescription(
+              name: 'hideShop',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
             'owlLanguage': _is.ParameterDescription(
               name: 'owlLanguage',
               type: _is.getType<String?>(),
@@ -580,6 +585,7 @@ class Endpoints extends _is.EndpointDispatch {
                     alwaysType: params['alwaysType'],
                     keepWords: params['keepWords'],
                     nearby: params['nearby'],
+                    hideShop: params['hideShop'],
                     owlLanguage: params['owlLanguage'],
                   ),
         ),
@@ -2401,6 +2407,70 @@ class Endpoints extends _is.EndpointDispatch {
               ) async =>
                   (endpoints['shop'] as _i4fqeydl.ShopEndpoint).list(session),
         ),
+        'practice': _is.MethodConnector(
+          name: 'practice',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).practice(
+                session,
+              ),
+        ),
+        'buy': _is.MethodConnector(
+          name: 'buy',
+          params: {
+            'sku': _is.ParameterDescription(
+              name: 'sku',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).buy(
+                session,
+                params['sku'],
+              ),
+        ),
+        'receipts': _is.MethodConnector(
+          name: 'receipts',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).receipts(
+                session,
+              ),
+        ),
+        'wrap': _is.MethodConnector(
+          name: 'wrap',
+          params: {
+            'sku': _is.ParameterDescription(
+              name: 'sku',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'note': _is.ParameterDescription(
+              name: 'note',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).wrap(
+                session,
+                params['sku'],
+                params['note'],
+              ),
+        ),
         'redeem': _is.MethodConnector(
           name: 'redeem',
           params: {
@@ -2419,8 +2489,8 @@ class Endpoints extends _is.EndpointDispatch {
                 params['code'],
               ),
         ),
-        'deck': _is.MethodConnector(
-          name: 'deck',
+        'use': _is.MethodConnector(
+          name: 'use',
           params: {
             'sku': _is.ParameterDescription(
               name: 'sku',
@@ -2432,27 +2502,9 @@ class Endpoints extends _is.EndpointDispatch {
               (
                 _is.Session session,
                 Map<String, dynamic> params,
-              ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).deck(
-                session,
-                params['sku'],
-              ),
-        ),
-        'use': _is.MethodConnector(
-          name: 'use',
-          params: {
-            'look': _is.ParameterDescription(
-              name: 'look',
-              type: _is.getType<String>(),
-              nullable: false,
-            ),
-          },
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
               ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).use(
                 session,
-                params['look'],
+                params['sku'],
               ),
         ),
       },

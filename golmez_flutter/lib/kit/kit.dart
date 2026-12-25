@@ -8,6 +8,7 @@ import 'flutter.dart';
 import 'palette.dart';
 import 'fit.dart';
 import 'pics.dart';
+import 'places.dart';
 import 'scene.dart';
 import 'terrace.dart';
 
@@ -15,6 +16,7 @@ export 'fit.dart';
 export 'flutter.dart';
 export 'palette.dart';
 export 'pics.dart';
+export 'places.dart';
 export 'scene.dart';
 export 'terrace.dart';
 
@@ -27,17 +29,24 @@ class Mm extends InheritedWidget {
     required this.u,
     required this.sky,
     this.onPaper = false,
+    this.wall = false,
     required super.child,
   });
   final double u;
   final Sky sky;
   final bool onPaper;
 
+  /// A place with a wall of its own is behind the top of the page.
+  final bool wall;
+
   static Mm of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<Mm>()!;
 
   @override
   bool updateShouldNotify(Mm old) =>
-      u != old.u || sky != old.sky || onPaper != old.onPaper;
+      u != old.u ||
+      sky != old.sky ||
+      wall != old.wall ||
+      onPaper != old.onPaper;
 }
 
 /// What this person set under Easier to see. Follows the player.
@@ -182,10 +191,11 @@ class _ArtPainter extends CustomPainter {
 
 /// The sky is costly, so it is painted again only when something changed.
 class _SkyPainter extends CustomPainter {
-  _SkyPainter(this.sky, this.floor, this.u, this.world)
+  _SkyPainter(this.sky, this.floor, this.u, this.world, this.place)
     : super(repaint: floor == null ? null : view3);
   final Sky sky;
   final bool world;
+  final Place? place;
   final double? floor;
   final double u;
   @override
@@ -202,23 +212,37 @@ class _SkyPainter extends CustomPainter {
                 terraceEdge(view3.tilt),
       turn: view3.turn,
       world: world,
+      place: place,
+      base: floor == null ? null : floor! * min(1, size.height / u / 118),
     );
   }
 
   @override
   bool shouldRepaint(_SkyPainter old) =>
-      sky != old.sky || floor != old.floor || u != old.u || world != old.world;
+      place != old.place ||
+      sky != old.sky ||
+      floor != old.floor ||
+      u != old.u ||
+      world != old.world;
 }
 
 class SkyBox extends StatelessWidget {
-  const SkyBox(this.sky, this.floor, this.u, {super.key, this.world = false});
+  const SkyBox(
+    this.sky,
+    this.floor,
+    this.u, {
+    super.key,
+    this.world = false,
+    this.place,
+  });
   final bool world;
+  final Place? place;
   final Sky sky;
   final double? floor;
   final double u;
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(painter: _SkyPainter(sky, floor, u, world)),
+    child: CustomPaint(painter: _SkyPainter(sky, floor, u, world, place)),
   );
 }
 
@@ -342,13 +366,22 @@ class Page56 extends StatelessWidget {
       final w = box.maxWidth / u, h = box.maxHeight / u;
       final pad = MediaQuery.paddingOf(context);
       final split = side != null && splits(context);
+      // The table stands in its host's place. Bad news and the starry end of
+      // an evening look the same everywhere.
+      final place =
+          floor != null &&
+              (world != null || (sky != Sky.gloomy && sky != Sky.starry))
+          ? placeOf(tableLook)
+          : null;
+      final light = place?.wall == null ? sky : place!.sky;
       final body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
       );
       return Mm(
         u: u,
-        sky: sky,
+        sky: light,
+        wall: place?.wall != null,
         child: Builder(
           builder: (context) => Stack(
             children: [
@@ -356,8 +389,14 @@ class Page56 extends StatelessWidget {
                 child: AnimatedSwitcher(
                   duration: Duration(milliseconds: context.calm ? 0 : 1200),
                   child: SizedBox.expand(
-                    key: ValueKey((sky, floor)),
-                    child: SkyBox(sky, floor, u, world: world != null),
+                    key: ValueKey((light, floor, place)),
+                    child: SkyBox(
+                      light,
+                      floor,
+                      u,
+                      world: world != null,
+                      place: place,
+                    ),
                   ),
                 ),
               ),
@@ -882,7 +921,10 @@ class Bar extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Semantics(
                   header: true,
-                  child: Tx.al(title, 8, color: context.c.s050),
+                  // On a busy wall it becomes a sign.
+                  child: Mm.of(context).wall && title.isNotEmpty
+                      ? Plate(title, size: F.ti)
+                      : Tx.al(title, 8, color: context.c.s050),
                 ),
               ),
             ),
@@ -1880,7 +1922,7 @@ class NavBar extends StatelessWidget {
   static const items = [
     (FontAwesomeIcons.circleDot, 'Table'),
     (FontAwesomeIcons.diagramProject, 'Plans'),
-    (FontAwesomeIcons.layerGroup, 'Decks'),
+    (FontAwesomeIcons.house, 'Place'),
     (FontAwesomeIcons.user, 'You'),
   ];
   @override

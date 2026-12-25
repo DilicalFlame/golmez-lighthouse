@@ -7,6 +7,7 @@ import 'package:golmez_client/golmez_client.dart';
 import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
+import 'shop.dart';
 import 'arrive.dart';
 import 'card.dart';
 import 'home.dart';
@@ -167,7 +168,7 @@ class _NewHallPageState extends State<NewHallPage> {
       if (_at != null) ...[
         Sc('About how many people?', right: '$_people'),
         Seg(
-          const {15: '15', 30: '30', 45: '45'},
+          const {15: '15', 30: '30', 60: '60', 120: '120'},
           _people,
           (n) => setState(() => _people = n),
         ),
@@ -175,8 +176,8 @@ class _NewHallPageState extends State<NewHallPage> {
       ],
       const Gap(3),
       const Note(
-        'You walk between the tables, so you do not sit at one. Up to 45 '
-        'people can join.',
+        'You walk between the tables, so you do not sit at one. Eight '
+        'people are free, and your guests never pay.',
       ),
     ],
     foot: [
@@ -668,6 +669,45 @@ class HallDesk extends StatelessWidget {
   const HallDesk(this.v, {super.key});
   final HallView v;
 
+  /// More than eight need a bigger house first; then they sit down at once.
+  Future<void> _seatAll(BuildContext context) async {
+    try {
+      await client.hall.seatEveryone(v.id);
+    } on TableException catch (e) {
+      if (e.code != 'needs_house' || !context.mounted) rethrow;
+      if (await go<bool>(context, CrowdPage(v.count)) ?? false) {
+        await client.hall.seatEveryone(v.id);
+      }
+    }
+  }
+
+  void _relay(BuildContext context) {
+    final can =
+        v.tables.length > 1 && v.tables.every((t) => t.phase == Phase.make);
+    sheet<void>(
+      context,
+      (context) => [
+        const Mid('Swap the plans?', F.ti, slab: true),
+        const Gap(1),
+        Mid(
+          can
+              ? 'Each table finishes the plan of the next. Only once.'
+              : 'You can when every table is making its plan.',
+          F.bd,
+          w: 700,
+        ),
+        const Gap(3),
+        if (can)
+          Btn('SWAP THEM', () async {
+            final nav = Navigator.of(context);
+            await client.hall.swap(v.id);
+            nav.pop();
+          }),
+        Btn.bone('Not now', () => shut(context)),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final seating = v.stage == HallStage.seating;
@@ -710,74 +750,72 @@ class HallDesk extends StatelessWidget {
               ),
             ),
           ),
-        if (seating)
-          Builder(
-            builder: (context) => R(
-              'Copy the invitation',
-              icon: FontAwesomeIcons.link,
-              sub: joinLink(v.code),
-              onTap: () async {
-                await Clipboard.setData(
-                  ClipboardData(
-                    text:
-                        '${v.topic.text} '
-                        '${v.startsAt == null ? '' : '${dayAndTime(v.startsAt!)}. '}'
-                        'Code ${v.code}: ${joinLink(v.code)}',
-                  ),
-                );
-                if (context.mounted) toast(context, 'Copied.');
-              },
-            ),
-          ),
         Builder(
-          builder: (context) => R(
-            'Put it on a big screen',
-            icon: FontAwesomeIcons.tv,
-            onTap: () => go(context, PairPage.hall(v.id)),
+          builder: (context) => Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 5 * context.u,
+            runSpacing: 2 * context.u,
+            children: [
+              if (seating)
+                Prop(
+                  'Invite',
+                  11,
+                  stood(FontAwesomeIcons.envelope),
+                  label: 'Copy the invitation',
+                  onTap: () async {
+                    await Clipboard.setData(
+                      ClipboardData(
+                        text:
+                            '${v.topic.text} '
+                            '${v.startsAt == null ? '' : '${dayAndTime(v.startsAt!)}. '}'
+                            'Code ${v.code}: ${joinLink(v.code)}',
+                      ),
+                    );
+                    if (context.mounted) toast(context, 'Copied.');
+                  },
+                ),
+              Prop(
+                'Big screen',
+                11,
+                stood(FontAwesomeIcons.tv),
+                label: 'Put it on a big screen',
+                onTap: () => go(context, PairPage.hall(v.id)),
+              ),
+              if (!seating)
+                Prop(
+                  'Tell all',
+                  11,
+                  stood(FontAwesomeIcons.bullhorn),
+                  label: 'Send a line to every phone',
+                  onTap: () => _tell(context),
+                ),
+              if (v.stage == HallStage.working)
+                Prop(
+                  'One minute',
+                  11,
+                  stood(FontAwesomeIcons.clock),
+                  label: 'One more minute for all, twice at most',
+                  onTap: () => _minute(context, null),
+                ),
+              if (v.stage == HallStage.working && !v.swapped)
+                Prop(
+                  'Swap',
+                  11,
+                  stood(FontAwesomeIcons.shuffle),
+                  label: 'Relay: swap the plans',
+                  onTap: () => _relay(context),
+                ),
+              if (v.stage.index >= HallStage.pouring.index)
+                Prop(
+                  'Report',
+                  11,
+                  stood(FontAwesomeIcons.chartPie),
+                  label: 'The report: who spoke, and how evenly',
+                  onTap: () => go(context, HallReportPage(v.id, v.topic.text)),
+                ),
+            ],
           ),
         ),
-        if (!seating)
-          Builder(
-            builder: (context) => R(
-              'Send a line to every phone',
-              icon: FontAwesomeIcons.bullhorn,
-              sub: v.message,
-              onTap: () => _tell(context),
-            ),
-          ),
-        if (v.stage == HallStage.working)
-          Builder(
-            builder: (context) => R(
-              'One more minute for all',
-              icon: FontAwesomeIcons.clock,
-              sub: 'Twice at most',
-              onTap: () => _minute(context, null),
-            ),
-          ),
-        if (v.stage == HallStage.working && !v.swapped)
-          Builder(
-            builder: (context) => R(
-              'Relay: swap the plans',
-              icon: FontAwesomeIcons.shuffle,
-              sub: v.tables.every((t) => t.phase == Phase.make)
-                  ? 'Each table finishes the plan of the next. Once'
-                  : 'When every table is making its plan',
-              onTap:
-                  v.tables.length > 1 &&
-                      v.tables.every((t) => t.phase == Phase.make)
-                  ? () => client.hall.swap(v.id)
-                  : null,
-            ),
-          ),
-        if (v.stage.index >= HallStage.pouring.index)
-          Builder(
-            builder: (context) => R(
-              'The report',
-              icon: FontAwesomeIcons.chartPie,
-              sub: 'Who spoke, and how evenly',
-              onTap: () => go(context, HallReportPage(v.id, v.topic.text)),
-            ),
-          ),
       ],
     );
     return Page56(
@@ -831,7 +869,7 @@ class HallDesk extends StatelessWidget {
           builder: (context) => switch (v.stage) {
             HallStage.seating => Btn(
               v.count < 2 ? 'WAITING FOR PEOPLE' : 'SEAT ALL ${v.count}',
-              v.count < 2 ? null : () => client.hall.seatEveryone(v.id),
+              v.count < 2 ? null : () => _seatAll(context),
             ),
             HallStage.working => Btn(
               'SHOW THE PLANS',

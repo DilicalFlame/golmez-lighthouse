@@ -103,8 +103,14 @@ class StageLive extends ConsumerWidget {
         Sp(31, 80, Plate('${v.count} ARE HERE', gold: true, size: 7)),
       ]);
     }
-    // Up to four in one row, more in two.
+    // Up to four in one row, eight in two, fifteen in three smaller ones.
     List<(double, double, HallPeek)> spots(List<HallPeek> all) {
+      if (all.length > 8) {
+        return [
+          for (final (i, t) in all.indexed)
+            (90 + (i % 5 - 2) * 34, 30 + (i ~/ 5) * 25, t),
+        ];
+      }
       final top = all.length <= 4 ? all.length : (all.length / 2).ceil();
       return [
         for (final (i, t) in all.indexed)
@@ -116,7 +122,8 @@ class StageLive extends ConsumerWidget {
 
     if (v.stage == HallStage.working) {
       final small = v.tables.length > 4;
-      final r = small ? 9.0 : 14.0;
+      final many = v.tables.length > 8, k = many ? 0.62 : 1.0;
+      final r = small ? 9.0 * k : 14.0;
       return Stage180(Sky.sunny, 30, [
         Sp(90, 11, SizedBox2(166, Mid(v.topic.text, 13, slab: true))),
         for (final (x, y, t) in spots(v.tables)) ...[
@@ -131,16 +138,16 @@ class StageLive extends ConsumerWidget {
               }
             }),
           ),
-          Sp(x, y, Tx.al('${t.n}', small ? 16 : 24, color: brand.n800)),
+          Sp(x, y, Tx.al('${t.n}', small ? 16 * k : 24, color: brand.n800)),
           Sp(
             x,
-            y + r * 1.33 + (small ? 5 : 8),
-            Mid(hallWord(t), small ? 7 : 10, slab: true),
+            y + r * 1.33 + (small ? 5 * k : 8),
+            Mid(hallWord(t), small ? 7 * k : 10, slab: true),
           ),
           Sp(
             x,
-            y + r * 1.33 + (small ? 9 : 15),
-            SizedBox2(30, Meter(hallPart(t), h: small ? 2 : 3.6)),
+            y + r * 1.33 + (small ? 9 * k : 15),
+            SizedBox2(30 * k, Meter(hallPart(t), h: small ? 2 : 3.6)),
           ),
         ],
         if (v.message case final m? when !small)
@@ -157,17 +164,34 @@ class StageLive extends ConsumerWidget {
           x,
           y,
           SizedBox2(
-            39,
+            all.length > 8 ? 32 : 39,
             Pan(
               color: scores && i == 0 ? h400 : c050,
-              pad: EdgeInsets.symmetric(horizontal: 3, vertical: small ? 3 : 6),
+              pad: EdgeInsets.symmetric(
+                horizontal: 3,
+                vertical: all.length > 8
+                    ? 1.4
+                    : small
+                    ? 3
+                    : 6,
+              ),
               child: Builder(
                 builder: (context) => Column(
-                  spacing: (small ? 1.6 : 4) * context.u,
+                  spacing:
+                      (all.length > 8
+                          ? 0.6
+                          : small
+                          ? 1.6
+                          : 4) *
+                      context.u,
                   children: [
                     Tx.al(
                       t.plan!.title,
-                      small ? 8 : 10,
+                      all.length > 8
+                          ? 6
+                          : small
+                          ? 8
+                          : 10,
                       align: TextAlign.center,
                       lines: 2,
                     ),

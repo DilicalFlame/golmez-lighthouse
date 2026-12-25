@@ -28,7 +28,7 @@ class VoiceEndpoint extends Endpoint {
         message: 'It is not your turn.',
       );
     }
-    if (!await Usage.mayHear(session, t.s.clear)) return false;
+    if (!await Usage.mayHear(session)) return false;
     final clock = Stopwatch()..start();
     try {
       await for (final words in hear(audio)) {

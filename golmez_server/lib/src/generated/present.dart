@@ -13,66 +13,63 @@
 import 'package:golmez_server/src/generated/protocol.dart' as _iz5htk8q;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'shop_item.dart' as _imoj6rw4;
-import 'topic_card.dart' as _ix72jbte;
 
-abstract class DeckView
+abstract class Present
     implements _is.SerializableModel, _is.ProtocolSerialization {
-  DeckView._({
+  Present._({
     required this.item,
-    required this.total,
-    required this.cards,
+    this.note,
+    this.fromName,
   });
 
-  factory DeckView({
+  factory Present({
     required _imoj6rw4.ShopItem item,
-    required int total,
-    required List<_ix72jbte.TopicCard> cards,
-  }) = _DeckViewImpl;
+    String? note,
+    String? fromName,
+  }) = _PresentImpl;
 
-  factory DeckView.fromJson(Map<String, dynamic> jsonSerialization) {
-    return DeckView(
+  factory Present.fromJson(Map<String, dynamic> jsonSerialization) {
+    return Present(
       item: _iz5htk8q.Protocol().deserialize<_imoj6rw4.ShopItem>(
         jsonSerialization['item'],
       ),
-      total: jsonSerialization['total'] as int,
-      cards: _iz5htk8q.Protocol().deserialize<List<_ix72jbte.TopicCard>>(
-        jsonSerialization['cards'],
-      ),
+      note: jsonSerialization['note'] as String?,
+      fromName: jsonSerialization['fromName'] as String?,
     );
   }
 
+  /// What a code opened, and what came with it.
   _imoj6rw4.ShopItem item;
 
-  int total;
+  String? note;
 
-  /// All of them when owned, else the first three.
-  List<_ix72jbte.TopicCard> cards;
+  String? fromName;
 
-  /// Returns a shallow copy of this [DeckView]
+  /// Returns a shallow copy of this [Present]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
-  DeckView copyWith({
+  Present copyWith({
     _imoj6rw4.ShopItem? item,
-    int? total,
-    List<_ix72jbte.TopicCard>? cards,
+    String? note,
+    String? fromName,
   });
   @override
   Map<String, dynamic> toJson() {
     return {
-      '__className__': 'DeckView',
+      '__className__': 'Present',
       'item': item.toJson(),
-      'total': total,
-      'cards': cards.toJson(valueToJson: (v) => v.toJson()),
+      if (note != null) 'note': note,
+      if (fromName != null) 'fromName': fromName,
     };
   }
 
   @override
   Map<String, dynamic> toJsonForProtocol() {
     return {
-      '__className__': 'DeckView',
+      '__className__': 'Present',
       'item': item.toJsonForProtocol(),
-      'total': total,
-      'cards': cards.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      if (note != null) 'note': note,
+      if (fromName != null) 'fromName': fromName,
     };
   }
 
@@ -82,30 +79,32 @@ abstract class DeckView
   }
 }
 
-class _DeckViewImpl extends DeckView {
-  _DeckViewImpl({
+class _Undefined {}
+
+class _PresentImpl extends Present {
+  _PresentImpl({
     required _imoj6rw4.ShopItem item,
-    required int total,
-    required List<_ix72jbte.TopicCard> cards,
+    String? note,
+    String? fromName,
   }) : super._(
          item: item,
-         total: total,
-         cards: cards,
+         note: note,
+         fromName: fromName,
        );
 
-  /// Returns a shallow copy of this [DeckView]
+  /// Returns a shallow copy of this [Present]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   @override
-  DeckView copyWith({
+  Present copyWith({
     _imoj6rw4.ShopItem? item,
-    int? total,
-    List<_ix72jbte.TopicCard>? cards,
+    Object? note = _Undefined,
+    Object? fromName = _Undefined,
   }) {
-    return DeckView(
+    return Present(
       item: item ?? this.item.copyWith(),
-      total: total ?? this.total,
-      cards: cards ?? this.cards.map((e0) => e0.copyWith()).toList(),
+      note: note is String? ? note : this.note,
+      fromName: fromName is String? ? fromName : this.fromName,
     );
   }
 }

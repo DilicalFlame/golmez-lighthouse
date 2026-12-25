@@ -3,6 +3,7 @@ fields:
   playerId: int
   nickname: String
   person: int
+  chair: String?
   host: bool
   online: bool
   turns: int

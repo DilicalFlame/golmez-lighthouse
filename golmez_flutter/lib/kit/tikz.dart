@@ -168,6 +168,7 @@ Color brandColor(String n) => switch (n) {
   'skC' => skC,
   'skD' => skD,
   'tInk' => tInk,
+  'tBad' => tBad,
   'hair' => Color.lerp(skD, brand.j600, 0.82)!,
   _ => throw ArgumentError('no colour $n'),
 };

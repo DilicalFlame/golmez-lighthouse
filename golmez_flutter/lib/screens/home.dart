@@ -8,7 +8,7 @@ import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
 import 'circle.dart';
-import 'decks.dart';
+import 'shop.dart';
 import 'learn.dart';
 import 'new_table.dart';
 import 'plans.dart';
@@ -40,6 +40,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final me = ref.watch(playerProvider).value!;
     tableLook = me.look;
+    tableCup = me.cup;
     // Somebody calls while we read our plans.
     ref.listen(nearProvider, (old, now) {
       final c = now.value?.call;
@@ -55,7 +56,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final nav = NavBar(_at, (i) => setState(() => _at = i));
     return switch (_at) {
       1 => PlansTab(nav),
-      2 => DecksTab(nav),
+      2 => PlaceTab(nav),
       3 => YouTab(nav),
       _ => _TableTab(me, nav),
     };
@@ -162,16 +163,20 @@ class _TableTabState extends ConsumerState<_TableTab> {
         onChit: today == null
             ? null
             : () => go(context, KindPage(topic: today)),
-        onLight: () {
-          const hours = [Sky.dawn, Sky.sunny, Sky.sunset, Sky.starry];
-          setState(
-            () => _hour = hours[(hours.indexOf(sky) + 1) % hours.length],
-          );
-        },
+        // Other places have their own light.
+        onLight: placeOf(me.look).wall != null
+            ? null
+            : () {
+                const hours = [Sky.dawn, Sky.sunny, Sky.sunset, Sky.starry];
+                setState(
+                  () => _hour = hours[(hours.indexOf(sky) + 1) % hours.length],
+                );
+              },
         seats: [
           Sitter(
             me.person,
             me.nickname,
+            chair: me.chair,
             says: const [
               'Pull up a chair!',
               'What shall we solve?',
