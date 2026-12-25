@@ -24,7 +24,9 @@ class PlanSheet extends StatelessWidget {
   final String title;
   final PlanShape shape;
   final List<PlanPiece> pieces;
-  final int stars;
+
+  /// Null while the owl has not spoken.
+  final int? stars;
 
   /// For a picture: nothing may be scrolled out of sight, so long plans are
   /// drawn smaller instead.
@@ -102,14 +104,15 @@ class PlanSheet extends StatelessWidget {
               ],
             ),
           ),
-        Center(
-          child: Art(
-            20,
-            7,
-            (p) => p.three(10, 3.5, 2.4, stars),
-            label: '$stars stars',
+        if (stars case final n?)
+          Center(
+            child: Art(
+              20,
+              7,
+              (p) => p.three(10, 3.5, 2.4, n),
+              label: '$n stars',
+            ),
           ),
-        ),
       ],
     );
   }

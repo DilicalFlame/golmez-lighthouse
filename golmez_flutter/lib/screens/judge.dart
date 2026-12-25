@@ -6,6 +6,7 @@ import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
 import 'card.dart';
+import 'hall.dart';
 import 'make.dart';
 import 'plans.dart';
 import 'talk.dart';
@@ -526,7 +527,9 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
       const Mid('The chai is still hot', F.md, slab: true),
     ],
     foot: [
-      if (v.iHost)
+      if (v.hallId case final hall?)
+        Btn('SEE THE OTHER PLANS', () => hallAt(context, hall))
+      else if (v.iHost)
         Btn('NEW TOPIC, SAME TABLE', () => client.sitting.again(v.sittingId))
       else
         Btn('${v.nameOf(v.hostId).toUpperCase()} CAN START ANOTHER', null),

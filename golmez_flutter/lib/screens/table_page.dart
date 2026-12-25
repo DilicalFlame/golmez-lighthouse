@@ -7,6 +7,7 @@ import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
+import 'hall.dart';
 import 'judge.dart';
 import 'kinds.dart';
 import 'make.dart';
@@ -28,6 +29,12 @@ class TablePage extends ConsumerWidget {
       final a = old?.view, b = now.view;
       if (a == null || b == null) return;
       final myTurn = b.turn?.playerId == b.meId && a.turn?.id != b.turn?.id;
+      // The lobby and the topic page show the line themselves.
+      if (b.notice != null &&
+          b.notice != a.notice &&
+          b.phase.index > Phase.topic.index) {
+        toast(sheetContext(context), b.notice!);
+      }
       if (a.phase != b.phase ||
           a.paused != b.paused ||
           (b.turn != null && myTurn)) {
@@ -193,6 +200,13 @@ Future<void> stopSheet(BuildContext context, TableView v) {
           icon: FontAwesomeIcons.clock,
           sub: 'Twice at most',
           onTap: () => then(client.sitting.addMinute(id)),
+        ),
+      if (v.hallId case final hall?)
+        R(
+          'The other tables',
+          icon: FontAwesomeIcons.tableCellsLarge,
+          sub: 'Your chair stays yours',
+          onTap: () => go(context, HallPage(hall)),
         ),
       R(
         'Report something',
@@ -364,7 +378,10 @@ class LobbyPage extends StatelessWidget {
             right: many ? 'Most hands win' : null,
           ),
         for (final t in v.proposals) _Proposal(v, t),
-        if (v.proposals.isNotEmpty && v.proposals.length < 3 && v.fix == null)
+        if (v.proposals.isNotEmpty &&
+            v.proposals.length < 3 &&
+            v.fix == null &&
+            v.hallId == null)
           Quiet('Suggest another', () => _suggest(context)),
         if (_kindNotes[v.rules.kind] case (final icon, final words)) ...[
           const Gap(1),
@@ -673,8 +690,9 @@ class TotaPage extends StatelessWidget {
 
 /// Ties a television or laptop to the table.
 class PairPage extends StatefulWidget {
-  const PairPage(this.sittingId, {super.key});
-  final int sittingId;
+  const PairPage(int this.sittingId, {super.key}) : hallId = null;
+  const PairPage.hall(int this.hallId, {super.key}) : sittingId = null;
+  final int? sittingId, hallId;
   @override
   State<PairPage> createState() => _PairPageState();
 }
@@ -726,9 +744,12 @@ class _PairPageState extends State<PairPage> {
             _code.text.trim().length != 4
                 ? null
                 : () async {
-                    await client.screen.claim(_code.text, widget.sittingId);
+                    final hall = widget.hallId;
+                    await (hall == null
+                        ? client.screen.claim(_code.text, widget.sittingId!)
+                        : client.screen.claimHall(_code.text, hall));
                     if (!context.mounted) return;
-                    toast(context, 'Look up. The table is on the big screen.');
+                    toast(context, 'Look up. It is on the big screen.');
                     shut(context);
                   },
           ),

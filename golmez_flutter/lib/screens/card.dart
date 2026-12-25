@@ -17,6 +17,54 @@ import 'new_table.dart';
 import 'plans.dart';
 import 'table_page.dart';
 
+/// Hands what is drawn under [paper] to the share window, or saves it where
+/// there is none.
+Future<void> sendPaper(
+  BuildContext context,
+  GlobalKey paper, {
+  required String title,
+  bool pdf = false,
+}) async {
+  // An iPad needs to know where the share window should point.
+  final button = context.findRenderObject() as RenderBox?;
+  final from = button == null
+      ? null
+      : button.localToGlobal(Offset.zero) & button.size;
+  final box =
+      paper.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final image = await box.toImage(pixelRatio: 1080 / box.size.width);
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+  var bytes = png!.buffer.asUint8List();
+  if (pdf) {
+    // ponytail: the PDF holds the picture, so its words cannot be selected.
+    // Real text needs our fonts and drawing done again in it.
+    final picture = pw.MemoryImage(bytes);
+    final doc = pw.Document(title: title)
+      ..addPage(pw.Page(build: (_) => pw.Center(child: pw.Image(picture))));
+    bytes = await doc.save();
+  }
+  var name = title
+      .toLowerCase()
+      .replaceAll(RegExp('[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-|-$'), '');
+  if (name.isEmpty) name = 'our-plan';
+  if (name.length > 60) name = name.substring(0, 60);
+  final r = await SharePlus.instance.share(
+    ShareParams(
+      files: [
+        XFile.fromData(bytes, mimeType: pdf ? 'application/pdf' : 'image/png'),
+      ],
+      fileNameOverrides: ['$name.${pdf ? 'pdf' : 'png'}'],
+      subject: title,
+      sharePositionOrigin: from,
+    ),
+  );
+  if (context.mounted && r.status == ShareResultStatus.unavailable) {
+    toast(context, 'Saved. Look in your downloads.');
+  }
+}
+
 /// The plan on one sheet of paper, to send as a picture or a PDF.
 class CardPage extends StatefulWidget {
   const CardPage(
@@ -40,14 +88,6 @@ class CardPage extends StatefulWidget {
 class _CardPageState extends State<CardPage> {
   final _paper = GlobalKey();
 
-  String get _name {
-    final s = widget.title
-        .toLowerCase()
-        .replaceAll(RegExp('[^a-z0-9]+'), '-')
-        .replaceAll(RegExp(r'^-|-$'), '');
-    return s.isEmpty ? 'our-plan' : s;
-  }
-
   String get _words => [
     widget.title,
     widget.topic,
@@ -56,38 +96,6 @@ class _CardPageState extends State<CardPage> {
     if (widget.score != null) '\nThe owl gave it ${widget.score}.',
     'Made at a Golmez table.',
   ].join('\n');
-
-  Future<Uint8List> _picture() async {
-    final box =
-        _paper.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final image = await box.toImage(pixelRatio: 1080 / box.size.width);
-    final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    image.dispose();
-    return png!.buffer.asUint8List();
-  }
-
-  Future<void> _send(
-    BuildContext context,
-    Uint8List bytes,
-    String ending,
-    String mime,
-  ) async {
-    // An iPad needs to know where the share window should point.
-    final box = context.findRenderObject() as RenderBox?;
-    final r = await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile.fromData(bytes, mimeType: mime)],
-        fileNameOverrides: ['$_name.$ending'],
-        subject: widget.title,
-        sharePositionOrigin: box == null
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size,
-      ),
-    );
-    if (context.mounted && r.status == ShareResultStatus.unavailable) {
-      toast(context, 'Saved. Look in your downloads.');
-    }
-  }
 
   @override
   Widget build(BuildContext context) => Page56(
@@ -144,26 +152,14 @@ class _CardPageState extends State<CardPage> {
       Builder(
         builder: (context) => Btn(
           'SEND IT',
-          () async {
-            final png = await _picture();
-            if (context.mounted) await _send(context, png, 'png', 'image/png');
-          },
+          () => sendPaper(context, _paper, title: widget.title),
         ),
       ),
       Builder(
-        builder: (context) => Btn.bone('SAVE AS PDF', () async {
-          // ponytail: the PDF holds the picture, so its words cannot be
-          // selected. Real text needs our fonts and drawing done again in it.
-          final picture = pw.MemoryImage(await _picture());
-          final doc = pw.Document(title: widget.title)
-            ..addPage(
-              pw.Page(build: (_) => pw.Center(child: pw.Image(picture))),
-            );
-          final bytes = await doc.save();
-          if (context.mounted) {
-            await _send(context, bytes, 'pdf', 'application/pdf');
-          }
-        }),
+        builder: (context) => Btn.bone(
+          'SAVE AS PDF',
+          () => sendPaper(context, _paper, title: widget.title, pdf: true),
+        ),
       ),
     ],
   );

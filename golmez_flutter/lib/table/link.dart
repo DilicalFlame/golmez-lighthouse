@@ -53,12 +53,16 @@ Future<void> _measure() async {
 class Link {
   const Link({
     this.view,
+    this.hall,
     this.caption,
     this.lost = false,
     this.gone,
     this.hands = const {},
   });
   final TableView? view;
+
+  /// What a big screen shows when it belongs to a hall.
+  final HallView? hall;
 
   /// The speaker's words so far.
   final String? caption;
@@ -74,12 +78,14 @@ class Link {
 
   Link copy({
     TableView? view,
+    HallView? hall,
     String? Function()? caption,
     bool? lost,
     String? gone,
     Map<int, Hand>? hands,
   }) => Link(
     view: view ?? this.view,
+    hall: hall ?? this.hall,
     caption: caption == null ? this.caption : caption(),
     lost: lost ?? this.lost,
     gone: gone ?? this.gone,
@@ -149,7 +155,9 @@ abstract class _Watcher extends Notifier<Link> {
     if (!_measured) {
       _offset = e.serverMs - DateTime.now().millisecondsSinceEpoch;
     }
-    if (e.hand case final h?) {
+    if (e.hall case final h?) {
+      state = state.copy(hall: h, lost: false);
+    } else if (e.hand case final h?) {
       state = state.copy(hands: {...state.hands, h.playerId: h});
     } else if (e.caption case final words?) {
       state = state.copy(caption: () => words);

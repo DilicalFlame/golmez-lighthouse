@@ -13,6 +13,7 @@ import 'package:golmez/screens/arrive.dart';
 import 'package:golmez/screens/card.dart';
 import 'package:golmez/screens/decks.dart';
 import 'package:golmez/screens/home.dart';
+import 'package:golmez/screens/hall.dart';
 import 'package:golmez/screens/judge.dart';
 import 'package:golmez/screens/kinds.dart';
 import 'package:golmez/screens/landing.dart';
@@ -295,6 +296,13 @@ class _Screen extends ScreenLink {
   Link build() => Link(view: v, caption: words);
 }
 
+class _HallScreen extends ScreenLink {
+  _HallScreen(this.v) : super('h');
+  final HallView v;
+  @override
+  Link build() => Link(hall: v);
+}
+
 final plan = Plan(
   id: 1,
   sittingId: 1,
@@ -501,6 +509,30 @@ final phones = <String, Widget Function()>{
     UuidValue.fromString('00000000-0000-4000-8000-000000000000'),
   ),
   '81-leaving': () => const LeavingPage(),
+  '83-new-hall': () => const NewHallPage(),
+  '84-my-table': () => HallGuest(hall(HallStage.working)),
+  '85-all-tables': () => HallGuest(hall(HallStage.working), all: true),
+  '86-pour-plans': () => HallCompare(hall(HallStage.pouring)),
+  '87-hall-plan': () {
+    final v = hall(HallStage.pouring);
+    return HallPlan(v, v.tables[1]);
+  },
+  '88-hall-scores': () => HallCompare(hall(HallStage.scores)),
+  '89-desk-seat': () => HallDesk(hall(HallStage.seating, host: true)),
+  '90-desk-live': () => HallDesk(hall(HallStage.working, host: true)),
+  '91-desk-compare': () => HallDesk(hall(HallStage.scores, host: true)),
+  '92-hall-report': () => HallReportPage(
+    hall(HallStage.scores),
+    report: HallReport(
+      people: 28,
+      chits: 64,
+      used: 19,
+      spoke: 26,
+      score: 67,
+      even: [62, 88, null, 70],
+      kinds: {'idea': 27, 'problem': 17, 'variable': 12, 'opinion': 8},
+    ),
+  ),
   '52-report': () => ReportPage(view(Phase.talk)),
 };
 final hat = Hat(who: 'The monkey', wish: hatWish);
@@ -551,6 +583,63 @@ class _Share extends SharePlatform {
     return const ShareResult('', ShareResultStatus.success);
   }
 }
+
+HallView hall(HallStage stage, {bool host = false, int tables = 4}) {
+  final names = [
+    'The Monkey Treaty',
+    'Cat Embassy',
+    'Banana Bank',
+    'Get a Dog',
+  ];
+  final shown = stage.index >= HallStage.pouring.index;
+  final scores = stage == HallStage.scores;
+  return HallView(
+    id: 1,
+    code: '4827',
+    iHost: host,
+    topic: cat,
+    stage: stage,
+    count: 28,
+    people: [
+      for (var i = 0; i < (host || stage == HallStage.seating ? 28 : 7); i++)
+        HallSeat(playerId: i, nickname: 'Guest $i', person: i % 8 + 1),
+    ],
+    myTable: 1,
+    message: 'Two minutes left. Finish your last box.',
+    tables: [
+      for (var i = 0; i < tables; i++)
+        HallPeek(
+          n: i + 1,
+          people: [for (var k = 0; k < 7; k++) (i + k) % 8 + 1],
+          phase: [Phase.talk, Phase.make, Phase.result, Phase.lobby][i % 4],
+          startedMs: now - 100000,
+          endsMs: now + 200000,
+          silent: i == 0 ? 2 : 0,
+          done: shown || i % 4 == 2,
+          plan: !shown
+              ? null
+              : plan.copyWith(
+                  title: names[i % 4],
+                  score: scores ? 83 - i * 9 : null,
+                  verdict: scores ? verdict : null,
+                  stars: scores ? 2 : 0,
+                ),
+          pours: 9,
+          warmth: scores ? 81 - i * 7 : null,
+          myPour: i == 2 ? 4 : null,
+        ),
+    ],
+  );
+}
+
+final halls = {
+  'h1-seating': hall(HallStage.seating),
+  'h2-working': hall(HallStage.working),
+  'h3-six': hall(HallStage.working, tables: 6),
+  'h4-pouring': hall(HallStage.pouring),
+  'h5-scores': hall(HallStage.scores),
+  'h6-six-scores': hall(HallStage.scores, tables: 6),
+};
 
 final stages = <String, TableView>{
   '9-sides': view(Phase.topic, me: 0, debate: debate()),
@@ -684,6 +773,29 @@ void main() {
         const Size(1280, 720),
         StageLive(PairCode(code: 'K7PM', token: 'x'), () {}),
         [screenProvider('x').overrideWith(() => _Screen('x', e.value, said))],
+      ),
+    );
+  }
+  for (final e in halls.entries) {
+    testWidgets(
+      'hall screen ${e.key}',
+      (t) => shoot(
+        t,
+        e.key,
+        const Size(1280, 720),
+        StageLive(PairCode(code: 'K7PM', token: 'h'), () {}),
+        [screenProvider('h').overrideWith(() => _HallScreen(e.value))],
+      ),
+    );
+  }
+  for (final stage in [HallStage.working, HallStage.scores]) {
+    testWidgets(
+      'the desk on a computer, ${stage.name}',
+      (t) => shoot(
+        t,
+        'w-desk-${stage.name}',
+        const Size(1280, 720),
+        HallDesk(hall(stage, host: true)),
       ),
     );
   }

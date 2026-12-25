@@ -302,7 +302,7 @@ class Page56 extends StatelessWidget {
       final u = unitOf(context);
       final w = box.maxWidth / u, h = box.maxHeight / u;
       final pad = MediaQuery.paddingOf(context);
-      final split = side != null && w >= 56 + 72;
+      final split = side != null && splits(context);
       final body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
@@ -397,6 +397,10 @@ class Page56 extends StatelessWidget {
     },
   );
 }
+
+/// Whether a [Page56] has room to show its side.
+bool splits(BuildContext context) =>
+    MediaQuery.sizeOf(context).width / unitOf(context) >= 56 + 72;
 
 /// How wide the main part is beside a [Page56.side], in a window [w] wide.
 double _wide(double w) => min(w - 56, 100);

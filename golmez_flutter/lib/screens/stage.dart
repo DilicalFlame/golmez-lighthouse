@@ -8,6 +8,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
+import 'hall.dart';
 import 'judge.dart';
 import 'kinds.dart';
 import 'make.dart';
@@ -70,9 +71,134 @@ class StageLive extends ConsumerWidget {
       if (l.gone != null) again();
     });
     final link = ref.watch(screenProvider(pair.token));
+    if (link.hall case final h?) return Ticking((_) => _hall(h));
     final v = link.view;
     if (v == null) return _pairing();
     return Ticking((context) => _show(v, link));
+  }
+
+  /// A hall: people arriving, then little tables, then the plans.
+  Widget _hall(HallView v) {
+    if (v.stage == HallStage.seating) {
+      return Stage180(Sky.dawn, 50, [
+        Sp(31, 38, _Scan(v.code)),
+        Sp(112, 24, SizedBox2(100, Mid(v.topic.text, 15, slab: true))),
+        Sp(
+          112,
+          62,
+          SizedBox2(
+            100,
+            Builder(
+              builder: (context) => Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 2 * context.u,
+                runSpacing: 2 * context.u,
+                children: [
+                  for (final p in v.people)
+                    Face(p.person, v.count > 24 ? 3.4 : 5),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Sp(31, 80, Plate('${v.count} ARE HERE', gold: true, size: 7)),
+      ]);
+    }
+    // Up to four in one row, more in two.
+    List<(double, double, HallPeek)> spots(List<HallPeek> all) {
+      final top = all.length <= 4 ? all.length : (all.length / 2).ceil();
+      return [
+        for (final (i, t) in all.indexed)
+          i < top
+              ? (90 + (i - (top - 1) / 2) * 43, all.length <= 4 ? 54 : 35, t)
+              : (90 + (i - top - (all.length - top - 1) / 2) * 43, 75, t),
+      ];
+    }
+
+    if (v.stage == HallStage.working) {
+      final small = v.tables.length > 4;
+      final r = small ? 9.0 : 14.0;
+      return Stage180(Sky.sunny, 30, [
+        Sp(90, 11, SizedBox2(166, Mid(v.topic.text, 13, slab: true))),
+        for (final (x, y, t) in spots(v.tables)) ...[
+          Sp(
+            x,
+            y,
+            Art(43, 43, (p) {
+              p.table(21.5, 21.5, r);
+              for (final (i, id) in t.people.indexed) {
+                final o = Pen.chair(21.5, 21.5, r * 1.33, i, t.people.length);
+                p.face(id, o.dx, o.dy, r * 0.23);
+              }
+            }),
+          ),
+          Sp(x, y, Tx.al('${t.n}', small ? 16 : 24, color: brand.n800)),
+          Sp(
+            x,
+            y + r * 1.33 + (small ? 5 : 8),
+            Mid(hallWord(t), small ? 7 : 10, slab: true),
+          ),
+          Sp(
+            x,
+            y + r * 1.33 + (small ? 9 : 15),
+            SizedBox2(30, Meter(hallPart(t), h: small ? 2 : 3.6)),
+          ),
+        ],
+        if (v.message case final m? when !small)
+          Sp(90, 24, SizedBox2(150, Mid(m, 9))),
+      ]);
+    }
+    final all = ranked(v), scores = v.stage == HallStage.scores;
+    final small = all.length > 4;
+    return Stage180(Sky.starry, 70, [
+      Sp(90, 50, Art(180, 101, (p) => p.rays(90, 40, 140))),
+      const Sp(90, 11, Shout('WHICH ONE WOULD YOU TRY?', 17, color: c050)),
+      for (final (i, (x, y, t)) in spots(all).indexed)
+        Sp(
+          x,
+          y,
+          SizedBox2(
+            39,
+            Pan(
+              color: scores && i == 0 ? h400 : c050,
+              pad: EdgeInsets.symmetric(horizontal: 3, vertical: small ? 3 : 6),
+              child: Builder(
+                builder: (context) => Column(
+                  spacing: (small ? 1.6 : 4) * context.u,
+                  children: [
+                    Tx.al(
+                      t.plan!.title,
+                      small ? 8 : 10,
+                      align: TextAlign.center,
+                      lines: 2,
+                    ),
+                    Tx('Table ${t.n}', 7, color: context.slate),
+                    for (final (icon, n) in [
+                      (
+                        FontAwesomeIcons.mugHot,
+                        scores ? '${t.warmth ?? '–'}' : '${t.pours} poured',
+                      ),
+                      if (scores)
+                        (
+                          FontAwesomeIcons.solidStar,
+                          '${t.plan!.score ?? '–'}',
+                        ),
+                    ])
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 3 * context.u,
+                        children: [
+                          Ic(icon, small ? 8 : 12, color: h600),
+                          Tx.al(n, scores ? (small ? 11 : 17) : 9),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+    ]);
   }
 
   Widget _pairing() => Stage180(Sky.dawn, 58, [
@@ -125,24 +251,7 @@ class StageLive extends ConsumerWidget {
         Sp(
           31,
           38,
-          Pan(
-            pad: const EdgeInsets.all(5),
-            child: Builder(
-              builder: (context) => Column(
-                spacing: 2 * context.u,
-                children: [
-                  SizedBox.square(
-                    dimension: 38 * context.u,
-                    child: QrImageView(
-                      data: joinLink(v.code),
-                      padding: EdgeInsets.zero,
-                    ),
-                  ),
-                  Tx.al(v.code.split('').join(' '), 15, color: context.c.j800),
-                ],
-              ),
-            ),
-          ),
+          _Scan(v.code),
         ),
         if (v.proposals.isNotEmpty)
           Sp(
@@ -600,6 +709,31 @@ class Sp {
   const Sp(this.x, this.y, this.child);
   final double x, y;
   final Widget child;
+}
+
+/// The code to scan, and to type.
+class _Scan extends StatelessWidget {
+  const _Scan(this.code);
+  final String code;
+  @override
+  Widget build(BuildContext context) => Pan(
+    pad: const EdgeInsets.all(5),
+    child: Builder(
+      builder: (context) => Column(
+        spacing: 2 * context.u,
+        children: [
+          SizedBox.square(
+            dimension: 38 * context.u,
+            child: QrImageView(
+              data: joinLink(code),
+              padding: EdgeInsets.zero,
+            ),
+          ),
+          Tx.al(code.split('').join(' '), 15, color: context.c.j800),
+        ],
+      ),
+    ),
+  );
 }
 
 class SizedBox2 extends StatelessWidget {

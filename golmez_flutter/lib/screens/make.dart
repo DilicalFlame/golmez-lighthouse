@@ -913,7 +913,7 @@ Future<void> titleSheet(BuildContext context, TableView v) {
     (context) => [
       const Mid('Name the plan', F.ti, slab: true),
       const Gap(3),
-      _Edit(
+      LineEdit(
         start: p.text == 'Our plan' ? '' : p.text!,
         max: 60,
         hint: 'The Monkey Treaty',
@@ -924,8 +924,9 @@ Future<void> titleSheet(BuildContext context, TableView v) {
   );
 }
 
-class _Edit extends StatefulWidget {
-  const _Edit({
+class LineEdit extends StatefulWidget {
+  const LineEdit({
+    super.key,
     required this.start,
     required this.save,
     required this.onSave,
@@ -936,10 +937,10 @@ class _Edit extends StatefulWidget {
   final int max;
   final Future<void> Function(String) onSave;
   @override
-  State<_Edit> createState() => _EditState();
+  State<LineEdit> createState() => _LineEditState();
 }
 
-class _EditState extends State<_Edit> {
+class _LineEditState extends State<LineEdit> {
   late final _text = TextEditingController(text: widget.start);
   @override
   void dispose() {
@@ -1026,7 +1027,7 @@ class _AddState extends State<_Add> {
           ),
           const Gap(2),
         ],
-        _Edit(
+        LineEdit(
           start: '',
           save: 'PLACE IT',
           hint: 'Bring his favourite: small ones',
@@ -1053,7 +1054,7 @@ Future<void> pinSheet(BuildContext context, TableView v, double x, double y) =>
       (context) => [
         const Mid('What does this part do?', F.ti, slab: true),
         const Gap(3),
-        _Edit(
+        LineEdit(
           start: '',
           save: 'ADD THE PIN',
           hint: 'Press twice: sends a silent alert',
@@ -1085,7 +1086,7 @@ Future<void> pieceSheet(BuildContext context, TableView v, PlanPiece p) {
       else ...[
         const Mid('Change it', F.ti, slab: true),
         const Gap(3),
-        _Edit(
+        LineEdit(
           start: p.text ?? '',
           save: 'SAVE',
           onSave: (t) => client.plan.put(v.sittingId, p.copyWith(text: t)),

@@ -4,6 +4,7 @@ import 'package:golmez_client/golmez_client.dart';
 import '../client.dart';
 import '../kit/kit.dart';
 import 'arrive.dart';
+import 'hall.dart';
 import 'home.dart';
 import 'kinds.dart';
 import 'make.dart';
@@ -66,13 +67,13 @@ class _KindPageState extends State<KindPage> {
           on: kind == _kind,
           onTap: () => setState(() => _kind = kind),
         ),
-      const Opacity(
-        opacity: 0.6,
-        child: R(
+      Builder(
+        builder: (context) => R(
           'Hall of Tables',
           icon: FontAwesomeIcons.tableCellsLarge,
-          sub: 'Many tables, one topic',
-          right: 'Later',
+          sub: 'For a class or a team, up to 45',
+          rightWidget: chevron,
+          onTap: () => go(context, NewHallPage(topic: widget.topic)),
         ),
       ),
     ],

@@ -7,6 +7,7 @@ import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import 'account.dart';
+import 'hall.dart';
 import 'home.dart';
 import 'new_table.dart';
 
@@ -254,6 +255,11 @@ class _JoinPageState extends ConsumerState<JoinPage> {
       final peek = await client.sitting.peek(_code);
       if (peek.full) {
         setState(() => _full = true);
+        return;
+      }
+      if (peek.hallId case final hall?) {
+        await client.hall.join(hall);
+        if (mounted) hallAt(context, hall);
         return;
       }
       await client.sitting.join(_code);
