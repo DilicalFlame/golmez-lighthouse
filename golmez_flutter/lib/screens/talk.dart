@@ -7,6 +7,7 @@ import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import '../table/mic.dart';
+import 'kinds.dart';
 import 'table_page.dart';
 
 /// Around the table: ask, speak, pour, answer.
@@ -70,6 +71,7 @@ class _Listening extends StatelessWidget {
     final recent = v.chits.length > 4
         ? v.chits.sublist(v.chits.length - 4)
         : v.chits;
+    final small = waiting || v.rules.kind == TableKind.silent;
     const spots = [
       (-4.0, -4.0, 12.0),
       (5.0, -2.0, -10.0),
@@ -82,9 +84,9 @@ class _Listening extends StatelessWidget {
       head: talkClock(v),
       children: [
         Scene(
-          waiting ? 38 : 50,
+          small ? 38 : 50,
           draw: (p) {
-            final y = waiting ? 19.0 : 25.0, r = waiting ? 10.0 : 13.5;
+            final y = small ? 19.0 : 25.0, r = small ? 10.0 : 13.5;
             p.table(28, y, r);
             for (final (i, _) in recent.indexed) {
               final (dx, dy, a) = spots[i];
@@ -99,10 +101,10 @@ class _Listening extends StatelessWidget {
           },
           children: around(
             28,
-            waiting ? 19 : 25,
-            waiting ? 14.4 : 19.4,
+            small ? 19 : 25,
+            small ? 14.4 : 19.4,
             v.seats,
-            waiting ? 3.6 : 4.3,
+            small ? 3.6 : 4.3,
             talking: speaking ? v.turn!.playerId : null,
           ),
         ),
@@ -114,7 +116,7 @@ class _Listening extends StatelessWidget {
               child: Tx(
                 caption == null || caption!.isEmpty
                     ? '${v.nameOf(v.turn!.playerId)} is speaking. Listen for one thing to build on.'
-                    : _tail(caption!, 130),
+                    : tailOf(caption!, 130),
                 F.bd,
               ),
             ),
@@ -131,6 +133,14 @@ class _Listening extends StatelessWidget {
             F.md,
             slab: true,
           ),
+        if (v.myHat case final hat?) ...[
+          const Gap(2),
+          Note(
+            'You are ${hat.who[0].toLowerCase()}${hat.who.substring(1)}. '
+            '${hat.wish}',
+            icon: FontAwesomeIcons.hatWizard,
+          ),
+        ],
         if (waiting) ...[
           const Sc('The line', right: 'fewest turns first'),
           for (final (i, p) in v.line.take(3).indexed)
@@ -164,7 +174,10 @@ class _Listening extends StatelessWidget {
       foot: [
         if (waiting)
           Btn.bone('STEP OUT OF THE LINE', () => client.talk.stepOut(id))
-        else ...[
+        else if (v.rules.kind == TableKind.silent) ...[
+          SilentLine(v),
+          if (offered) Quiet('Not now', () => client.talk.stepOut(id)),
+        ] else ...[
           Btn(
             offered ? 'YES, MY TURN' : 'I WANT TO SPEAK',
             () => client.talk.askToSpeak(id, null, null),
@@ -182,7 +195,7 @@ class _Listening extends StatelessWidget {
   }
 }
 
-String _tail(String s, int n) {
+String tailOf(String s, int n) {
   if (s.length <= n) return s;
   final cut = s.substring(s.length - n);
   return '…${cut.substring(cut.indexOf(' ') + 1)}';
@@ -280,13 +293,14 @@ class _BuildPageState extends State<BuildPage> {
         R(name, icon: icon, on: i == _at, onTap: () => setState(() => _at = i)),
     ],
     foot: [
-      Builder(
-        builder: (context) => Btn('JOIN THE LINE', () async {
-          await client.talk.askToSpeak(widget.v.sittingId, widget.c.id, null);
-          if (context.mounted) shut(context);
-        }),
-      ),
-      if (widget.v.rules.allowTyped)
+      if (widget.v.rules.kind != TableKind.silent)
+        Builder(
+          builder: (context) => Btn('JOIN THE LINE', () async {
+            await client.talk.askToSpeak(widget.v.sittingId, widget.c.id, null);
+            if (context.mounted) shut(context);
+          }),
+        ),
+      if (widget.v.rules.allowTyped || widget.v.rules.kind == TableKind.silent)
         Builder(
           builder: (context) => Btn.bone('Type it', () async {
             await typeSheet(context, widget.v, on: widget.c);
@@ -385,9 +399,22 @@ Future<void> totaSheet(BuildContext context, TableView v) => sheet(
 // ------------------------------------------------------------------ my turn
 
 class SpeakingPage extends StatefulWidget {
-  const SpeakingPage(this.v, this.caption, {super.key});
+  const SpeakingPage(
+    this.v,
+    this.caption, {
+    super.key,
+    this.clock,
+    this.extra = const [],
+    this.typed = false,
+  });
   final TableView v;
   final String? caption;
+
+  /// A debate has its own clock, shows the rival's last words and lets a
+  /// speaker without a microphone write.
+  final Widget? clock;
+  final List<Widget> extra;
+  final bool typed;
   @override
   State<SpeakingPage> createState() => _SpeakingPageState();
 }
@@ -455,6 +482,14 @@ class _SpeakingPageState extends State<SpeakingPage> {
         foot: [done],
       );
     }
+    final foot = [
+      done,
+      if (widget.typed)
+        Builder(
+          builder: (context) =>
+              Quiet('I would rather type', () => typeSheet(context, v)),
+        ),
+    ];
     final on = v.chit(v.turn!.buildOnId);
     return Page56(
       sky: Sky.sunny,
@@ -462,7 +497,7 @@ class _SpeakingPageState extends State<SpeakingPage> {
       back: (p) => p
         ..light(28, 16, 6)
         ..rays(28, 48, 50),
-      head: talkClock(v),
+      head: widget.clock ?? talkClock(v),
       children: [
         const Gap(8),
         Center(
@@ -501,15 +536,16 @@ class _SpeakingPageState extends State<SpeakingPage> {
         else if (widget.caption?.isNotEmpty ?? false)
           Pan(
             pad: const EdgeInsets.all(3),
-            child: Tx(_tail(widget.caption!, 110), F.bd),
+            child: Tx(tailOf(widget.caption!, 110), F.bd),
           )
         else
           const Note(
             'Speak now. Your words appear here.',
             icon: FontAwesomeIcons.microphone,
           ),
+        ...widget.extra,
       ],
-      foot: [done],
+      foot: foot,
     );
   }
 }
@@ -561,7 +597,7 @@ class _NamePageState extends State<NamePage> {
             final w = widget.caption!.trim();
             _text.text = w.length > 80 ? w.substring(0, 80) : w;
           },
-          child: Tx('“${_tail(widget.caption!, 200)}”', F.sm, w: 700),
+          child: Tx('“${tailOf(widget.caption!, 200)}”', F.sm, w: 700),
         ),
       ],
       const Gap(2),
@@ -632,7 +668,7 @@ class _PourPageState extends State<PourPage> {
           child: Chit(
             words == null || words.isEmpty
                 ? 'What $who just said'
-                : _tail(words, 110),
+                : tailOf(words, 110),
           ),
         ),
         const Gap(4),

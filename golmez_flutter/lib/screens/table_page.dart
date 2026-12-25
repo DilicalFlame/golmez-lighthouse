@@ -8,6 +8,7 @@ import '../kit/kit.dart';
 import '../table/link.dart';
 import 'arrive.dart';
 import 'judge.dart';
+import 'kinds.dart';
 import 'make.dart';
 import 'talk.dart';
 import 'topics.dart';
@@ -60,8 +61,11 @@ class TablePage extends ConsumerWidget {
 
   Widget _phase(TableView v, Link link) => switch (v.phase) {
     Phase.lobby => LobbyPage(v),
+    Phase.topic when v.debate != null => DebateSidesPage(v),
+    Phase.topic when v.fix != null => FixPage(v),
     Phase.topic => _TopicLands(v),
     Phase.think => ThinkPage(v),
+    Phase.talk when v.debate != null => DebateTalkPage(v, link.caption),
     Phase.talk => TalkPage(v, link.caption),
     Phase.pick => PickPage(v),
     Phase.shape => ShapePage(v),
@@ -69,6 +73,7 @@ class TablePage extends ConsumerWidget {
     Phase.seal => SealPage(v),
     Phase.judging => JudgingPage(v),
     Phase.ownPour => OwnPourPage(v),
+    Phase.result when v.debate != null => DebateResultPage(v),
     Phase.result => ResultPages(v, key: ValueKey(v.round)),
     Phase.closed => const _Closed(),
   };
@@ -180,7 +185,9 @@ Future<void> stopSheet(BuildContext context, TableView v) {
           sub: 'Host only',
           onTap: () => then(client.sitting.pause(id)),
         ),
-      if (v.iHost && (v.phase == Phase.talk || v.phase == Phase.make))
+      if (v.iHost &&
+          v.debate == null &&
+          (v.phase == Phase.talk || v.phase == Phase.make))
         R(
           'One more minute',
           icon: FontAwesomeIcons.clock,
@@ -296,6 +303,13 @@ class LobbyPage extends StatelessWidget {
   const LobbyPage(this.v, {super.key});
   final TableView v;
 
+  Future<void> _suggest(BuildContext context) => go(
+    context,
+    v.rules.kind == TableKind.debate
+        ? DebateTopicsPage(sittingId: v.sittingId)
+        : TopicsPage(v.sittingId),
+  );
+
   @override
   Widget build(BuildContext context) {
     final here = v.seats.where((s) => s.online).length;
@@ -350,8 +364,12 @@ class LobbyPage extends StatelessWidget {
             right: many ? 'Most hands win' : null,
           ),
         for (final t in v.proposals) _Proposal(v, t),
-        if (v.proposals.isNotEmpty && v.proposals.length < 3)
-          Quiet('Suggest another', () => go(context, TopicsPage(v.sittingId))),
+        if (v.proposals.isNotEmpty && v.proposals.length < 3 && v.fix == null)
+          Quiet('Suggest another', () => _suggest(context)),
+        if (_kindNotes[v.rules.kind] case (final icon, final words)) ...[
+          const Gap(1),
+          Note(words, icon: icon),
+        ],
         const Gap(1),
         if (v.iHost)
           Builder(
@@ -363,18 +381,19 @@ class LobbyPage extends StatelessWidget {
                   rightWidget: chevron,
                   onTap: () => go(context, PairPage(v.sittingId)),
                 ),
-                Toggle(
-                  'AI seat: Tota',
-                  'Speaks only when asked',
-                  FontAwesomeIcons.robot,
-                  v.rules.tota,
-                  () => v.rules.tota
-                      ? client.sitting.rules(
-                          v.sittingId,
-                          v.rules.copyWith(tota: false),
-                        )
-                      : go(context, TotaPage(v)),
-                ),
+                if (v.rules.kind != TableKind.debate)
+                  Toggle(
+                    'AI seat: Tota',
+                    'Speaks only when asked',
+                    FontAwesomeIcons.robot,
+                    v.rules.tota,
+                    () => v.rules.tota
+                        ? client.sitting.rules(
+                            v.sittingId,
+                            v.rules.copyWith(tota: false),
+                          )
+                        : go(context, TotaPage(v)),
+                  ),
               ],
             ),
           ),
@@ -383,8 +402,10 @@ class LobbyPage extends StatelessWidget {
         if (v.proposals.isEmpty)
           Btn(
             v.iHost ? 'CHOOSE A TOPIC' : 'SUGGEST A TOPIC',
-            () => go(context, TopicsPage(v.sittingId)),
+            () => _suggest(context),
           )
+        else if (v.iHost && v.rules.kind == TableKind.hat && here == 2)
+          const Btn('ONE MORE FOR A HAT TABLE', null)
         else if (v.iHost)
           Btn(
             here < 2 ? 'WAITING FOR A FRIEND' : 'START WITH $here',
@@ -396,6 +417,25 @@ class LobbyPage extends StatelessWidget {
     );
   }
 }
+
+const _kindNotes = {
+  TableKind.debate: (
+    FontAwesomeIcons.bolt,
+    'Sprint Debate: two people take sides, the rest pour.',
+  ),
+  TableKind.hat: (
+    FontAwesomeIcons.hatWizard,
+    'Hat Table: everyone plays someone and has a secret wish.',
+  ),
+  TableKind.fixer: (
+    FontAwesomeIcons.wrench,
+    'Fixer Table: you start from a plan that scored badly.',
+  ),
+  TableKind.silent: (
+    FontAwesomeIcons.microphoneSlash,
+    'Silent Table: nobody speaks, everyone types.',
+  ),
+};
 
 class _Proposal extends StatelessWidget {
   const _Proposal(this.v, this.t);
@@ -795,6 +835,7 @@ class ThinkPage extends StatefulWidget {
 class _ThinkPageState extends State<ThinkPage> {
   final _text = TextEditingController();
   ChitKind _kind = ChitKind.idea;
+  bool _hatOn = false;
 
   @override
   void dispose() {
@@ -805,6 +846,9 @@ class _ThinkPageState extends State<ThinkPage> {
   @override
   Widget build(BuildContext context) {
     final v = widget.v;
+    if (v.myHat != null && !_hatOn) {
+      return HatPage(v, () => setState(() => _hatOn = true));
+    }
     final left = v.secondsLeft(v.endsMs);
     final head = Clock(
       'THINK ALONE',

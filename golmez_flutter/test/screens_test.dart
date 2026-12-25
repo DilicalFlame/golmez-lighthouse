@@ -12,6 +12,7 @@ import 'package:golmez/screens/arrive.dart';
 import 'package:golmez/screens/decks.dart';
 import 'package:golmez/screens/home.dart';
 import 'package:golmez/screens/judge.dart';
+import 'package:golmez/screens/kinds.dart';
 import 'package:golmez/screens/landing.dart';
 import 'package:golmez/screens/make.dart';
 import 'package:golmez/screens/new_table.dart';
@@ -151,12 +152,23 @@ TableView view(
   PlanShape shape = PlanShape.flowchart,
   List<PlanPiece>? plan,
   double left = 0.7,
+  TableKind kind = TableKind.round,
+  Debate? debate,
+  bool poured = false,
+  Fix? fix,
+  Hat? hat,
 }) => TableView(
   sittingId: 1,
   code: '4827',
   seq: 1,
   round: 1,
-  rules: Rules(tota: true),
+  rules: Rules(tota: true, kind: kind),
+  debate: debate,
+  debatePoured: poured,
+  fix: fix,
+  cracks: fix == null ? {} : {'2': 3, '3': 1},
+  myCracks: fix == null ? [] : [2],
+  myHat: hat,
   meId: me == 0 ? null : me,
   hostId: 1,
   seats: [
@@ -429,9 +441,88 @@ final phones = <String, Widget Function()>{
   '49-style': () => const ThinkStylePage(),
   '50-voice': () => const VoicePage(),
   '51-privacy': () => const PrivacyPage(),
+  '60-kinds': () => const KindPage(),
+  '61-broken': () => const BrokenPage(),
+  '62-hat': () => ThinkPage(view(Phase.think, hat: hat)),
+  '63-hat-talk': () => TalkPage(view(Phase.talk, hat: hat), null),
+  '64-fix': () => FixPage(view(Phase.topic, fix: fix)),
+  '65-silent': () => TalkPage(view(Phase.talk, kind: TableKind.silent), null),
+  '66-sides': () => DebateSidesPage(view(Phase.topic, debate: debate(b: null))),
+  '67-sides-plain': () => DebateSidesPage(
+    view(
+      Phase.topic,
+      debate: debate(a: 'For', bs: 'Against'),
+    ),
+  ),
+  '68-debate-mine': () => DebateTalkPage(
+    view(
+      Phase.talk,
+      me: 2,
+      step: TalkStep.speaking,
+      turn: Turn(id: 9, playerId: 2, startedMs: now),
+      debate: debate(),
+    ),
+    null,
+  ),
+  '69-debate-listen': () => DebateTalkPage(
+    view(
+      Phase.talk,
+      step: TalkStep.speaking,
+      turn: Turn(id: 9, playerId: 2, startedMs: now),
+      debate: debate(),
+    ),
+    said,
+  ),
+  '70-debate-pour': () => DebateTalkPage(
+    view(Phase.talk, step: TalkStep.pouring, debate: debate()),
+    null,
+  ),
+  '71-debate-poured': () => DebateTalkPage(
+    view(Phase.talk, step: TalkStep.pouring, debate: debate(), poured: true),
+    null,
+  ),
+  '72-debate-end': () => DebateResultPage(
+    view(Phase.result, debate: debate(over: true)),
+  ),
   '52-report': () => ReportPage(view(Phase.talk)),
 };
+final hat = Hat(who: 'The monkey', wish: hatWish);
+const hatWish =
+    'You will share anything with a person who respects you, and nothing with one who does not.';
+final fix = Fix(
+  title: 'No phones, ever',
+  shape: PlanShape.flowchart,
+  pieces: pieces,
+  score: 31,
+  why: 'What does the child do when the phone is gone?',
+);
+Debate debate({
+  String a = 'Love marriage',
+  String bs = 'Arranged',
+  int? b = 3,
+  bool over = false,
+}) => Debate(
+  aId: 2,
+  bId: b,
+  sideA: a,
+  sideB: bs,
+  words: ['Let me choose one person.', 'Families choose with a cooler head.'],
+  tableA: over ? 68 : null,
+  tableB: over ? 61 : null,
+  owlA: over ? 74 : null,
+  owlB: over ? 70 : null,
+  line: over ? 'A cool head, but whose wedding is it?' : null,
+);
 final stages = <String, TableView>{
+  '9-sides': view(Phase.topic, me: 0, debate: debate()),
+  '10-debate': view(
+    Phase.talk,
+    me: 0,
+    step: TalkStep.speaking,
+    turn: Turn(id: 9, playerId: 2, startedMs: now),
+    debate: debate(),
+  ),
+  '11-debate-end': view(Phase.result, me: 0, debate: debate(over: true)),
   '1-lobby': view(Phase.lobby, me: 0),
   '2-topic': view(Phase.topic, me: 0),
   '3-talk': view(

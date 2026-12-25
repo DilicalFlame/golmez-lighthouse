@@ -9,7 +9,9 @@ import '../client.dart';
 import '../kit/kit.dart';
 import '../table/link.dart';
 import 'judge.dart';
+import 'kinds.dart';
 import 'make.dart';
+import 'talk.dart';
 import 'table_page.dart';
 
 /// The big screen, 180 by 101.25 millimetres of the design book. It has no
@@ -112,6 +114,10 @@ class StageLive extends ConsumerWidget {
       return const Stage180(Sky.gloomy, 58, [
         Sp(90, 40, Shout('PAUSED', 40, color: c050)),
       ]);
+    }
+    if (v.debate != null && v.phase.index < Phase.judging.index ||
+        v.debate != null && v.phase == Phase.result) {
+      return _debate(v, link, clock);
     }
     return switch (v.phase) {
       Phase.lobby => Stage180(Sky.dawn, 50, [
@@ -230,6 +236,70 @@ class StageLive extends ConsumerWidget {
         Sp(90, 40, Shout('GOOD NIGHT', 34, color: c050)),
       ]),
     };
+  }
+
+  /// Two people, one table between them. The numbers come at the very end.
+  Widget _debate(TableView v, Link link, String clock) {
+    final d = v.debate!, over = v.phase == Phase.result;
+    final n = d.words.length, talking = v.step == TalkStep.speaking;
+    final said = talking && (link.caption?.isNotEmpty ?? false)
+        ? link.caption!
+        : d.words.lastOrNull ?? '';
+    int face(int? id) => v.seat(id)?.person ?? 1;
+    return Stage180(over ? Sky.starry : Sky.sunny, 50, [
+      Sp(
+        90,
+        50,
+        Art(180, 101, (p) {
+          final a = !talking || n.isEven, b = !talking || n.isOdd;
+          p
+            ..rays(over ? 90 : (a ? 40 : 142), 50, 200)
+            ..sideTable(91, 72, 22)
+            ..guy(face(d.aId), 40, 80, a ? 15 : 10, talk: talking && a)
+            ..guy(face(d.bId), 142, 80, b ? 15 : 10, talk: talking && b);
+        }),
+      ),
+      Sp(
+        40,
+        88,
+        Plate(
+          '${v.sideName(d.aId)}: ${d.sideA}'.toUpperCase(),
+          gold: true,
+          size: 9,
+        ),
+      ),
+      Sp(
+        142,
+        88,
+        Plate('${v.sideName(d.bId)}: ${d.sideB}'.toUpperCase(), size: 9),
+      ),
+      if (over) ...[
+        Sp(91, 12, Shout(debateWinner(v), 20)),
+        Sp(91, 46, SizedBox2(50, DebateScores(v, big: 1.4))),
+      ] else ...[
+        if (v.phase == Phase.topic)
+          Sp(91, 26, SizedBox2(76, Mid(v.topic!.text, 18, slab: true)))
+        else if (v.step == TalkStep.pouring)
+          Sp(
+            91,
+            30,
+            Mid('${v.pourCount} of ${v.pourNeed}\nhave poured', 18, slab: true),
+          )
+        else if (said.isNotEmpty)
+          Sp(
+            91,
+            34,
+            SizedBox2(
+              62,
+              Pan(
+                pad: const EdgeInsets.all(4),
+                child: Tx(tailOf(said, 120), 9.4),
+              ),
+            ),
+          ),
+        Sp(166, 13, Mid(clock, 26, slab: true)),
+      ],
+    ]);
   }
 
   Widget _talk(TableView v, Link link, String clock) {

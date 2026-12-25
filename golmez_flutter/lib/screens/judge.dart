@@ -6,6 +6,7 @@ import '../kit/kit.dart';
 import '../table/link.dart';
 import 'make.dart';
 import 'plans.dart';
+import 'talk.dart';
 
 /// Vakil Ullu climbs the stairs, then reads.
 class JudgingPage extends StatelessWidget {
@@ -30,7 +31,12 @@ class JudgingPage extends StatelessWidget {
         ],
       );
     }
-    final boxes = numbered(v.pieces);
+    final boxes = v.debate == null
+        ? [for (final p in numbered(v.pieces)) p.text ?? '']
+        : [
+            for (final w in v.debate!.words)
+              if (w.isNotEmpty) tailOf(w, 60),
+          ];
     const thoughts = [
       'Hmm. Let me put on my glasses.',
       'Who does this step?',
@@ -49,9 +55,7 @@ class JudgingPage extends StatelessWidget {
         const Gap(64),
         Center(
           child: Chit(
-            boxes.isEmpty
-                ? 'An empty page'
-                : boxes[i % boxes.length].text ?? '',
+            boxes.isEmpty ? 'An empty page' : boxes[i % boxes.length],
             w: 38,
             h: 16,
             turn: 0,
@@ -324,6 +328,15 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
       ),
       const Gap(2),
       Mid(starWords(x.stars), F.md, slab: true),
+      if (v.fix?.score case final old?) ...[
+        const Gap(1),
+        Mid(
+          x.score > old
+              ? 'It was $old. You lifted it by ${x.score - old}.'
+              : 'It was $old. This one is hard to mend.',
+          F.sm,
+        ),
+      ],
       if (!v.agreedByAll) ...[
         const Gap(1),
         const Mid('Not everyone agreed, and the owl was told.', F.sm, w: 700),
@@ -471,7 +484,10 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
         R(
           '${i + 1}. ${v.nameOf(p.playerId)}',
           face: v.seat(p.playerId)?.person ?? 1,
-          sub: p.title,
+          sub: [
+            p.title,
+            if (v.seat(p.playerId)?.hat case final h?) 'played ${h.who}',
+          ].join(', '),
           right: '${p.total}',
           on: p.playerId == v.meId,
         ),
@@ -508,15 +524,23 @@ class _ResultPagesState extends ConsumerState<ResultPages> {
         Btn('NEW TOPIC, SAME TABLE', () => client.sitting.again(v.sittingId))
       else
         Btn('${v.nameOf(v.hostId).toUpperCase()} CAN START ANOTHER', null),
-      Btn.bone('GOOD NIGHT', () async {
-        // Leaving takes this page away, so everything it needs is held first.
-        final nav = Navigator.of(context);
-        final all = ProviderScope.containerOf(context, listen: false);
-        await client.sitting.leave(v.sittingId);
-        all.read(playerProvider.notifier).refresh().ignore(); // new stars
-        all.invalidate(plansProvider);
-        nav.popUntil((r) => r.isFirst);
-      }),
+      GoodNight(v.sittingId),
     ],
   );
+}
+
+/// Leaves for the evening and goes home with the new stars.
+class GoodNight extends StatelessWidget {
+  const GoodNight(this.sittingId, {super.key});
+  final int sittingId;
+  @override
+  Widget build(BuildContext context) => Btn.bone('GOOD NIGHT', () async {
+    // Leaving takes this page away, so everything it needs is held first.
+    final nav = Navigator.of(context);
+    final all = ProviderScope.containerOf(context, listen: false);
+    await client.sitting.leave(sittingId);
+    all.read(playerProvider.notifier).refresh().ignore(); // new stars
+    all.invalidate(plansProvider);
+    nav.popUntil((r) => r.isFirst);
+  });
 }

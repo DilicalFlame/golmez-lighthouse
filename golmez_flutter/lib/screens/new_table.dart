@@ -1,49 +1,141 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:golmez_client/golmez_client.dart';
 
 import '../client.dart';
 import '../kit/kit.dart';
 import 'arrive.dart';
 import 'home.dart';
+import 'kinds.dart';
+import 'make.dart';
+import 'plans.dart';
 import 'topics.dart';
 
-/// Kinds of sitting. Only the Round Table is open so far.
-class KindPage extends StatelessWidget {
+/// Kinds of sitting. Each one changes a single rule of the Round Table.
+class KindPage extends StatefulWidget {
   const KindPage({super.key, this.topic});
   final TopicCard? topic;
+  @override
+  State<KindPage> createState() => _KindPageState();
+}
+
+class _KindPageState extends State<KindPage> {
+  TableKind _kind = TableKind.round;
+  static const _all = [
+    (
+      TableKind.round,
+      FontAwesomeIcons.circleDot,
+      'Round Table',
+      'Talk, rate, make a plan',
+    ),
+    (
+      TableKind.debate,
+      FontAwesomeIcons.bolt,
+      'Sprint Debate',
+      'Two sides, two minutes',
+    ),
+    (
+      TableKind.hat,
+      FontAwesomeIcons.hatWizard,
+      'Hat Table',
+      'Everyone plays someone. Three or more',
+    ),
+    (
+      TableKind.fixer,
+      FontAwesomeIcons.wrench,
+      'Fixer Table',
+      'Repair a broken plan',
+    ),
+    (
+      TableKind.silent,
+      FontAwesomeIcons.microphoneSlash,
+      'Silent Table',
+      'Type only',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) => Page56(
     sky: Sky.dawn,
     head: const Bar('NEW TABLE'),
     children: [
-      const R(
-        'Round Table',
-        icon: FontAwesomeIcons.circleDot,
-        sub: 'Talk, rate, make a plan',
-        on: true,
-      ),
-      for (final (icon, name, what) in const [
-        (FontAwesomeIcons.bolt, 'Sprint Debate', 'Two sides, two minutes'),
-        (
-          FontAwesomeIcons.tableCellsLarge,
+      for (final (kind, icon, name, what) in _all)
+        R(
+          name,
+          icon: icon,
+          sub: what,
+          on: kind == _kind,
+          onTap: () => setState(() => _kind = kind),
+        ),
+      const Opacity(
+        opacity: 0.6,
+        child: R(
           'Hall of Tables',
-          'Many tables, one topic',
+          icon: FontAwesomeIcons.tableCellsLarge,
+          sub: 'Many tables, one topic',
+          right: 'Later',
         ),
-        (FontAwesomeIcons.hatWizard, 'Hat Table', 'Everyone plays someone'),
-        (FontAwesomeIcons.wrench, 'Fixer Table', 'Repair a broken plan'),
-        (FontAwesomeIcons.microphoneSlash, 'Silent Table', 'Type only'),
-      ])
-        Opacity(
-          opacity: 0.6,
-          child: R(name, icon: icon, sub: what, right: 'Later'),
-        ),
+      ),
     ],
-    foot: [Btn('NEXT', () => go(context, PacePage(topic: topic)))],
+    foot: [
+      Btn(
+        'NEXT',
+        () => go(context, switch (_kind) {
+          TableKind.debate => const DebateTopicsPage(),
+          TableKind.fixer => const BrokenPage(),
+          _ => PacePage(topic: widget.topic, kind: _kind),
+        }),
+      ),
+    ],
   );
 }
 
+/// Which plan shall we mend? The weakest of ours come first.
+class BrokenPage extends ConsumerWidget {
+  const BrokenPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mine = [
+      for (final p in ref.watch(plansProvider).value ?? const <Plan>[])
+        if (p.score != null && p.score! < 85 && p.pieces.length > 1) p,
+    ]..sort((a, b) => a.score! - b.score!);
+    return Page56(
+      sky: Sky.sunset,
+      head: const Bar('MEND WHICH PLAN?'),
+      children: [
+        R(
+          'No phones, ever',
+          icon: FontAwesomeIcons.wrench,
+          sub: 'A broken one from us',
+          right: '31',
+          onTap: () => go(context, const PacePage(kind: TableKind.fixer)),
+        ),
+        if (mine.isNotEmpty) const Sc('From your shelf'),
+        for (final p in mine.take(12))
+          R(
+            p.title,
+            icon: shapes[p.shape]!.$1,
+            sub: p.topic.text,
+            right: '${p.score}',
+            onTap: () =>
+                go(context, PacePage(kind: TableKind.fixer, planId: p.id)),
+          ),
+      ],
+    );
+  }
+}
+
 class PacePage extends StatefulWidget {
-  const PacePage({super.key, this.topic});
+  const PacePage({
+    super.key,
+    this.topic,
+    this.kind = TableKind.round,
+    this.planId,
+  });
   final TopicCard? topic;
+  final TableKind kind;
+
+  /// The plan a Fixer Table mends. Null is the one we keep for that.
+  final int? planId;
   @override
   State<PacePage> createState() => _PacePageState();
 }
@@ -105,14 +197,37 @@ class _PacePageState extends State<PacePage> {
       const Mid('think, talk, make, judge', F.cap),
     ],
     foot: [
-      Btn('NEXT', () => go(context, RulesPage(_pace, topic: widget.topic))),
+      if (widget.kind == TableKind.fixer)
+        Btn('OPEN THE TABLE', () async {
+          final id = widget.planId;
+          final t = id == null
+              ? await client.sitting.open(
+                  Rules(pace: _pace, kind: TableKind.fixer),
+                )
+              : await client.plan.remake(id, _pace);
+          if (context.mounted) sitAt(context, t.sittingId);
+        })
+      else
+        Btn(
+          'NEXT',
+          () => go(
+            context,
+            RulesPage(_pace, topic: widget.topic, kind: widget.kind),
+          ),
+        ),
     ],
   );
 }
 
 class RulesPage extends StatefulWidget {
-  const RulesPage(this.pace, {super.key, this.topic});
+  const RulesPage(
+    this.pace, {
+    super.key,
+    this.topic,
+    this.kind = TableKind.round,
+  });
   final Pace pace;
+  final TableKind kind;
   final TopicCard? topic;
   @override
   State<RulesPage> createState() => _RulesPageState();
@@ -132,31 +247,34 @@ class _RulesPageState extends State<RulesPage> {
     sky: Sky.dawn,
     head: const Bar('HOUSE RULES'),
     children: [
-      const Sc('Longest turn'),
-      Seg(
-        {
-          if (widget.pace == Pace.demo) 12: '12 s',
-          20: '20 s',
-          45: '45 s',
-          if (widget.pace != Pace.demo) 90: '90 s',
-        },
-        _turn,
-        (v) => setState(() => _turn = v),
-      ),
-      const Gap(3),
+      if (widget.kind != TableKind.silent) ...[
+        const Sc('Longest turn'),
+        Seg(
+          {
+            if (widget.pace == Pace.demo) 12: '12 s',
+            20: '20 s',
+            45: '45 s',
+            if (widget.pace != Pace.demo) 90: '90 s',
+          },
+          _turn,
+          (v) => setState(() => _turn = v),
+        ),
+        const Gap(3),
+      ],
       const R(
         'Who rated what is hidden',
         icon: FontAwesomeIcons.eyeSlash,
         sub: 'Always. Even from the host.',
         right: 'On',
       ),
-      Toggle(
-        'Allow typed turns',
-        'Same time, same points',
-        FontAwesomeIcons.keyboard,
-        _typed,
-        () => setState(() => _typed = !_typed),
-      ),
+      if (widget.kind != TableKind.silent)
+        Toggle(
+          'Allow typed turns',
+          'Same time, same points',
+          FontAwesomeIcons.keyboard,
+          _typed,
+          () => setState(() => _typed = !_typed),
+        ),
       Toggle(
         'AI seat: Tota',
         'Speaks only when asked',
@@ -179,6 +297,7 @@ class _RulesPageState extends State<RulesPage> {
               turnSeconds: _turn,
               allowTyped: _typed,
               tota: _tota,
+              kind: widget.kind,
             ),
           );
           if (widget.topic case final topic?) {
