@@ -137,8 +137,8 @@ class _CardPageState extends State<CardPage> {
                 const Gap(1),
                 Mid(
                   widget.score == null
-                      ? 'golmez.app'
-                      : 'The owl gave it ${widget.score}. golmez.app',
+                      ? site
+                      : 'The owl gave it ${widget.score}. $site',
                   F.tiny,
                   w: 700,
                 ),

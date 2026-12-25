@@ -1568,9 +1568,9 @@ void main() {
     expect(t.takeException(), isNull);
   });
   test('the scanner takes our codes and nothing else', () {
-    expect(codeIn('https://golmez.app/#/t/4827'), '4827');
+    expect(codeIn('https://golmez.serverpod.space/#/t/4827'), '4827');
     expect(codeIn(' 4827 '), '4827');
-    expect(codeIn('https://golmez.app/#/p/4827'), isNull);
+    expect(codeIn('https://golmez.serverpod.space/#/p/4827'), isNull);
     expect(codeIn('48271'), isNull);
     expect(codeIn(null), isNull);
   });

@@ -94,7 +94,7 @@ class _GateState extends ConsumerState<Gate> {
     }
     if (!me.hasValue) return const Splash();
     if (me.value == null) {
-      // A wide browser window is somebody looking at golmez.app.
+      // A wide browser window is somebody looking at the website.
       final size = MediaQuery.sizeOf(context);
       return kIsWeb && size.width >= 800 && size.width > size.height
           ? LandingPage(code: widget.code)

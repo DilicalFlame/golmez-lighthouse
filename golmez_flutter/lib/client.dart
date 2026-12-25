@@ -23,11 +23,14 @@ Future<String> serverUrl() async {
 /// "localhost" means nothing to a phone that scans a code.
 String? door;
 
+/// Where the game lives online.
+const site = 'golmez.serverpod.space';
+
 /// The link that puts somebody at a table.
 String joinLink(String code) {
   final base = Uri.base;
   final at = !base.scheme.startsWith('http')
-      ? 'https://golmez.app'
+      ? 'https://$site'
       : door != null && _me.contains(base.host)
       ? base.replace(host: door!).origin
       : base.origin;

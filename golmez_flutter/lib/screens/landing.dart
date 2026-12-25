@@ -3,13 +3,14 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:golmez_client/golmez_client.dart';
 
+import '../client.dart';
 import '../kit/kit.dart';
 import 'arrive.dart';
 import 'new_table.dart';
 import 'plans.dart';
 import 'stage.dart';
 
-/// golmez.app in a wide browser: the game itself, a code box, and below it how
+/// The website in a wide browser: the game itself, a code box, and below it how
 /// a sitting works, sample plans, colleges and privacy.
 class LandingPage extends StatefulWidget {
   const LandingPage({super.key, this.code});
@@ -342,7 +343,7 @@ class _LandingPageState extends State<LandingPage> {
 }
 
 /// The address this page was opened from.
-String _site() => Uri.base.host.isEmpty ? 'golmez.app' : Uri.base.authority;
+String _site() => Uri.base.host.isEmpty ? site : Uri.base.authority;
 
 const _steps = [
   (

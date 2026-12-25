@@ -11,7 +11,7 @@ Public site & Everyone & Explains the game, joins a table, shows public plans & 
 Host desk & Any host; more than eight people need an open house or a group day & Runs a hall and compares plans & \phtwo \\
 Keepers' console & The team & Topics, judge quality, reports, costs & \phtwo \\ \bottomrule\end{tabularx}\end{center}
 \section{Moving between them}
-A code always starts on a phone. The host opens a table and gets four digits for people and, if wanted, types four letters to claim a big screen. A browser at \cdp{golmez.app} accepts the same four digits and becomes a full chair. A teacher starts a hall from the desk; its single code seats everyone at a random table.
+A code always starts on a phone. The host opens a table and gets four digits for people and, if wanted, types four letters to claim a big screen. A browser at \cdp{golmez.serverpod.space} accepts the same four digits and becomes a full chair. A teacher starts a hall from the desk; its single code seats everyone at a random table.
 \tikzset{pg/.style={tnode,font=\hfont\fontsize{7}{8.4}\selectfont,minimum height=5.4mm,inner sep=2pt,text width=#1,align=left},pg/.default=26mm,hdd/.style={tacc,font=\hfont\fontsize{8}{9.6}\selectfont\bfseries,minimum height=6.6mm,text width=#1,align=left,inner sep=2pt},hdd/.default=26mm}
 \newcommand{\mapcol}[4]{\node[hdd] (h#1) at (#2,#3) {#4};\coordinate (last) at (h#1.south);}
 \newcommand{\mapit}[1]{\node[pg,anchor=north] (nx) at ($(last)+(0,-1.3mm)$) {#1};\draw[tLine] (last) -- (nx.north);\coordinate (last) at (nx.south);}
@@ -34,7 +34,7 @@ A code always starts on a phone. The host opens a table and gets four digits for
 \end{tikzpicture}}\caption{The phone app. The upper row is a first night, left to right. The lower row is one tap away.}\label{fig:map-phone}\end{figure}
 \Needspace{120mm}\section{Big screen, site, host desk and keepers}
 \begin{figure}[H]\centering\makebox[\textwidth][c]{\begin{tikzpicture}[x=1mm,y=1mm]
-\node[tdark,minimum width=40mm] (root) at (65,18) {golmez.app};
+\node[tdark,minimum width=40mm] (root) at (65,18) {golmez.serverpod.space};
 \mapcol{a}{0}{0}{Big screen}\foreach \t in {{Pairing},{People sit down},{Topic},{Talk},{The answer},{Making},{Owl reads}}{\mapit{\t}}
 \mapcol{b}{32.5}{0}{Big screen, 2}\foreach \t in {{Result},{Hall of tables},{Plans side by side},{Sprint Debate},{Reconnecting}}{\mapit{\t}}
 \mapcol{c}{65}{0}{Public site}\foreach \t in {{Landing},{How it works},{Sample plans},{Colleges},{Join, browser play},{Public plan page},{Privacy, terms},{Delete my data}}{\mapit{\t}}
@@ -43,7 +43,7 @@ A code always starts on a phone. The host opens a table and gets four digits for
 \foreach \k in {a,b,c,d,e}{\draw[tLine] (root.south) -- (65,9) -| (h\k.north);}
 \end{tikzpicture}}\caption{The four other surfaces. The site is open to everyone; the rest need a pairing code or a role.}\label{fig:map-web}\end{figure}
 \section{Routes}
-Phone routes are also deep links: \cdp{https://golmez.app/t/4827} opens the app if it is installed and the browser version if not.\par\medskip
+Phone routes are also deep links: \cdp{https://golmez.serverpod.space/t/4827} opens the app if it is installed and the browser version if not.\par\medskip
 \begin{longtable}{@{}P{66mm}P{50mm}P{26mm}@{}}\toprule \hd{Route} & \hd{Screen} & \hd{Figure} \\ \midrule\endhead
 \cdp{/welcome}, \cdp{/seat} & Arrival & \ref{fig:p-welcome} \\
 \cdp{/signin}, \cdp{/signin/code}, \cdp{/voice} & Account and voice check & \ref{fig:p-signin} \\
@@ -69,9 +69,9 @@ Phone routes are also deep links: \cdp{https://golmez.app/t/4827} opens the app 
 \cdp{/problems}, \cdp{/problems/:id} & Real problems & \ref{fig:p-challenge} \\
 \cdp{/open} & Open tables & \ref{fig:p-open-table} \\
 \cdp{/settings/:section} & Settings & \ref{fig:p-settings} \\
-\cdp{golmez.app/} & Public site & \ref{fig:d-landing} \\
-\cdp{golmez.app/screen} & Big screen & \ref{fig:s-pair} \\
-\cdp{golmez.app/p/:planId} & A public plan & \ref{fig:p-after} \\
-\cdp{golmez.app/desk/:eventId} & Host desk & \ref{fig:d-events} \\
-\cdp{golmez.app/keepers} & Console & \ref{fig:d-home} \\
+\cdp{golmez.serverpod.space/} & Public site & \ref{fig:d-landing} \\
+\cdp{golmez.serverpod.space/screen} & Big screen & \ref{fig:s-pair} \\
+\cdp{golmez.serverpod.space/p/:planId} & A public plan & \ref{fig:p-after} \\
+\cdp{golmez.serverpod.space/desk/:eventId} & Host desk & \ref{fig:d-events} \\
+\cdp{golmez.serverpod.space/keepers} & Console & \ref{fig:d-home} \\
 \bottomrule\end{longtable}
