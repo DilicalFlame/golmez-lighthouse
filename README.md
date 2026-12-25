@@ -18,10 +18,6 @@ Built for **LightHouse x Serverpod**, Challenge 01: **Here, Together**
 
 https://github.com/user-attachments/assets/e1ee8928-5c93-4615-9aec-1f016efbbfdd
 
-<a href="https://github.com/DilicalFlame/golmez-lighthouse/blob/main/docs/readme/golmez-film.mp4"><img src="docs/readme/film-preview.webp" width="800" alt="Moments from the Golmez film: a monkey adopts a cat, friends sit down at a round table, make a plan and get 83 from the owl"></a>
-
-**[Watch the film with sound](https://github.com/DilicalFlame/golmez-lighthouse/blob/main/docs/readme/golmez-film.mp4)** (2 min 53 s)
-
 </div>
 
 ## At a glance
