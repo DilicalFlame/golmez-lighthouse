@@ -1,14 +1,22 @@
 \chapter{A Sitting, Step by Step}\label{ch:sitting}
 \section{The timeline}
 \begin{figure}[H]\centering\definecolor{ta}{HTML}{F6BFBA}\definecolor{tb}{HTML}{FFDFA0}\definecolor{tc}{HTML}{55ADE8}\definecolor{td}{HTML}{FB9A4B}\definecolor{te}{HTML}{EE8A6A}\definecolor{tf}{HTML}{C2456B}\definecolor{tg}{HTML}{0A1230}\definecolor{th}{HTML}{7A6BC4}\begin{tikzpicture}[x=0.142mm,y=1mm]
-\foreach \y/\n/\list in {0/Quick/{15/ta,20/tb,120/tc,20/td,90/te,10/tf,20/tg,25/th},-14/Full/{30/ta,60/tb,480/tc,60/td,300/te,15/tf,20/tg,45/th}}{\node[anchor=east,font=\hfont\small\bfseries,text=tInk] at (-8,\y-3) {\n};\def\cx{0}\foreach \w/\c in \list {\fill[\c] (\cx,\y) rectangle ++(\w-1,-6);\pgfmathsetmacro{\cx}{\cx+\w}\xdef\cx{\cx}}}
-\foreach \x/\t in {0/0:00,30/,90/1:30,570/9:30,630/10:30,930/15:30,1010/16:50}{\ifx\t\empty\else\draw[tSlate] (\x,-20.6) -- (\x,-22) node[below,tlabel]{\t};\fi}
-\draw[tSlate] (320,0.6) -- (320,2) node[above,tlabel]{5:20};
-\foreach \x/\t in {330/Talk,600/Pick,780/Make}{\node[font=\hfont\scriptsize\bfseries,text=tInk] at (\x,-17) {\t};}\node[font=\hfont\scriptsize\bfseries,text=tInk] at (95,-3) {Talk};\node[font=\hfont\scriptsize\bfseries,text=tInk] at (220,-3) {Make};
+\foreach \y/\n/\list in {0/Quick/{15/ta,20/tb,120/tc,40/td,90/te,20/tf,20/tg,25/th},-14/Full/{30/ta,60/tb,480/tc,75/td,300/te,30/tf,20/tg,45/th}}{\node[anchor=east,font=\hfont\small\bfseries,text=tInk] at (-8,\y-3) {\n};\def\cx{0}\foreach \w/\c in \list {\fill[\c] (\cx,\y) rectangle ++(\w-1,-6);\pgfmathsetmacro{\cx}{\cx+\w}\xdef\cx{\cx}}}
+\foreach \x/\t in {0/0:00,30/,90/1:30,570/9:30,645/10:45,945/15:45,1040/17:20}{\ifx\t\empty\else\draw[tSlate] (\x,-20.6) -- (\x,-22) node[below,tlabel]{\t};\fi}
+\draw[tSlate] (350,0.6) -- (350,2) node[above,tlabel]{5:50};
+\foreach \x/\t in {330/Talk,607/Pick,795/Make}{\node[font=\hfont\scriptsize\bfseries,text=tInk] at (\x,-17) {\t};}\node[font=\hfont\scriptsize\bfseries,text=tInk] at (95,-3) {Talk};\node[font=\hfont\scriptsize\bfseries,text=tInk] at (240,-3) {Make};
 \end{tikzpicture}\caption{Two paces on one scale, in the colours of their skies. Talking takes almost half.}\label{fig:timeline}\end{figure}
-\begin{center}\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule \hd{Pace} & \hd{Topic} & \hd{Think} & \hd{Talk} & \hd{Pick} & \hd{Make} & \hd{Seal} & \hd{Owl} & \hd{Result} & \hd{Total} \\ \midrule
-Demo & 10 & 0 & 60 & 10 & 40 & 5 & 15 & 20 & 160 s \\ Quick & 15 & 20 & 120 & 20 & 90 & 10 & 20 & 25 & 5:20 \\ Full & 30 & 60 & 480 & 60 & 300 & 15 & 20 & 45 & 16:50 \\ Deep & 60 & 120 & 1500 & 120 & 900 & 30 & 20 & 60 & 46:50 \\ \bottomrule\end{tabular}\end{center}
+\begin{center}\begin{tabular}{@{}lrrrrrrrrrr@{}}\toprule \hd{Pace} & \hd{Topic} & \hd{Think} & \hd{Talk} & \hd{Pick} & \hd{Vote} & \hd{Make} & \hd{Seal} & \hd{Owl} & \hd{Result} & \hd{Total} \\ \midrule
+Demo & 10 & 0 & 60 & 15 & 10 & 40 & 10 & 15 & 20 & 3:00 \\ Quick & 15 & 20 & 120 & 25 & 15 & 90 & 20 & 20 & 25 & 5:50 \\ Full & 30 & 60 & 480 & 60 & 15 & 300 & 30 & 20 & 45 & 17:20 \\ Deep & 60 & 120 & 1500 & 120 & 15 & 900 & 45 & 20 & 60 & 47:20 \\ \bottomrule\end{tabular}\end{center}
 Every phase can end early when the whole table is ready. The host can add one minute to Talk or Make, twice.
+\section{Nothing happens suddenly}
+\phonefig{p-bell}{The time that is left, the bell, and the sign before a new page}
+\begin{notes}
+\nt{1} \textbf{Two clocks.} The large one is this turn. The line under it is the whole talk, on every page of the talk, red for the last thirty seconds.
+\nt{2} \textbf{The bell.} When the time is up the speaker finishes, and everybody who already stands in the line has their turn. Then the table is asked for fifteen seconds: keep talking for one more minute, or make the plan. Most votes win, equal means one more minute, and silence means the plan. The bell can ring again. In a hall the tables wait for each other, so there it gives one minute at most.
+\nt{3} \textbf{The sign.} Think, Talk, Keep three, the vote, Make and Seal open with a sign for two and a half seconds that says what happens now and why. The clock starts after it.
+\end{notes}
+\textbf{Enough.} During the talk anyone may tap \ui{I have said enough}. The talk ends early only when all have, and a person who asks to speak again takes it back.
 \section{Who does what}
 \begin{longtable}{@{}P{18mm}P{42mm}P{42mm}P{40mm}@{}}\toprule \hd{Phase} & \hd{The speaker} & \hd{Everyone else} & \hd{On the big screen} \\ \midrule\endhead
 Topic & The host reads it aloud & Read who is affected, and what done means & The problem in large letters \\
@@ -28,4 +36,4 @@ Result & Finds out & Finds out & Score, stars, Voice of the Table \\ \bottomrule
 \draw[tdash] (e.north) to[out=60,in=120] node[above,tlabel]{not yet, once} (m.north);\draw[tdash] (r) -- node[left,tlabel]{again} (l);
 \node[tdark,below=9mm of j] (f) {table pours for its own plan};\draw[tdash] (j) -- node[right,tlabel]{over 30 s} (f);\draw[tdash] (f) -| (r);
 \end{tikzpicture}\caption{Phases. The server owns the clock. Phones ask, and the server decides whether the phase allows it.}\label{fig:states}\end{figure}
-\begin{decision}[ \drm{2}: chairs before clocks] A phase that is waiting for a person never punishes that person. A speaker who loses the connection gets the clock paused for ten seconds, and the chair is held for sixty.\end{decision}
+\begin{decision}[ \drm{2}: chairs before clocks] A phase that is waiting for a person never punishes that person. A connection that falls for less than five seconds is not noticed. A chair is held for sixty seconds. When fewer than two people are connected the whole table stands still for up to three minutes, says who it waits for, and goes on by itself when they are back. One person is never counted as everybody.\end{decision}

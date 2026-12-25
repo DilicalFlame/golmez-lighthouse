@@ -36,7 +36,10 @@ void main() {
     'a whole sitting through the screens',
     (t) async {
       HttpOverrides.global = null;
-      await t.binding.setSurfaceSize(const Size(390, 844));
+      t.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
       for (final (family, file) in const [
         ('Nunito', 'Nunito.ttf'),
         ('AlfaSlabOne', 'AlfaSlabOne-Regular.ttf'),

@@ -444,6 +444,10 @@ final phones = <String, Widget Function()>{
     final v = view(Phase.shape, tied: [PlanShape.steps, PlanShape.poster]);
     return SignPage(v, signFor(v)!);
   },
+  '33-sign-pick': () => SignPage(
+    view(Phase.pick),
+    signFor(view(Phase.pick))!,
+  ),
   '33-waiting': () => PausedPage(view(Phase.make, n: 4, waiting: true)),
   '33-closed': () => ClosedPage(
     view(
@@ -1496,6 +1500,12 @@ void main() {
         [screenProvider('h').overrideWith(() => _HallScreen(e.value))],
       ),
     );
+  }
+  for (final w in [390.0, 600.0, 700.0, 820.0, 1100.0, 1440.0]) {
+    testWidgets('the plan page in a window $w wide', (t) async {
+      final page = MakePage(view(Phase.make), const {});
+      await shoot(t, 'w-make-${w.round()}', Size(w, 800), page);
+    });
   }
   for (final stage in [HallStage.working, HallStage.scores]) {
     testWidgets(
