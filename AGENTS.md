@@ -84,4 +84,12 @@ If the user asks you to test the app:
 
 The app is launched from `golmez_flutter/lib/driver.dart`, which starts the Flutter driver extension with text entry emulation turned off so the app stays usable by hand. To let the driver type, set `enableTextEntryEmulation: true` there and `hot_restart` the app.
 
-IMPORTANT: After building the first version of the app, update this AGENTS.md file with information about the app we're building. KEEP the info about `Serverpod App Studio`, keeping Serverpod up to date, putting the app online and the checklist. Remove this paragraph.
+## About Golmez
+
+A round table for 2 to 8 friends: pick a topic, think, talk in turns, pour (rate) each idea, make a plan together, and an AI owl judges it. The full specification and design book are in `docs/specs` (start with `INDEX.md`); copy wording, colours and layout from there.
+
+- **Server** (`golmez_server/lib/src`): `table/table_engine.dart` holds every rule and clock of a sitting in plain Dart; `table/tables.dart` keeps running tables in memory, saves them to the database and restores them after a restart. `score/` counts points, `owl/` judges plans (Groq), `safety/` checks words, `voice/` makes captions (Gnani), `endpoints/` is the thin layer the app calls. Running tables live in one server's memory, so run one server only.
+- **App** (`golmez_flutter/lib`): `kit/` is the design system (never use plain Material widgets when the kit has one), `table/link.dart` is the live connection, `screens/table_page.dart` shows the screen for the current phase. `/#/screen` is the big screen, `/#/t/1234` joins a table.
+- **Privacy rules:** who poured what is never sent to anyone, sound is never stored, names are never sent to the owl.
+- **Keys** are `groqApiKey` and `gnaniApiKey` in `golmez_server/config/passwords.yaml`, which is never committed.
+- **Tests:** `dart test test/unit` and `dart test test/integration` in the server; `flutter test test/screens_test.dart` in the app draws every screen. With `GOLMEZ_LIVE=1`, `test/live` in both packages uses the real keys and running server; it spends the small daily Groq allowance, so run it only after larger changes.
