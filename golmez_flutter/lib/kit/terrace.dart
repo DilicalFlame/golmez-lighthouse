@@ -47,8 +47,8 @@ class Eye {
   /// A flat circle at height [h].
   Path disc(double r, double h, {double x = 0, double z = 0}) =>
       Path()..addPolygon([
-        for (var i = 0; i < 48; i++)
-          at(x + r * cos(i * pi / 24), h, z + r * sin(i * pi / 24)),
+        for (var i = 0; i < 96; i++)
+          at(x + r * cos(i * pi / 48), h, z + r * sin(i * pi / 48)),
       ], true);
 }
 
@@ -184,15 +184,15 @@ extension Table3 on Pen {
       if (e.near(x, z) > 8) continue;
       canvas.drawLine(
         e.at(x, -_legs, z),
-        e.at(x, 17, z),
+        // Straight up: a leaning pole looks like a mistake.
+        Offset(e.at(x, -_legs, z).dx, e.at(x, 17, z).dy),
         line(c.n900, 0.9 * e.size(x, 0, z)),
       );
       if (e.near(x2, z2) > 8) continue;
-      Offset hang(double k) => e.at(
-        x + (x2 - x) * k,
-        17 - 22 * k * (1 - k),
-        z + (z2 - z) * k,
-      );
+      final from = Offset(e.at(x, -_legs, z).dx, e.at(x, 17, z).dy);
+      final to = Offset(e.at(x2, -_legs, z2).dx, e.at(x2, 17, z2).dy);
+      Offset hang(double k) =>
+          Offset.lerp(from, to, k)!.translate(0, 22 * k * (1 - k));
       canvas.drawPath(
         Path()..addPolygon([for (var k = 0; k <= 12; k++) hang(k / 12)], false),
         line(c.n900, 0.25),
@@ -639,7 +639,7 @@ class _TerraceState extends State<Terrace>
                           left: 0,
                           right: 0,
                           child: const IgnorePointer(
-                            child: Mid('Drag to look around', F.sm),
+                            child: Center(child: Plate('Drag to look around')),
                           ),
                         ),
                       if (speaking)
