@@ -117,6 +117,20 @@ class AccountEndpoint extends Endpoint {
       }
       if (mine.id == guest.id) return mine;
       await _rename(session, tx, guest.id!, to: mine.id!);
+      final had = await CircleMember.db.deleteWhere(
+        session,
+        where: (t) => t.playerId.equals(guest.id!),
+        transaction: tx,
+      );
+      await CircleMember.db.insert(
+        session,
+        [
+          for (final m in had)
+            CircleMember(circleId: m.circleId, playerId: mine.id!),
+        ],
+        transaction: tx,
+        ignoreConflicts: true,
+      );
       await Player.db.updateRow(
         session,
         guest.copyWith(stars: 0),
@@ -141,6 +155,11 @@ class AccountEndpoint extends Endpoint {
     await session.db.transaction((tx) async {
       if (me != null) {
         await _rename(session, tx, me.id!);
+        await CircleMember.db.deleteWhere(
+          session,
+          where: (t) => t.playerId.equals(me.id!),
+          transaction: tx,
+        );
         await Player.db.updateRow(
           session,
           me.copyWith(

@@ -1,0 +1,11 @@
+class: CircleView
+fields:
+  id: int
+  name: String
+  code: String
+  people: List<CircleSeat>
+  ### The same topic for the whole week, and how many have sat with it.
+  topic: TopicCard
+  sat: int
+  ### Plans two members made, if they are mine or public.
+  shelf: List<Plan>

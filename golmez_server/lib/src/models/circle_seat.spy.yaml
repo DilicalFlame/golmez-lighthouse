@@ -1,0 +1,4 @@
+class: CircleSeat
+fields:
+  nickname: String
+  person: int

@@ -1,0 +1,5 @@
+class: News
+fields:
+  ### Tables that called one of my circles and are open now.
+  tables: List<SittingPeek>
+  remakes: List<Remake>

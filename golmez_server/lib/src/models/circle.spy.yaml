@@ -1,0 +1,7 @@
+class: Circle
+serverOnly: true
+table: circle
+fields:
+  name: String
+  code: String, unique
+  createdAt: DateTime, default=now

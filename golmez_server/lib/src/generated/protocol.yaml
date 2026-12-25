@@ -21,6 +21,13 @@ account:
   - carry:
   - bring:
   - delete:
+circle:
+  - mine:
+  - create:
+  - join:
+  - leave:
+  - call:
+  - news:
 hall:
   - open:
   - join:

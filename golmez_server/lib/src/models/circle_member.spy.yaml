@@ -1,0 +1,12 @@
+class: CircleMember
+serverOnly: true
+table: circle_member
+fields:
+  circleId: int, relation(parent=circle, onDelete=Cascade)
+  playerId: int, relation(parent=player, onDelete=Cascade)
+indexes:
+  circle_member_idx:
+    fields: circleId, playerId
+    unique: true
+  circle_member_player_idx:
+    fields: playerId

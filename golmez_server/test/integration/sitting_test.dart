@@ -366,6 +366,42 @@ void main() {
           await endpoints.sitting.leave(g, sittings[tables[i]]!);
         }
       });
+
+      test('when a table calls a circle then only its people hear', () async {
+        final a = as(1), b = as(2), c = as(3);
+        for (final (i, g) in [a, b, c].indexed) {
+          await endpoints.account.guest(g, 'C$i', i + 1, true);
+        }
+        final circle = await endpoints.circle.create(a, 'Hostel 5');
+        await expectLater(
+          endpoints.circle.join(b, 'NOPE00'),
+          refuses('circle_not_found'),
+        );
+        final v = await endpoints.circle.join(b, circle.code.toLowerCase());
+        expect(v.people.map((p) => p.nickname), ['C0', 'C1']);
+
+        final t = await endpoints.sitting.open(a, Rules());
+        await endpoints.sitting.join(c, t.code);
+        await expectLater(
+          endpoints.circle.call(c, circle.id, t.sittingId),
+          refuses('circle_not_found'),
+        );
+        await endpoints.sitting.leave(c, t.sittingId);
+        expect((await endpoints.circle.news(b)).tables, isEmpty);
+        await endpoints.circle.call(a, circle.id, t.sittingId);
+        expect((await endpoints.circle.news(b)).tables.single.code, t.code);
+        expect((await endpoints.circle.news(c)).tables, isEmpty);
+        expect((await endpoints.circle.news(a)).tables, isEmpty);
+
+        await endpoints.sitting.leave(a, t.sittingId);
+        expect((await endpoints.circle.news(b)).tables, isEmpty);
+        await endpoints.circle.leave(a, circle.id);
+        await endpoints.circle.leave(b, circle.id);
+        await expectLater(
+          endpoints.circle.join(c, circle.code),
+          refuses('circle_not_found'),
+        );
+      });
     },
     rollbackDatabase: RollbackDatabase.disabled,
   );

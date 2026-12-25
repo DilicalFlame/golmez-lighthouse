@@ -13,8 +13,10 @@
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
 import 'package:golmez_client/src/protocol/chit_kind.dart' as _ik7027s6;
+import 'package:golmez_client/src/protocol/circle_view.dart' as _izqfsi5q;
 import 'package:golmez_client/src/protocol/hall_report.dart' as _iml6pjw1;
 import 'package:golmez_client/src/protocol/hall_view.dart' as _i9krs6p8;
+import 'package:golmez_client/src/protocol/news.dart' as _iriq50wm;
 import 'package:golmez_client/src/protocol/pace.dart' as _i6nzy8l0;
 import 'package:golmez_client/src/protocol/pair_code.dart' as _ibskv0ct;
 import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
@@ -440,6 +442,64 @@ class EndpointAccount extends _isc.EndpointRef {
     'delete',
     {},
   );
+}
+
+/// Standing groups: the same friends, a topic every week and a shelf.
+/// {@category Endpoint}
+class EndpointCircle extends _isc.EndpointRef {
+  EndpointCircle(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'circle';
+
+  _ida.Future<List<_izqfsi5q.CircleView>> mine() =>
+      caller.callServerEndpoint<List<_izqfsi5q.CircleView>>(
+        'circle',
+        'mine',
+        {},
+      );
+
+  _ida.Future<_izqfsi5q.CircleView> create(String name) =>
+      caller.callServerEndpoint<_izqfsi5q.CircleView>(
+        'circle',
+        'create',
+        {'name': name},
+      );
+
+  _ida.Future<_izqfsi5q.CircleView> join(String code) =>
+      caller.callServerEndpoint<_izqfsi5q.CircleView>(
+        'circle',
+        'join',
+        {'code': code},
+      );
+
+  /// The last one out closes the circle.
+  _ida.Future<void> leave(int circleId) => caller.callServerEndpoint<void>(
+    'circle',
+    'leave',
+    {'circleId': circleId},
+  );
+
+  /// Tells a circle that this table has free chairs.
+  _ida.Future<void> call(
+    int circleId,
+    int sittingId,
+  ) => caller.callServerEndpoint<void>(
+    'circle',
+    'call',
+    {
+      'circleId': circleId,
+      'sittingId': sittingId,
+    },
+  );
+
+  /// What the terrace shows first: open tables, then remade plans.
+  _ida.Future<_iriq50wm.News> news() =>
+      caller.callServerEndpoint<_iriq50wm.News>(
+        'circle',
+        'news',
+        {},
+      );
 }
 
 /// Several tables with one topic, for a class, a college or a team.
@@ -1311,6 +1371,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointAccount account = EndpointAccount(this);
 
+  late final EndpointCircle circle = EndpointCircle(this);
+
   late final EndpointHall hall = EndpointHall(this);
 
   late final EndpointPlan plan = EndpointPlan(this);
@@ -1337,6 +1399,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'account': account,
+    'circle': circle,
     'hall': hall,
     'plan': plan,
     'public': public,

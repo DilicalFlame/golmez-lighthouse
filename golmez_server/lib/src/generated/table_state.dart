@@ -78,6 +78,7 @@ abstract class TableState
     this.debate,
     this.fix,
     this.hallId,
+    this.circles,
   }) : seq = seq ?? 0,
        round = round ?? 1,
        nextId = nextId ?? 1,
@@ -137,6 +138,7 @@ abstract class TableState
     _imp9ie0f.Debate? debate,
     _i209fny4.Fix? fix,
     int? hallId,
+    List<int>? circles,
   }) = _TableStateImpl;
 
   factory TableState.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -243,6 +245,11 @@ abstract class TableState
               jsonSerialization['fix'],
             ),
       hallId: jsonSerialization['hallId'] as int?,
+      circles: jsonSerialization['circles'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<List<int>>(
+              jsonSerialization['circles'],
+            ),
     );
   }
 
@@ -339,6 +346,8 @@ abstract class TableState
 
   int? hallId;
 
+  List<int>? circles;
+
   /// Returns a shallow copy of this [TableState]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -389,6 +398,7 @@ abstract class TableState
     _imp9ie0f.Debate? debate = const _UndefinedTableState$debate(),
     _i209fny4.Fix? fix = const _UndefinedTableState$fix(),
     int? hallId,
+    List<int>? circles = const _is.$UndefinedList<int>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -440,6 +450,7 @@ abstract class TableState
       if (debate != null) 'debate': debate?.toJson(),
       if (fix != null) 'fix': fix?.toJson(),
       if (hallId != null) 'hallId': hallId,
+      if (circles != null) 'circles': circles?.toJson(),
     };
   }
 
@@ -529,6 +540,7 @@ class _TableStateImpl extends TableState {
     _imp9ie0f.Debate? debate,
     _i209fny4.Fix? fix,
     int? hallId,
+    List<int>? circles,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -576,6 +588,7 @@ class _TableStateImpl extends TableState {
          debate: debate,
          fix: fix,
          hallId: hallId,
+         circles: circles,
        );
 
   /// Returns a shallow copy of this [TableState]
@@ -629,6 +642,7 @@ class _TableStateImpl extends TableState {
     _imp9ie0f.Debate? debate = const _UndefinedTableState$debate(),
     _i209fny4.Fix? fix = const _UndefinedTableState$fix(),
     Object? hallId = _Undefined,
+    List<int>? circles = const _is.$UndefinedList<int>(),
   }) {
     return TableState(
       sittingId: sittingId ?? this.sittingId,
@@ -682,6 +696,9 @@ class _TableStateImpl extends TableState {
           : debate,
       fix: fix is _is.UndefinedSentinel ? this.fix?.copyWith() : fix,
       hallId: hallId is int? ? hallId : this.hallId,
+      circles: circles is _is.UndefinedSentinel
+          ? this.circles?.map((e0) => e0).toList()
+          : circles,
     );
   }
 }

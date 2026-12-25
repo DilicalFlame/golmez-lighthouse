@@ -301,6 +301,12 @@ class Tables {
     );
   }
 
+  /// Open tables that called one of these circles.
+  static Iterable<LiveTable> calling(Set<int> circles) => _open.values.where(
+    (t) =>
+        t.s.phase == Phase.lobby && (t.s.circles ?? []).any(circles.contains),
+  );
+
   /// A table that is awake now, without waiting.
   static LiveTable? awake(int sittingId) => _open[sittingId];
 

@@ -336,6 +336,14 @@ class TableEngine {
     }
   }
 
+  /// Asks a circle to come. Its people see the table while it is open.
+  void call(int me, int circleId) {
+    _seat(me);
+    _in({Phase.lobby});
+    s.circles = {...?s.circles, circleId}.toList();
+    _changed();
+  }
+
   // ---------------------------------------------------------------- hall
 
   /// Makes this one of the tables of a hall, with the hall's topic.

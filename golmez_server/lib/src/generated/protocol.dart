@@ -11,6 +11,7 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:golmez_server/src/generated/circle_view.dart' as _i2nxppid;
 import 'package:golmez_server/src/generated/plan.dart' as _ilczmhzk;
 import 'package:golmez_server/src/generated/topic_card.dart' as _iaghs2kl;
 import 'package:serverpod/protocol.dart' as _isp;
@@ -21,6 +22,10 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'chit_kind.dart' as _ikut2djy;
 import 'chit_view.dart' as _ijitp6s4;
+import 'circle.dart' as _in9kea01;
+import 'circle_member.dart' as _it0k1ed7;
+import 'circle_seat.dart' as _iho08cn5;
+import 'circle_view.dart' as _i8l120dv;
 import 'debate.dart' as _imp9ie0f;
 import 'fix.dart' as _i209fny4;
 import 'hall.dart' as _if12p0rl;
@@ -33,6 +38,7 @@ import 'hand.dart' as _io63mlyu;
 import 'hat.dart' as _i5psaetr;
 import 'hold.dart' as _i0moiy08;
 import 'line_entry.dart' as _iniifodp;
+import 'news.dart' as _i68012sm;
 import 'note_item.dart' as _ic7l2zly;
 import 'pace.dart' as _i26a4ops;
 import 'pair_code.dart' as _iswu7b1g;
@@ -45,6 +51,7 @@ import 'plan_shape.dart' as _isaxhi7j;
 import 'player.dart' as _imuqra0a;
 import 'points_view.dart' as _itwnp3r6;
 import 'pour_entry.dart' as _i7ryelxy;
+import 'remake.dart' as _id1gf86w;
 import 'remark.dart' as _in40g5uj;
 import 'report.dart' as _i2t8i3ij;
 import 'rules.dart' as _icf1w22n;
@@ -64,6 +71,10 @@ import 'turn.dart' as _i0nsa51h;
 import 'verdict.dart' as _iau63l5f;
 export 'chit_kind.dart';
 export 'chit_view.dart';
+export 'circle.dart';
+export 'circle_member.dart';
+export 'circle_seat.dart';
+export 'circle_view.dart';
 export 'debate.dart';
 export 'fix.dart';
 export 'hall.dart';
@@ -76,6 +87,7 @@ export 'hand.dart';
 export 'hat.dart';
 export 'hold.dart';
 export 'line_entry.dart';
+export 'news.dart';
 export 'note_item.dart';
 export 'pace.dart';
 export 'pair_code.dart';
@@ -88,6 +100,7 @@ export 'plan_shape.dart';
 export 'player.dart';
 export 'points_view.dart';
 export 'pour_entry.dart';
+export 'remake.dart';
 export 'remark.dart';
 export 'report.dart';
 export 'rules.dart';
@@ -121,6 +134,10 @@ class Protocol extends _is.DatabaseSerializationManager
         types: const [
           _is.getType<_ikut2djy.ChitKind>,
           _is.getType<_ijitp6s4.ChitView>,
+          _is.getType<_in9kea01.Circle>,
+          _is.getType<_it0k1ed7.CircleMember>,
+          _is.getType<_iho08cn5.CircleSeat>,
+          _is.getType<_i8l120dv.CircleView>,
           _is.getType<_imp9ie0f.Debate>,
           _is.getType<_i209fny4.Fix>,
           _is.getType<_if12p0rl.Hall>,
@@ -133,6 +150,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i5psaetr.Hat>,
           _is.getType<_i0moiy08.Hold>,
           _is.getType<_iniifodp.LineEntry>,
+          _is.getType<_i68012sm.News>,
           _is.getType<_ic7l2zly.NoteItem>,
           _is.getType<_i26a4ops.Pace>,
           _is.getType<_iswu7b1g.PairCode>,
@@ -145,6 +163,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_imuqra0a.Player>,
           _is.getType<_itwnp3r6.PointsView>,
           _is.getType<_i7ryelxy.PourEntry>,
+          _is.getType<_id1gf86w.Remake>,
           _is.getType<_in40g5uj.Remark>,
           _is.getType<_i2t8i3ij.Report>,
           _is.getType<_icf1w22n.Rules>,
@@ -164,6 +183,10 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iau63l5f.Verdict>,
           _is.getType<_ikut2djy.ChitKind?>,
           _is.getType<_ijitp6s4.ChitView?>,
+          _is.getType<_in9kea01.Circle?>,
+          _is.getType<_it0k1ed7.CircleMember?>,
+          _is.getType<_iho08cn5.CircleSeat?>,
+          _is.getType<_i8l120dv.CircleView?>,
           _is.getType<_imp9ie0f.Debate?>,
           _is.getType<_i209fny4.Fix?>,
           _is.getType<_if12p0rl.Hall?>,
@@ -176,6 +199,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i5psaetr.Hat?>,
           _is.getType<_i0moiy08.Hold?>,
           _is.getType<_iniifodp.LineEntry?>,
+          _is.getType<_i68012sm.News?>,
           _is.getType<_ic7l2zly.NoteItem?>,
           _is.getType<_i26a4ops.Pace?>,
           _is.getType<_iswu7b1g.PairCode?>,
@@ -188,6 +212,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_imuqra0a.Player?>,
           _is.getType<_itwnp3r6.PointsView?>,
           _is.getType<_i7ryelxy.PourEntry?>,
+          _is.getType<_id1gf86w.Remake?>,
           _is.getType<_in40g5uj.Remark?>,
           _is.getType<_i2t8i3ij.Report?>,
           _is.getType<_icf1w22n.Rules?>,
@@ -205,6 +230,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iktbengr.TopicSize?>,
           _is.getType<_i0nsa51h.Turn?>,
           _is.getType<_iau63l5f.Verdict?>,
+          _is.getType<List<_iho08cn5.CircleSeat>>,
+          _is.getType<List<_ipaifbkf.Plan>>,
           _is.getType<List<String>>,
           _is.getType<List<_is1x1ljm.PlanPiece>>,
           _is.getType<List<_ima82y7p.HallSeat>>,
@@ -212,6 +239,8 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<Map<String, int>>,
           _is.getType<List<int?>>,
           _is.getType<List<_ii1jwgr2.HallPeek>>,
+          _is.getType<List<_iw1yz5wm.SittingPeek>>,
+          _is.getType<List<_id1gf86w.Remake>>,
           _is.getType<List<_ijitp6s4.ChitView>>,
           _is.getType<List<_i0nmdhhy.SeatView>>,
           _is.getType<List<_itwnp3r6.PointsView>>,
@@ -225,6 +254,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_iniifodp.LineEntry>>,
           _is.getType<List<_i7ryelxy.PourEntry>>,
           _is.getType<List<_i0moiy08.Hold>>,
+          _is.getType<List<_i2nxppid.CircleView>>,
           _is.getType<List<int>>,
           _is.getType<List<_ilczmhzk.Plan>>,
           _is.getType<List<_iaghs2kl.TopicCard>>,
@@ -238,6 +268,10 @@ class Protocol extends _is.DatabaseSerializationManager
         classNames: const [
           'ChitKind',
           'ChitView',
+          'Circle',
+          'CircleMember',
+          'CircleSeat',
+          'CircleView',
           'Debate',
           'Fix',
           'Hall',
@@ -250,6 +284,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'Hat',
           'Hold',
           'LineEntry',
+          'News',
           'NoteItem',
           'Pace',
           'PairCode',
@@ -262,6 +297,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'Player',
           'PointsView',
           'PourEntry',
+          'Remake',
           'Remark',
           'Report',
           'Rules',
@@ -290,6 +326,139 @@ class Protocol extends _is.DatabaseSerializationManager
   ];
 
   static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'circle',
+      dartName: 'Circle',
+      schema: 'public',
+      module: 'golmez',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'code',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'circle__code__unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'code',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'circle_member',
+      dartName: 'CircleMember',
+      schema: 'public',
+      module: 'golmez',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'circleId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'playerId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+      ],
+      foreignKeys: [
+        _isp.ForeignKeyDefinition(
+          constraintName: 'circle_member_fk_0',
+          columns: ['circleId'],
+          referenceTable: 'circle',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+        _isp.ForeignKeyDefinition(
+          constraintName: 'circle_member_fk_1',
+          columns: ['playerId'],
+          referenceTable: 'player',
+          referenceTableSchema: 'public',
+          referenceColumns: ['id'],
+          onUpdate: _isp.ForeignKeyAction.noAction,
+          onDelete: _isp.ForeignKeyAction.cascade,
+          matchType: null,
+        ),
+      ],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'circle_member_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'circleId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'playerId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'circle_member_player_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'playerId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'hall',
       dartName: 'Hall',
@@ -885,6 +1054,18 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _ijitp6s4.ChitView) {
       return _ijitp6s4.ChitView.fromJson(data) as T;
     }
+    if (t == _in9kea01.Circle) {
+      return _in9kea01.Circle.fromJson(data) as T;
+    }
+    if (t == _it0k1ed7.CircleMember) {
+      return _it0k1ed7.CircleMember.fromJson(data) as T;
+    }
+    if (t == _iho08cn5.CircleSeat) {
+      return _iho08cn5.CircleSeat.fromJson(data) as T;
+    }
+    if (t == _i8l120dv.CircleView) {
+      return _i8l120dv.CircleView.fromJson(data) as T;
+    }
     if (t == _imp9ie0f.Debate) {
       return _imp9ie0f.Debate.fromJson(data) as T;
     }
@@ -921,6 +1102,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iniifodp.LineEntry) {
       return _iniifodp.LineEntry.fromJson(data) as T;
     }
+    if (t == _i68012sm.News) {
+      return _i68012sm.News.fromJson(data) as T;
+    }
     if (t == _ic7l2zly.NoteItem) {
       return _ic7l2zly.NoteItem.fromJson(data) as T;
     }
@@ -956,6 +1140,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _i7ryelxy.PourEntry) {
       return _i7ryelxy.PourEntry.fromJson(data) as T;
+    }
+    if (t == _id1gf86w.Remake) {
+      return _id1gf86w.Remake.fromJson(data) as T;
     }
     if (t == _in40g5uj.Remark) {
       return _in40g5uj.Remark.fromJson(data) as T;
@@ -1014,6 +1201,18 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_ijitp6s4.ChitView?>()) {
       return (data != null ? _ijitp6s4.ChitView.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_in9kea01.Circle?>()) {
+      return (data != null ? _in9kea01.Circle.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_it0k1ed7.CircleMember?>()) {
+      return (data != null ? _it0k1ed7.CircleMember.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iho08cn5.CircleSeat?>()) {
+      return (data != null ? _iho08cn5.CircleSeat.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i8l120dv.CircleView?>()) {
+      return (data != null ? _i8l120dv.CircleView.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_imp9ie0f.Debate?>()) {
       return (data != null ? _imp9ie0f.Debate.fromJson(data) : null) as T;
     }
@@ -1050,6 +1249,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_iniifodp.LineEntry?>()) {
       return (data != null ? _iniifodp.LineEntry.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_i68012sm.News?>()) {
+      return (data != null ? _i68012sm.News.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_ic7l2zly.NoteItem?>()) {
       return (data != null ? _ic7l2zly.NoteItem.fromJson(data) : null) as T;
     }
@@ -1085,6 +1287,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_i7ryelxy.PourEntry?>()) {
       return (data != null ? _i7ryelxy.PourEntry.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_id1gf86w.Remake?>()) {
+      return (data != null ? _id1gf86w.Remake.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_in40g5uj.Remark?>()) {
       return (data != null ? _in40g5uj.Remark.fromJson(data) : null) as T;
@@ -1138,6 +1343,16 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_iau63l5f.Verdict?>()) {
       return (data != null ? _iau63l5f.Verdict.fromJson(data) : null) as T;
     }
+    if (t == List<_iho08cn5.CircleSeat>) {
+      return (data as List)
+              .map((e) => deserialize<_iho08cn5.CircleSeat>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ipaifbkf.Plan>) {
+      return (data as List).map((e) => deserialize<_ipaifbkf.Plan>(e)).toList()
+          as T;
+    }
     if (t == List<String>) {
       return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
@@ -1168,6 +1383,18 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == List<_ii1jwgr2.HallPeek>) {
       return (data as List)
               .map((e) => deserialize<_ii1jwgr2.HallPeek>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iw1yz5wm.SittingPeek>) {
+      return (data as List)
+              .map((e) => deserialize<_iw1yz5wm.SittingPeek>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_id1gf86w.Remake>) {
+      return (data as List)
+              .map((e) => deserialize<_id1gf86w.Remake>(e))
               .toList()
           as T;
     }
@@ -1244,6 +1471,12 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data as List).map((e) => deserialize<_i0moiy08.Hold>(e)).toList()
           as T;
     }
+    if (t == List<_i2nxppid.CircleView>) {
+      return (data as List)
+              .map((e) => deserialize<_i2nxppid.CircleView>(e))
+              .toList()
+          as T;
+    }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
@@ -1277,6 +1510,10 @@ class Protocol extends _is.DatabaseSerializationManager
     return switch (type) {
       _ikut2djy.ChitKind => 'ChitKind',
       _ijitp6s4.ChitView => 'ChitView',
+      _in9kea01.Circle => 'Circle',
+      _it0k1ed7.CircleMember => 'CircleMember',
+      _iho08cn5.CircleSeat => 'CircleSeat',
+      _i8l120dv.CircleView => 'CircleView',
       _imp9ie0f.Debate => 'Debate',
       _i209fny4.Fix => 'Fix',
       _if12p0rl.Hall => 'Hall',
@@ -1289,6 +1526,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _i5psaetr.Hat => 'Hat',
       _i0moiy08.Hold => 'Hold',
       _iniifodp.LineEntry => 'LineEntry',
+      _i68012sm.News => 'News',
       _ic7l2zly.NoteItem => 'NoteItem',
       _i26a4ops.Pace => 'Pace',
       _iswu7b1g.PairCode => 'PairCode',
@@ -1301,6 +1539,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _imuqra0a.Player => 'Player',
       _itwnp3r6.PointsView => 'PointsView',
       _i7ryelxy.PourEntry => 'PourEntry',
+      _id1gf86w.Remake => 'Remake',
       _in40g5uj.Remark => 'Remark',
       _i2t8i3ij.Report => 'Report',
       _icf1w22n.Rules => 'Rules',
@@ -1336,6 +1575,14 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'ChitKind';
       case _ijitp6s4.ChitView():
         return 'ChitView';
+      case _in9kea01.Circle():
+        return 'Circle';
+      case _it0k1ed7.CircleMember():
+        return 'CircleMember';
+      case _iho08cn5.CircleSeat():
+        return 'CircleSeat';
+      case _i8l120dv.CircleView():
+        return 'CircleView';
       case _imp9ie0f.Debate():
         return 'Debate';
       case _i209fny4.Fix():
@@ -1360,6 +1607,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Hold';
       case _iniifodp.LineEntry():
         return 'LineEntry';
+      case _i68012sm.News():
+        return 'News';
       case _ic7l2zly.NoteItem():
         return 'NoteItem';
       case _i26a4ops.Pace():
@@ -1384,6 +1633,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'PointsView';
       case _i7ryelxy.PourEntry():
         return 'PourEntry';
+      case _id1gf86w.Remake():
+        return 'Remake';
       case _in40g5uj.Remark():
         return 'Remark';
       case _i2t8i3ij.Report():
@@ -1450,6 +1701,18 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'ChitView') {
       return deserialize<_ijitp6s4.ChitView>(data['data']);
     }
+    if (dataClassName == 'Circle') {
+      return deserialize<_in9kea01.Circle>(data['data']);
+    }
+    if (dataClassName == 'CircleMember') {
+      return deserialize<_it0k1ed7.CircleMember>(data['data']);
+    }
+    if (dataClassName == 'CircleSeat') {
+      return deserialize<_iho08cn5.CircleSeat>(data['data']);
+    }
+    if (dataClassName == 'CircleView') {
+      return deserialize<_i8l120dv.CircleView>(data['data']);
+    }
     if (dataClassName == 'Debate') {
       return deserialize<_imp9ie0f.Debate>(data['data']);
     }
@@ -1486,6 +1749,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'LineEntry') {
       return deserialize<_iniifodp.LineEntry>(data['data']);
     }
+    if (dataClassName == 'News') {
+      return deserialize<_i68012sm.News>(data['data']);
+    }
     if (dataClassName == 'NoteItem') {
       return deserialize<_ic7l2zly.NoteItem>(data['data']);
     }
@@ -1521,6 +1787,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'PourEntry') {
       return deserialize<_i7ryelxy.PourEntry>(data['data']);
+    }
+    if (dataClassName == 'Remake') {
+      return deserialize<_id1gf86w.Remake>(data['data']);
     }
     if (dataClassName == 'Remark') {
       return deserialize<_in40g5uj.Remark>(data['data']);
@@ -1620,6 +1889,10 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
     switch (t) {
+      case _in9kea01.Circle:
+        return _in9kea01.Circle.t;
+      case _it0k1ed7.CircleMember:
+        return _it0k1ed7.CircleMember.t;
       case _if12p0rl.Hall:
         return _if12p0rl.Hall.t;
       case _ipaifbkf.Plan:

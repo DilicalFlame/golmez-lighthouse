@@ -1,0 +1,7 @@
+class: Remake
+fields:
+  ### Somebody made one of my plans again.
+  who: String
+  title: String
+  score: int?
+  at: DateTime

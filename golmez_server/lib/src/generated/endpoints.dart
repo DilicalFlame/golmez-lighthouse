@@ -26,6 +26,7 @@ import '../auth/anonymous_idp_endpoint.dart' as _in0zita6;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/account_endpoint.dart' as _iaho7ul5;
+import '../endpoints/circle_endpoint.dart' as _i35yc453;
 import '../endpoints/hall_endpoint.dart' as _in47ro8x;
 import '../endpoints/plan_endpoint.dart' as _ix8ykye2;
 import '../endpoints/public_endpoint.dart' as _i4hkjnk3;
@@ -71,6 +72,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'account',
+          null,
+        ),
+      'circle': _i35yc453.CircleEndpoint()
+        ..initialize(
+          server,
+          'circle',
           null,
         ),
       'hall': _in47ro8x.HallEndpoint()
@@ -532,6 +539,114 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['account'] as _iaho7ul5.AccountEndpoint)
                   .delete(session),
+        ),
+      },
+    );
+    connectors['circle'] = _is.EndpointConnector(
+      name: 'circle',
+      endpoint: endpoints['circle']!,
+      methodConnectors: {
+        'mine': _is.MethodConnector(
+          name: 'mine',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['circle'] as _i35yc453.CircleEndpoint).mine(
+                session,
+              ),
+        ),
+        'create': _is.MethodConnector(
+          name: 'create',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['circle'] as _i35yc453.CircleEndpoint).create(
+                    session,
+                    params['name'],
+                  ),
+        ),
+        'join': _is.MethodConnector(
+          name: 'join',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['circle'] as _i35yc453.CircleEndpoint).join(
+                session,
+                params['code'],
+              ),
+        ),
+        'leave': _is.MethodConnector(
+          name: 'leave',
+          params: {
+            'circleId': _is.ParameterDescription(
+              name: 'circleId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['circle'] as _i35yc453.CircleEndpoint).leave(
+                    session,
+                    params['circleId'],
+                  ),
+        ),
+        'call': _is.MethodConnector(
+          name: 'call',
+          params: {
+            'circleId': _is.ParameterDescription(
+              name: 'circleId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['circle'] as _i35yc453.CircleEndpoint).call(
+                session,
+                params['circleId'],
+                params['sittingId'],
+              ),
+        ),
+        'news': _is.MethodConnector(
+          name: 'news',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['circle'] as _i35yc453.CircleEndpoint).news(
+                session,
+              ),
         ),
       },
     );
