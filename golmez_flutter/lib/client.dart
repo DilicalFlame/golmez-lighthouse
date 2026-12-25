@@ -24,9 +24,13 @@ final serverUrl = getServerUrl();
 /// instead of using a global client object. This is just a simple example.
 late final Client client;
 
+/// Done when an earlier sign-in, if any, has been read back.
+late final Future<void> clientReady;
+
 Future<void> initializeClient() async {
   client = Client(await serverUrl)
     ..connectivityMonitor = FlutterConnectivityMonitor()
     ..authSessionManager = FlutterAuthSessionManager();
-  unawaited(client.auth.initialize());
+  clientReady = client.auth.initialize();
+  unawaited(clientReady);
 }
