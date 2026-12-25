@@ -1,0 +1,11 @@
+class: PlanMark
+serverOnly: true
+table: plan_mark
+fields:
+  planId: int, relation(parent=plan, onDelete=Cascade)
+  keeperId: int
+  score: int
+indexes:
+  plan_mark_idx:
+    fields: planId, keeperId
+    unique: true

@@ -14,9 +14,13 @@ import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
 import 'package:golmez_client/src/protocol/chit_kind.dart' as _ik7027s6;
 import 'package:golmez_client/src/protocol/circle_view.dart' as _izqfsi5q;
+import 'package:golmez_client/src/protocol/cost_view.dart' as _in8bbiua;
+import 'package:golmez_client/src/protocol/deck_view.dart' as _iorfkryz;
+import 'package:golmez_client/src/protocol/gift_code.dart' as _itvbmjbm;
 import 'package:golmez_client/src/protocol/hall_event.dart' as _izuj0zi0;
 import 'package:golmez_client/src/protocol/hall_report.dart' as _iml6pjw1;
 import 'package:golmez_client/src/protocol/hall_view.dart' as _i9krs6p8;
+import 'package:golmez_client/src/protocol/lab_plan.dart' as _ivn0dh4o;
 import 'package:golmez_client/src/protocol/news.dart' as _iriq50wm;
 import 'package:golmez_client/src/protocol/pace.dart' as _i6nzy8l0;
 import 'package:golmez_client/src/protocol/pair_code.dart' as _ibskv0ct;
@@ -24,12 +28,17 @@ import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
 import 'package:golmez_client/src/protocol/plan_piece.dart' as _ik44zdnt;
 import 'package:golmez_client/src/protocol/plan_shape.dart' as _igznmu2l;
 import 'package:golmez_client/src/protocol/player.dart' as _iv7a0s3c;
+import 'package:golmez_client/src/protocol/report_row.dart' as _ikrjzdrc;
 import 'package:golmez_client/src/protocol/rules.dart' as _i14v6ijc;
+import 'package:golmez_client/src/protocol/shop_item.dart' as _isusijdh;
 import 'package:golmez_client/src/protocol/sitting_peek.dart' as _i6uj90z4;
 import 'package:golmez_client/src/protocol/table_event.dart' as _icglesgz;
 import 'package:golmez_client/src/protocol/table_view.dart' as _iydts0rs;
+import 'package:golmez_client/src/protocol/tonight.dart' as _iy1yh3kd;
 import 'package:golmez_client/src/protocol/topic_card.dart' as _iy2n494p;
+import 'package:golmez_client/src/protocol/topic_row.dart' as _i6g0ilnm;
 import 'package:golmez_client/src/protocol/topic_size.dart' as _iw9zr0wz;
+import 'package:golmez_client/src/protocol/topic_state.dart' as _ix4kaouu;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -413,6 +422,14 @@ class EndpointAccount extends _isc.EndpointRef {
     },
   );
 
+  /// The keepers' warning has been read.
+  _ida.Future<_iv7a0s3c.Player> heardWarning() =>
+      caller.callServerEndpoint<_iv7a0s3c.Player>(
+        'account',
+        'heardWarning',
+        {},
+      );
+
   /// Null until a seat has been picked.
   _ida.Future<_iv7a0s3c.Player?> me() =>
       caller.callServerEndpoint<_iv7a0s3c.Player?>(
@@ -504,6 +521,8 @@ class EndpointCircle extends _isc.EndpointRef {
 }
 
 /// Several tables with one topic, for a class, a college or a team.
+/// Anyone may plan a hall. Seating it takes a pass or a campus kit while the
+/// keepers have passes switched on.
 /// {@category Endpoint}
 class EndpointHall extends _isc.EndpointRef {
   EndpointHall(_isc.EndpointCaller caller) : super(caller);
@@ -630,6 +649,280 @@ class EndpointHall extends _isc.EndpointRef {
     'hall',
     'cancel',
     {'hallId': hallId},
+  );
+}
+
+/// For the team that runs Golmez. Every call checks the keepers' list here, on
+/// the server; the app only asks.
+/// {@category Endpoint}
+class EndpointKeeper extends _isc.EndpointRef {
+  EndpointKeeper(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'keeper';
+
+  _ida.Future<bool> am() => caller.callServerEndpoint<bool>(
+    'keeper',
+    'am',
+    {},
+  );
+
+  /// The team's own code, kept with the server's other secrets as
+  /// `keeperCode`. Without one nobody can become a keeper.
+  _ida.Future<void> enter(String code) => caller.callServerEndpoint<void>(
+    'keeper',
+    'enter',
+    {'code': code},
+  );
+
+  _ida.Future<_iy1yh3kd.Tonight> tonight() =>
+      caller.callServerEndpoint<_iy1yh3kd.Tonight>(
+        'keeper',
+        'tonight',
+        {},
+      );
+
+  /// All of them: the ones needing a keeper first, then the most skipped.
+  _ida.Future<List<_i6g0ilnm.TopicRow>> topics() =>
+      caller.callServerEndpoint<List<_i6g0ilnm.TopicRow>>(
+        'keeper',
+        'topics',
+        {},
+      );
+
+  /// Adds a topic, takes one back or puts it live. A World topic waits until
+  /// two keepers have agreed to it.
+  _ida.Future<_i6g0ilnm.TopicRow> saveTopic(
+    _iy2n494p.TopicCard card,
+    _ix4kaouu.TopicState state,
+  ) => caller.callServerEndpoint<_i6g0ilnm.TopicRow>(
+    'keeper',
+    'saveTopic',
+    {
+      'card': card,
+      'state': state,
+    },
+  );
+
+  /// Without names, the worst first and then the oldest.
+  _ida.Future<List<_ikrjzdrc.ReportRow>> reports() =>
+      caller.callServerEndpoint<List<_ikrjzdrc.ReportRow>>(
+        'keeper',
+        'reports',
+        {},
+      );
+
+  /// The names, for a keeper who says why. The reason is kept.
+  _ida.Future<String> who(
+    int reportId,
+    String reason,
+  ) => caller.callServerEndpoint<String>(
+    'keeper',
+    'who',
+    {
+      'reportId': reportId,
+      'reason': reason,
+    },
+  );
+
+  /// `none`, `warn`, `rest` for seven days, or `close`, which takes a second
+  /// keeper. True when the report is finished.
+  _ida.Future<bool> decide(
+    int reportId,
+    String action,
+  ) => caller.callServerEndpoint<bool>(
+    'keeper',
+    'decide',
+    {
+      'reportId': reportId,
+      'action': action,
+    },
+  );
+
+  /// The last thirty days, the newest first.
+  _ida.Future<_in8bbiua.CostView> costs() =>
+      caller.callServerEndpoint<_in8bbiua.CostView>(
+        'keeper',
+        'costs',
+        {},
+      );
+
+  _ida.Future<void> setLimit(int rupees) => caller.callServerEndpoint<void>(
+    'keeper',
+    'setLimit',
+    {'rupees': rupees},
+  );
+
+  _ida.Future<Map<String, bool>> switches() =>
+      caller.callServerEndpoint<Map<String, bool>>(
+        'keeper',
+        'switches',
+        {},
+      );
+
+  _ida.Future<void> setSwitch(
+    String key,
+    bool on,
+  ) => caller.callServerEndpoint<void>(
+    'keeper',
+    'setSwitch',
+    {
+      'key': key,
+      'on': on,
+    },
+  );
+
+  _ida.Future<List<_itvbmjbm.GiftCode>> gifts() =>
+      caller.callServerEndpoint<List<_itvbmjbm.GiftCode>>(
+        'keeper',
+        'gifts',
+        {},
+      );
+
+  /// A code that opens [sku] for the first [people] who type it.
+  _ida.Future<_itvbmjbm.GiftCode> makeGift(
+    String sku,
+    int people,
+  ) => caller.callServerEndpoint<_itvbmjbm.GiftCode>(
+    'keeper',
+    'makeGift',
+    {
+      'sku': sku,
+      'people': people,
+    },
+  );
+
+  /// Plans their authors have made public, to mark and compare with the owl.
+  _ida.Future<List<_ivn0dh4o.LabPlan>> lab() =>
+      caller.callServerEndpoint<List<_ivn0dh4o.LabPlan>>(
+        'keeper',
+        'lab',
+        {},
+      );
+
+  _ida.Future<void> mark(
+    int planId,
+    int score,
+  ) => caller.callServerEndpoint<void>(
+    'keeper',
+    'mark',
+    {
+      'planId': planId,
+      'score': score,
+    },
+  );
+
+  /// The owl reads a plan once more. The plan keeps its first score.
+  _ida.Future<int> readAgain(int planId) => caller.callServerEndpoint<int>(
+    'keeper',
+    'readAgain',
+    {'planId': planId},
+  );
+}
+
+/// Tables for anyone, and tables with an audience.
+/// {@category Endpoint}
+class EndpointOpen extends _isc.EndpointRef {
+  EndpointOpen(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'open';
+
+  _ida.Future<bool> allowed() => caller.callServerEndpoint<bool>(
+    'open',
+    'allowed',
+    {},
+  );
+
+  _ida.Future<List<_i6uj90z4.SittingPeek>> tables() =>
+      caller.callServerEndpoint<List<_i6uj90z4.SittingPeek>>(
+        'open',
+        'tables',
+        {},
+      );
+
+  /// Takes a chair, or the waiting chair while the others are talking.
+  _ida.Future<_iydts0rs.TableView> sit(int sittingId) =>
+      caller.callServerEndpoint<_iydts0rs.TableView>(
+        'open',
+        'sit',
+        {'sittingId': sittingId},
+      );
+
+  _ida.Future<void> askChair(
+    int sittingId,
+    String why,
+  ) => caller.callServerEndpoint<void>(
+    'open',
+    'askChair',
+    {
+      'sittingId': sittingId,
+      'why': why,
+    },
+  );
+
+  _ida.Future<void> send(
+    int sittingId,
+    String text,
+  ) => caller.callServerEndpoint<void>(
+    'open',
+    'send',
+    {
+      'sittingId': sittingId,
+      'text': text,
+    },
+  );
+
+  /// Puts a chit from the audience on the table, or throws it away.
+  _ida.Future<void> take(
+    int sittingId,
+    int id,
+    bool yes,
+  ) => caller.callServerEndpoint<void>(
+    'open',
+    'take',
+    {
+      'sittingId': sittingId,
+      'id': id,
+      'yes': yes,
+    },
+  );
+
+  _ida.Future<void> giveChair(
+    int sittingId,
+    int playerId,
+  ) => caller.callServerEndpoint<void>(
+    'open',
+    'giveChair',
+    {
+      'sittingId': sittingId,
+      'playerId': playerId,
+    },
+  );
+
+  /// Ends somebody's turn and takes them out of the line.
+  _ida.Future<void> hush(
+    int sittingId,
+    int playerId,
+  ) => caller.callServerEndpoint<void>(
+    'open',
+    'hush',
+    {
+      'sittingId': sittingId,
+      'playerId': playerId,
+    },
+  );
+
+  _ida.Future<void> removeChit(
+    int sittingId,
+    int chitId,
+  ) => caller.callServerEndpoint<void>(
+    'open',
+    'removeChit',
+    {
+      'sittingId': sittingId,
+      'chitId': chitId,
+    },
   );
 }
 
@@ -857,6 +1150,27 @@ class EndpointSafety extends _isc.EndpointRef {
   @override
   String get name => 'safety';
 
+  /// Never seated together again.
+  _ida.Future<void> block(int playerId) => caller.callServerEndpoint<void>(
+    'safety',
+    'block',
+    {'playerId': playerId},
+  );
+
+  /// Everyone this person has blocked, to change their mind.
+  _ida.Future<Map<int, String>> blocked() =>
+      caller.callServerEndpoint<Map<int, String>>(
+        'safety',
+        'blocked',
+        {},
+      );
+
+  _ida.Future<void> unblock(int playerId) => caller.callServerEndpoint<void>(
+    'safety',
+    'unblock',
+    {'playerId': playerId},
+  );
+
   _ida.Future<void> report(
     int sittingId,
     int? targetId,
@@ -925,6 +1239,45 @@ class EndpointScreen extends _isc.EndpointRef {
         'watch',
         {'token': token},
         {},
+      );
+}
+
+/// Decks, looks and the pass. Joining a table is always free.
+/// {@category Endpoint}
+class EndpointShop extends _isc.EndpointRef {
+  EndpointShop(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'shop';
+
+  _ida.Future<List<_isusijdh.ShopItem>> list() =>
+      caller.callServerEndpoint<List<_isusijdh.ShopItem>>(
+        'shop',
+        'list',
+        {},
+      );
+
+  /// A gift or campus code.
+  _ida.Future<List<_isusijdh.ShopItem>> redeem(String code) =>
+      caller.callServerEndpoint<List<_isusijdh.ShopItem>>(
+        'shop',
+        'redeem',
+        {'code': code},
+      );
+
+  _ida.Future<_iorfkryz.DeckView> deck(String sku) =>
+      caller.callServerEndpoint<_iorfkryz.DeckView>(
+        'shop',
+        'deck',
+        {'sku': sku},
+      );
+
+  /// How my tables look from now on.
+  _ida.Future<_iv7a0s3c.Player> use(String look) =>
+      caller.callServerEndpoint<_iv7a0s3c.Player>(
+        'shop',
+        'use',
+        {'look': look},
       );
 }
 
@@ -1395,6 +1748,10 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointHall hall = EndpointHall(this);
 
+  late final EndpointKeeper keeper = EndpointKeeper(this);
+
+  late final EndpointOpen open = EndpointOpen(this);
+
   late final EndpointPlan plan = EndpointPlan(this);
 
   late final EndpointPublic public = EndpointPublic(this);
@@ -1402,6 +1759,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointSafety safety = EndpointSafety(this);
 
   late final EndpointScreen screen = EndpointScreen(this);
+
+  late final EndpointShop shop = EndpointShop(this);
 
   late final EndpointSitting sitting = EndpointSitting(this);
 
@@ -1421,10 +1780,13 @@ class Client extends _isc.ServerpodClientShared {
     'account': account,
     'circle': circle,
     'hall': hall,
+    'keeper': keeper,
+    'open': open,
     'plan': plan,
     'public': public,
     'safety': safety,
     'screen': screen,
+    'shop': shop,
     'sitting': sitting,
     'talk': talk,
     'topic': topic,

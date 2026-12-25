@@ -22,12 +22,140 @@ void main() {
     (sessionBuilder, endpoints) {
       TestSessionBuilder as(int n) => sessionBuilder.copyWith(
         authentication: AuthenticationOverride.authenticationInfo(
-          '550e8400-e29b-41d4-a716-44665544000$n',
+          '550e8400-e29b-41d4-a716-44665544${'$n'.padLeft(4, '0')}',
           {},
         ),
       );
       Matcher refuses(String code) =>
           throwsA(isA<TableException>().having((e) => e.code, 'code', code));
+
+      test('when somebody is reported then only keepers decide', () async {
+        final riya = as(21), kabir = as(22), zoya = as(23);
+        final people = [
+          for (final (i, s) in [riya, kabir, zoya].indexed)
+            (await endpoints.account.guest(s, 'P$i', 1, true)).id!,
+        ];
+        final t = await endpoints.sitting.open(
+          riya,
+          Rules(pace: Pace.demo, open: true),
+        );
+        expect(
+          (await endpoints.open.tables(kabir)).map((p) => p.sittingId),
+          contains(t.sittingId),
+        );
+        await endpoints.open.sit(kabir, t.sittingId);
+        await endpoints.safety.report(
+          riya,
+          t.sittingId,
+          people[1],
+          'Hateful words',
+          null,
+        );
+
+        // Nobody gets in without the code, whatever they call.
+        await expectLater(
+          endpoints.keeper.reports(kabir),
+          refuses('keepers_only'),
+        );
+        await expectLater(
+          endpoints.keeper.enter(kabir, 'let me in please'),
+          refuses('code_not_found'),
+        );
+        final db = sessionBuilder.build();
+        await Keeper.db.insert(db, [
+          Keeper(playerId: people[0]),
+          Keeper(playerId: people[2]),
+        ]);
+        final r = (await endpoints.keeper.reports(
+          riya,
+        )).firstWhere((r) => r.sittingId == t.sittingId);
+        await expectLater(
+          endpoints.keeper.who(riya, r.id, ''),
+          refuses('empty'),
+        );
+        expect(
+          await endpoints.keeper.who(
+            riya,
+            r.id,
+            'To see if it happened before',
+          ),
+          contains('P1'),
+        );
+        expect(await endpoints.keeper.decide(riya, r.id, 'close'), isFalse);
+        expect(await endpoints.keeper.decide(riya, r.id, 'close'), isFalse);
+        await endpoints.sitting.join(kabir, t.code);
+        expect(await endpoints.keeper.decide(zoya, r.id, 'close'), isTrue);
+        await expectLater(
+          endpoints.sitting.join(kabir, t.code),
+          refuses('resting'),
+        );
+
+        // A World topic takes two keepers as well.
+        final world = TopicCard(
+          text: 'How do two towns share one bridge?',
+          size: TopicSize.world,
+          affected: [],
+          done: '',
+        );
+        Future<TopicState> live(TestSessionBuilder s) async =>
+            (await endpoints.keeper.saveTopic(s, world, TopicState.live)).state;
+        expect(await live(riya), TopicState.waiting);
+        expect(await live(riya), TopicState.waiting);
+        expect(await live(zoya), TopicState.live);
+        expect((await endpoints.keeper.tonight(riya)).tables, greaterThan(0));
+
+        // Blocked people never meet again.
+        await endpoints.safety.block(zoya, people[0]);
+        await expectLater(
+          endpoints.sitting.join(zoya, t.code),
+          refuses('table_not_found'),
+        );
+        expect(
+          (await endpoints.open.tables(
+            zoya,
+          )).any((p) => p.sittingId == t.sittingId),
+          isFalse,
+        );
+        await endpoints.sitting.leave(riya, t.sittingId);
+      });
+
+      test('when a gift code is used then it opens once per person', () async {
+        final riya = as(24), kabir = as(25);
+        final me = await endpoints.account.guest(riya, 'Riya', 2, true);
+        await endpoints.account.guest(kabir, 'Kabir', 3, true);
+        final db = sessionBuilder.build();
+        await Keeper.db.insert(db, [Keeper(playerId: me.id!)]);
+        final gift = await endpoints.keeper.makeGift(riya, 'pass', 1);
+
+        await endpoints.keeper.setSwitch(riya, 'passes', true);
+        final deep = Rules(pace: Pace.deep);
+        await expectLater(
+          endpoints.sitting.open(riya, deep),
+          refuses('needs_pass'),
+        );
+        expect((await endpoints.shop.deck(riya, 'deck:love')).cards.length, 3);
+        await endpoints.shop.redeem(riya, gift.code.toLowerCase());
+        await expectLater(
+          endpoints.shop.redeem(riya, gift.code),
+          refuses('code_not_found'),
+        );
+        await expectLater(
+          endpoints.shop.redeem(kabir, gift.code),
+          refuses('code_not_found'),
+        );
+        final pass = (await endpoints.shop.list(
+          riya,
+        )).firstWhere((i) => i.sku == 'pass');
+        expect((pass.owned, pass.left), (true, 12));
+        expect((await endpoints.shop.deck(riya, 'deck:love')).cards.length, 20);
+        final t = await endpoints.sitting.open(riya, deep);
+        await endpoints.sitting.leave(riya, t.sittingId);
+        await expectLater(
+          endpoints.shop.use(riya, 'marble'),
+          refuses('needs_pass'),
+        );
+        await endpoints.keeper.setSwitch(riya, 'passes', false);
+      });
 
       test(
         'when they sit down then everyone sees it, and the plan is kept',

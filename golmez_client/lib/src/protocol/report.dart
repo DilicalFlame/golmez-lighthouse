@@ -23,6 +23,7 @@ abstract class Report
     this.note,
     this.excerpt,
     String? state,
+    this.closeBy,
     DateTime? createdAt,
   }) : state = state ?? 'open',
        createdAt = createdAt ?? DateTime.now();
@@ -36,6 +37,7 @@ abstract class Report
     String? note,
     String? excerpt,
     String? state,
+    int? closeBy,
     DateTime? createdAt,
   }) = _ReportImpl;
 
@@ -49,6 +51,7 @@ abstract class Report
       note: jsonSerialization['note'] as String?,
       excerpt: jsonSerialization['excerpt'] as String?,
       state: jsonSerialization['state'] as String?,
+      closeBy: jsonSerialization['closeBy'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -74,6 +77,8 @@ abstract class Report
 
   String state;
 
+  int? closeBy;
+
   DateTime createdAt;
 
   /// Returns a shallow copy of this [Report]
@@ -88,6 +93,7 @@ abstract class Report
     String? note,
     String? excerpt,
     String? state,
+    int? closeBy,
     DateTime? createdAt,
   });
   @override
@@ -102,6 +108,7 @@ abstract class Report
       if (note != null) 'note': note,
       if (excerpt != null) 'excerpt': excerpt,
       'state': state,
+      if (closeBy != null) 'closeBy': closeBy,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -118,6 +125,7 @@ abstract class Report
       if (note != null) 'note': note,
       if (excerpt != null) 'excerpt': excerpt,
       'state': state,
+      if (closeBy != null) 'closeBy': closeBy,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -140,6 +148,7 @@ class _ReportImpl extends Report {
     String? note,
     String? excerpt,
     String? state,
+    int? closeBy,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -150,6 +159,7 @@ class _ReportImpl extends Report {
          note: note,
          excerpt: excerpt,
          state: state,
+         closeBy: closeBy,
          createdAt: createdAt,
        );
 
@@ -166,6 +176,7 @@ class _ReportImpl extends Report {
     Object? note = _Undefined,
     Object? excerpt = _Undefined,
     String? state,
+    Object? closeBy = _Undefined,
     DateTime? createdAt,
   }) {
     return Report(
@@ -177,6 +188,7 @@ class _ReportImpl extends Report {
       note: note is String? ? note : this.note,
       excerpt: excerpt is String? ? excerpt : this.excerpt,
       state: state ?? this.state,
+      closeBy: closeBy is int? ? closeBy : this.closeBy,
       createdAt: createdAt ?? this.createdAt,
     );
   }

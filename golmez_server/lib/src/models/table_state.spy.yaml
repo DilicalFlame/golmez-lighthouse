@@ -49,3 +49,7 @@ fields:
   fix: Fix?
   hallId: int?
   circles: List<int>?
+  guests: List<Guest>?
+  sent: List<SentChit>?
+  look: String?
+  clear: bool, default=false

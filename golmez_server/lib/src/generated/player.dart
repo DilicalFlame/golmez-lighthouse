@@ -21,9 +21,13 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required this.person,
     required this.adultDeclaredAt,
     int? stars,
+    String? look,
+    this.restUntil,
+    this.warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) : stars = stars ?? 0,
+       look = look ?? 'mango',
        createdAt = createdAt ?? DateTime.now(),
        lastSeenAt = lastSeenAt ?? DateTime.now();
 
@@ -34,6 +38,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     required int person,
     required DateTime adultDeclaredAt,
     int? stars,
+    String? look,
+    DateTime? restUntil,
+    String? warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) = _PlayerImpl;
@@ -50,6 +57,11 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
         jsonSerialization['adultDeclaredAt'],
       ),
       stars: jsonSerialization['stars'] as int?,
+      look: jsonSerialization['look'] as String?,
+      restUntil: jsonSerialization['restUntil'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['restUntil']),
+      warning: jsonSerialization['warning'] as String?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -76,6 +88,12 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   int stars;
 
+  String look;
+
+  DateTime? restUntil;
+
+  String? warning;
+
   DateTime createdAt;
 
   DateTime lastSeenAt;
@@ -93,6 +111,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
     int? person,
     DateTime? adultDeclaredAt,
     int? stars,
+    String? look,
+    DateTime? restUntil = const _is.$UndefinedDateTime(),
+    String? warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   });
@@ -106,6 +127,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'person': person,
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
+      'look': look,
+      if (restUntil != null) 'restUntil': restUntil?.toJson(),
+      if (warning != null) 'warning': warning,
       'createdAt': createdAt.toJson(),
       'lastSeenAt': lastSeenAt.toJson(),
     };
@@ -121,6 +145,9 @@ abstract class Player implements _is.TableRow<int?>, _is.ProtocolSerialization {
       'person': person,
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
+      'look': look,
+      if (restUntil != null) 'restUntil': restUntil?.toJson(),
+      if (warning != null) 'warning': warning,
       'createdAt': createdAt.toJson(),
       'lastSeenAt': lastSeenAt.toJson(),
     };
@@ -164,6 +191,9 @@ class _PlayerImpl extends Player {
     required int person,
     required DateTime adultDeclaredAt,
     int? stars,
+    String? look,
+    DateTime? restUntil,
+    String? warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) : super._(
@@ -173,6 +203,9 @@ class _PlayerImpl extends Player {
          person: person,
          adultDeclaredAt: adultDeclaredAt,
          stars: stars,
+         look: look,
+         restUntil: restUntil,
+         warning: warning,
          createdAt: createdAt,
          lastSeenAt: lastSeenAt,
        );
@@ -188,6 +221,9 @@ class _PlayerImpl extends Player {
     int? person,
     DateTime? adultDeclaredAt,
     int? stars,
+    String? look,
+    DateTime? restUntil = const _is.$UndefinedDateTime(),
+    Object? warning = _Undefined,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) {
@@ -198,6 +234,11 @@ class _PlayerImpl extends Player {
       person: person ?? this.person,
       adultDeclaredAt: adultDeclaredAt ?? this.adultDeclaredAt,
       stars: stars ?? this.stars,
+      look: look ?? this.look,
+      restUntil: restUntil is _is.UndefinedSentinel
+          ? this.restUntil
+          : restUntil,
+      warning: warning is String? ? warning : this.warning,
       createdAt: createdAt ?? this.createdAt,
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,
     );
@@ -232,6 +273,22 @@ class PlayerUpdateTable extends _is.UpdateTable<PlayerTable> {
 
   _is.ColumnValue<int, int> stars(int value) => _is.ColumnValue(
     table.stars,
+    value,
+  );
+
+  _is.ColumnValue<String, String> look(String value) => _is.ColumnValue(
+    table.look,
+    value,
+  );
+
+  _is.ColumnValue<DateTime, DateTime> restUntil(DateTime? value) =>
+      _is.ColumnValue(
+        table.restUntil,
+        value,
+      );
+
+  _is.ColumnValue<String, String> warning(String? value) => _is.ColumnValue(
+    table.warning,
     value,
   );
 
@@ -272,6 +329,19 @@ class PlayerTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    look = _is.ColumnString(
+      'look',
+      this,
+      hasDefault: true,
+    );
+    restUntil = _is.ColumnDateTime(
+      'restUntil',
+      this,
+    );
+    warning = _is.ColumnString(
+      'warning',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -296,6 +366,12 @@ class PlayerTable extends _is.Table<int?> {
 
   late final _is.ColumnInt stars;
 
+  late final _is.ColumnString look;
+
+  late final _is.ColumnDateTime restUntil;
+
+  late final _is.ColumnString warning;
+
   late final _is.ColumnDateTime createdAt;
 
   late final _is.ColumnDateTime lastSeenAt;
@@ -308,6 +384,9 @@ class PlayerTable extends _is.Table<int?> {
     person,
     adultDeclaredAt,
     stars,
+    look,
+    restUntil,
+    warning,
     createdAt,
     lastSeenAt,
   ];

@@ -21,9 +21,13 @@ abstract class Player
     required this.person,
     required this.adultDeclaredAt,
     int? stars,
+    String? look,
+    this.restUntil,
+    this.warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) : stars = stars ?? 0,
+       look = look ?? 'mango',
        createdAt = createdAt ?? DateTime.now(),
        lastSeenAt = lastSeenAt ?? DateTime.now();
 
@@ -34,6 +38,9 @@ abstract class Player
     required int person,
     required DateTime adultDeclaredAt,
     int? stars,
+    String? look,
+    DateTime? restUntil,
+    String? warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) = _PlayerImpl;
@@ -50,6 +57,11 @@ abstract class Player
         jsonSerialization['adultDeclaredAt'],
       ),
       stars: jsonSerialization['stars'] as int?,
+      look: jsonSerialization['look'] as String?,
+      restUntil: jsonSerialization['restUntil'] == null
+          ? null
+          : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['restUntil']),
+      warning: jsonSerialization['warning'] as String?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -76,6 +88,12 @@ abstract class Player
 
   int stars;
 
+  String look;
+
+  DateTime? restUntil;
+
+  String? warning;
+
   DateTime createdAt;
 
   DateTime lastSeenAt;
@@ -90,6 +108,9 @@ abstract class Player
     int? person,
     DateTime? adultDeclaredAt,
     int? stars,
+    String? look,
+    DateTime? restUntil = const _isc.$UndefinedDateTime(),
+    String? warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   });
@@ -103,6 +124,9 @@ abstract class Player
       'person': person,
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
+      'look': look,
+      if (restUntil != null) 'restUntil': restUntil?.toJson(),
+      if (warning != null) 'warning': warning,
       'createdAt': createdAt.toJson(),
       'lastSeenAt': lastSeenAt.toJson(),
     };
@@ -118,6 +142,9 @@ abstract class Player
       'person': person,
       'adultDeclaredAt': adultDeclaredAt.toJson(),
       'stars': stars,
+      'look': look,
+      if (restUntil != null) 'restUntil': restUntil?.toJson(),
+      if (warning != null) 'warning': warning,
       'createdAt': createdAt.toJson(),
       'lastSeenAt': lastSeenAt.toJson(),
     };
@@ -139,6 +166,9 @@ class _PlayerImpl extends Player {
     required int person,
     required DateTime adultDeclaredAt,
     int? stars,
+    String? look,
+    DateTime? restUntil,
+    String? warning,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) : super._(
@@ -148,6 +178,9 @@ class _PlayerImpl extends Player {
          person: person,
          adultDeclaredAt: adultDeclaredAt,
          stars: stars,
+         look: look,
+         restUntil: restUntil,
+         warning: warning,
          createdAt: createdAt,
          lastSeenAt: lastSeenAt,
        );
@@ -163,6 +196,9 @@ class _PlayerImpl extends Player {
     int? person,
     DateTime? adultDeclaredAt,
     int? stars,
+    String? look,
+    DateTime? restUntil = const _isc.$UndefinedDateTime(),
+    Object? warning = _Undefined,
     DateTime? createdAt,
     DateTime? lastSeenAt,
   }) {
@@ -173,6 +209,11 @@ class _PlayerImpl extends Player {
       person: person ?? this.person,
       adultDeclaredAt: adultDeclaredAt ?? this.adultDeclaredAt,
       stars: stars ?? this.stars,
+      look: look ?? this.look,
+      restUntil: restUntil is _isc.UndefinedSentinel
+          ? this.restUntil
+          : restUntil,
+      warning: warning is String? ? warning : this.warning,
       createdAt: createdAt ?? this.createdAt,
       lastSeenAt: lastSeenAt ?? this.lastSeenAt,
     );

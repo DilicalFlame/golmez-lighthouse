@@ -15,8 +15,11 @@ import 'package:golmez_server/src/generated/chit_kind.dart' as _izar3a5t;
 import 'package:golmez_server/src/generated/pace.dart' as _ikeyjb6b;
 import 'package:golmez_server/src/generated/plan_piece.dart' as _iyopk86z;
 import 'package:golmez_server/src/generated/plan_shape.dart' as _idz99aif;
+import 'package:golmez_server/src/generated/protocol.dart' as _iz5htk8q;
 import 'package:golmez_server/src/generated/rules.dart' as _ia9o4bnp;
+import 'package:golmez_server/src/generated/topic_card.dart' as _iaghs2kl;
 import 'package:golmez_server/src/generated/topic_size.dart' as _i9sdlq4l;
+import 'package:golmez_server/src/generated/topic_state.dart' as _ikk32at5;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -28,10 +31,13 @@ import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/account_endpoint.dart' as _iaho7ul5;
 import '../endpoints/circle_endpoint.dart' as _i35yc453;
 import '../endpoints/hall_endpoint.dart' as _in47ro8x;
+import '../endpoints/keeper_endpoint.dart' as _ifbkq9yz;
+import '../endpoints/open_endpoint.dart' as _iaq7hb9o;
 import '../endpoints/plan_endpoint.dart' as _ix8ykye2;
 import '../endpoints/public_endpoint.dart' as _i4hkjnk3;
 import '../endpoints/safety_endpoint.dart' as _ipwa84iq;
 import '../endpoints/screen_endpoint.dart' as _i0xrd4ap;
+import '../endpoints/shop_endpoint.dart' as _i4fqeydl;
 import '../endpoints/sitting_endpoint.dart' as _iuhpgbdi;
 import '../endpoints/talk_endpoint.dart' as _ic4y6mmn;
 import '../endpoints/topic_endpoint.dart' as _ied50ud6;
@@ -86,6 +92,18 @@ class Endpoints extends _is.EndpointDispatch {
           'hall',
           null,
         ),
+      'keeper': _ifbkq9yz.KeeperEndpoint()
+        ..initialize(
+          server,
+          'keeper',
+          null,
+        ),
+      'open': _iaq7hb9o.OpenEndpoint()
+        ..initialize(
+          server,
+          'open',
+          null,
+        ),
       'plan': _ix8ykye2.PlanEndpoint()
         ..initialize(
           server,
@@ -108,6 +126,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'screen',
+          null,
+        ),
+      'shop': _i4fqeydl.ShopEndpoint()
+        ..initialize(
+          server,
+          'shop',
           null,
         ),
       'sitting': _iuhpgbdi.SittingEndpoint()
@@ -489,6 +513,16 @@ class Endpoints extends _is.EndpointDispatch {
                     params['person'],
                     params['adult'],
                   ),
+        ),
+        'heardWarning': _is.MethodConnector(
+          name: 'heardWarning',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['account'] as _iaho7ul5.AccountEndpoint)
+                  .heardWarning(session),
         ),
         'me': _is.MethodConnector(
           name: 'me',
@@ -929,6 +963,495 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['keeper'] = _is.EndpointConnector(
+      name: 'keeper',
+      endpoint: endpoints['keeper']!,
+      methodConnectors: {
+        'am': _is.MethodConnector(
+          name: 'am',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).am(session),
+        ),
+        'enter': _is.MethodConnector(
+          name: 'enter',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).enter(
+                    session,
+                    params['code'],
+                  ),
+        ),
+        'tonight': _is.MethodConnector(
+          name: 'tonight',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint)
+                  .tonight(session),
+        ),
+        'topics': _is.MethodConnector(
+          name: 'topics',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint)
+                  .topics(session),
+        ),
+        'saveTopic': _is.MethodConnector(
+          name: 'saveTopic',
+          params: {
+            'card': _is.ParameterDescription(
+              name: 'card',
+              type: _is.getType<_iaghs2kl.TopicCard>(),
+              nullable: false,
+            ),
+            'state': _is.ParameterDescription(
+              name: 'state',
+              type: _is.getType<_ikk32at5.TopicState>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).saveTopic(
+                    session,
+                    params['card'],
+                    params['state'],
+                  ),
+        ),
+        'reports': _is.MethodConnector(
+          name: 'reports',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint)
+                  .reports(session),
+        ),
+        'who': _is.MethodConnector(
+          name: 'who',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'reason': _is.ParameterDescription(
+              name: 'reason',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).who(
+                session,
+                params['reportId'],
+                params['reason'],
+              ),
+        ),
+        'decide': _is.MethodConnector(
+          name: 'decide',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'action': _is.ParameterDescription(
+              name: 'action',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).decide(
+                    session,
+                    params['reportId'],
+                    params['action'],
+                  ),
+        ),
+        'costs': _is.MethodConnector(
+          name: 'costs',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint)
+                  .costs(session),
+        ),
+        'setLimit': _is.MethodConnector(
+          name: 'setLimit',
+          params: {
+            'rupees': _is.ParameterDescription(
+              name: 'rupees',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).setLimit(
+                    session,
+                    params['rupees'],
+                  ),
+        ),
+        'switches': _is.MethodConnector(
+          name: 'switches',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint)
+                  .switches(session),
+        ),
+        'setSwitch': _is.MethodConnector(
+          name: 'setSwitch',
+          params: {
+            'key': _is.ParameterDescription(
+              name: 'key',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'on': _is.ParameterDescription(
+              name: 'on',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).setSwitch(
+                    session,
+                    params['key'],
+                    params['on'],
+                  ),
+        ),
+        'gifts': _is.MethodConnector(
+          name: 'gifts',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint)
+                  .gifts(session),
+        ),
+        'makeGift': _is.MethodConnector(
+          name: 'makeGift',
+          params: {
+            'sku': _is.ParameterDescription(
+              name: 'sku',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'people': _is.ParameterDescription(
+              name: 'people',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).makeGift(
+                    session,
+                    params['sku'],
+                    params['people'],
+                  ),
+        ),
+        'lab': _is.MethodConnector(
+          name: 'lab',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).lab(
+                session,
+              ),
+        ),
+        'mark': _is.MethodConnector(
+          name: 'mark',
+          params: {
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'score': _is.ParameterDescription(
+              name: 'score',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).mark(
+                session,
+                params['planId'],
+                params['score'],
+              ),
+        ),
+        'readAgain': _is.MethodConnector(
+          name: 'readAgain',
+          params: {
+            'planId': _is.ParameterDescription(
+              name: 'planId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['keeper'] as _ifbkq9yz.KeeperEndpoint).readAgain(
+                    session,
+                    params['planId'],
+                  ),
+        ),
+      },
+    );
+    connectors['open'] = _is.EndpointConnector(
+      name: 'open',
+      endpoint: endpoints['open']!,
+      methodConnectors: {
+        'allowed': _is.MethodConnector(
+          name: 'allowed',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['open'] as _iaq7hb9o.OpenEndpoint).allowed(
+                session,
+              ),
+        ),
+        'tables': _is.MethodConnector(
+          name: 'tables',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['open'] as _iaq7hb9o.OpenEndpoint).tables(session),
+        ),
+        'sit': _is.MethodConnector(
+          name: 'sit',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['open'] as _iaq7hb9o.OpenEndpoint).sit(
+                session,
+                params['sittingId'],
+              ),
+        ),
+        'askChair': _is.MethodConnector(
+          name: 'askChair',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'why': _is.ParameterDescription(
+              name: 'why',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['open'] as _iaq7hb9o.OpenEndpoint).askChair(
+                session,
+                params['sittingId'],
+                params['why'],
+              ),
+        ),
+        'send': _is.MethodConnector(
+          name: 'send',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'text': _is.ParameterDescription(
+              name: 'text',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['open'] as _iaq7hb9o.OpenEndpoint).send(
+                session,
+                params['sittingId'],
+                params['text'],
+              ),
+        ),
+        'take': _is.MethodConnector(
+          name: 'take',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'id': _is.ParameterDescription(
+              name: 'id',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'yes': _is.ParameterDescription(
+              name: 'yes',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['open'] as _iaq7hb9o.OpenEndpoint).take(
+                session,
+                params['sittingId'],
+                params['id'],
+                params['yes'],
+              ),
+        ),
+        'giveChair': _is.MethodConnector(
+          name: 'giveChair',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'playerId': _is.ParameterDescription(
+              name: 'playerId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['open'] as _iaq7hb9o.OpenEndpoint).giveChair(
+                    session,
+                    params['sittingId'],
+                    params['playerId'],
+                  ),
+        ),
+        'hush': _is.MethodConnector(
+          name: 'hush',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'playerId': _is.ParameterDescription(
+              name: 'playerId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['open'] as _iaq7hb9o.OpenEndpoint).hush(
+                session,
+                params['sittingId'],
+                params['playerId'],
+              ),
+        ),
+        'removeChit': _is.MethodConnector(
+          name: 'removeChit',
+          params: {
+            'sittingId': _is.ParameterDescription(
+              name: 'sittingId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'chitId': _is.ParameterDescription(
+              name: 'chitId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['open'] as _iaq7hb9o.OpenEndpoint).removeChit(
+                    session,
+                    params['sittingId'],
+                    params['chitId'],
+                  ),
+        ),
+      },
+    );
     connectors['plan'] = _is.EndpointConnector(
       name: 'plan',
       endpoint: endpoints['plan']!,
@@ -1346,6 +1869,58 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'safety',
       endpoint: endpoints['safety']!,
       methodConnectors: {
+        'block': _is.MethodConnector(
+          name: 'block',
+          params: {
+            'playerId': _is.ParameterDescription(
+              name: 'playerId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).block(
+                    session,
+                    params['playerId'],
+                  ),
+        ),
+        'blocked': _is.MethodConnector(
+          name: 'blocked',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['safety'] as _ipwa84iq.SafetyEndpoint)
+                  .blocked(session)
+                  .then(
+                    (container) =>
+                        _iz5htk8q.Protocol().mapContainerToJson(container),
+                  ),
+        ),
+        'unblock': _is.MethodConnector(
+          name: 'unblock',
+          params: {
+            'playerId': _is.ParameterDescription(
+              name: 'playerId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['safety'] as _ipwa84iq.SafetyEndpoint).unblock(
+                    session,
+                    params['playerId'],
+                  ),
+        ),
         'report': _is.MethodConnector(
           name: 'report',
           params: {
@@ -1469,6 +2044,76 @@ class Endpoints extends _is.EndpointDispatch {
               ) => (endpoints['screen'] as _i0xrd4ap.ScreenEndpoint).watch(
                 session,
                 params['token'],
+              ),
+        ),
+      },
+    );
+    connectors['shop'] = _is.EndpointConnector(
+      name: 'shop',
+      endpoint: endpoints['shop']!,
+      methodConnectors: {
+        'list': _is.MethodConnector(
+          name: 'list',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['shop'] as _i4fqeydl.ShopEndpoint).list(session),
+        ),
+        'redeem': _is.MethodConnector(
+          name: 'redeem',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).redeem(
+                session,
+                params['code'],
+              ),
+        ),
+        'deck': _is.MethodConnector(
+          name: 'deck',
+          params: {
+            'sku': _is.ParameterDescription(
+              name: 'sku',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).deck(
+                session,
+                params['sku'],
+              ),
+        ),
+        'use': _is.MethodConnector(
+          name: 'use',
+          params: {
+            'look': _is.ParameterDescription(
+              name: 'look',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['shop'] as _i4fqeydl.ShopEndpoint).use(
+                session,
+                params['look'],
               ),
         ),
       },

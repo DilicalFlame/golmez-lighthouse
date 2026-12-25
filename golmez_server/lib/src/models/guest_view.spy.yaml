@@ -1,0 +1,6 @@
+class: GuestView
+fields:
+  playerId: int
+  nickname: String
+  person: int
+  why: String?

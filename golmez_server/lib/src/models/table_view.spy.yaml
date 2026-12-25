@@ -54,3 +54,7 @@ fields:
   myCracks: List<int>
   myHat: Hat?
   hallId: int?
+  look: String?
+  guests: List<GuestView>
+  sent: List<SentChit>
+  guest: bool, default=false

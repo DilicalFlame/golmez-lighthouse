@@ -8,6 +8,39 @@ class SafetyEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
 
+  /// Never seated together again.
+  Future<void> block(Session session, int playerId) async {
+    final me = (await Tables.player(session)).id!;
+    if (playerId == me) return;
+    await PlayerBlock.db.insert(session, [
+      PlayerBlock(playerId: me, blockedId: playerId),
+    ], ignoreConflicts: true);
+  }
+
+  /// Everyone this person has blocked, to change their mind.
+  Future<Map<int, String>> blocked(Session session) async {
+    final me = (await Tables.player(session)).id!;
+    final rows = await PlayerBlock.db.find(
+      session,
+      where: (t) => t.playerId.equals(me),
+    );
+    return {
+      for (final p in await Player.db.find(
+        session,
+        where: (t) => t.id.inSet({for (final b in rows) b.blockedId}),
+      ))
+        p.id!: p.nickname,
+    };
+  }
+
+  Future<void> unblock(Session session, int playerId) async {
+    final me = (await Tables.player(session)).id!;
+    await PlayerBlock.db.deleteWhere(
+      session,
+      where: (t) => t.playerId.equals(me) & t.blockedId.equals(playerId),
+    );
+  }
+
   Future<void> report(
     Session session,
     int sittingId,
@@ -15,7 +48,7 @@ class SafetyEndpoint extends Endpoint {
     String reason,
     String? note,
   ) async {
-    final (t, me) = await Tables.seat(session, sittingId);
+    final (t, me) = await Tables.here(session, sittingId);
     Tables.aiCalls.use(me);
     final said = [
       ...t.s.chits.map((c) => c.words ?? c.text),

@@ -14,6 +14,7 @@ import 'package:golmez_client/src/protocol/protocol.dart' as _i3xxop22;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'phase.dart' as _i5289tap;
 import 'seat_view.dart' as _i0nmdhhy;
+import 'topic_size.dart' as _iktbengr;
 
 abstract class SittingPeek
     implements _isc.SerializableModel, _isc.ProtocolSerialization {
@@ -25,7 +26,9 @@ abstract class SittingPeek
     required this.full,
     required this.phase,
     this.hallId,
-  });
+    this.size,
+    int? watching,
+  }) : watching = watching ?? 0;
 
   factory SittingPeek({
     required int sittingId,
@@ -35,6 +38,8 @@ abstract class SittingPeek
     required bool full,
     required _i5289tap.Phase phase,
     int? hallId,
+    _iktbengr.TopicSize? size,
+    int? watching,
   }) = _SittingPeekImpl;
 
   factory SittingPeek.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -48,6 +53,10 @@ abstract class SittingPeek
       full: _isc.BoolJsonExtension.fromJson(jsonSerialization['full']),
       phase: _i5289tap.Phase.fromJson((jsonSerialization['phase'] as String)),
       hallId: jsonSerialization['hallId'] as int?,
+      size: jsonSerialization['size'] == null
+          ? null
+          : _iktbengr.TopicSize.fromJson((jsonSerialization['size'] as String)),
+      watching: jsonSerialization['watching'] as int?,
     );
   }
 
@@ -65,6 +74,10 @@ abstract class SittingPeek
 
   int? hallId;
 
+  _iktbengr.TopicSize? size;
+
+  int watching;
+
   /// Returns a shallow copy of this [SittingPeek]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -76,6 +89,8 @@ abstract class SittingPeek
     bool? full,
     _i5289tap.Phase? phase,
     int? hallId,
+    _iktbengr.TopicSize? size,
+    int? watching,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -88,6 +103,8 @@ abstract class SittingPeek
       'full': full,
       'phase': phase.toJson(),
       if (hallId != null) 'hallId': hallId,
+      if (size != null) 'size': size?.toJson(),
+      'watching': watching,
     };
   }
 
@@ -102,6 +119,8 @@ abstract class SittingPeek
       'full': full,
       'phase': phase.toJson(),
       if (hallId != null) 'hallId': hallId,
+      if (size != null) 'size': size?.toJson(),
+      'watching': watching,
     };
   }
 
@@ -122,6 +141,8 @@ class _SittingPeekImpl extends SittingPeek {
     required bool full,
     required _i5289tap.Phase phase,
     int? hallId,
+    _iktbengr.TopicSize? size,
+    int? watching,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -130,6 +151,8 @@ class _SittingPeekImpl extends SittingPeek {
          full: full,
          phase: phase,
          hallId: hallId,
+         size: size,
+         watching: watching,
        );
 
   /// Returns a shallow copy of this [SittingPeek]
@@ -144,6 +167,8 @@ class _SittingPeekImpl extends SittingPeek {
     bool? full,
     _i5289tap.Phase? phase,
     Object? hallId = _Undefined,
+    Object? size = _Undefined,
+    int? watching,
   }) {
     return SittingPeek(
       sittingId: sittingId ?? this.sittingId,
@@ -153,6 +178,8 @@ class _SittingPeekImpl extends SittingPeek {
       full: full ?? this.full,
       phase: phase ?? this.phase,
       hallId: hallId is int? ? hallId : this.hallId,
+      size: size is _iktbengr.TopicSize? ? size : this.size,
+      watching: watching ?? this.watching,
     );
   }
 }

@@ -1,0 +1,8 @@
+class: CostView
+fields:
+  ### Money is in paise.
+  days: List<UsageDay>
+  sittings: int
+  speech: int
+  owl: int
+  limit: int

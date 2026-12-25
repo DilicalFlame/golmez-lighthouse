@@ -15,6 +15,7 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'chit_view.dart' as _ijitp6s4;
 import 'debate.dart' as _imp9ie0f;
 import 'fix.dart' as _i209fny4;
+import 'guest_view.dart' as _icpogrho;
 import 'hat.dart' as _i5psaetr;
 import 'hold.dart' as _i0moiy08;
 import 'note_item.dart' as _ic7l2zly;
@@ -24,6 +25,7 @@ import 'plan_shape.dart' as _isaxhi7j;
 import 'points_view.dart' as _itwnp3r6;
 import 'rules.dart' as _icf1w22n;
 import 'seat_view.dart' as _i0nmdhhy;
+import 'sent_chit.dart' as _im2t4ljx;
 import 'talk_step.dart' as _imigrc6b;
 import 'topic_card.dart' as _ix72jbte;
 import 'turn.dart' as _i0nsa51h;
@@ -85,7 +87,12 @@ abstract class TableView
     required this.myCracks,
     this.myHat,
     this.hallId,
-  }) : debatePoured = debatePoured ?? false;
+    this.look,
+    required this.guests,
+    required this.sent,
+    bool? guest,
+  }) : debatePoured = debatePoured ?? false,
+       guest = guest ?? false;
 
   factory TableView({
     required int sittingId,
@@ -141,6 +148,10 @@ abstract class TableView
     required List<int> myCracks,
     _i5psaetr.Hat? myHat,
     int? hallId,
+    String? look,
+    required List<_icpogrho.GuestView> guests,
+    required List<_im2t4ljx.SentChit> sent,
+    bool? guest,
   }) = _TableViewImpl;
 
   factory TableView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -268,6 +279,16 @@ abstract class TableView
               jsonSerialization['myHat'],
             ),
       hallId: jsonSerialization['hallId'] as int?,
+      look: jsonSerialization['look'] as String?,
+      guests: _i3xxop22.Protocol().deserialize<List<_icpogrho.GuestView>>(
+        jsonSerialization['guests'],
+      ),
+      sent: _i3xxop22.Protocol().deserialize<List<_im2t4ljx.SentChit>>(
+        jsonSerialization['sent'],
+      ),
+      guest: jsonSerialization['guest'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['guest']),
     );
   }
 
@@ -378,6 +399,14 @@ abstract class TableView
 
   int? hallId;
 
+  String? look;
+
+  List<_icpogrho.GuestView> guests;
+
+  List<_im2t4ljx.SentChit> sent;
+
+  bool guest;
+
   /// Returns a shallow copy of this [TableView]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -435,6 +464,10 @@ abstract class TableView
     List<int>? myCracks,
     _i5psaetr.Hat? myHat = const _UndefinedTableView$myHat(),
     int? hallId,
+    String? look,
+    List<_icpogrho.GuestView>? guests,
+    List<_im2t4ljx.SentChit>? sent,
+    bool? guest,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -493,6 +526,10 @@ abstract class TableView
       'myCracks': myCracks.toJson(),
       if (myHat != null) 'myHat': myHat?.toJson(),
       if (hallId != null) 'hallId': hallId,
+      if (look != null) 'look': look,
+      'guests': guests.toJson(valueToJson: (v) => v.toJson()),
+      'sent': sent.toJson(valueToJson: (v) => v.toJson()),
+      'guest': guest,
     };
   }
 
@@ -553,6 +590,10 @@ abstract class TableView
       'myCracks': myCracks.toJson(),
       if (myHat != null) 'myHat': myHat?.toJsonForProtocol(),
       if (hallId != null) 'hallId': hallId,
+      if (look != null) 'look': look,
+      'guests': guests.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'sent': sent.toJson(valueToJson: (v) => v.toJsonForProtocol()),
+      'guest': guest,
     };
   }
 
@@ -649,6 +690,10 @@ class _TableViewImpl extends TableView {
     required List<int> myCracks,
     _i5psaetr.Hat? myHat,
     int? hallId,
+    String? look,
+    required List<_icpogrho.GuestView> guests,
+    required List<_im2t4ljx.SentChit> sent,
+    bool? guest,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -703,6 +748,10 @@ class _TableViewImpl extends TableView {
          myCracks: myCracks,
          myHat: myHat,
          hallId: hallId,
+         look: look,
+         guests: guests,
+         sent: sent,
+         guest: guest,
        );
 
   /// Returns a shallow copy of this [TableView]
@@ -763,6 +812,10 @@ class _TableViewImpl extends TableView {
     List<int>? myCracks,
     _i5psaetr.Hat? myHat = const _UndefinedTableView$myHat(),
     Object? hallId = _Undefined,
+    Object? look = _Undefined,
+    List<_icpogrho.GuestView>? guests,
+    List<_im2t4ljx.SentChit>? sent,
+    bool? guest,
   }) {
     return TableView(
       sittingId: sittingId ?? this.sittingId,
@@ -845,6 +898,10 @@ class _TableViewImpl extends TableView {
       myCracks: myCracks ?? this.myCracks.map((e0) => e0).toList(),
       myHat: myHat is _isc.UndefinedSentinel ? this.myHat?.copyWith() : myHat,
       hallId: hallId is int? ? hallId : this.hallId,
+      look: look is String? ? look : this.look,
+      guests: guests ?? this.guests.map((e0) => e0.copyWith()).toList(),
+      sent: sent ?? this.sent.map((e0) => e0.copyWith()).toList(),
+      guest: guest ?? this.guest,
     );
   }
 }

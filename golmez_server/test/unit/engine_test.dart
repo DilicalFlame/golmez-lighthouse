@@ -564,4 +564,69 @@ void main() {
     expect(() => r.e.askToSpeak(1), refuses('wrong_phase'));
     expect((await r.typed(1, 'Night owls lose marks')).text, contains('owls'));
   });
+
+  test('a newcomer at an open table hears one turn before sitting', () async {
+    final r = Robots(2);
+    r.s.rules.open = true;
+    r.e.start(1);
+    await r.until(Phase.talk);
+    r.sit(3);
+    expect(r.e.view(3).guest, isTrue);
+    expect(() => r.e.askToSpeak(3), refuses('no_seat'));
+    await r.pass(3);
+    expect(r.e.seatOf(3), isNull);
+    await r.typed(1, 'Trade bananas');
+    await r.pass(1);
+    expect(r.e.seatOf(3), isNotNull);
+    expect(r.e.view(3).guest, isFalse);
+
+    // The host can look first, and say no.
+    r.sit(4);
+    r.e.sendOut(1, 4);
+    expect(() => r.sit(4), throwsA(isA<TableException>()));
+    await r.typed(2, 'Ask the monkey');
+    await r.pass(1);
+    expect(r.e.isHere(4), isFalse);
+  });
+
+  test(
+    'an audience pours, sends chits and gets chairs from the host',
+    () async {
+      final r = Robots(8);
+      r.s.rules.hosted = true;
+      r.sit(9);
+      expect(r.e.view(9).guest, isTrue);
+      r.e.start(1);
+      await r.until(Phase.talk);
+      r.e.typeTurn(2, ChitKind.idea, 'Trade bananas');
+      await r.pass(0.25);
+      for (var i = 1; i <= 8; i++) {
+        if (i != 2) r.e.pour(i, r.s.turn!.id, 1);
+        if (i == 7) r.e.pour(9, r.s.turn!.id, 5); // before the last chair pours
+      }
+      expect(r.s.chits.last.pours, 8);
+      await r.pass(5);
+
+      r.e.send(9, 'What does the cat want?');
+      expect(() => r.e.send(9, 'And again'), refuses('limit_reached'));
+      expect(r.e.view(2).sent, isEmpty);
+      final sent = r.e.view(1).sent.single;
+      expect(() => r.e.take(2, sent.id, true), refuses('host_only'));
+      r.e.take(1, sent.id, true);
+      expect(r.s.chits.last.authorId, 9);
+
+      r.e.askChair(9, 'I have a cat');
+      expect(r.e.view(1).guests.single.why, 'I have a cat');
+      expect(r.e.view(3).guests.single.why, isNull);
+      expect(() => r.e.giveChair(3, 9), refuses('host_only'));
+      r.e.giveChair(1, 9);
+      // The one who spoke most stands up, and there are still eight chairs.
+      expect(r.e.seatOf(9), isNotNull);
+      expect(r.e.view(2).guest, isTrue);
+      expect(r.e.seatViews(), hasLength(8));
+      r.e.removeChit(1, r.s.chits.last.id);
+      expect(r.s.chits, hasLength(1));
+      await r.until(Phase.result);
+    },
+  );
 }

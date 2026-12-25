@@ -5,3 +5,5 @@ fields:
   allowTyped: bool, default=true
   tota: bool, default=false
   kind: TableKind, default=round
+  open: bool, default=false
+  hosted: bool, default=false

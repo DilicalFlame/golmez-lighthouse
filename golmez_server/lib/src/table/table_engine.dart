@@ -116,6 +116,187 @@ class TableEngine {
   String _name(int? id) =>
       s.seats.where((x) => x.playerId == id).firstOrNull?.nickname ?? 'Someone';
 
+  // ------------------------------------------------------------ audience
+
+  Guest? _guest(int? id) =>
+      s.guests?.where((g) => g.playerId == id).firstOrNull;
+
+  bool isHere(int? id) => seatOf(id) != null || _guest(id) != null;
+
+  /// Everyone at or near the table.
+  Iterable<int> get people => [
+    for (final x in _here) x.playerId,
+    for (final g in s.guests ?? const <Guest>[]) g.playerId,
+  ];
+
+  /// Somebody without a chair: they listen, and at a hosted table they pour.
+  void _listen(Player p) {
+    final all = s.guests ??= [];
+    if (all.length >= (s.rules.hosted ? 100 : 4)) {
+      _no('table_full', 'There is no room to stand either.');
+    }
+    if (!s.rules.hosted && s.phase.index > Phase.talk.index) {
+      _no('wrong_phase', 'They are making their plan now.');
+    }
+    // One whole turn first: the running one, or the next.
+    final running = s.phase == Phase.talk && s.step != TalkStep.open;
+    all.add(
+      Guest(
+        playerId: p.id!,
+        nickname: p.nickname,
+        person: p.person,
+        turnAt: s.turnCount + (running ? 0 : 1),
+      ),
+    );
+    _changed();
+  }
+
+  /// The waiting chair becomes a real one after a turn has been heard.
+  bool _seatListeners() {
+    if (!s.rules.open || s.rules.hosted || s.guests == null) return false;
+    var any = false;
+    for (final g in [...s.guests!]) {
+      final heard =
+          s.phase.index > Phase.talk.index ||
+          (s.phase == Phase.talk &&
+              s.step == TalkStep.open &&
+              s.turnCount >= g.turnAt);
+      if (!heard || _here.length >= maxSeats) continue;
+      _toChair(g);
+      any = true;
+    }
+    return any;
+  }
+
+  void _toChair(Guest g) {
+    s.guests!.remove(g);
+    final old = s.seats.where((x) => x.playerId == g.playerId).firstOrNull;
+    if (old != null) {
+      old
+        ..left = false
+        ..online = g.online
+        ..awayMs = g.awayMs;
+      return;
+    }
+    s.seats.add(
+      SeatState(
+        playerId: g.playerId,
+        nickname: g.nickname,
+        person: g.person,
+        joinedMs: now(),
+        late: s.phase != Phase.lobby,
+        online: g.online,
+        awayMs: g.awayMs,
+        notes: [],
+      ),
+    );
+  }
+
+  Guest _audience1(int me) {
+    final g = _guest(me);
+    if (g == null || !s.rules.hosted) _no('wrong_phase');
+    return g;
+  }
+
+  void askChair(int me, String why) {
+    final g = _audience1(me);
+    if (s.phase.index > Phase.talk.index) _no('wrong_phase');
+    g.why = _line(why, 80);
+    _changed();
+  }
+
+  /// One chit from the audience. It waits until the host takes it.
+  void send(int me, String text) {
+    final g = _audience1(me);
+    _in({Phase.talk});
+    final all = s.sent ??= [];
+    if (all.any((c) => c.playerId == me)) {
+      _no('limit_reached', 'The host is still reading your last one.');
+    }
+    if (all.length >= 30) _no('limit_reached', 'The host has a full tray.');
+    all.add(
+      SentChit(
+        id: _id(),
+        playerId: me,
+        nickname: g.nickname,
+        text: _line(text, 80),
+      ),
+    );
+    _changed();
+  }
+
+  void take(int me, int id, bool yes) {
+    _host(me);
+    final c = s.sent?.where((c) => c.id == id).firstOrNull;
+    if (c == null) return; // taken already
+    s.sent!.remove(c);
+    if (yes) {
+      _in({Phase.talk});
+      s.chits.add(
+        ChitView(
+          id: _id(),
+          authorId: c.playerId,
+          kind: ChitKind.idea,
+          text: c.text,
+          typed: true,
+        ),
+      );
+    }
+    _changed();
+  }
+
+  /// Somebody from the audience sits down. At a full table whoever has spoken
+  /// most stands up for them.
+  void giveChair(int me, int other) {
+    _host(me);
+    final g = _guest(other);
+    if (g == null || !s.rules.hosted) _no('wrong_phase');
+    _in({Phase.lobby, Phase.topic, Phase.think, Phase.talk});
+    if (_here.length >= maxSeats) {
+      final up = _here
+          .where((x) => x.playerId != s.hostId)
+          .where(
+            (x) => x.playerId != s.turn?.playerId || s.step == TalkStep.open,
+          )
+          .reduce((a, b) => b.turns > a.turns ? b : a);
+      _drop(up);
+      s.guests!.add(
+        Guest(
+          playerId: up.playerId,
+          nickname: up.nickname,
+          person: up.person,
+          turnAt: 0,
+          online: true,
+        ),
+      );
+    }
+    _toChair(g);
+    s.notice = '${g.nickname} has a chair now.';
+    _changed();
+  }
+
+  void hush(int me, int other) {
+    _host(me);
+    _in({Phase.talk});
+    if (s.debate != null) _no('wrong_phase');
+    s.line.removeWhere((l) => l.playerId == other);
+    if (s.step == TalkStep.speaking && s.turn?.playerId == other) _openPour();
+    _changed();
+  }
+
+  void removeChit(int me, int id) {
+    _host(me);
+    _in({Phase.talk, Phase.pick});
+    s.chits.removeWhere((c) => c.id == id);
+    for (final c in s.chits) {
+      if (c.buildOnId == id) c.buildOnId = null;
+    }
+    for (final x in s.seats) {
+      x.keeps?.remove(id);
+    }
+    _changed();
+  }
+
   // -------------------------------------------------------------- chairs
 
   void join(Player p) {
@@ -124,7 +305,21 @@ class TableEngine {
       _no('table_not_found', 'That table is closed.');
     if (s.blocked.contains(id))
       _no('table_not_found', 'No table has that code.');
+    if (_guest(id) case final g?) {
+      g
+        ..online = true
+        ..awayMs = null
+        ..nickname = p.nickname
+        ..person = p.person;
+      return _changed();
+    }
     final old = s.seats.where((x) => x.playerId == id).firstOrNull;
+    if (old == null &&
+        ((s.rules.open && s.phase != Phase.lobby) ||
+            (s.rules.hosted &&
+                (s.phase != Phase.lobby || _here.length >= maxSeats)))) {
+      return _listen(p);
+    }
     if (old != null) {
       if (old.left && _here.length >= maxSeats) {
         _no('table_full', 'All eight chairs are taken.');
@@ -153,6 +348,11 @@ class TableEngine {
   }
 
   void leave(int me) {
+    if (_guest(me) case final g?) {
+      s.guests!.remove(g);
+      s.sent?.removeWhere((c) => c.playerId == me);
+      return _changed();
+    }
     _drop(_seat(me));
     _changed();
   }
@@ -161,7 +361,12 @@ class TableEngine {
     _host(me);
     if (me == other) _no('wrong_phase');
     s.blocked.add(other);
-    _drop(_seat(other));
+    if (_guest(other) case final g?) {
+      s.guests!.remove(g);
+      s.sent?.removeWhere((c) => c.playerId == other);
+    } else {
+      _drop(_seat(other));
+    }
     _changed();
   }
 
@@ -172,6 +377,12 @@ class TableEngine {
   }
 
   void setOnline(int me, bool online) {
+    if (_guest(me) case final g?) {
+      g
+        ..online = online
+        ..awayMs = online ? null : now();
+      return;
+    }
     final seat = seatOf(me);
     if (seat == null || seat.online == online) return;
     seat
@@ -233,7 +444,9 @@ class TableEngine {
   // --------------------------------------------------------------- topic
 
   TopicCard spin(TopicSize size, {String? not}) {
-    final some = deck.where((t) => t.size == size && t.text != not).toList();
+    final some = liveDeck
+        .where((t) => t.size == size && t.text != not)
+        .toList();
     return some[_random.nextInt(some.length)].copyWith();
   }
 
@@ -278,6 +491,8 @@ class TableEngine {
       turnSeconds: rules.turnSeconds.clamp(10, 90),
       kind: s.rules.kind,
       pace: s.hallId == null ? rules.pace : s.rules.pace,
+      open: s.rules.open,
+      hosted: s.rules.hosted,
     );
     _changed();
   }
@@ -708,6 +923,11 @@ class TableEngine {
         changed = true;
       }
     }
+    final near = s.guests?.length;
+    s.guests?.removeWhere(
+      (g) => g.awayMs != null && t - g.awayMs! >= _chairHeldMs,
+    );
+    changed = changed || near != s.guests?.length;
     if (s.phase == Phase.closed || s.pausedMs != null) {
       if (changed) _changed();
       return;
@@ -738,6 +958,7 @@ class TableEngine {
     if (s.phase == Phase.result && s.verdict == null && s.debate == null) {
       _askOwl();
     }
+    changed = _seatListeners() || changed;
     if (changed) _changed();
   }
 
@@ -987,7 +1208,7 @@ class TableEngine {
 
   /// 1 to 5, or 0 to skip. The last pour wins.
   void pour(int me, int turnId, int value) {
-    _seat(me);
+    if (!s.rules.hosted || _guest(me) == null) _seat(me);
     _in({Phase.talk});
     final t = s.turn;
     if (t == null || t.id != turnId || s.step != TalkStep.pouring) {
@@ -1534,6 +1755,21 @@ class TableEngine {
       myCracks: seat?.cracks ?? [],
       myHat: seat?.hat,
       hallId: s.hallId,
+      look: s.look,
+      guest: _guest(me) != null,
+      guests: [
+        for (final g in s.guests ?? const <Guest>[])
+          GuestView(
+            playerId: g.playerId,
+            nickname: g.nickname,
+            person: g.person,
+            // Why somebody wants a chair is for the host and themselves.
+            why: me != null && (me == s.hostId || me == g.playerId)
+                ? g.why
+                : null,
+          ),
+      ],
+      sent: me != null && me == s.hostId ? s.sent ?? [] : [],
     );
   }
 }

@@ -17,6 +17,7 @@ jwtRefresh:
   - refreshAccessToken:
 account:
   - guest:
+  - heardWarning:
   - me:
   - carry:
   - bring:
@@ -42,6 +43,34 @@ hall:
   - report:
   - events:
   - cancel:
+keeper:
+  - am:
+  - enter:
+  - tonight:
+  - topics:
+  - saveTopic:
+  - reports:
+  - who:
+  - decide:
+  - costs:
+  - setLimit:
+  - switches:
+  - setSwitch:
+  - gifts:
+  - makeGift:
+  - lab:
+  - mark:
+  - readAgain:
+open:
+  - allowed:
+  - tables:
+  - sit:
+  - askChair:
+  - send:
+  - take:
+  - giveChair:
+  - hush:
+  - removeChit:
 plan:
   - keep:
   - chooseShape:
@@ -62,12 +91,20 @@ plan:
 public:
   - plan:
 safety:
+  - block:
+  - blocked:
+  - unblock:
   - report:
 screen:
   - pair:
   - claim:
   - claimHall:
   - watch:
+shop:
+  - list:
+  - redeem:
+  - deck:
+  - use:
 sitting:
   - open:
   - peek:

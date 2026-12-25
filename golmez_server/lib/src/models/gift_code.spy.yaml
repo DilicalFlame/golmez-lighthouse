@@ -1,0 +1,7 @@
+class: GiftCode
+table: gift_code
+fields:
+  code: String, unique
+  sku: String
+  left: int
+  createdAt: DateTime, default=now

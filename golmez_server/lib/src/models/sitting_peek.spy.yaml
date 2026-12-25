@@ -7,3 +7,5 @@ fields:
   full: bool
   phase: Phase
   hallId: int?
+  size: TopicSize?
+  watching: int, default=0

@@ -1,0 +1,15 @@
+class: Entitlement
+serverOnly: true
+table: entitlement
+fields:
+  playerId: int, relation(parent=player, onDelete=Cascade)
+  sku: String
+  ### The gift code it came from.
+  code: String
+  endsAt: DateTime?
+  left: int?
+  createdAt: DateTime, default=now
+indexes:
+  entitlement_once_idx:
+    fields: playerId, code
+    unique: true

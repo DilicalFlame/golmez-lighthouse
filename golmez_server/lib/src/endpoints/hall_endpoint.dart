@@ -1,14 +1,16 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../care/care.dart';
 import '../generated/protocol.dart';
 import '../safety/stop_list.dart';
+import '../shop/shop.dart';
 import '../table/halls.dart';
 import '../table/tables.dart';
 import '../table/topics.dart';
 
 /// Several tables with one topic, for a class, a college or a team.
-// ponytail: anyone may open a hall, guests too. The spec wants an account with
-// a Host pass; that check belongs in [open] once passes can be bought.
+/// Anyone may plan a hall. Seating it takes a pass or a campus kit while the
+/// keepers have passes switched on.
 class HallEndpoint extends Endpoint {
   @override
   bool get requireLogin => true;
@@ -32,7 +34,7 @@ class HallEndpoint extends Endpoint {
         message: 'Pick a day within the next year.',
       );
     }
-    var card = deck.where((t) => t.text == topic).firstOrNull;
+    var card = liveDeck.where((t) => t.text == topic).firstOrNull;
     if (card == null) {
       final words = _line(topic, 160);
       await StopList.check(session, words);
@@ -55,7 +57,7 @@ class HallEndpoint extends Endpoint {
   }
 
   Future<HallView> join(Session session, int hallId) async {
-    final me = await Tables.player(session);
+    final me = await Care.sitter(session);
     final h = await Halls.get(session, hallId);
     await h.join(session, me);
     return h.view(me.id);
@@ -86,7 +88,10 @@ class HallEndpoint extends Endpoint {
   // The host.
 
   Future<void> seatEveryone(Session session, int hallId) async {
-    final (h, _) = await Halls.host(session, hallId);
+    final (h, me) = await Halls.host(session, hallId);
+    if (h.row.stage == HallStage.seating && h.row.people.length > 1) {
+      await Shop.maySeat(session, me, h.tablesNow);
+    }
     await h.seatEveryone(session);
   }
 

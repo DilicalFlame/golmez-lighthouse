@@ -2,9 +2,11 @@ import 'dart:math';
 
 import 'package:serverpod/serverpod.dart';
 
+import '../care/topic_store.dart';
 import '../generated/protocol.dart';
 import '../owl/groq.dart';
 import '../safety/stop_list.dart';
+import '../shop/paid_decks.dart';
 import '../table/kinds.dart' as kinds;
 import '../table/tables.dart';
 import '../table/topics.dart';
@@ -15,12 +17,12 @@ class TopicEndpoint extends Endpoint {
   bool get requireLogin => true;
 
   Future<TopicCard> spin(Session session, TopicSize size) async {
-    final some = deck.where((t) => t.size == size).toList();
+    final some = liveDeck.where((t) => t.size == size).toList();
     return some[Random().nextInt(some.length)];
   }
 
   Future<List<TopicCard>> cards(Session session, TopicSize size) async =>
-      deck.where((t) => t.size == size).toList();
+      liveDeck.where((t) => t.size == size).toList();
 
   Future<List<TopicCard>> debates(Session session) async => kinds.debates;
 
@@ -34,7 +36,8 @@ class TopicEndpoint extends Endpoint {
   ) async {
     final (t, me) = await Tables.seat(session, sittingId);
     final known = [
-      ...deck,
+      ...liveDeck,
+      for (final d in paidDecks.values) ...d.cards,
       ...kinds.debates,
     ].where((c) => c.text == text).firstOrNull;
     if (known != null) return t.engine.propose(me, known);
@@ -42,6 +45,13 @@ class TopicEndpoint extends Endpoint {
     final end = soThat == null || soThat.trim().isEmpty
         ? null
         : _clean(soThat, 100);
+    // A person has read the World topics in the deck. Nobody has read this one.
+    if (t.s.rules.open && size == TopicSize.world) {
+      throw TableException(
+        code: 'wrong_phase',
+        message: 'With strangers, take a World topic from the deck.',
+      );
+    }
     Tables.aiCalls.use(me);
     await StopList.check(session, '$clean ${end ?? ''}');
     t.engine.propose(
@@ -84,7 +94,9 @@ class TopicEndpoint extends Endpoint {
 
   Future<void> skip(Session session, int sittingId) async {
     final (t, me) = await Tables.seat(session, sittingId);
+    final old = t.s.topic?.text;
     t.engine.skip(me);
+    if (old != null) await TopicStore.count(session, old, skipped: true);
   }
 
   /// Three topics from one word. The only AI before judging, and it waits to

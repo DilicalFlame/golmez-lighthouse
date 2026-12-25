@@ -1,0 +1,6 @@
+class: FeatureSwitch
+serverOnly: true
+table: feature_switch
+fields:
+  key: String, unique
+  value: String

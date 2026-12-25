@@ -22,11 +22,15 @@ abstract class Rules
     bool? allowTyped,
     bool? tota,
     _ivjrsd6a.TableKind? kind,
+    bool? open,
+    bool? hosted,
   }) : pace = pace ?? _i26a4ops.Pace.quick,
        turnSeconds = turnSeconds ?? 20,
        allowTyped = allowTyped ?? true,
        tota = tota ?? false,
-       kind = kind ?? _ivjrsd6a.TableKind.round;
+       kind = kind ?? _ivjrsd6a.TableKind.round,
+       open = open ?? false,
+       hosted = hosted ?? false;
 
   factory Rules({
     _i26a4ops.Pace? pace,
@@ -34,6 +38,8 @@ abstract class Rules
     bool? allowTyped,
     bool? tota,
     _ivjrsd6a.TableKind? kind,
+    bool? open,
+    bool? hosted,
   }) = _RulesImpl;
 
   factory Rules.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -51,6 +57,12 @@ abstract class Rules
       kind: jsonSerialization['kind'] == null
           ? null
           : _ivjrsd6a.TableKind.fromJson((jsonSerialization['kind'] as String)),
+      open: jsonSerialization['open'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['open']),
+      hosted: jsonSerialization['hosted'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['hosted']),
     );
   }
 
@@ -64,6 +76,10 @@ abstract class Rules
 
   _ivjrsd6a.TableKind kind;
 
+  bool open;
+
+  bool hosted;
+
   /// Returns a shallow copy of this [Rules]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -73,6 +89,8 @@ abstract class Rules
     bool? allowTyped,
     bool? tota,
     _ivjrsd6a.TableKind? kind,
+    bool? open,
+    bool? hosted,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -83,6 +101,8 @@ abstract class Rules
       'allowTyped': allowTyped,
       'tota': tota,
       'kind': kind.toJson(),
+      'open': open,
+      'hosted': hosted,
     };
   }
 
@@ -95,6 +115,8 @@ abstract class Rules
       'allowTyped': allowTyped,
       'tota': tota,
       'kind': kind.toJson(),
+      'open': open,
+      'hosted': hosted,
     };
   }
 
@@ -111,12 +133,16 @@ class _RulesImpl extends Rules {
     bool? allowTyped,
     bool? tota,
     _ivjrsd6a.TableKind? kind,
+    bool? open,
+    bool? hosted,
   }) : super._(
          pace: pace,
          turnSeconds: turnSeconds,
          allowTyped: allowTyped,
          tota: tota,
          kind: kind,
+         open: open,
+         hosted: hosted,
        );
 
   /// Returns a shallow copy of this [Rules]
@@ -129,6 +155,8 @@ class _RulesImpl extends Rules {
     bool? allowTyped,
     bool? tota,
     _ivjrsd6a.TableKind? kind,
+    bool? open,
+    bool? hosted,
   }) {
     return Rules(
       pace: pace ?? this.pace,
@@ -136,6 +164,8 @@ class _RulesImpl extends Rules {
       allowTyped: allowTyped ?? this.allowTyped,
       tota: tota ?? this.tota,
       kind: kind ?? this.kind,
+      open: open ?? this.open,
+      hosted: hosted ?? this.hosted,
     );
   }
 }

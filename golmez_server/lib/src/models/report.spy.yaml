@@ -8,4 +8,5 @@ fields:
   note: String?
   excerpt: String?
   state: String, default='open'
+  closeBy: int?
   createdAt: DateTime, default=now

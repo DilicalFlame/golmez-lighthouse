@@ -1,0 +1,6 @@
+class: SentChit
+fields:
+  id: int
+  playerId: int
+  nickname: String
+  text: String

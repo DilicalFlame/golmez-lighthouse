@@ -1,6 +1,9 @@
 import 'package:serverpod/serverpod.dart';
 
+import '../care/care.dart';
+import '../care/topic_store.dart';
 import '../generated/protocol.dart';
+import '../shop/shop.dart';
 import '../table/kinds.dart';
 import '../table/table_engine.dart';
 import '../table/halls.dart';
@@ -21,8 +24,26 @@ class SittingEndpoint extends Endpoint {
   }
 
   Future<TableView> open(Session session, Rules rules) async {
-    final me = await Tables.player(session);
+    final me = await Care.sitter(session);
     Tables.aiCalls.use(me.id!);
+    if (rules.open || rules.hosted) {
+      if (rules.kind != TableKind.round) {
+        throw TableException(
+          code: 'wrong_phase',
+          message: 'Only a Round Table can have strangers or an audience.',
+        );
+      }
+      if (rules.open) {
+        await Care.needsAccount(session);
+        if (!await Switches.isOn(session, Switches.openTables)) {
+          throw TableException(
+            code: 'wrong_phase',
+            message: 'Open tables are closed tonight.',
+          );
+        }
+      }
+    }
+    await Shop.mayOpen(session, me.id!, rules);
     final t = await Tables.open(session, me, rules);
     if (rules.kind == TableKind.fixer) {
       final b = brokenPlan();
@@ -52,35 +73,47 @@ class SittingEndpoint extends Endpoint {
       people: people,
       topic: (t.s.topic ?? t.s.proposals.firstOrNull)?.text,
       full:
-          people.length >= maxSeats && !people.any((p) => p.playerId == me.id),
+          people.length >= maxSeats &&
+          !t.s.rules.hosted &&
+          !t.engine.isHere(me.id),
       phase: t.s.phase,
     );
   }
 
   Future<TableView> join(Session session, String code) async {
-    final me = await Tables.player(session);
+    final me = await Care.sitter(session);
     final t = await Tables.byCode(session, me.id!, code);
+    await Tables.meet(session, me.id!, t);
     t.engine.join(me);
     return t.engine.view(me.id);
   }
 
-  Future<void> leave(Session session, int sittingId) =>
-      _do(session, sittingId, (e, me) => e.leave(me));
+  Future<void> leave(Session session, int sittingId) async {
+    final (t, me) = await Tables.here(session, sittingId);
+    t.engine.leave(me);
+  }
 
   /// Everything this person may see, now and after every change.
   Stream<TableEvent> watch(Session session, int sittingId) async* {
-    final (t, me) = await Tables.seat(session, sittingId);
+    final (t, me) = await Tables.here(session, sittingId);
     yield* t.watch(me);
   }
 
   /// The server's clock. A phone takes the middle of five tries.
   Future<int> time(Session session) async => nowMs();
 
-  Future<void> rules(Session session, int sittingId, Rules rules) =>
-      _do(session, sittingId, (e, me) => e.setRules(me, rules));
+  Future<void> rules(Session session, int sittingId, Rules rules) async {
+    final (t, me) = await Tables.seat(session, sittingId);
+    await Shop.mayOpen(session, me, rules);
+    t.engine.setRules(me, rules);
+  }
 
-  Future<void> start(Session session, int sittingId) =>
-      _do(session, sittingId, (e, me) => e.start(me));
+  Future<void> start(Session session, int sittingId) async {
+    final (t, me) = await Tables.seat(session, sittingId);
+    t.engine.start(me);
+    await Shop.started(session, t);
+    await TopicStore.count(session, t.s.topic!.text);
+  }
 
   Future<void> ready(Session session, int sittingId, bool on) =>
       _do(session, sittingId, (e, me) => on ? e.ready(me) : e.unready(me));

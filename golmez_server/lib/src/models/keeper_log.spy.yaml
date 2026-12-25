@@ -1,0 +1,9 @@
+class: KeeperLog
+serverOnly: true
+table: keeper_log
+fields:
+  keeperId: int
+  action: String
+  ref: String
+  reason: String?
+  createdAt: DateTime, default=now

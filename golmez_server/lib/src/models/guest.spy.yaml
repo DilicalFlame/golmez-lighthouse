@@ -1,0 +1,11 @@
+class: Guest
+serverOnly: true
+fields:
+  ### Somebody near the table without a chair: the audience, or the waiting chair.
+  playerId: int
+  nickname: String
+  person: int
+  turnAt: int
+  online: bool, default=true
+  awayMs: int?
+  why: String?

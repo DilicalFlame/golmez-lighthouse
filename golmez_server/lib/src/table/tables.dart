@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:serverpod/serverpod.dart';
 import 'package:serverpod_auth_idp_server/core.dart';
 
+import '../care/care.dart';
 import '../generated/protocol.dart';
 import '../owl/groq.dart';
 import '../owl/owl_service.dart';
@@ -51,7 +52,7 @@ class LiveTable {
     engine = TableEngine(
       state,
       now: nowMs,
-      judge: _judge,
+      judge: judge,
       judgeDebate: _judgeDebate,
       onChange: _changed,
       onPlan: _savePlan,
@@ -69,9 +70,14 @@ class LiveTable {
 
   TableState get s => engine.s;
 
-  static Future<Verdict> _judge(JudgeCase c) => Groq.available
-      ? OwlService(takesSides: StopList.takesSides).judge(c)
-      : OwlService.standIn().judge(c);
+  static Future<Verdict> judge(JudgeCase c) async {
+    if (!Groq.available) return OwlService.standIn().judge(c);
+    final v = await OwlService(takesSides: StopList.takesSides).judge(c);
+    Serverpod.instance
+        .withSession((s) => Usage.add(s, readings: v.readings))
+        .ignore(); // a lost count must not lose the verdict
+    return v;
+  }
 
   static Future<(int, int, String)> _judgeDebate(TopicCard t, Debate d) =>
       Groq.available
@@ -225,7 +231,7 @@ class LiveTable {
         } else if (e.seq > seq) {
           show();
         }
-        if (me != null && engine.seatOf(me) == null) out.close();
+        if (me != null && !engine.isHere(me)) out.close();
       }, onDone: out.close);
       if (me != null) {
         _links[me] = (_links[me] ?? 0) + 1;
@@ -330,6 +336,7 @@ class Tables {
       ),
     );
     _open[row.id!] = t;
+    t.s.look = host.look;
     t.engine.join(host);
     return t;
   }
@@ -387,6 +394,32 @@ class Tables {
         code: 'table_not_found',
         message: 'That table is closed.',
       ));
+
+  static Iterable<LiveTable> get all => _open.values;
+
+  /// Refuses two people one of whom has blocked the other.
+  static Future<void> meet(Session session, int me, LiveTable t) async {
+    if (t.engine.isHere(me)) return;
+    if ((await Care.apart(session, me)).any(t.engine.people.contains)) {
+      throw TableException(
+        code: 'table_not_found',
+        message: 'You cannot sit at that table.',
+      );
+    }
+  }
+
+  /// Like [seat], but standing near the table is enough.
+  static Future<(LiveTable, int)> here(Session session, int sittingId) async {
+    final p = await player(session);
+    final t = await get(session, sittingId);
+    if (!t.engine.isHere(p.id)) {
+      throw TableException(
+        code: 'no_seat',
+        message: 'You are not at this table.',
+      );
+    }
+    return (t, p.id!);
+  }
 
   /// The table and the person's id, if that person has a chair there.
   static Future<(LiveTable, int)> seat(Session session, int sittingId) async {

@@ -1,0 +1,10 @@
+class: TopicRow
+table: topic_row
+fields:
+  text: String, unique
+  card: TopicCard
+  state: TopicState
+  ### Keepers who agreed. A World topic needs two.
+  approvals: List<int>
+  plays: int, default=0
+  skips: int, default=0

@@ -15,6 +15,7 @@ import 'package:serverpod/serverpod.dart' as _is;
 import 'chit_view.dart' as _ijitp6s4;
 import 'debate.dart' as _imp9ie0f;
 import 'fix.dart' as _i209fny4;
+import 'guest.dart' as _ih9iep0x;
 import 'hold.dart' as _i0moiy08;
 import 'line_entry.dart' as _iniifodp;
 import 'phase.dart' as _i5289tap;
@@ -24,6 +25,7 @@ import 'points_view.dart' as _itwnp3r6;
 import 'pour_entry.dart' as _i7ryelxy;
 import 'rules.dart' as _icf1w22n;
 import 'seat_state.dart' as _it43ngsy;
+import 'sent_chit.dart' as _im2t4ljx;
 import 'talk_step.dart' as _imigrc6b;
 import 'topic_card.dart' as _ix72jbte;
 import 'turn.dart' as _i0nsa51h;
@@ -79,6 +81,10 @@ abstract class TableState
     this.fix,
     this.hallId,
     this.circles,
+    this.guests,
+    this.sent,
+    this.look,
+    bool? clear,
   }) : seq = seq ?? 0,
        round = round ?? 1,
        nextId = nextId ?? 1,
@@ -89,7 +95,8 @@ abstract class TableState
        notYetUsed = notYetUsed ?? false,
        sealed = sealed ?? false,
        agreedByAll = agreedByAll ?? false,
-       owlAsleep = owlAsleep ?? false;
+       owlAsleep = owlAsleep ?? false,
+       clear = clear ?? false;
 
   factory TableState({
     required int sittingId,
@@ -139,6 +146,10 @@ abstract class TableState
     _i209fny4.Fix? fix,
     int? hallId,
     List<int>? circles,
+    List<_ih9iep0x.Guest>? guests,
+    List<_im2t4ljx.SentChit>? sent,
+    String? look,
+    bool? clear,
   }) = _TableStateImpl;
 
   factory TableState.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -250,6 +261,20 @@ abstract class TableState
           : _iz5htk8q.Protocol().deserialize<List<int>>(
               jsonSerialization['circles'],
             ),
+      guests: jsonSerialization['guests'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<List<_ih9iep0x.Guest>>(
+              jsonSerialization['guests'],
+            ),
+      sent: jsonSerialization['sent'] == null
+          ? null
+          : _iz5htk8q.Protocol().deserialize<List<_im2t4ljx.SentChit>>(
+              jsonSerialization['sent'],
+            ),
+      look: jsonSerialization['look'] as String?,
+      clear: jsonSerialization['clear'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['clear']),
     );
   }
 
@@ -348,6 +373,14 @@ abstract class TableState
 
   List<int>? circles;
 
+  List<_ih9iep0x.Guest>? guests;
+
+  List<_im2t4ljx.SentChit>? sent;
+
+  String? look;
+
+  bool clear;
+
   /// Returns a shallow copy of this [TableState]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -399,6 +432,11 @@ abstract class TableState
     _i209fny4.Fix? fix = const _UndefinedTableState$fix(),
     int? hallId,
     List<int>? circles = const _is.$UndefinedList<int>(),
+    List<_ih9iep0x.Guest>? guests = const _is.$UndefinedList<_ih9iep0x.Guest>(),
+    List<_im2t4ljx.SentChit>? sent =
+        const _is.$UndefinedList<_im2t4ljx.SentChit>(),
+    String? look,
+    bool? clear,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -451,6 +489,11 @@ abstract class TableState
       if (fix != null) 'fix': fix?.toJson(),
       if (hallId != null) 'hallId': hallId,
       if (circles != null) 'circles': circles?.toJson(),
+      if (guests != null)
+        'guests': guests?.toJson(valueToJson: (v) => v.toJson()),
+      if (sent != null) 'sent': sent?.toJson(valueToJson: (v) => v.toJson()),
+      if (look != null) 'look': look,
+      'clear': clear,
     };
   }
 
@@ -541,6 +584,10 @@ class _TableStateImpl extends TableState {
     _i209fny4.Fix? fix,
     int? hallId,
     List<int>? circles,
+    List<_ih9iep0x.Guest>? guests,
+    List<_im2t4ljx.SentChit>? sent,
+    String? look,
+    bool? clear,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -589,6 +636,10 @@ class _TableStateImpl extends TableState {
          fix: fix,
          hallId: hallId,
          circles: circles,
+         guests: guests,
+         sent: sent,
+         look: look,
+         clear: clear,
        );
 
   /// Returns a shallow copy of this [TableState]
@@ -643,6 +694,11 @@ class _TableStateImpl extends TableState {
     _i209fny4.Fix? fix = const _UndefinedTableState$fix(),
     Object? hallId = _Undefined,
     List<int>? circles = const _is.$UndefinedList<int>(),
+    List<_ih9iep0x.Guest>? guests = const _is.$UndefinedList<_ih9iep0x.Guest>(),
+    List<_im2t4ljx.SentChit>? sent =
+        const _is.$UndefinedList<_im2t4ljx.SentChit>(),
+    Object? look = _Undefined,
+    bool? clear,
   }) {
     return TableState(
       sittingId: sittingId ?? this.sittingId,
@@ -699,6 +755,14 @@ class _TableStateImpl extends TableState {
       circles: circles is _is.UndefinedSentinel
           ? this.circles?.map((e0) => e0).toList()
           : circles,
+      guests: guests is _is.UndefinedSentinel
+          ? this.guests?.map((e0) => e0.copyWith()).toList()
+          : guests,
+      sent: sent is _is.UndefinedSentinel
+          ? this.sent?.map((e0) => e0.copyWith()).toList()
+          : sent,
+      look: look is String? ? look : this.look,
+      clear: clear ?? this.clear,
     );
   }
 }

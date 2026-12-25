@@ -219,7 +219,7 @@ class CircleEndpoint extends Endpoint {
     final day = DateTime.utc(now.year, now.month, now.day);
     final monday = day.subtract(Duration(days: day.weekday - 1));
     final week = monday.difference(DateTime.utc(2026)).inDays ~/ 7;
-    final topic = deck[(week * 7 + c.id!) % deck.length];
+    final topic = liveDeck[(week * 7 + c.id!) % liveDeck.length];
     return CircleView(
       id: c.id!,
       name: c.name,

@@ -15,6 +15,9 @@ TopicCard _t(
   serious: serious,
 );
 
+/// What people are dealt: [deck] with the keepers' changes.
+List<TopicCard> liveDeck = deck;
+
 final deck = <TopicCard>[
   _t(
     TopicSize.silly,

@@ -1,0 +1,9 @@
+class: LabPlan
+fields:
+  planId: int
+  topic: String
+  asText: String
+  owl: int
+  ### Usual mark given by people. Null until somebody has.
+  people: int?
+  mine: int?

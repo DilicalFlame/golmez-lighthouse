@@ -1,0 +1,6 @@
+class: DeckView
+fields:
+  item: ShopItem
+  total: int
+  ### All of them when owned, else the first three.
+  cards: List<TopicCard>

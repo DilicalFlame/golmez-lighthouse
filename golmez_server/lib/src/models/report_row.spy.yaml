@@ -1,0 +1,13 @@
+class: ReportRow
+fields:
+  ### Without names. Those need a reason.
+  id: int
+  sittingId: int
+  reason: String
+  note: String?
+  excerpt: String?
+  about: bool
+  harm: int
+  at: DateTime
+  ### One keeper wants this account closed; it takes another.
+  closing: bool

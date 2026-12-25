@@ -1,0 +1,14 @@
+class: Tonight
+fields:
+  tables: int
+  people: int
+  plans: int
+  usual: int
+  owlMillis: int?
+  spent: int
+  limit: int
+  ### Sittings begun in each hour of today.
+  hours: List<int>
+  reports: int
+  oldestReport: DateTime?
+  topicsWaiting: int

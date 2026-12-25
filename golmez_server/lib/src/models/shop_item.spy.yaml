@@ -1,0 +1,10 @@
+class: ShopItem
+fields:
+  sku: String
+  name: String
+  ### In rupees.
+  price: int
+  what: List<String>
+  owned: bool
+  endsAt: DateTime?
+  left: int?

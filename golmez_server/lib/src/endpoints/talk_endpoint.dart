@@ -71,7 +71,7 @@ class TalkEndpoint extends Endpoint {
     int turnId,
     int value,
   ) async {
-    final (t, me) = await Tables.seat(session, sittingId);
+    final (t, me) = await Tables.here(session, sittingId);
     t.engine.pour(me, turnId, value);
   }
 

@@ -1,0 +1,7 @@
+class: UsageDay
+table: usage_day
+fields:
+  ### As 2026-12-25, in India's time.
+  day: String, unique
+  seconds: int, default=0
+  readings: int, default=0

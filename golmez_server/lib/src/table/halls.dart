@@ -80,12 +80,16 @@ class LiveHall {
     }
   }
 
+  /// Four to eight make two small tables, so a hall can be shown to a few.
+  int get tablesNow {
+    final n = row.people.length;
+    return n >= 4 && n <= 8 ? 2 : tableSizes(n).length;
+  }
+
   Future<void> seatEveryone(Session session) async {
     if (row.stage != HallStage.seating) _no('wrong_phase');
     if (row.people.length < 2) _no('need_two', 'Two people are enough.');
-    // Four to eight make two small tables, so a hall can be shown to a few.
-    final few = row.people.length;
-    final n = few >= 4 && few <= 8 ? 2 : tableSizes(few).length;
+    final n = tablesNow;
     final mixed = [...row.people]..shuffle(_random);
     for (final (i, p) in mixed.indexed) {
       p.table = i % n + 1;

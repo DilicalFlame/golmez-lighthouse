@@ -1,0 +1,6 @@
+enum: TopicState
+serialized: byName
+values:
+  - live
+  - waiting
+  - reword

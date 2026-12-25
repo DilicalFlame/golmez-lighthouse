@@ -58,6 +58,12 @@ class AccountEndpoint extends Endpoint {
     );
   }
 
+  /// The keepers' warning has been read.
+  Future<Player> heardWarning(Session session) async => Player.db.updateRow(
+    session,
+    (await Tables.player(session)).copyWith(warning: null),
+  );
+
   /// Null until a seat has been picked.
   Future<Player?> me(Session session) async {
     final p = await Player.db.findFirstRow(

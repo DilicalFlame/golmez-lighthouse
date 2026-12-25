@@ -1,0 +1,6 @@
+class: Keeper
+serverOnly: true
+table: keeper
+fields:
+  playerId: int, unique
+  createdAt: DateTime, default=now

@@ -6,5 +6,8 @@ fields:
   person: int
   adultDeclaredAt: DateTime
   stars: int, default=0
+  look: String, default='mango'
+  restUntil: DateTime?
+  warning: String?
   createdAt: DateTime, default=now
   lastSeenAt: DateTime, default=now

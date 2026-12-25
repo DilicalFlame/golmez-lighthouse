@@ -23,6 +23,7 @@ abstract class Report implements _is.TableRow<int?>, _is.ProtocolSerialization {
     this.note,
     this.excerpt,
     String? state,
+    this.closeBy,
     DateTime? createdAt,
   }) : state = state ?? 'open',
        createdAt = createdAt ?? DateTime.now();
@@ -36,6 +37,7 @@ abstract class Report implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? note,
     String? excerpt,
     String? state,
+    int? closeBy,
     DateTime? createdAt,
   }) = _ReportImpl;
 
@@ -49,6 +51,7 @@ abstract class Report implements _is.TableRow<int?>, _is.ProtocolSerialization {
       note: jsonSerialization['note'] as String?,
       excerpt: jsonSerialization['excerpt'] as String?,
       state: jsonSerialization['state'] as String?,
+      closeBy: jsonSerialization['closeBy'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -76,6 +79,8 @@ abstract class Report implements _is.TableRow<int?>, _is.ProtocolSerialization {
 
   String state;
 
+  int? closeBy;
+
   DateTime createdAt;
 
   @override
@@ -93,6 +98,7 @@ abstract class Report implements _is.TableRow<int?>, _is.ProtocolSerialization {
     String? note,
     String? excerpt,
     String? state,
+    int? closeBy,
     DateTime? createdAt,
   });
   @override
@@ -107,6 +113,7 @@ abstract class Report implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (note != null) 'note': note,
       if (excerpt != null) 'excerpt': excerpt,
       'state': state,
+      if (closeBy != null) 'closeBy': closeBy,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -123,6 +130,7 @@ abstract class Report implements _is.TableRow<int?>, _is.ProtocolSerialization {
       if (note != null) 'note': note,
       if (excerpt != null) 'excerpt': excerpt,
       'state': state,
+      if (closeBy != null) 'closeBy': closeBy,
       'createdAt': createdAt.toJson(),
     };
   }
@@ -167,6 +175,7 @@ class _ReportImpl extends Report {
     String? note,
     String? excerpt,
     String? state,
+    int? closeBy,
     DateTime? createdAt,
   }) : super._(
          id: id,
@@ -177,6 +186,7 @@ class _ReportImpl extends Report {
          note: note,
          excerpt: excerpt,
          state: state,
+         closeBy: closeBy,
          createdAt: createdAt,
        );
 
@@ -193,6 +203,7 @@ class _ReportImpl extends Report {
     Object? note = _Undefined,
     Object? excerpt = _Undefined,
     String? state,
+    Object? closeBy = _Undefined,
     DateTime? createdAt,
   }) {
     return Report(
@@ -204,6 +215,7 @@ class _ReportImpl extends Report {
       note: note is String? ? note : this.note,
       excerpt: excerpt is String? ? excerpt : this.excerpt,
       state: state ?? this.state,
+      closeBy: closeBy is int? ? closeBy : this.closeBy,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -247,6 +259,11 @@ class ReportUpdateTable extends _is.UpdateTable<ReportTable> {
     value,
   );
 
+  _is.ColumnValue<int, int> closeBy(int? value) => _is.ColumnValue(
+    table.closeBy,
+    value,
+  );
+
   _is.ColumnValue<DateTime, DateTime> createdAt(DateTime value) =>
       _is.ColumnValue(
         table.createdAt,
@@ -286,6 +303,10 @@ class ReportTable extends _is.Table<int?> {
       this,
       hasDefault: true,
     );
+    closeBy = _is.ColumnInt(
+      'closeBy',
+      this,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -309,6 +330,8 @@ class ReportTable extends _is.Table<int?> {
 
   late final _is.ColumnString state;
 
+  late final _is.ColumnInt closeBy;
+
   late final _is.ColumnDateTime createdAt;
 
   @override
@@ -321,6 +344,7 @@ class ReportTable extends _is.Table<int?> {
     note,
     excerpt,
     state,
+    closeBy,
     createdAt,
   ];
 }

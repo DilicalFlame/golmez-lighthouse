@@ -1,0 +1,10 @@
+class: PlayerBlock
+serverOnly: true
+table: player_block
+fields:
+  playerId: int, relation(parent=player, onDelete=Cascade)
+  blockedId: int, relation(parent=player, onDelete=Cascade)
+indexes:
+  player_block_idx:
+    fields: playerId, blockedId
+    unique: true
