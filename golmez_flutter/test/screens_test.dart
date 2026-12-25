@@ -1,0 +1,559 @@
+// Draws every screen at three sizes with the real fonts. A layout that does not
+// fit throws. Set GOLMEZ_SHOTS to a folder to also save the pictures.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:golmez/kit/kit.dart';
+import 'package:golmez/screens/arrive.dart';
+import 'package:golmez/screens/decks.dart';
+import 'package:golmez/screens/home.dart';
+import 'package:golmez/screens/judge.dart';
+import 'package:golmez/screens/make.dart';
+import 'package:golmez/screens/new_table.dart';
+import 'package:golmez/screens/plans.dart';
+import 'package:golmez/screens/stage.dart';
+import 'package:golmez/screens/table_page.dart';
+import 'package:golmez/screens/talk.dart';
+import 'package:golmez/screens/topics.dart';
+import 'package:golmez/screens/you.dart';
+import 'package:golmez/table/link.dart';
+import 'package:golmez_client/golmez_client.dart';
+
+final now = DateTime.now().millisecondsSinceEpoch;
+const names = ['Riya', 'Kabir', 'Zoya', 'Meera', 'Gurpreet'];
+const people = [2, 3, 5, 7, 4];
+final cat = TopicCard(
+  id: 1,
+  text: 'How do we get our cat back from a monkey who adopted it?',
+  size: TopicSize.silly,
+  affected: ['Us', 'The cat', 'The monkey'],
+  done: 'The cat is safe, and nobody gets bitten.',
+);
+final chits = [
+  ChitView(
+    id: 1,
+    authorId: 1,
+    kind: ChitKind.idea,
+    text: 'Trade bananas for one hour with the cat',
+    warmth: 63,
+    pours: 4,
+    inTray: true,
+    words: 'give him two bananas, he gives us the cat for one hour',
+  ),
+  ChitView(
+    id: 2,
+    authorId: 5,
+    kind: ChitKind.idea,
+    text: 'Make it two hours each week',
+    warmth: 71,
+    buildOnId: 1,
+    pours: 4,
+    inTray: true,
+  ),
+  ChitView(
+    id: 3,
+    authorId: 3,
+    kind: ChitKind.problem,
+    text:
+        'If we just take the cat the monkey follows it all the way home again',
+    warmth: 59,
+    pours: 4,
+    inTray: true,
+  ),
+  ChitView(
+    id: 4,
+    byTota: true,
+    kind: ChitKind.variable,
+    text: 'Who fed the cat before?',
+    warmth: 58,
+    pours: 5,
+  ),
+];
+final pieces = [
+  PlanPiece(id: 1, kind: PieceKind.title, text: 'The Monkey Treaty'),
+  PlanPiece(
+    id: 2,
+    kind: PieceKind.start,
+    text: 'The monkey has our cat',
+    x: 50,
+    y: 2,
+  ),
+  PlanPiece(
+    id: 3,
+    kind: PieceKind.question,
+    text: 'Is the cat happy there?',
+    x: 50,
+    y: 24,
+  ),
+  PlanPiece(
+    id: 4,
+    kind: PieceKind.step,
+    text: 'Visit every evening',
+    x: 5,
+    y: 50,
+  ),
+  PlanPiece(
+    id: 5,
+    kind: PieceKind.step,
+    text: 'Bananas for one hour',
+    x: 95,
+    y: 50,
+    chitId: 1,
+  ),
+  PlanPiece(id: 6, kind: PieceKind.end, text: 'Shared cat', x: 50, y: 92),
+  for (final (i, (a, b, l)) in const [
+    (2, 3, null),
+    (3, 4, 'yes'),
+    (3, 5, 'no'),
+    (4, 6, null),
+    (5, 6, null),
+  ].indexed)
+    PlanPiece(id: 10 + i, kind: PieceKind.arrow, fromId: a, toId: b, label: l),
+];
+final verdict = Verdict(
+  works: 80,
+  complete: 75,
+  fair: 90,
+  effort: 85,
+  fresh: 95,
+  risks: 60,
+  score: 83,
+  stars: 2,
+  best: Remark(box: 4, why: 'Both sides gain something, so it can last.'),
+  weakest: Remark(box: 3, why: 'Who goes when it rains? Name a person.'),
+  missingPeople: ['The neighbours'],
+  question:
+      'If the monkey returned the cat tomorrow, would you miss the monkey?',
+  line: 'I came for a cat and found a treaty.',
+  readings: 2,
+  millis: 3000,
+);
+
+TableView view(
+  Phase phase, {
+  int me = 1,
+  int n = 5,
+  TalkStep step = TalkStep.open,
+  Turn? turn,
+  bool ready = false,
+  List<int> line = const [],
+  int? offer,
+  int? pour,
+  List<int>? keeps,
+  bool? seal,
+  Verdict? v,
+  TopicCard? topic,
+  PlanShape shape = PlanShape.flowchart,
+  List<PlanPiece>? plan,
+  double left = 0.7,
+}) => TableView(
+  sittingId: 1,
+  code: '4827',
+  seq: 1,
+  round: 1,
+  rules: Rules(tota: true),
+  meId: me == 0 ? null : me,
+  hostId: 1,
+  seats: [
+    for (var i = 0; i < n; i++)
+      SeatView(
+        playerId: i + 1,
+        nickname: names[i % 5],
+        person: people[i % 5],
+        host: i == 0,
+        online: i != 3,
+        turns: i,
+        notes: i + 1,
+        ready: ready,
+        sealed: i < 3,
+        topicVote: 1,
+      ),
+  ],
+  phase: phase,
+  step: step,
+  startedMs: now - ((1 - left) * 40000).round(),
+  endsMs: now + (left * 40000).round(),
+  paused: false,
+  stepStartedMs: now - 8000,
+  stepEndsMs: now + (left * 20000).round(),
+  topic: topic ?? cat,
+  proposals: [
+    cat,
+    cat.copyWith(id: 2, text: 'Should kids have phones at dinner?'),
+  ],
+  line: line,
+  offerTo: offer,
+  turn: turn,
+  pourCount: 3,
+  pourNeed: 4,
+  myPour: pour,
+  myNotes: [
+    NoteItem(id: 1, kind: ChitKind.idea, text: 'Trade bananas for cat time'),
+    NoteItem(id: 2, kind: ChitKind.problem, text: 'The cat likes it there'),
+  ],
+  chits: phase.index < Phase.talk.index ? [] : chits,
+  myKeeps: keeps,
+  keptCount: 3,
+  shape: shape,
+  shapeVotes: {'flowchart': 3, 'poster': 1},
+  myShape: PlanShape.flowchart,
+  planId: 1,
+  pieces: plan ?? pieces,
+  holds: [Hold(pieceId: 5, playerId: 2, untilMs: now + 5000)],
+  sealCount: 3,
+  sealNeed: 4,
+  mySeal: seal,
+  notYetUsed: false,
+  agreedByAll: false,
+  verdict: v,
+  owlAsleep: false,
+  ownWarmth: v == null ? 69 : null,
+  points: [
+    PointsView(
+      playerId: 5,
+      total: 34,
+      chits: 22,
+      chitWarmths: [71],
+      inPlan: 10,
+      builds: 2,
+      poured: 0,
+      title: 'Builder',
+      voice: true,
+    ),
+    PointsView(
+      playerId: 1,
+      total: 31,
+      chits: 17,
+      chitWarmths: [63, 58, 52],
+      inPlan: 10,
+      builds: 2,
+      poured: 2,
+      title: 'Trader',
+    ),
+    PointsView(
+      playerId: 3,
+      total: 28,
+      chits: 26,
+      chitWarmths: [59],
+      inPlan: 0,
+      builds: 0,
+      poured: 2,
+      title: 'Sharp eye',
+    ),
+  ],
+  canSkip: true,
+);
+
+Turn turn(int by, {String? text, int? chit}) => Turn(
+  id: 7,
+  playerId: by == 0 ? null : by,
+  byTota: by == 0,
+  startedMs: now,
+  text: text,
+  chitId: chit,
+);
+
+class _Me extends PlayerNotifier {
+  @override
+  Future<Player?> build() async => Player(
+    id: 1,
+    authUserId: UuidValue.fromString('00000000-0000-4000-8000-000000000001'),
+    nickname: 'Riya',
+    person: 2,
+    adultDeclaredAt: DateTime(2026),
+    stars: 27,
+  );
+}
+
+class _Screen extends ScreenLink {
+  _Screen(super.token, this.v, this.words);
+  final TableView v;
+  final String? words;
+  @override
+  Link build() => Link(view: v, caption: words);
+}
+
+final plan = Plan(
+  id: 1,
+  sittingId: 1,
+  title: 'The Monkey Treaty',
+  topic: cat,
+  shape: PlanShape.flowchart,
+  pieces: pieces,
+  chits: chits,
+  people: view(Phase.lobby).seats,
+  points: view(Phase.result).points,
+  asText: '',
+  sealed: true,
+  agreedByAll: true,
+  verdict: verdict,
+  score: 83,
+  stars: 2,
+  createdAt: DateTime(2026, 12),
+);
+const said =
+    'If we just take the cat, the monkey follows it home. So we need a reason for him to agree';
+
+final phones = <String, Widget Function()>{
+  '01-splash': () => const Splash(),
+  '02-welcome': () => const Welcome(),
+  '03-seat': () => const SeatPage(),
+  '04-home': () => const HomePage(),
+  '05-join': () => const JoinPage(),
+  '06-kind': () => const KindPage(),
+  '07-pace': () => const PacePage(),
+  '08-rules': () => const RulesPage(Pace.quick),
+  '09-topics': () => const TopicsPage(1),
+  '10-spin': () => const SpinPage(1, TopicSize.silly),
+  '11-write': () => const WritePage(1),
+  '12-word': () => const WordPage(1),
+  '13-stopped': () => StoppedPage(
+    TableException(
+      code: 'words_blocked',
+      message: 'This plans harm to a real, named person.',
+      suggestions: [
+        'How do we deal with a bully at college?',
+        'Why do bullies go unreported?',
+      ],
+    ),
+    1,
+    TopicSize.campus,
+  ),
+  '14-lobby': () => LobbyPage(view(Phase.lobby)),
+  '15-lobby8': () => LobbyPage(view(Phase.lobby, n: 8, me: 2)),
+  '16-closer': () => CloserPage(view(Phase.lobby), cat),
+  '17-tota': () => TotaPage(view(Phase.lobby)),
+  '18-pair': () => const PairPage(1),
+  '20-think': () => ThinkPage(view(Phase.think)),
+  '21-ready': () => ThinkPage(view(Phase.think, ready: true, left: 0.15)),
+  '22-listen': () =>
+      TalkPage(view(Phase.talk, step: TalkStep.speaking, turn: turn(3)), said),
+  '23-line': () => TalkPage(
+    view(
+      Phase.talk,
+      step: TalkStep.speaking,
+      turn: turn(3),
+      line: [1, 0, 5],
+      left: 0.3,
+    ),
+    said,
+  ),
+  '24-offer': () => TalkPage(view(Phase.talk, offer: 1), null),
+  '25-speak': () => TalkPage(
+    view(Phase.talk, step: TalkStep.speaking, turn: turn(1)),
+    'give him two bananas',
+  ),
+  '26-five': () => TalkPage(
+    view(Phase.talk, step: TalkStep.speaking, turn: turn(1), left: 0.19),
+    null,
+  ),
+  '27-name': () =>
+      TalkPage(view(Phase.talk, step: TalkStep.pouring, turn: turn(1)), said),
+  '28-pour': () => TalkPage(
+    view(
+      Phase.talk,
+      step: TalkStep.pouring,
+      turn: turn(5, text: 'Trade bananas for one hour with the cat'),
+      left: 0.4,
+    ),
+    null,
+  ),
+  '29-wait': () => TalkPage(
+    view(Phase.talk, step: TalkStep.pouring, turn: turn(5), pour: 4, left: 0.2),
+    null,
+  ),
+  '30-answer': () => TalkPage(
+    view(Phase.talk, step: TalkStep.answer, turn: turn(5, chit: 2), line: [5]),
+    null,
+  ),
+  '31-build': () => BuildPage(view(Phase.talk), chits.first),
+  '32-pick': () => PickPage(view(Phase.pick)),
+  '33-shape': () => ShapePage(view(Phase.shape)),
+  '34-make': () => MakePage(view(Phase.make), const {}),
+  '35-steps': () => MakePage(
+    view(
+      Phase.make,
+      shape: PlanShape.poster,
+      plan: [
+        pieces.first,
+        for (final (i, t) in [
+          'One cup',
+          'One story',
+          'Phones sleep at 8:30',
+        ].indexed)
+          PlanPiece(id: 20 + i, kind: PieceKind.line, text: t, y: i * 4.5),
+      ],
+    ),
+    const {},
+  ),
+  '36-draw': () => MakePage(
+    view(
+      Phase.make,
+      shape: PlanShape.invention,
+      plan: [
+        pieces.first,
+        PlanPiece(
+          id: 30,
+          kind: PieceKind.stroke,
+          points: [10, 50, 30, 40, 70, 40, 90, 50],
+          pen: 1,
+        ),
+        PlanPiece(
+          id: 31,
+          kind: PieceKind.pin,
+          text: 'Press twice',
+          x: 50,
+          y: 30,
+        ),
+      ],
+    ),
+    const {},
+  ),
+  '37-seal': () => SealPage(view(Phase.seal)),
+  '38-sealed': () => SealPage(view(Phase.seal, seal: true)),
+  '39-reading': () => JudgingPage(view(Phase.judging)),
+  '40-own': () => OwnPourPage(view(Phase.ownPour)),
+  '41-score': () => ResultPages(view(Phase.result, v: verdict)),
+  '42-noscore': () => ResultPages(view(Phase.result)),
+  '43-plans': () => PlansTab(NavBar(1, (_) {})),
+  '44-plan': () => PlanPage(plan),
+  '45-trail': () => TrailPage(plan),
+  '46-worked': () => WorkedPage(plan),
+  '47-decks': () => DecksTab(NavBar(2, (_) {})),
+  '48-you': () => YouTab(NavBar(3, (_) {})),
+  '49-style': () => const ThinkStylePage(),
+  '50-voice': () => const VoicePage(),
+  '51-privacy': () => const PrivacyPage(),
+  '52-report': () => ReportPage(view(Phase.talk)),
+};
+final stages = <String, TableView>{
+  '1-lobby': view(Phase.lobby, me: 0),
+  '2-topic': view(Phase.topic, me: 0),
+  '3-talk': view(
+    Phase.talk,
+    me: 0,
+    step: TalkStep.speaking,
+    turn: turn(3),
+    line: [1, 5],
+  ),
+  '4-answer': view(
+    Phase.talk,
+    me: 0,
+    step: TalkStep.answer,
+    turn: turn(1, chit: 1),
+  ),
+  '5-pick': view(Phase.pick, me: 0),
+  '6-make': view(Phase.make, me: 0),
+  '7-judge': view(Phase.judging, me: 0),
+  '8-result': view(Phase.result, me: 0, v: verdict),
+};
+
+Future<void> shoot(
+  WidgetTester tester,
+  String name,
+  Size size,
+  Widget child, [
+  List overrides = const [],
+]) async {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final key = GlobalKey();
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: key,
+      child: ProviderScope(
+        overrides: [
+          playerProvider.overrideWith(_Me.new),
+          plansProvider.overrideWith(
+            (ref) async => [plan, plan.copyWith(worked: 'worked', stars: 3)],
+          ),
+          ...overrides.cast(),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(fontFamily: 'Nunito'),
+          home: Scaffold(
+            body: Consumer(
+              builder: (_, ref, _) =>
+                  ref.watch(playerProvider).hasValue ? child : const SizedBox(),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.pump(const Duration(seconds: 2));
+  expect(tester.takeException(), isNull, reason: name);
+  final dir = Platform.environment['GOLMEZ_SHOTS'];
+  if (dir != null) {
+    await tester.runAsync(() async {
+      final image =
+          await (key.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary)
+              .toImage();
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$dir/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+    });
+  }
+  await tester.pumpWidget(const SizedBox());
+  await tester.pump(const Duration(seconds: 5));
+}
+
+void main() {
+  setUpAll(() async {
+    // No microphone here: every question to it is answered with a no.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('com.llfbandit.record/messages'),
+          (call) async => call.method == 'hasPermission' ? false : null,
+        );
+
+    Future<void> font(String family, List<String> files) async {
+      final l = FontLoader(family);
+      for (final f in files) {
+        l.addFont(rootBundle.load(f));
+      }
+      await l.load();
+    }
+
+    await font('AlfaSlabOne', ['assets/fonts/AlfaSlabOne-Regular.ttf']);
+    await font('Nunito', ['assets/fonts/Nunito.ttf']);
+    const fa = 'packages/font_awesome_flutter';
+    for (final (family, file) in const [
+      ('FontAwesomeSolid', 'Font-Awesome-7-Free-Solid-900.otf'),
+      ('FontAwesomeRegular', 'Font-Awesome-7-Free-Regular-400.otf'),
+    ]) {
+      try {
+        await font('$fa/$family', ['$fa/lib/fonts/$file']);
+      } catch (_) {
+        // Icons are drawn as boxes in the pictures; the layout is the same.
+      }
+    }
+  });
+
+  for (final e in phones.entries) {
+    testWidgets(e.key, (t) async {
+      await shoot(t, '${e.key}-small', const Size(320, 568), e.value());
+      await shoot(t, e.key, const Size(360, 760), e.value());
+    });
+  }
+  for (final e in stages.entries) {
+    testWidgets(
+      'screen ${e.key}',
+      (t) => shoot(
+        t,
+        's${e.key}',
+        const Size(1280, 720),
+        StageLive(PairCode(code: 'K7PM', token: 'x'), () {}),
+        [screenProvider('x').overrideWith(() => _Screen('x', e.value, said))],
+      ),
+    );
+  }
+}
