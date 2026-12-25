@@ -24,6 +24,7 @@ abstract class SittingPeek
     this.topic,
     required this.full,
     required this.phase,
+    this.hallId,
   });
 
   factory SittingPeek({
@@ -33,6 +34,7 @@ abstract class SittingPeek
     String? topic,
     required bool full,
     required _i5289tap.Phase phase,
+    int? hallId,
   }) = _SittingPeekImpl;
 
   factory SittingPeek.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -45,6 +47,7 @@ abstract class SittingPeek
       topic: jsonSerialization['topic'] as String?,
       full: _is.BoolJsonExtension.fromJson(jsonSerialization['full']),
       phase: _i5289tap.Phase.fromJson((jsonSerialization['phase'] as String)),
+      hallId: jsonSerialization['hallId'] as int?,
     );
   }
 
@@ -60,6 +63,8 @@ abstract class SittingPeek
 
   _i5289tap.Phase phase;
 
+  int? hallId;
+
   /// Returns a shallow copy of this [SittingPeek]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -70,6 +75,7 @@ abstract class SittingPeek
     String? topic,
     bool? full,
     _i5289tap.Phase? phase,
+    int? hallId,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -81,6 +87,7 @@ abstract class SittingPeek
       if (topic != null) 'topic': topic,
       'full': full,
       'phase': phase.toJson(),
+      if (hallId != null) 'hallId': hallId,
     };
   }
 
@@ -94,6 +101,7 @@ abstract class SittingPeek
       if (topic != null) 'topic': topic,
       'full': full,
       'phase': phase.toJson(),
+      if (hallId != null) 'hallId': hallId,
     };
   }
 
@@ -113,6 +121,7 @@ class _SittingPeekImpl extends SittingPeek {
     String? topic,
     required bool full,
     required _i5289tap.Phase phase,
+    int? hallId,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -120,6 +129,7 @@ class _SittingPeekImpl extends SittingPeek {
          topic: topic,
          full: full,
          phase: phase,
+         hallId: hallId,
        );
 
   /// Returns a shallow copy of this [SittingPeek]
@@ -133,6 +143,7 @@ class _SittingPeekImpl extends SittingPeek {
     Object? topic = _Undefined,
     bool? full,
     _i5289tap.Phase? phase,
+    Object? hallId = _Undefined,
   }) {
     return SittingPeek(
       sittingId: sittingId ?? this.sittingId,
@@ -141,6 +152,7 @@ class _SittingPeekImpl extends SittingPeek {
       topic: topic is String? ? topic : this.topic,
       full: full ?? this.full,
       phase: phase ?? this.phase,
+      hallId: hallId is int? ? hallId : this.hallId,
     );
   }
 }

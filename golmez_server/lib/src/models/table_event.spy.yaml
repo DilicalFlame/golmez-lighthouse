@@ -3,5 +3,6 @@ fields:
   seq: int
   serverMs: int
   view: TableView?
+  hall: HallView?
   hand: Hand?
   caption: String?

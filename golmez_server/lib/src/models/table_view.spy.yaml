@@ -53,3 +53,4 @@ fields:
   cracks: Map<String, int>
   myCracks: List<int>
   myHat: Hat?
+  hallId: int?

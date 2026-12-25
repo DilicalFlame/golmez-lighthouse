@@ -23,6 +23,12 @@ import 'chit_kind.dart' as _ikut2djy;
 import 'chit_view.dart' as _ijitp6s4;
 import 'debate.dart' as _imp9ie0f;
 import 'fix.dart' as _i209fny4;
+import 'hall.dart' as _if12p0rl;
+import 'hall_peek.dart' as _ii1jwgr2;
+import 'hall_report.dart' as _i0fq1uk1;
+import 'hall_seat.dart' as _ima82y7p;
+import 'hall_stage.dart' as _iu59noo7;
+import 'hall_view.dart' as _i9bdqnjf;
 import 'hand.dart' as _io63mlyu;
 import 'hat.dart' as _i5psaetr;
 import 'hold.dart' as _i0moiy08;
@@ -60,6 +66,12 @@ export 'chit_kind.dart';
 export 'chit_view.dart';
 export 'debate.dart';
 export 'fix.dart';
+export 'hall.dart';
+export 'hall_peek.dart';
+export 'hall_report.dart';
+export 'hall_seat.dart';
+export 'hall_stage.dart';
+export 'hall_view.dart';
 export 'hand.dart';
 export 'hat.dart';
 export 'hold.dart';
@@ -111,6 +123,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ijitp6s4.ChitView>,
           _is.getType<_imp9ie0f.Debate>,
           _is.getType<_i209fny4.Fix>,
+          _is.getType<_if12p0rl.Hall>,
+          _is.getType<_ii1jwgr2.HallPeek>,
+          _is.getType<_i0fq1uk1.HallReport>,
+          _is.getType<_ima82y7p.HallSeat>,
+          _is.getType<_iu59noo7.HallStage>,
+          _is.getType<_i9bdqnjf.HallView>,
           _is.getType<_io63mlyu.Hand>,
           _is.getType<_i5psaetr.Hat>,
           _is.getType<_i0moiy08.Hold>,
@@ -148,6 +166,12 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ijitp6s4.ChitView?>,
           _is.getType<_imp9ie0f.Debate?>,
           _is.getType<_i209fny4.Fix?>,
+          _is.getType<_if12p0rl.Hall?>,
+          _is.getType<_ii1jwgr2.HallPeek?>,
+          _is.getType<_i0fq1uk1.HallReport?>,
+          _is.getType<_ima82y7p.HallSeat?>,
+          _is.getType<_iu59noo7.HallStage?>,
+          _is.getType<_i9bdqnjf.HallView?>,
           _is.getType<_io63mlyu.Hand?>,
           _is.getType<_i5psaetr.Hat?>,
           _is.getType<_i0moiy08.Hold?>,
@@ -183,10 +207,14 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iau63l5f.Verdict?>,
           _is.getType<List<String>>,
           _is.getType<List<_is1x1ljm.PlanPiece>>,
+          _is.getType<List<_ima82y7p.HallSeat>>,
+          _is.getType<List<int>>,
+          _is.getType<Map<String, int>>,
+          _is.getType<List<int?>>,
+          _is.getType<List<_ii1jwgr2.HallPeek>>,
           _is.getType<List<_ijitp6s4.ChitView>>,
           _is.getType<List<_i0nmdhhy.SeatView>>,
           _is.getType<List<_itwnp3r6.PointsView>>,
-          _is.getType<List<int>>,
           _is.getType<List<int>?>,
           _is.getType<List<double>>,
           _is.getType<List<double>?>,
@@ -197,7 +225,6 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<List<_iniifodp.LineEntry>>,
           _is.getType<List<_i7ryelxy.PourEntry>>,
           _is.getType<List<_i0moiy08.Hold>>,
-          _is.getType<Map<String, int>>,
           _is.getType<List<int>>,
           _is.getType<List<_ilczmhzk.Plan>>,
           _is.getType<List<_iaghs2kl.TopicCard>>,
@@ -213,6 +240,12 @@ class Protocol extends _is.DatabaseSerializationManager
           'ChitView',
           'Debate',
           'Fix',
+          'Hall',
+          'HallPeek',
+          'HallReport',
+          'HallSeat',
+          'HallStage',
+          'HallView',
           'Hand',
           'Hat',
           'Hold',
@@ -257,6 +290,109 @@ class Protocol extends _is.DatabaseSerializationManager
   ];
 
   static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'hall',
+      dartName: 'Hall',
+      schema: 'public',
+      module: 'golmez',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'code',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'hostId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'topic',
+          columnType: _isp.ColumnType.json,
+          isNullable: false,
+          dartType: 'protocol:TopicCard',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pace',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:Pace',
+        ),
+        _isp.ColumnDefinition(
+          name: 'stage',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:HallStage',
+        ),
+        _isp.ColumnDefinition(
+          name: 'people',
+          columnType: _isp.ColumnType.json,
+          isNullable: false,
+          dartType: 'List<protocol:HallSeat>',
+        ),
+        _isp.ColumnDefinition(
+          name: 'sittings',
+          columnType: _isp.ColumnType.json,
+          isNullable: false,
+          dartType: 'List<int>',
+        ),
+        _isp.ColumnDefinition(
+          name: 'pours',
+          columnType: _isp.ColumnType.json,
+          isNullable: false,
+          dartType: 'Map<String,int>',
+        ),
+        _isp.ColumnDefinition(
+          name: 'message',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'closedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'hall_open_code_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'code',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'closedAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
     _isp.TableDefinition(
       name: 'plan',
       dartName: 'Plan',
@@ -755,6 +891,24 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _i209fny4.Fix) {
       return _i209fny4.Fix.fromJson(data) as T;
     }
+    if (t == _if12p0rl.Hall) {
+      return _if12p0rl.Hall.fromJson(data) as T;
+    }
+    if (t == _ii1jwgr2.HallPeek) {
+      return _ii1jwgr2.HallPeek.fromJson(data) as T;
+    }
+    if (t == _i0fq1uk1.HallReport) {
+      return _i0fq1uk1.HallReport.fromJson(data) as T;
+    }
+    if (t == _ima82y7p.HallSeat) {
+      return _ima82y7p.HallSeat.fromJson(data) as T;
+    }
+    if (t == _iu59noo7.HallStage) {
+      return _iu59noo7.HallStage.fromJson(data) as T;
+    }
+    if (t == _i9bdqnjf.HallView) {
+      return _i9bdqnjf.HallView.fromJson(data) as T;
+    }
     if (t == _io63mlyu.Hand) {
       return _io63mlyu.Hand.fromJson(data) as T;
     }
@@ -866,6 +1020,24 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _is.getType<_i209fny4.Fix?>()) {
       return (data != null ? _i209fny4.Fix.fromJson(data) : null) as T;
     }
+    if (t == _is.getType<_if12p0rl.Hall?>()) {
+      return (data != null ? _if12p0rl.Hall.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ii1jwgr2.HallPeek?>()) {
+      return (data != null ? _ii1jwgr2.HallPeek.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i0fq1uk1.HallReport?>()) {
+      return (data != null ? _i0fq1uk1.HallReport.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ima82y7p.HallSeat?>()) {
+      return (data != null ? _ima82y7p.HallSeat.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iu59noo7.HallStage?>()) {
+      return (data != null ? _iu59noo7.HallStage.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i9bdqnjf.HallView?>()) {
+      return (data != null ? _i9bdqnjf.HallView.fromJson(data) : null) as T;
+    }
     if (t == _is.getType<_io63mlyu.Hand?>()) {
       return (data != null ? _io63mlyu.Hand.fromJson(data) : null) as T;
     }
@@ -975,6 +1147,30 @@ class Protocol extends _is.DatabaseSerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ima82y7p.HallSeat>) {
+      return (data as List)
+              .map((e) => deserialize<_ima82y7p.HallSeat>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<int>) {
+      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
+    }
+    if (t == Map<String, int>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
+          )
+          as T;
+    }
+    if (t == List<int?>) {
+      return (data as List).map((e) => deserialize<int?>(e)).toList() as T;
+    }
+    if (t == List<_ii1jwgr2.HallPeek>) {
+      return (data as List)
+              .map((e) => deserialize<_ii1jwgr2.HallPeek>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_ijitp6s4.ChitView>) {
       return (data as List)
               .map((e) => deserialize<_ijitp6s4.ChitView>(e))
@@ -992,9 +1188,6 @@ class Protocol extends _is.DatabaseSerializationManager
               .map((e) => deserialize<_itwnp3r6.PointsView>(e))
               .toList()
           as T;
-    }
-    if (t == List<int>) {
-      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
     if (t == _is.getType<List<int>?>()) {
       return (data != null
@@ -1051,12 +1244,6 @@ class Protocol extends _is.DatabaseSerializationManager
       return (data as List).map((e) => deserialize<_i0moiy08.Hold>(e)).toList()
           as T;
     }
-    if (t == Map<String, int>) {
-      return (data as Map).map(
-            (k, v) => MapEntry(deserialize<String>(k), deserialize<int>(v)),
-          )
-          as T;
-    }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
@@ -1092,6 +1279,12 @@ class Protocol extends _is.DatabaseSerializationManager
       _ijitp6s4.ChitView => 'ChitView',
       _imp9ie0f.Debate => 'Debate',
       _i209fny4.Fix => 'Fix',
+      _if12p0rl.Hall => 'Hall',
+      _ii1jwgr2.HallPeek => 'HallPeek',
+      _i0fq1uk1.HallReport => 'HallReport',
+      _ima82y7p.HallSeat => 'HallSeat',
+      _iu59noo7.HallStage => 'HallStage',
+      _i9bdqnjf.HallView => 'HallView',
       _io63mlyu.Hand => 'Hand',
       _i5psaetr.Hat => 'Hat',
       _i0moiy08.Hold => 'Hold',
@@ -1147,6 +1340,18 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'Debate';
       case _i209fny4.Fix():
         return 'Fix';
+      case _if12p0rl.Hall():
+        return 'Hall';
+      case _ii1jwgr2.HallPeek():
+        return 'HallPeek';
+      case _i0fq1uk1.HallReport():
+        return 'HallReport';
+      case _ima82y7p.HallSeat():
+        return 'HallSeat';
+      case _iu59noo7.HallStage():
+        return 'HallStage';
+      case _i9bdqnjf.HallView():
+        return 'HallView';
       case _io63mlyu.Hand():
         return 'Hand';
       case _i5psaetr.Hat():
@@ -1250,6 +1455,24 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'Fix') {
       return deserialize<_i209fny4.Fix>(data['data']);
+    }
+    if (dataClassName == 'Hall') {
+      return deserialize<_if12p0rl.Hall>(data['data']);
+    }
+    if (dataClassName == 'HallPeek') {
+      return deserialize<_ii1jwgr2.HallPeek>(data['data']);
+    }
+    if (dataClassName == 'HallReport') {
+      return deserialize<_i0fq1uk1.HallReport>(data['data']);
+    }
+    if (dataClassName == 'HallSeat') {
+      return deserialize<_ima82y7p.HallSeat>(data['data']);
+    }
+    if (dataClassName == 'HallStage') {
+      return deserialize<_iu59noo7.HallStage>(data['data']);
+    }
+    if (dataClassName == 'HallView') {
+      return deserialize<_i9bdqnjf.HallView>(data['data']);
     }
     if (dataClassName == 'Hand') {
       return deserialize<_io63mlyu.Hand>(data['data']);
@@ -1397,6 +1620,8 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
     switch (t) {
+      case _if12p0rl.Hall:
+        return _if12p0rl.Hall.t;
       case _ipaifbkf.Plan:
         return _ipaifbkf.Plan.t;
       case _in1itxr2.PlanMember:

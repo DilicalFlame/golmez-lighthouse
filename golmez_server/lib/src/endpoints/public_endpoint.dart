@@ -14,27 +14,29 @@ class PublicEndpoint extends Endpoint {
         message: 'That plan is not public.',
       );
     }
-    return p.copyWith(
-      chits: [],
-      points: [],
-      asText: '',
-      consents: null,
-      worked: p.worked,
-      people: [
-        if (!p.hideNames)
-          for (final s in p.people)
-            SeatView(
-              playerId: 0,
-              nickname: s.nickname,
-              person: s.person,
-              host: false,
-              online: false,
-              turns: 0,
-              notes: 0,
-              ready: false,
-              sealed: false,
-            ),
-      ],
-    );
+    return forEveryone(p, names: !p.hideNames);
   }
 }
+
+/// The plan without the talk, the points and, unless asked, the names.
+Plan forEveryone(Plan p, {required bool names}) => p.copyWith(
+  chits: [],
+  points: [],
+  asText: '',
+  consents: null,
+  people: [
+    if (names)
+      for (final s in p.people)
+        SeatView(
+          playerId: 0,
+          nickname: s.nickname,
+          person: s.person,
+          host: false,
+          online: false,
+          turns: 0,
+          notes: 0,
+          ready: false,
+          sealed: false,
+        ),
+  ],
+);

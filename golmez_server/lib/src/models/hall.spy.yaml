@@ -1,0 +1,20 @@
+class: Hall
+serverOnly: true
+table: hall
+fields:
+  code: String
+  hostId: int
+  topic: TopicCard
+  pace: Pace
+  stage: HallStage
+  people: List<HallSeat>
+  ### One sitting for each table; 0 until somebody sits down there.
+  sittings: List<int>
+  ### Who poured what for which table, as "player:table". Forgotten with the hall.
+  pours: Map<String, int>
+  message: String?
+  createdAt: DateTime, default=now
+  closedAt: DateTime?
+indexes:
+  hall_open_code_idx:
+    fields: code, closedAt

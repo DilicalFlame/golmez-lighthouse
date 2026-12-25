@@ -21,6 +21,18 @@ account:
   - carry:
   - bring:
   - delete:
+hall:
+  - open:
+  - join:
+  - leave:
+  - watch:
+  - sit:
+  - pour:
+  - seatEveryone:
+  - message:
+  - addMinute:
+  - next:
+  - report:
 plan:
   - keep:
   - chooseShape:
@@ -45,6 +57,7 @@ safety:
 screen:
   - pair:
   - claim:
+  - claimHall:
   - watch:
 sitting:
   - open:

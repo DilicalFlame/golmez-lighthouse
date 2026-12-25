@@ -1,3 +1,4 @@
+import 'package:golmez_server/src/table/halls.dart';
 import 'package:golmez_server/src/generated/protocol.dart';
 import 'package:golmez_server/src/plan/to_text.dart';
 import 'package:golmez_server/src/score/score.dart';
@@ -98,5 +99,11 @@ TITLE: The Monkey Treaty
 [3] end: Shared cat''');
     final back = planToText(PlanShape.flowchart, pieces, reversed: true);
     expect(back.split('\n')[2], '[3] end: Shared cat');
+  });
+
+  test('an honest share of the talk', () {
+    expect(evenness([3, 3, 3]), 100);
+    expect(evenness([6, 0, 0]), 33);
+    expect(evenness([0, 0]), isNull);
   });
 }

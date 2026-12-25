@@ -279,27 +279,37 @@ class Tables {
         ));
   }
 
+  /// Four digits no open table and no open hall is using.
+  static Future<String> freeCode(Session session) async {
+    for (var i = 0; i < 50; i++) {
+      final c = '${1000 + _random.nextInt(9000)}';
+      if (_open.values.any((t) => t.s.code == c)) continue;
+      final used =
+          await Sitting.db.count(
+            session,
+            where: (t) => t.code.equals(c) & t.closedAt.equals(null),
+          ) +
+          await Hall.db.count(
+            session,
+            where: (t) => t.code.equals(c) & t.closedAt.equals(null),
+          );
+      if (used == 0) return c;
+    }
+    throw TableException(
+      code: 'limit_reached',
+      message: 'The terrace is full.',
+    );
+  }
+
+  /// A table that is awake now, without waiting.
+  static LiveTable? awake(int sittingId) => _open[sittingId];
+
   static Future<LiveTable> open(
     Session session,
     Player host,
     Rules rules,
   ) async {
-    String? code;
-    for (var i = 0; i < 50 && code == null; i++) {
-      final c = '${1000 + _random.nextInt(9000)}';
-      if (_open.values.any((t) => t.s.code == c)) continue;
-      final used = await Sitting.db.count(
-        session,
-        where: (t) => t.code.equals(c) & t.closedAt.equals(null),
-      );
-      if (used == 0) code = c;
-    }
-    if (code == null) {
-      throw TableException(
-        code: 'limit_reached',
-        message: 'The terrace is full.',
-      );
-    }
+    final code = await freeCode(session);
     final row = await Sitting.db.insertRow(
       session,
       Sitting(code: code, hostId: host.id!, phase: Phase.lobby),

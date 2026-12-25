@@ -13,6 +13,8 @@
 import 'dart:async' as _ida;
 import 'dart:typed_data' as _idt;
 import 'package:golmez_client/src/protocol/chit_kind.dart' as _ik7027s6;
+import 'package:golmez_client/src/protocol/hall_report.dart' as _iml6pjw1;
+import 'package:golmez_client/src/protocol/hall_view.dart' as _i9krs6p8;
 import 'package:golmez_client/src/protocol/pace.dart' as _i6nzy8l0;
 import 'package:golmez_client/src/protocol/pair_code.dart' as _ibskv0ct;
 import 'package:golmez_client/src/protocol/plan.dart' as _ijcl09oj;
@@ -440,6 +442,117 @@ class EndpointAccount extends _isc.EndpointRef {
   );
 }
 
+/// Several tables with one topic, for a class, a college or a team.
+/// {@category Endpoint}
+class EndpointHall extends _isc.EndpointRef {
+  EndpointHall(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'hall';
+
+  _ida.Future<_i9krs6p8.HallView> open(
+    String topic,
+    _i6nzy8l0.Pace pace,
+  ) => caller.callServerEndpoint<_i9krs6p8.HallView>(
+    'hall',
+    'open',
+    {
+      'topic': topic,
+      'pace': pace,
+    },
+  );
+
+  _ida.Future<_i9krs6p8.HallView> join(int hallId) =>
+      caller.callServerEndpoint<_i9krs6p8.HallView>(
+        'hall',
+        'join',
+        {'hallId': hallId},
+      );
+
+  _ida.Future<void> leave(int hallId) => caller.callServerEndpoint<void>(
+    'hall',
+    'leave',
+    {'hallId': hallId},
+  );
+
+  _ida.Stream<_i9krs6p8.HallView> watch(int hallId) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_i9krs6p8.HallView>,
+        _i9krs6p8.HallView
+      >(
+        'hall',
+        'watch',
+        {'hallId': hallId},
+        {},
+      );
+
+  /// "I am here": the sitting at my table.
+  _ida.Future<int> sit(int hallId) => caller.callServerEndpoint<int>(
+    'hall',
+    'sit',
+    {'hallId': hallId},
+  );
+
+  /// Chai for another table's plan, 1 to 5.
+  _ida.Future<void> pour(
+    int hallId,
+    int table,
+    int value,
+  ) => caller.callServerEndpoint<void>(
+    'hall',
+    'pour',
+    {
+      'hallId': hallId,
+      'table': table,
+      'value': value,
+    },
+  );
+
+  _ida.Future<void> seatEveryone(int hallId) => caller.callServerEndpoint<void>(
+    'hall',
+    'seatEveryone',
+    {'hallId': hallId},
+  );
+
+  _ida.Future<void> message(
+    int hallId,
+    String text,
+  ) => caller.callServerEndpoint<void>(
+    'hall',
+    'message',
+    {
+      'hallId': hallId,
+      'text': text,
+    },
+  );
+
+  /// How many tables got the minute. Without [table], all that can use it.
+  _ida.Future<int> addMinute(
+    int hallId,
+    int? table,
+  ) => caller.callServerEndpoint<int>(
+    'hall',
+    'addMinute',
+    {
+      'hallId': hallId,
+      'table': table,
+    },
+  );
+
+  _ida.Future<void> next(int hallId) => caller.callServerEndpoint<void>(
+    'hall',
+    'next',
+    {'hallId': hallId},
+  );
+
+  _ida.Future<_iml6pjw1.HallReport> report(int hallId) =>
+      caller.callServerEndpoint<_iml6pjw1.HallReport>(
+        'hall',
+        'report',
+        {'hallId': hallId},
+      );
+}
+
 /// Choosing, making and sealing, and the shelf of finished plans.
 /// {@category Endpoint}
 class EndpointPlan extends _isc.EndpointRef {
@@ -707,6 +820,19 @@ class EndpointScreen extends _isc.EndpointRef {
     {
       'code': code,
       'sittingId': sittingId,
+    },
+  );
+
+  /// The host of a hall shows all its tables.
+  _ida.Future<void> claimHall(
+    String code,
+    int hallId,
+  ) => caller.callServerEndpoint<void>(
+    'screen',
+    'claimHall',
+    {
+      'code': code,
+      'hallId': hallId,
     },
   );
 
@@ -1185,6 +1311,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointAccount account = EndpointAccount(this);
 
+  late final EndpointHall hall = EndpointHall(this);
+
   late final EndpointPlan plan = EndpointPlan(this);
 
   late final EndpointPublic public = EndpointPublic(this);
@@ -1209,6 +1337,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'account': account,
+    'hall': hall,
     'plan': plan,
     'public': public,
     'safety': safety,

@@ -1,0 +1,13 @@
+class: HallView
+fields:
+  id: int
+  code: String
+  iHost: bool
+  topic: TopicCard
+  stage: HallStage
+  count: int
+  ### Everyone while seating, and for the host. Later only my own table.
+  people: List<HallSeat>
+  myTable: int?
+  tables: List<HallPeek>
+  message: String?

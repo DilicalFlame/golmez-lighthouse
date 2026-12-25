@@ -4,13 +4,14 @@ import 'dart:math';
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import '../table/halls.dart';
 import '../table/tables.dart';
 
 class _Pair {
   _Pair(this.code, this.untilMs);
   final String code;
   final int untilMs;
-  final claimed = Completer<int>();
+  final claimed = Completer<({int? sitting, int? hall})>();
 }
 
 /// The big screen. It has no buttons and receives public things only.
@@ -47,6 +48,16 @@ class ScreenEndpoint extends Endpoint {
         message: 'Only the host can do that.',
       );
     }
+    _claim(me, code, (sitting: sittingId, hall: null));
+  }
+
+  /// The host of a hall shows all its tables.
+  Future<void> claimHall(Session session, String code, int hallId) async {
+    final (h, me) = await Halls.host(session, hallId);
+    _claim(me, code, (sitting: null, hall: h.row.id));
+  }
+
+  void _claim(int me, String code, ({int? sitting, int? hall}) what) {
     if (Tables.wrongCodes.blocked(me)) {
       throw TableException(code: 'limit_reached', message: 'Wait a minute.');
     }
@@ -61,7 +72,7 @@ class ScreenEndpoint extends Endpoint {
         message: 'No screen shows that code.',
       );
     }
-    p.claimed.complete(sittingId);
+    p.claimed.complete(what);
   }
 
   Stream<TableEvent> watch(Session session, String token) async* {
@@ -69,11 +80,18 @@ class ScreenEndpoint extends Endpoint {
     if (p == null) {
       throw TableException(code: 'table_not_found', message: 'Pair again.');
     }
-    final id = await p.claimed.future.timeout(
+    final what = await p.claimed.future.timeout(
       Duration(milliseconds: max(1, p.untilMs - nowMs())),
       onTimeout: () =>
           throw TableException(code: 'table_not_found', message: 'Pair again.'),
     );
-    yield* (await Tables.get(session, id)).watch(null);
+    if (what.hall case final id?) {
+      final h = await Halls.get(session, id);
+      yield* h
+          .watch(session, null)
+          .map((v) => TableEvent(seq: 0, serverMs: nowMs(), hall: v));
+    } else {
+      yield* (await Tables.get(session, what.sitting!)).watch(null);
+    }
   }
 }

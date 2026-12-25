@@ -47,3 +47,4 @@ fields:
   blocked: List<int>
   debate: Debate?
   fix: Fix?
+  hallId: int?

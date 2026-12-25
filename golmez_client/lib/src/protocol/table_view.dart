@@ -84,6 +84,7 @@ abstract class TableView
     required this.cracks,
     required this.myCracks,
     this.myHat,
+    this.hallId,
   }) : debatePoured = debatePoured ?? false;
 
   factory TableView({
@@ -139,6 +140,7 @@ abstract class TableView
     required Map<String, int> cracks,
     required List<int> myCracks,
     _i5psaetr.Hat? myHat,
+    int? hallId,
   }) = _TableViewImpl;
 
   factory TableView.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -265,6 +267,7 @@ abstract class TableView
           : _i3xxop22.Protocol().deserialize<_i5psaetr.Hat>(
               jsonSerialization['myHat'],
             ),
+      hallId: jsonSerialization['hallId'] as int?,
     );
   }
 
@@ -373,6 +376,8 @@ abstract class TableView
 
   _i5psaetr.Hat? myHat;
 
+  int? hallId;
+
   /// Returns a shallow copy of this [TableView]
   /// with some or all fields replaced by the given arguments.
   @_isc.useResult
@@ -429,6 +434,7 @@ abstract class TableView
     Map<String, int>? cracks,
     List<int>? myCracks,
     _i5psaetr.Hat? myHat = const _UndefinedTableView$myHat(),
+    int? hallId,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -486,6 +492,7 @@ abstract class TableView
       'cracks': cracks.toJson(),
       'myCracks': myCracks.toJson(),
       if (myHat != null) 'myHat': myHat?.toJson(),
+      if (hallId != null) 'hallId': hallId,
     };
   }
 
@@ -545,6 +552,7 @@ abstract class TableView
       'cracks': cracks.toJson(),
       'myCracks': myCracks.toJson(),
       if (myHat != null) 'myHat': myHat?.toJsonForProtocol(),
+      if (hallId != null) 'hallId': hallId,
     };
   }
 
@@ -640,6 +648,7 @@ class _TableViewImpl extends TableView {
     required Map<String, int> cracks,
     required List<int> myCracks,
     _i5psaetr.Hat? myHat,
+    int? hallId,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -693,6 +702,7 @@ class _TableViewImpl extends TableView {
          cracks: cracks,
          myCracks: myCracks,
          myHat: myHat,
+         hallId: hallId,
        );
 
   /// Returns a shallow copy of this [TableView]
@@ -752,6 +762,7 @@ class _TableViewImpl extends TableView {
     Map<String, int>? cracks,
     List<int>? myCracks,
     _i5psaetr.Hat? myHat = const _UndefinedTableView$myHat(),
+    Object? hallId = _Undefined,
   }) {
     return TableView(
       sittingId: sittingId ?? this.sittingId,
@@ -833,6 +844,7 @@ class _TableViewImpl extends TableView {
           ),
       myCracks: myCracks ?? this.myCracks.map((e0) => e0).toList(),
       myHat: myHat is _isc.UndefinedSentinel ? this.myHat?.copyWith() : myHat,
+      hallId: hallId is int? ? hallId : this.hallId,
     );
   }
 }

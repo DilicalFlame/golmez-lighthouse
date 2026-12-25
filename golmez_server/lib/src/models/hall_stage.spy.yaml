@@ -1,0 +1,8 @@
+enum: HallStage
+serialized: byName
+values:
+  - seating
+  - working
+  - pouring
+  - scores
+  - closed

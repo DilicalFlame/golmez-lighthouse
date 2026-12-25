@@ -6,3 +6,4 @@ fields:
   topic: String?
   full: bool
   phase: Phase
+  hallId: int?

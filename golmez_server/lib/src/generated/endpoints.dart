@@ -26,6 +26,7 @@ import '../auth/anonymous_idp_endpoint.dart' as _in0zita6;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/account_endpoint.dart' as _iaho7ul5;
+import '../endpoints/hall_endpoint.dart' as _in47ro8x;
 import '../endpoints/plan_endpoint.dart' as _ix8ykye2;
 import '../endpoints/public_endpoint.dart' as _i4hkjnk3;
 import '../endpoints/safety_endpoint.dart' as _ipwa84iq;
@@ -70,6 +71,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'account',
+          null,
+        ),
+      'hall': _in47ro8x.HallEndpoint()
+        ..initialize(
+          server,
+          'hall',
           null,
         ),
       'plan': _ix8ykye2.PlanEndpoint()
@@ -525,6 +532,245 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['account'] as _iaho7ul5.AccountEndpoint)
                   .delete(session),
+        ),
+      },
+    );
+    connectors['hall'] = _is.EndpointConnector(
+      name: 'hall',
+      endpoint: endpoints['hall']!,
+      methodConnectors: {
+        'open': _is.MethodConnector(
+          name: 'open',
+          params: {
+            'topic': _is.ParameterDescription(
+              name: 'topic',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'pace': _is.ParameterDescription(
+              name: 'pace',
+              type: _is.getType<_ikeyjb6b.Pace>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).open(
+                session,
+                params['topic'],
+                params['pace'],
+              ),
+        ),
+        'join': _is.MethodConnector(
+          name: 'join',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).join(
+                session,
+                params['hallId'],
+              ),
+        ),
+        'leave': _is.MethodConnector(
+          name: 'leave',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).leave(
+                session,
+                params['hallId'],
+              ),
+        ),
+        'sit': _is.MethodConnector(
+          name: 'sit',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).sit(
+                session,
+                params['hallId'],
+              ),
+        ),
+        'pour': _is.MethodConnector(
+          name: 'pour',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'table': _is.ParameterDescription(
+              name: 'table',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'value': _is.ParameterDescription(
+              name: 'value',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).pour(
+                session,
+                params['hallId'],
+                params['table'],
+                params['value'],
+              ),
+        ),
+        'seatEveryone': _is.MethodConnector(
+          name: 'seatEveryone',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['hall'] as _in47ro8x.HallEndpoint).seatEveryone(
+                    session,
+                    params['hallId'],
+                  ),
+        ),
+        'message': _is.MethodConnector(
+          name: 'message',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'text': _is.ParameterDescription(
+              name: 'text',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).message(
+                session,
+                params['hallId'],
+                params['text'],
+              ),
+        ),
+        'addMinute': _is.MethodConnector(
+          name: 'addMinute',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'table': _is.ParameterDescription(
+              name: 'table',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['hall'] as _in47ro8x.HallEndpoint).addMinute(
+                    session,
+                    params['hallId'],
+                    params['table'],
+                  ),
+        ),
+        'next': _is.MethodConnector(
+          name: 'next',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).next(
+                session,
+                params['hallId'],
+              ),
+        ),
+        'report': _is.MethodConnector(
+          name: 'report',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['hall'] as _in47ro8x.HallEndpoint).report(
+                session,
+                params['hallId'],
+              ),
+        ),
+        'watch': _is.MethodStreamConnector(
+          name: 'watch',
+          params: {
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          streamParams: {},
+          returnType: _is.MethodStreamReturnType.streamType,
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+                Map<String, Stream> streamParams,
+              ) => (endpoints['hall'] as _in47ro8x.HallEndpoint).watch(
+                session,
+                params['hallId'],
+              ),
         ),
       },
     );
@@ -1022,6 +1268,31 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['code'],
                     params['sittingId'],
+                  ),
+        ),
+        'claimHall': _is.MethodConnector(
+          name: 'claimHall',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'hallId': _is.ParameterDescription(
+              name: 'hallId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['screen'] as _i0xrd4ap.ScreenEndpoint).claimHall(
+                    session,
+                    params['code'],
+                    params['hallId'],
                   ),
         ),
         'watch': _is.MethodStreamConnector(

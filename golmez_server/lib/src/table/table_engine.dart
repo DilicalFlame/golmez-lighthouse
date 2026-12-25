@@ -240,6 +240,7 @@ class TableEngine {
   void propose(int me, TopicCard card) {
     _seat(me);
     _in({Phase.lobby});
+    if (s.hallId != null) _no('wrong_phase', 'The whole hall has one topic.');
     if (s.proposals.length >= 3) {
       _no('limit_reached', 'Three topics are on the table already.');
     }
@@ -276,6 +277,7 @@ class TableEngine {
     s.rules = rules.copyWith(
       turnSeconds: rules.turnSeconds.clamp(10, 90),
       kind: s.rules.kind,
+      pace: s.hallId == null ? rules.pace : s.rules.pace,
     );
     _changed();
   }
@@ -284,7 +286,9 @@ class TableEngine {
   void skip(int me) {
     final seat = _seat(me);
     _in({Phase.topic, Phase.think, Phase.talk});
-    if (s.debate != null || s.fix != null) _no('wrong_phase');
+    if (s.debate != null || s.fix != null || s.hallId != null) {
+      _no('wrong_phase');
+    }
     if (seat.skipped) _no('limit_reached', 'You have changed the topic once.');
     seat.skipped = true;
     final next = spin(s.topic!.size, not: s.topic!.text)..id = _id();
@@ -330,6 +334,22 @@ class TableEngine {
     for (final (i, h) in hatsFor(s.topic!, here.length, _random).indexed) {
       here[i].hat = h;
     }
+  }
+
+  // ---------------------------------------------------------------- hall
+
+  /// Makes this one of the tables of a hall, with the hall's topic.
+  void joinHall(int hallId, TopicCard topic) {
+    s
+      ..hallId = hallId
+      ..proposals = [topic.copyWith(id: _id(), byPlayerId: s.hostId)];
+    _changed();
+  }
+
+  /// A line from the hall's host, for everyone at the table.
+  void tell(String words) {
+    s.notice = words;
+    _changed();
   }
 
   // --------------------------------------------------------------- fixer
@@ -1338,6 +1358,7 @@ class TableEngine {
   void again(int me) {
     _host(me);
     _in({Phase.result});
+    if (s.hallId != null) _no('wrong_phase', 'The hall comes next.');
     _clearRound();
     s
       ..round += 1
@@ -1490,7 +1511,11 @@ class TableEngine {
       savedPlanId: s.savedPlanId,
       notice: s.notice,
       canSkip:
-          seat != null && !seat.skipped && s.debate == null && s.fix == null,
+          seat != null &&
+          !seat.skipped &&
+          s.debate == null &&
+          s.fix == null &&
+          s.hallId == null,
       // The numbers wait until the owl has spoken too.
       debate: s.phase == Phase.result
           ? d
@@ -1500,6 +1525,7 @@ class TableEngine {
       cracks: cracks,
       myCracks: seat?.cracks ?? [],
       myHat: seat?.hat,
+      hallId: s.hallId,
     );
   }
 }

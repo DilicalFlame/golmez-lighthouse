@@ -77,6 +77,7 @@ abstract class TableState
     required this.blocked,
     this.debate,
     this.fix,
+    this.hallId,
   }) : seq = seq ?? 0,
        round = round ?? 1,
        nextId = nextId ?? 1,
@@ -135,6 +136,7 @@ abstract class TableState
     required List<int> blocked,
     _imp9ie0f.Debate? debate,
     _i209fny4.Fix? fix,
+    int? hallId,
   }) = _TableStateImpl;
 
   factory TableState.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -240,6 +242,7 @@ abstract class TableState
           : _iz5htk8q.Protocol().deserialize<_i209fny4.Fix>(
               jsonSerialization['fix'],
             ),
+      hallId: jsonSerialization['hallId'] as int?,
     );
   }
 
@@ -334,6 +337,8 @@ abstract class TableState
 
   _i209fny4.Fix? fix;
 
+  int? hallId;
+
   /// Returns a shallow copy of this [TableState]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -383,6 +388,7 @@ abstract class TableState
     List<int>? blocked,
     _imp9ie0f.Debate? debate = const _UndefinedTableState$debate(),
     _i209fny4.Fix? fix = const _UndefinedTableState$fix(),
+    int? hallId,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -433,6 +439,7 @@ abstract class TableState
       'blocked': blocked.toJson(),
       if (debate != null) 'debate': debate?.toJson(),
       if (fix != null) 'fix': fix?.toJson(),
+      if (hallId != null) 'hallId': hallId,
     };
   }
 
@@ -521,6 +528,7 @@ class _TableStateImpl extends TableState {
     required List<int> blocked,
     _imp9ie0f.Debate? debate,
     _i209fny4.Fix? fix,
+    int? hallId,
   }) : super._(
          sittingId: sittingId,
          code: code,
@@ -567,6 +575,7 @@ class _TableStateImpl extends TableState {
          blocked: blocked,
          debate: debate,
          fix: fix,
+         hallId: hallId,
        );
 
   /// Returns a shallow copy of this [TableState]
@@ -619,6 +628,7 @@ class _TableStateImpl extends TableState {
     List<int>? blocked,
     _imp9ie0f.Debate? debate = const _UndefinedTableState$debate(),
     _i209fny4.Fix? fix = const _UndefinedTableState$fix(),
+    Object? hallId = _Undefined,
   }) {
     return TableState(
       sittingId: sittingId ?? this.sittingId,
@@ -671,6 +681,7 @@ class _TableStateImpl extends TableState {
           ? this.debate?.copyWith()
           : debate,
       fix: fix is _is.UndefinedSentinel ? this.fix?.copyWith() : fix,
+      hallId: hallId is int? ? hallId : this.hallId,
     );
   }
 }

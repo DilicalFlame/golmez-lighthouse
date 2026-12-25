@@ -1,0 +1,7 @@
+class: HallSeat
+fields:
+  playerId: int
+  nickname: String
+  person: int
+  ### Which table, counted from 1. Null until everyone is seated.
+  table: int?

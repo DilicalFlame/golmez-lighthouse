@@ -1,0 +1,14 @@
+class: HallPeek
+fields:
+  ### Progress only. The plan is here when all plans are shown, the marks last.
+  n: int
+  people: List<int>
+  phase: Phase?
+  startedMs: int?
+  endsMs: int?
+  silent: int
+  done: bool
+  plan: Plan?
+  pours: int
+  warmth: int?
+  myPour: int?

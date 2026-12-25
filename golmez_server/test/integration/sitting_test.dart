@@ -237,6 +237,135 @@ void main() {
           await endpoints.sitting.leave(a, t.sittingId);
         },
       );
+
+      test('when a hall plays then nothing leaks before its time', () async {
+        final host = as(9), group = [as(1), as(2), as(3), as(4)];
+        await endpoints.account.guest(host, 'Teacher', 4, true);
+        final players = [
+          for (final (i, g) in group.indexed)
+            await endpoints.account.guest(g, 'P$i', i + 1, true),
+        ];
+        final h = await endpoints.hall.open(
+          host,
+          'Phones at dinner',
+          Pace.demo,
+        );
+        final screen = <TableEvent>[];
+        final pair = await endpoints.screen.pair(sessionBuilder);
+        final sub = endpoints.screen
+            .watch(sessionBuilder, pair.token)
+            .listen(screen.add);
+        await expectLater(
+          endpoints.screen.claimHall(group[0], pair.code, h.id),
+          refuses('host_only'),
+        );
+        await endpoints.screen.claimHall(host, pair.code, h.id);
+
+        // One code for everybody, on the same page as table codes.
+        for (final g in group) {
+          final peek = await endpoints.sitting.peek(g, h.code);
+          expect(peek.hallId, h.id);
+          await endpoints.hall.join(g, h.id);
+        }
+        await expectLater(
+          endpoints.hall.seatEveryone(group[0], h.id),
+          refuses('host_only'),
+        );
+        await endpoints.hall.seatEveryone(host, h.id);
+
+        final tables = <int, int>{}; // player to table
+        final sittings = <int, int>{}; // table to sitting
+        for (final (i, g) in group.indexed) {
+          final v = await endpoints.hall.join(g, h.id);
+          expect(v.tables, hasLength(2));
+          expect(v.people, hasLength(2), reason: 'only my own table');
+          tables[i] = v.myTable!;
+          final id = await endpoints.hall.sit(g, h.id);
+          expect(sittings[v.myTable!] ??= id, id);
+        }
+        final first = group[0], id = sittings[tables[0]]!;
+        await expectLater(
+          endpoints.topic.propose(first, id, 'Other', null, TopicSize.silly),
+          refuses('wrong_phase'),
+        );
+        await expectLater(
+          endpoints.hall.next(host, h.id),
+          refuses('wrong_phase'),
+        );
+
+        final session = sessionBuilder.build();
+        for (final e in sittings.entries) {
+          await Plan.db.insertRow(
+            session,
+            Plan(
+              sittingId: e.value,
+              title: 'Plan ${e.key}',
+              topic: h.topic,
+              shape: PlanShape.steps,
+              pieces: [
+                PlanPiece(id: 2, kind: PieceKind.line, text: 'A basket'),
+              ],
+              chits: [],
+              people: [
+                for (final (i, p) in players.indexed)
+                  if (tables[i] == e.key)
+                    SeatView(
+                      playerId: p.id!,
+                      nickname: p.nickname,
+                      person: p.person,
+                      host: false,
+                      online: true,
+                      turns: 2,
+                      notes: 0,
+                      ready: false,
+                      sealed: true,
+                    ),
+              ],
+              points: [],
+              asText: '1. A basket',
+              sealed: true,
+              agreedByAll: true,
+              score: 40 + e.key,
+            ),
+          );
+        }
+        Future<HallView> look(TestSessionBuilder g) =>
+            endpoints.hall.watch(g, h.id).first;
+        var v = await look(first);
+        expect(v.tables.map((t) => t.done), [true, true]);
+        expect(v.tables.map((t) => t.plan), [null, null]);
+
+        await endpoints.hall.next(host, h.id);
+        v = await look(first);
+        expect(v.tables.every((t) => t.plan!.score == null), isTrue);
+        expect(v.tables.every((t) => t.plan!.people.isEmpty), isTrue);
+        await expectLater(
+          endpoints.hall.pour(first, h.id, tables[0]!, 5),
+          refuses('wrong_phase'),
+        );
+        final other = 3 - tables[0]!;
+        await endpoints.hall.pour(first, h.id, other, 5);
+        v = await look(first);
+        expect(v.tables[other - 1].myPour, 5);
+        expect(v.tables[other - 1].warmth, isNull);
+
+        await endpoints.hall.next(host, h.id);
+        v = await look(first);
+        expect(v.tables[other - 1].plan!.score, 40 + other);
+        expect(v.tables[other - 1].warmth, greaterThan(50));
+        final report = await endpoints.hall.report(host, h.id);
+        expect(report.even, [100, 100]);
+        expect((report.people, report.spoke), (4, 4));
+
+        await Future<void>.delayed(const Duration(milliseconds: 1300));
+        expect(screen.last.hall!.stage, HallStage.scores);
+        await endpoints.hall.next(host, h.id);
+        await expectLater(look(first), refuses('table_not_found'));
+        await sub.cancel();
+        for (final (i, g) in group.indexed) {
+          await endpoints.sitting.leave(g, sittings[tables[i]]!);
+        }
+      });
     },
     rollbackDatabase: RollbackDatabase.disabled,
   );

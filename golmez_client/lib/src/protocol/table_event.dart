@@ -12,6 +12,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:golmez_client/src/protocol/protocol.dart' as _i3xxop22;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'hall_view.dart' as _i9bdqnjf;
 import 'hand.dart' as _io63mlyu;
 import 'table_view.dart' as _isedp8ai;
 
@@ -21,6 +22,7 @@ abstract class TableEvent
     required this.seq,
     required this.serverMs,
     this.view,
+    this.hall,
     this.hand,
     this.caption,
   });
@@ -29,6 +31,7 @@ abstract class TableEvent
     required int seq,
     required int serverMs,
     _isedp8ai.TableView? view,
+    _i9bdqnjf.HallView? hall,
     _io63mlyu.Hand? hand,
     String? caption,
   }) = _TableEventImpl;
@@ -41,6 +44,11 @@ abstract class TableEvent
           ? null
           : _i3xxop22.Protocol().deserialize<_isedp8ai.TableView>(
               jsonSerialization['view'],
+            ),
+      hall: jsonSerialization['hall'] == null
+          ? null
+          : _i3xxop22.Protocol().deserialize<_i9bdqnjf.HallView>(
+              jsonSerialization['hall'],
             ),
       hand: jsonSerialization['hand'] == null
           ? null
@@ -57,6 +65,8 @@ abstract class TableEvent
 
   _isedp8ai.TableView? view;
 
+  _i9bdqnjf.HallView? hall;
+
   _io63mlyu.Hand? hand;
 
   String? caption;
@@ -68,6 +78,7 @@ abstract class TableEvent
     int? seq,
     int? serverMs,
     _isedp8ai.TableView? view = const _UndefinedTableEvent$view(),
+    _i9bdqnjf.HallView? hall = const _UndefinedTableEvent$hall(),
     _io63mlyu.Hand? hand = const _UndefinedTableEvent$hand(),
     String? caption,
   });
@@ -78,6 +89,7 @@ abstract class TableEvent
       'seq': seq,
       'serverMs': serverMs,
       if (view != null) 'view': view?.toJson(),
+      if (hall != null) 'hall': hall?.toJson(),
       if (hand != null) 'hand': hand?.toJson(),
       if (caption != null) 'caption': caption,
     };
@@ -90,6 +102,7 @@ abstract class TableEvent
       'seq': seq,
       'serverMs': serverMs,
       if (view != null) 'view': view?.toJsonForProtocol(),
+      if (hall != null) 'hall': hall?.toJsonForProtocol(),
       if (hand != null) 'hand': hand?.toJsonForProtocol(),
       if (caption != null) 'caption': caption,
     };
@@ -108,6 +121,11 @@ class _UndefinedTableEvent$view extends _isc.UndefinedSentinel
   const _UndefinedTableEvent$view();
 }
 
+class _UndefinedTableEvent$hall extends _isc.UndefinedSentinel
+    implements _i9bdqnjf.HallView {
+  const _UndefinedTableEvent$hall();
+}
+
 class _UndefinedTableEvent$hand extends _isc.UndefinedSentinel
     implements _io63mlyu.Hand {
   const _UndefinedTableEvent$hand();
@@ -118,12 +136,14 @@ class _TableEventImpl extends TableEvent {
     required int seq,
     required int serverMs,
     _isedp8ai.TableView? view,
+    _i9bdqnjf.HallView? hall,
     _io63mlyu.Hand? hand,
     String? caption,
   }) : super._(
          seq: seq,
          serverMs: serverMs,
          view: view,
+         hall: hall,
          hand: hand,
          caption: caption,
        );
@@ -136,6 +156,7 @@ class _TableEventImpl extends TableEvent {
     int? seq,
     int? serverMs,
     _isedp8ai.TableView? view = const _UndefinedTableEvent$view(),
+    _i9bdqnjf.HallView? hall = const _UndefinedTableEvent$hall(),
     _io63mlyu.Hand? hand = const _UndefinedTableEvent$hand(),
     Object? caption = _Undefined,
   }) {
@@ -143,6 +164,7 @@ class _TableEventImpl extends TableEvent {
       seq: seq ?? this.seq,
       serverMs: serverMs ?? this.serverMs,
       view: view is _isc.UndefinedSentinel ? this.view?.copyWith() : view,
+      hall: hall is _isc.UndefinedSentinel ? this.hall?.copyWith() : hall,
       hand: hand is _isc.UndefinedSentinel ? this.hand?.copyWith() : hand,
       caption: caption is String? ? caption : this.caption,
     );

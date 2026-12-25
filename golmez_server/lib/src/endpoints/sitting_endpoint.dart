@@ -3,6 +3,7 @@ import 'package:serverpod/serverpod.dart';
 import '../generated/protocol.dart';
 import '../table/kinds.dart';
 import '../table/table_engine.dart';
+import '../table/halls.dart';
 import '../table/tables.dart';
 
 /// Opening a table and running it.
@@ -32,6 +33,17 @@ class SittingEndpoint extends Endpoint {
 
   Future<SittingPeek> peek(Session session, String code) async {
     final me = await Tables.player(session);
+    if (await Halls.byCode(session, code) case final h?) {
+      return SittingPeek(
+        sittingId: 0,
+        hallId: h.row.id,
+        code: code,
+        people: [],
+        topic: h.row.topic.text,
+        full: h.fullFor(me.id!),
+        phase: Phase.lobby,
+      );
+    }
     final t = await Tables.byCode(session, me.id!, code);
     final people = t.engine.seatViews();
     return SittingPeek(

@@ -1,0 +1,10 @@
+class: HallReport
+fields:
+  people: int
+  chits: int
+  used: int
+  spoke: int
+  score: int?
+  ### For each table, 100 when everyone took as many turns. Null without a plan.
+  even: List<int?>
+  kinds: Map<String, int>
