@@ -53,6 +53,8 @@ When a version of the app works and the user is happy with it, suggest putting i
 
 The first time, Publish to Cloud walks the user through creating a Serverpod Cloud project; after that it updates the one they have. When it is done it shows the app's addresses. NEVER run `serverpod cloud` or `scloud` yourself: the user publishes from `Serverpod App Studio`.
 
+Golmez is online since 2026-12-25, project `golmez`: the app is https://golmez.serverpod.space and the server https://golmez.api.serverpod.space. Its keys are stored there as passwords, apart from `passwords.yaml`: a key changed in one place has to be changed in the other. A new version closes no saved table, but tables in play stop for about a minute.
+
 ## Git
 
 - Commit as you go, without being asked: one small commit for each finished piece of work (a model and its migration, an endpoint, a screen, a fix). Do not save everything up for one large commit.

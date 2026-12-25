@@ -2,6 +2,7 @@
 // through the client. One whole demo sitting, about two minutes, one reading
 // by the owl. Off unless asked for:
 //   GOLMEZ_LIVE=1 flutter test test/live/sitting_test.dart
+// Against the server online: add GOLMEZ_URL=https://golmez.api.serverpod.space/
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -25,7 +26,7 @@ class _Memory implements ClientAuthSuccessStorage {
 }
 
 Client _client() =>
-    Client('http://localhost:8080/')
+    Client(Platform.environment['GOLMEZ_URL'] ?? 'http://localhost:8080/')
       ..authSessionManager = FlutterAuthSessionManager(storage: _Memory());
 
 void main() {
@@ -97,6 +98,18 @@ void main() {
 
       Future<void> tap(String text, {int seconds = 20}) async {
         await see(text, seconds: seconds);
+        // A button far from its server is grey for a while.
+        final end = DateTime.now().add(Duration(seconds: seconds));
+        bool grey() => find
+            .ancestor(
+              of: find.textContaining(text).last,
+              matching: find.byType(Btn),
+            )
+            .evaluate()
+            .any((e) => (e.widget as Btn).onTap == null);
+        while (grey() && DateTime.now().isBefore(end)) {
+          await t.pump(const Duration(milliseconds: 100));
+        }
         await t.ensureVisible(find.textContaining(text).last);
         await t.pump(const Duration(milliseconds: 100));
         await t.tap(find.textContaining(text).last);
